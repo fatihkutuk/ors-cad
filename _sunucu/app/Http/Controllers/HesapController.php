@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Paylasim;
 use App\Models\User;
 use App\Servis\Baglanti;
 use App\Servis\GoogleKimlik;
@@ -211,7 +212,13 @@ class HesapController
                 echo $ilk ? '' : ',', '{"kimlik":', json_encode($t->kimlik), ',"ad":', json_encode($t->ad, JSON_UNESCAPED_UNICODE), ',"zaman":', $t->zaman, ',"icerik":', $t->icerik, '}';
                 $ilk = false;
             }
-            echo ']}';
+            echo '],"paylasimlar":[';
+            $ilk = true;
+            foreach (Paylasim::query()->where('user_id', $k->id)->lazyById(20) as $p) {
+                echo $ilk ? '' : ',', json_encode($p->only(['baslik', 'aciklama', 'grup', 'lisans', 'takma', 'kaynak', 'durum', 'gerekce', 'created_at']) + ['icerik' => json_decode($p->icerik)], JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+                $ilk = false;
+            }
+            echo '],"bildirimler":', json_encode(DB::table('bildirimler')->where('user_id', $k->id)->get(['neden', 'aciklama', 'created_at']), JSON_UNESCAPED_UNICODE), '}';
         }, 'ors-cad-verilerim.json', ['Content-Type' => 'application/json']);
     }
 
@@ -221,6 +228,8 @@ class HesapController
         $k = $istek->user();
         Auth::guard('web')->logout();
         $k->tasarimlar()->delete();
+        DB::table('bildirimler')->where('user_id', $k->id)->delete();
+        Paylasim::query()->where('user_id', $k->id)->delete();
         $k->delete();
         $this->temizle($istek);
 
@@ -260,6 +269,6 @@ class HesapController
 
     private function ozet(User $k): array
     {
-        return ['id' => $k->id, 'ad' => $k->ad, 'eposta' => $k->eposta] + ($k->yonetici() ? ['yonetici' => true] : []);
+        return ['id' => $k->id, 'ad' => $k->ad, 'eposta' => $k->eposta] + ($k->yonetici() ? ['yonetici' => true] : []) + (config('ors.yonetici') !== [] ? ['topluluk' => true] : []);
     }
 }
