@@ -1,7 +1,7 @@
 // Taşırken yapışma: iki gövdenin bir eksende tam değeceği kaymalar. Arayüzden bağımsızdır; hesap z boyuncadır, x ve y için ağın eksenleri çevrilir.
 const N = 48;
 // Bölgeyi N×N noktada tarar. yon 1: yukarı bakan yüzlerin en yükseği, -1: aşağı bakanların en alçağı. olur(z, i) dışarıda bırakılacak katları eler
-function tara({ v, u }, [x0, y0, x1, y1], yon, olur) {
+export function tara({ v, u }, [x0, y0, x1, y1], yon, olur) {
   const h = new Float64Array(N * N).fill(NaN), dx = (x1 - x0) / N, dy = (y1 - y0) / N;
   for (let t = 0; t < u.length; t += 3) {
     const a = u[t] * 3, b = u[t + 1] * 3, c = u[t + 2] * 3, ax = v[a], ay = v[a + 1], bx = v[b] - ax, by = v[b + 1] - ay, cx = v[c] - ax, cy = v[c + 1] - ay, d = bx * cy - by * cx; if (d * yon <= 1e-9) continue; // iz düşüm alanının işareti yüzün baktığı yöndür
@@ -9,7 +9,7 @@ function tara({ v, u }, [x0, y0, x1, y1], yon, olur) {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const px = x0 + (i + .5) * dx - ax, py = y0 + (j + .5) * dy - ay, p = (px * cy - py * cx) / d, q = (bx * py - by * px) / d; if (p < -1e-6 || q < -1e-6 || p + q > 1 + 1e-6) continue; const z = v[a + 2] + (v[b + 2] - v[a + 2]) * p + (v[c + 2] - v[a + 2]) * q, k = j * N + i; if ((olur && !olur(z, k)) || (z - h[k]) * yon <= 0) continue; h[k] = z; }
   } return h;
 }
-const kutular = new WeakMap(), enBoy = ag => { let k = kutular.get(ag); if (!k) kutular.set(ag, k = enBoyBul(ag)); return k; };
+const kutular = new WeakMap(); export const enBoy = ag => { let k = kutular.get(ag); if (!k) kutular.set(ag, k = enBoyBul(ag)); return k; };
 const enBoyBul = ({ v }) => { const k = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < v.length; i += 3) { k[0] = Math.min(k[0], v[i]); k[1] = Math.min(k[1], v[i + 1]); k[2] = Math.max(k[2], v[i]); k[3] = Math.max(k[3], v[i + 1]); } return k; };
 // i ekseni z olacak biçimde çevrilmiş ağ. Çevrim döngüsel olduğundan yüzlerin yönü bozulmaz
 export const SIRA = [[1, 2, 0], [2, 0, 1], [0, 1, 2]];

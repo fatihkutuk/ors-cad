@@ -3,10 +3,10 @@
 Hedef: sıfırdan ileri seviyeye, baştan sona iş gören açık kaynak bir tasarım programı. Önce 3B yazıcı için her şeyi kolayca tasarlamak, sonra oyun ve video için model, karakter ve animasyon, sonra simülasyon. Her aşama gerçekten çalışmadan sonrakine geçilmez.
 
 ## Şu an (0.2.0)
-279 hazır parça, 13 proje, akıllı vida, dişli hareketi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
+284 hazır parça, 15 proje, akıllı vida, kendiliğinden montaj, motor ve dişli hareketi, çarpma denetimi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
 
 ## Eksikler
-Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, montaj bağlantıları, sürüm geçmişi, STEP.
+Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, kalıcı montaj eklemleri, sürüm geçmişi, STEP.
 
 ## Çekirdek kararı (27 Aralık 2026)
 
@@ -40,7 +40,8 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | | Adım | Bitti sayılması için |
 |---|---|---|
 | ✔ | Yeni arayüz, web sürümü, hesap ve bulut kaydı | |
-| ✔ | Hareket: dişli, kremayer, planet, kasnak, mil | |
+| ✔ | Hareket: motor, dişli, kremayer, planet, kasnak, mil; tam turda çarpma denetimi | |
+| ✔ | Montajla: parçalar mil ve deliklerinden kendiliğinden birleşir, tam pompa setleri | |
 | ✔ | Akıllı vida, benzerlerini de değiştirmeyi sorma | |
 | ✔ | Tablada, boşlukta ve iki parça arasında ölçme | |
 | ✔ | Hobi kitaplığı: pompa, dron, Arduino ve Raspberry Pi kutuları, robot | Parçalar birbirine uyar, desteksiz basılır |

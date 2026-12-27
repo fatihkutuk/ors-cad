@@ -73,6 +73,8 @@ export function sahneKur(tuval) {
 
   // Hareket: yalnız ağların matrisi oynar, listede olmayan yerinde durur
   function oynat(l) { for (const [id, e] of agi) { const q = l.get(id); if (q) e.m.matrix.fromArray(q); else e.m.matrix.identity(); e.m.matrixWorldNeedsUpdate = true; } cikintiM.visible = false; boya(); }
+  // Çalışırken içi görünsün diye duran parçaları saydamlaştırır; null eski haline döndürür
+  function saydam(l) { for (const [id, e] of agi) { const m = e.m.material, s = !!l?.has(id); if (e.m.userData.say === undefined) e.m.userData.say = [m.transparent, m.opacity, m.depthWrite, e.m.castShadow]; const o = e.m.userData.say; m.transparent = s || o[0]; m.opacity = s ? .22 : o[1]; m.depthWrite = !s && o[2]; e.m.castShadow = !s && o[3]; m.needsUpdate = true; } boya(); }
   const goster = (id, v) => { const e = agi.get(id); if (e) e.m.visible = v; };
 
   // --- fare
@@ -111,5 +113,5 @@ export function sahneKur(tuval) {
   }
   new ResizeObserver(() => { const w = tuval.parentElement.clientWidth, h = tuval.parentElement.clientHeight; if (!w || !h) return; rn.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); boya(); }).observe(tuval.parentElement);
   rn.setAnimationLoop(dongu);
-  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, oynat, goster, geoAl, cikintiCiz, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, cevir, olcekle, sonra, cizimBak };
+  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, oynat, saydam, goster, geoAl, cikintiCiz, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, cevir, olcekle, sonra, cizimBak };
 }

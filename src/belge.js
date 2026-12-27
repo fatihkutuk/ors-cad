@@ -42,5 +42,6 @@ export function denetle(b) {
   };
   const dugum = b.dugum.map(d => tamam(d, 0)), adlar = new Set(), deg = (Array.isArray(b.deg) ? b.deg : []).map(q => ({ ad: String(q?.ad), ifade: String(q?.ifade) })).filter(q => q.ad && !adlar.has(q.ad) && adlar.add(q.ad));
   const h = b.hareket, no = i => dugum[b.dugum.findIndex(d => d.id !== undefined && d.id === i)]?.id, hareket = h && typeof h === 'object' && no(h.motor) ? { motor: no(h.motor), hiz: Math.min(120, Math.max(1, +h.hiz || 20)), ...(h.ters ? { ters: true } : {}), ...(h.bagli && typeof h.bagli === 'object' ? { bagli: Object.fromEntries(Object.entries(h.bagli).map(([k, v]) => [no(k), no(v)]).filter(q => q[0] && q[1])) } : {}) } : null;
-  return { belge: { ad: String(b.ad || 'Adsız tasarım').slice(0, 80), dugum, deg, ...(hareket ? { hareket } : {}) }, ag };
+  const mn = b.montaj && typeof b.montaj === 'object' ? Object.fromEntries(Object.entries(b.montaj).map(([k, v]) => [no(k), v && typeof v === 'object' ? { kon: uc(v.kon, [0, 0, 0]), don: uc(v.don, [0, 0, 0]) } : null]).filter(q => q[0] && q[1])) : {};
+  return { belge: { ad: String(b.ad || 'Adsız tasarım').slice(0, 80), dugum, deg, ...(hareket ? { hareket } : {}), ...(Object.keys(mn).length ? { montaj: mn } : {}) }, ag };
 }

@@ -13,11 +13,12 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | Dosya | Görevi |
 |---|---|
 | `src/cekirdek.js` | Belge ağacını Manifold katısına çevirir, değişmeyeni önbellekten verir |
-| `src/kitaplik/*`, `src/parcalar.js` | 279 hazır parça; alanlar ve çizim parçanın kendi tanımında |
+| `src/kitaplik/*`, `src/parcalar.js` | 284 hazır parça; alanlar ve çizim parçanın kendi tanımında |
 | `src/islem.js`, `src/topoloji.js` | Üçgen ağından kenar/yüz bulma; yuvarla, pah, çek, kabuk, kes |
 | `src/boyut.js`, `src/agac.js` | Tutamaçla boyutlandırma, grup çözme |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | three.js görünümü, tutamaçlar, fareyle çalışan aletler |
 | `src/yapis.js` | Taşırken yapışma: iki gövdenin bir eksende değeceği yer |
+| `src/montaj.js`, `src/montajgirdi.js`, `src/montajpanel.js` | Montajla: ağdan mil ve delik bulup parçaları birleştirir. Eski yerler `belge.montaj`ta (Baskıya diz). Parça tanımında `tahrik` (motor mili), `oturur` (belli yeri olan parça), `yumusak`, `debi` |
 | `src/hareket.js`, `src/hareketpanel.js` | Birbirine değen dişli, kasnak, mil bulma ve döndürme. Belgeyi değiştirmez, seçim `belge.hareket`te |
 | `src/vida.js`, `src/vidapanel.js`, `src/kitaplik/vida.js` | Akıllı vida. Düğümde `vid` (grup, sıra, rol) ve `metal: true` (satın alınır, çıktıya girmez) |
 | `src/olcum.js`, `src/olcumpanel.js` | Ölçme ve iki gövde arasındaki en kısa aralık |
@@ -25,7 +26,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `src/gecis.js` | Eskizden geçiş (kesitler arası) ve süpürme |
 | `src/cikinti.js` | Desteksiz yüzey bulma, en iyi baskı yönü. `test/cikinti.test.js` yeni parçanın desteksiz basıldığını da sınar |
 | `src/yazicilar.js` | Yazıcı listesi ve seçme penceresi |
-| `src/panel.js`, `src/palet.js`, `src/galeri.js`, `src/sablon.js` | Sağ panel, parça paleti, tasarımlar, 13 hazır proje |
+| `src/panel.js`, `src/palet.js`, `src/galeri.js`, `src/sablon.js` | Sağ panel, parça paleti, tasarımlar, 15 hazır proje |
 | `src/ice.js`, `src/disa.js`, `src/depo.js` | İçe/dışa aktarma, IndexedDB kayıt |
 | `src/uygulama.js` | Belge, geri alma, komutlar; `window.ors` betik arayüzü |
 | `src/belge.js`, `src/tezgah.js` | Arayüzsüz belge işleri ve komutlar. Hatalı komut belgeyi değiştirmez |

@@ -34,6 +34,10 @@ describe('arayüzsüz tezgâh', () => {
   it('çoğaltma, değişken, geri alma', () => {
     const T = kur(); T.is('degisken', { ad: 'boy', deger: 30 }); T.is('parca_ekle', { tur: 'silindir', ad: 'Ayak', olculer: { d: 6, z: 'boy' }, konum: [20, 0, 0] }); T.is('cogalt', { parcalar: ['Ayak'], adet: 4, merkez: [0, 0] }); expect(T.belge.dugum.length).toBe(4); expect(T.belge.dugum[2].kon[0]).toBeCloseTo(-20, 3); T.is('degisken', { ad: 'boy', deger: 12 }); expect(T.belge.dugum.every(d => Math.abs(T.incele(d.ad).en_boy_yukseklik[2] - 12) < .01)).toBe(true); T.geriAl(); expect(T.incele('Ayak').en_boy_yukseklik[2]).toBeCloseTo(30, 2); T.geriAl(); expect(T.belge.dugum.length).toBe(1);
   });
+  it('montajla: set birleşir, motor döndürür, dagit eski yerlerine koyar', () => {
+    const T = kur(); for (const [tur, ad, konum, olculer] of [['salyangoz', 'Gövde', [0, 0, 0], { t: 12, gd: 17.5, gh: 5 }], ['pompcark', 'Çark', [80, 0, 0], { duz: false }], ['dcmotor', 'Motor', [0, 90, 0], {}], ['pompkapak', 'Kapak', [-90, 0, 0], {}]]) T.is('parca_ekle', { tur, ad, konum, olculer });
+    const once = JSON.stringify(T.belge.dugum.map(d => d.kon)), r = T.is('montajla', {}); expect(r.taban).toBe('Gövde'); expect(r.sira).toEqual(['Motor', 'Çark', 'Kapak']); expect(r.uyari).toEqual([]); T.is('hareket', { motor: 'Motor' }); expect(Object.keys(T.belge.hareket.bagli).length).toBe(1); T.is('montajla', { dagit: true }); expect(JSON.stringify(T.belge.dugum.map(d => d.kon))).toBe(once); expect(() => T.is('montajla', { dagit: true })).toThrow(/birleşik değil/);
+  }, 20000);
   it('dişli hareketi: oran doğru, dişler oturur', () => {
     const T = kur(); T.is('parca_ekle', { tur: 'disli', ad: 'Küçük', olculer: { mod: 1, z: 12, h: 6 }, konum: [0, 0, 0] }); T.is('parca_ekle', { tur: 'disli', ad: 'Büyük', olculer: { mod: 1, z: 36, h: 6 }, konum: [24, 0, 0] }); const r = T.is('hareket', { motor: 'Küçük', hiz: 30 }); expect(r.hizlar['Büyük']).toBe('-10 devir/dk'); expect(T.kontrol()).toEqual([]);
   });
