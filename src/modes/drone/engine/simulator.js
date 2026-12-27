@@ -413,13 +413,13 @@ export function createSimulator(source, options = {}) {
     const list = [];
     const push = (id, level, text) => list.push({ id, level, text });
     const cell = state.battery.voltage / design.battery.cells;
-    if (state.crashed) push('crashed', 'error', 'Dron düştü.');
-    if (state.battery.stateOfCharge < 0.2) push('battery-low', 'warning', 'Batarya azaldı, in.');
-    if (cell < LOW_CELL_VOLTAGE[design.battery.chemistryId]) push('battery-voltage', 'error', 'Batarya gerilimi çok düştü. Gazı azalt ve in.');
-    if (state.wakeStrength > 0.2) push('vortex-ring', 'warning', 'Dron kendi rüzgârına düşüyor. İleri uç, sonra alçal.');
+    if (state.crashed) push('crashed', 'error', 'Drone düştü.');
+    if (state.battery.stateOfCharge < 0.2) push('battery-low', 'warning', 'Pil azaldı, in.');
+    if (cell < LOW_CELL_VOLTAGE[design.battery.chemistryId]) push('battery-voltage', 'error', 'Pil gerilimi çok düştü. Gazı azalt ve in.');
+    if (state.wakeStrength > 0.2) push('vortex-ring', 'warning', 'Drone kendi rüzgârına düşüyor. İleri uç, sonra alçal.');
     if (state.rotors.some((rotor) => rotor.temperature > 90)) push('motor-hot', 'warning', 'Motor çok ısındı.');
-    if (state.rotors.some((rotor) => rotor.failed)) push('motor-failed', 'error', rotors.length < 5 ? 'Bir motor durdu. Bu dron tek motor eksikle uçamaz.' : 'Bir motor durdu. Hemen in.');
-    if (!vehicle.canHover) push('cannot-hover', 'error', 'Bu dron kendi ağırlığını kaldıramıyor.');
+    if (state.rotors.some((rotor) => rotor.failed)) push('motor-failed', 'error', rotors.length < 5 ? 'Bir motor durdu. Bu drone tek motor eksikle uçamaz.' : 'Bir motor durdu. Hemen in.');
+    if (!vehicle.canHover) push('cannot-hover', 'error', 'Bu drone kendi ağırlığını kaldıramıyor.');
     return list;
   }
 

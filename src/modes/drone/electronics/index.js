@@ -1,0 +1,28 @@
+// Public interface of the drone electronics module. No DOM anywhere below this file.
+export { ELECTRONICS_CATALOGUE, catalogueCounts, findPart } from './catalogue/index.js';
+export { buildMotorLayout, closestMotorDistance, LAYOUT_TYPES } from './layout.js';
+export { resolveDesign, cellVoltages, packVoltage } from './resolve.js';
+export { buildWiring } from './wiring.js';
+export { checkWiring, chooseMotorProtocol } from './checks.js';
+export { recommendElectronics, recommendEsc, recommendFlightController } from './recommend.js';
+export { indexNetlist, validateNetlist } from './netlist.js';
+export { drawWiringDiagram } from './drawing/wiring-diagram.js';
+export { drawSchematic } from './drawing/schematic.js';
+export { drawMotorMap } from './drawing/motor-map.js';
+export { findOverlaps } from './drawing/svg.js';
+export { bomFlyingMass, BOM_CATEGORIES, bomToCsv, buildBom } from './bom.js';
+export { buildGuide, GUIDE_PHASES } from './guide.js';
+export { flightRules, massClass, REGULATION_NOTE, REGULATION_SOURCE } from './regulations.js';
+export { generateBetaflightConfig } from './config/betaflight.js';
+export { BETAFLIGHT_VERSIONS, validateBetaflightDump } from './config/betaflight-settings.js';
+export { generateArdupilotParameters } from './config/ardupilot.js';
+export * from './transmitter.js';
+export * from './input-mapping.js';
+export { BOARD_BLOCKS, BOARD_OPTIONS, BOARD_WARNING, DEFAULT_BOARD, designBoard } from './board/designer.js';
+export { checkBoard, powerBudget, REVIEW_LIST } from './board/rules.js';
+export { boardBom } from './board/bom.js';
+export { drawBoard } from './board/drawing.js';
+export { toKicadNetlist, toKicadSchematic } from './board/kicad.js';
+export { toBetaflightPins, toFlightController } from './board/firmware.js';
+export { MCUS } from './board/mcus.js';
+export { IMUS } from './board/parts.js';

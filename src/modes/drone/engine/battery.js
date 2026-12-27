@@ -42,7 +42,7 @@ export function createBattery(spec) {
   const resistance = spec.resistance ?? cellResistance * spec.cells + wiring;
   return {
     id: spec.id ?? 'custom',
-    name: spec.name ?? 'Özel batarya',
+    name: spec.name ?? 'Özel pil',
     chemistryId: CHEMISTRY[spec.chemistry] ? spec.chemistry : 'lipo',
     chemistry,
     cells: spec.cells,

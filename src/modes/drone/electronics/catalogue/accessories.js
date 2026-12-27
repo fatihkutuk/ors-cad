@@ -1,0 +1,185 @@
+// Buzzers, LEDs, tools and consumables.
+
+export const BUZZERS = [
+  {
+    id: 'buzzer-5v',
+    kind: 'buzzer',
+    name: '5 V aktif buzzer',
+    mass: 1.5,
+    current: 30,
+    selfPowered: false,
+    sources: [],
+    confidence: 'typical',
+  },
+  {
+    id: 'buzzer-self-powered',
+    kind: 'buzzer',
+    name: 'Kendi pilli kayıp buzzer',
+    mass: 5,
+    current: 60,
+    selfPowered: true,
+    note: 'Ana pil koparsa da öter.',
+    sources: [],
+    confidence: 'typical',
+  },
+];
+
+// WS2812 LEDs draw up to 60 mA each at full white.
+export const LED_CURRENT = 60;
+export const LEDS = [4, 8, 16].map((count) => ({
+  id: `ws2812-${count}`,
+  kind: 'leds',
+  name: `WS2812 LED şerit, ${count} LED`,
+  mass: Math.round(count * 0.35 * 10) / 10,
+  count,
+  current: count * LED_CURRENT,
+  sources: [],
+  confidence: 'typical',
+}));
+
+export const TOOLS = [
+  {
+    id: 'soldering-iron',
+    name: 'Isı ayarlı havya (60 W ve üstü)',
+    why: 'Pil kablosu kalındır, zayıf havya lehimi eritemez.',
+    spec: '350–400 °C ayar, 2–3 mm keski uç',
+    search: 'ısı ayarlı havya 60W',
+  },
+  {
+    id: 'smoke-stopper',
+    name: 'Kısa devre koruyucu (smoke stopper)',
+    why: 'İlk elektrikte hata varsa akımı keser, kartları korur.',
+    spec: 'Pil fişine uygun, 1–2 A sınırlı',
+    search: 'smoke stopper',
+  },
+  {
+    id: 'multimeter',
+    name: 'Multimetre',
+    why: 'Kısa devreyi pili takmadan önce bulursun.',
+    spec: 'Süreklilik (bip) ve DC volt ölçen',
+    search: 'dijital multimetre',
+  },
+  {
+    id: 'lipo-charger',
+    name: 'Denge şarj aleti',
+    why: 'Hücreleri eşit doldurur. Başka şarj aleti yangın çıkarabilir.',
+    spec: 'Pilinin hücre sayısını ve türünü destekleyen',
+    search: 'lipo denge şarj aleti',
+  },
+  {
+    id: 'lipo-bag',
+    name: 'LiPo güvenlik çantası',
+    why: 'Şarjda ve saklamada alevi sınırlar.',
+    spec: 'Pilin rahat sığdığı boy',
+    search: 'lipo güvenlik çantası',
+  },
+  {
+    id: 'hex-drivers',
+    name: 'Alyan tornavida takımı',
+    why: 'Motor ve kart vidaları için.',
+    spec: '1,5 / 2,0 / 2,5 / 3,0 mm',
+    search: 'alyan tornavida seti rc',
+  },
+  {
+    id: 'prop-tool',
+    name: 'Pervane somun anahtarı',
+    why: 'Pervane somununu sıkar.',
+    spec: 'M5 mil için 8 mm',
+    search: 'pervane anahtarı 8mm',
+  },
+  {
+    id: 'side-cutter',
+    name: 'Yan keski ve kablo soyucu',
+    why: 'Kabloyu telleri koparmadan açar.',
+    spec: '12–30 AWG',
+    search: 'kablo soyucu yan keski',
+  },
+  {
+    id: 'tweezers',
+    name: 'Cımbız ve üçüncü el',
+    why: 'Lehimlerken parçayı tutar.',
+    spec: 'Isıya dayanıklı uç',
+    search: 'lehim üçüncü el',
+  },
+  {
+    id: 'safety-glasses',
+    name: 'Koruyucu gözlük',
+    why: 'Lehim sıçramasına ve pervaneye karşı.',
+    spec: 'Yanları kapalı',
+    search: 'koruyucu gözlük',
+  },
+  {
+    id: 'scale',
+    name: 'Mutfak terazisi',
+    why: 'Gerçek kalkış ağırlığını ölçersin; sınıfını bu belirler.',
+    spec: '1 g hassasiyet',
+    search: 'hassas mutfak terazisi',
+  },
+];
+
+export const CONSUMABLES = [
+  {
+    id: 'solder',
+    name: 'Lehim teli',
+    why: 'Bütün kablo bağlantıları için.',
+    spec: 'Sn63/Pb37 ya da Sn60/Pb40, 0,8 mm, reçineli. Kurşunlu lehimden sonra elini yıka.',
+    search: 'lehim teli 0.8mm 63/37',
+    count: 1,
+  },
+  {
+    id: 'flux',
+    name: 'Lehim pastası (flux)',
+    why: 'Lehimin düzgün yayılmasını sağlar.',
+    spec: 'Elektronik için, asitsiz',
+    search: 'flux elektronik',
+    count: 1,
+  },
+  {
+    id: 'heat-shrink',
+    name: 'Isıyla daralan makaron',
+    why: 'Açık lehimi yalıtır.',
+    spec: '1,5–12 mm karışık',
+    search: 'makaron seti',
+    count: 1,
+  },
+  {
+    id: 'electrical-tape',
+    name: 'Kapton ya da elektrik bandı',
+    why: 'Kartı karbon gövdeden yalıtır. Karbon elektriği iletir.',
+    spec: '10–20 mm',
+    search: 'kapton bant',
+    count: 1,
+  },
+  {
+    id: 'zip-ties',
+    name: 'Kablo bağı',
+    why: 'Kabloyu pervaneden uzak tutar.',
+    spec: '2,5 × 100 mm',
+    search: 'kablo bağı 100mm',
+    count: 1,
+  },
+  {
+    id: 'thread-lock',
+    name: 'Mavi vida sabitleyici',
+    why: 'Motor vidaları titreşimle gevşemez.',
+    spec: 'Orta dayanım. Plastiğe sürme.',
+    search: 'mavi vida sabitleyici orta dayanım',
+    count: 1,
+  },
+  {
+    id: 'battery-strap',
+    name: 'Pil kayışı ve kaymaz ped',
+    why: 'Pil uçuşta kaymamalı.',
+    spec: 'Kaymaz yüzeyli, pilin çevresinden uzun',
+    search: 'lipo pil kayışı',
+    count: 2,
+  },
+  {
+    id: 'rubber-standoffs',
+    name: 'Titreşim lastikli kart ayağı',
+    why: 'Uçuş kartının sensörünü titreşimden korur.',
+    spec: 'M3 ya da M2, kartının deliğine göre',
+    search: 'uçuş kartı titreşim lastiği M3',
+    count: 1,
+  },
+];

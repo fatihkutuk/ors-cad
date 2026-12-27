@@ -133,7 +133,7 @@ function collectBodies(design, parts, items) {
   const batteryPosition = design.batteryPosition
     ? design.batteryPosition.map((value) => value / 1000)
     : [0, 0, 0.025 + packHeight / 2];
-  push('Batarya', battery.mass, batteryPosition, [packHeight * 2, packHeight, packHeight]);
+  push('Pil', battery.mass, batteryPosition, [packHeight * 2, packHeight, packHeight]);
 
   const escCopies = isFourInOne(items.esc) ? Math.ceil(layout.rotors.length / 4) : layout.rotors.length;
   const escMass = items.esc ? esc.mass * escCopies : esc.mass * layout.rotors.length * 0.6;
@@ -162,7 +162,7 @@ export function resolveDesign(design, options = {}) {
   const items = {
     motor: requireItem(design.motor, catalogue, 'Motor'),
     propeller: requireItem(design.propeller, catalogue, 'Pervane'),
-    battery: requireItem(design.battery, catalogue, 'Batarya'),
+    battery: requireItem(design.battery, catalogue, 'Pil'),
     esc: findItem(design.esc, catalogue),
     flightController: findItem(design.flightController, catalogue),
     receiver: findItem(design.receiver, catalogue),

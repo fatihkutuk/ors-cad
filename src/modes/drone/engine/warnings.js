@@ -32,7 +32,7 @@ function checkFit(design, push) {
   }
   const cells = items.motor.cells;
   if (cells && battery.cells > cells[1]) {
-    push('voltage-high', 'error', `${battery.cells}S batarya bu motor için fazla; en çok ${cells[1]}S.`);
+    push('voltage-high', 'error', `${battery.cells}S pil bu motor için fazla; en çok ${cells[1]}S.`);
   } else if (cells && battery.cells < cells[0]) {
     push('voltage-low', 'info', `Motor ${cells[0]}S ve üstü için yapılmış; ${battery.cells}S ile yavaş kalır.`);
   }
@@ -42,7 +42,7 @@ function checkFit(design, push) {
     push('propeller-large', 'warning', `${round(inches, 1)} inç pervane ${motor.name} için büyük; motor ısınır.`);
   }
   if (items.propeller.pairAvailable === false) {
-    push('propeller-pair', 'warning', 'Bu pervanenin ters döneni kolay bulunmaz. Çok motorlu dron iki yönü de ister.');
+    push('propeller-pair', 'warning', 'Bu pervanenin ters döneni kolay bulunmaz. Çok motorlu drone iki yönü de ister.');
   }
 }
 
@@ -64,13 +64,13 @@ function checkElectrical(design, result, push) {
   } else if (full.motorCurrent > design.esc.continuousCurrent) {
     push('esc-current', 'warning', `Tam gaz akımı (${round(full.motorCurrent)} A) ESC'nin sürekli sınırını (${round(design.esc.continuousCurrent)} A) aşar.`);
   }
-  if (battery.overRating) push('battery-current', 'error', `Tam gazda batarya ${round(full.batteryCurrent)} A verir; yazılı sınırı ${round(design.battery.maximumCurrent)} A.`);
-  else if (battery.overHonest) push('battery-current', 'warning', `Tam gazda batarya ${round(full.batteryCurrent)} A verir. Uzun tutulursa şişer ve ömrü kısalır.`);
+  if (battery.overRating) push('battery-current', 'error', `Tam gazda pil ${round(full.batteryCurrent)} A verir; yazılı sınırı ${round(design.battery.maximumCurrent)} A.`);
+  else if (battery.overHonest) push('battery-current', 'warning', `Tam gazda pil ${round(full.batteryCurrent)} A verir. Uzun tutulursa şişer ve ömrü kısalır.`);
   if (result.hover.motorTemperature > 90) push('motor-hot', 'error', `Motor havada dururken ${round(result.hover.motorTemperature)} °C olur. Pervaneyi küçült.`);
   else if (result.hover.motorTemperature > 70) push('motor-hot', 'warning', `Motor havada dururken ${round(result.hover.motorTemperature)} °C olur.`);
   if (result.hover.escTemperature > 95) push('esc-hot', 'warning', `ESC havada dururken ${round(result.hover.escTemperature)} °C olur. Hava alan yere koy.`);
-  if (result.hover.batteryTemperature > 60) push('battery-hot', 'warning', `Batarya uçuş sonunda ${round(result.hover.batteryTemperature)} °C olur. Sınır 60 °C.`);
-  if (design.environment.temperature < 5) push('battery-cold', 'info', 'Soğukta batarya zayıflar. Uçmadan önce 20 °C üstüne ısıt.');
+  if (result.hover.batteryTemperature > 60) push('battery-hot', 'warning', `Pil uçuş sonunda ${round(result.hover.batteryTemperature)} °C olur. Sınır 60 °C.`);
+  if (design.environment.temperature < 5) push('battery-cold', 'info', 'Soğukta pil zayıflar. Uçmadan önce 20 °C üstüne ısıt.');
 }
 
 function checkStructure(design, result, push) {
@@ -88,11 +88,11 @@ function checkFlight(design, result, push) {
   const { windSpeed, gustIntensity } = design.environment;
   const strongest = windSpeed + 2 * gustIntensity;
   if (strongest > result.maximumWind) {
-    push('wind', 'error', `Rüzgâr ${round(strongest, 1)} m/s'ye çıkıyor, dron en çok ${round(result.maximumWind, 1)} m/s'de yerinde kalır. Uçma.`);
+    push('wind', 'error', `Rüzgâr ${round(strongest, 1)} m/s'ye çıkıyor, drone en çok ${round(result.maximumWind, 1)} m/s'de yerinde kalır. Uçma.`);
   } else if (strongest > 0.7 * result.maximumWind) {
-    push('wind', 'warning', 'Rüzgâr sınıra yakın. Dönüşte karşı rüzgâr bataryayı bitirebilir.');
+    push('wind', 'warning', 'Rüzgâr sınıra yakın. Dönüşte karşı rüzgâr pili bitirebilir.');
   }
-  push('descent', 'info', `Dik alçalırken ${round(result.safeDescent, 1)} m/s'yi geçme; dron kendi rüzgârına düşer ve sallanır.`);
+  push('descent', 'info', `Dik alçalırken ${round(result.safeDescent, 1)} m/s'yi geçme; drone kendi rüzgârına düşer ve sallanır.`);
   if (result.noiseFull.tooFast) push('tip-speed', 'warning', 'Pervane ucu ses hızına yaklaşıyor. Gürültü artar, verim düşer.');
   const limit = design.items.propeller.maximumRpm;
   if (limit && result.fullThrottle.rpm > limit) push('propeller-speed', 'error', `Pervane tam gazda ${round(result.fullThrottle.rpm)} devirde döner, sınırı ${round(limit)}. Kopabilir.`);
@@ -107,11 +107,11 @@ function checkBalance(design, push) {
   const allowed = 0.03 * design.layout.wheelbase;
   if (offset <= allowed) return;
   if (offset > 0.15 * design.layout.wheelbase) {
-    push('balance', 'error', `Ağırlık merkezi ${round(offset)} mm kaymış. Dron kalkarken devrilir; parçaları ortaya topla.`);
+    push('balance', 'error', `Ağırlık merkezi ${round(offset)} mm kaymış. Drone kalkarken devrilir; parçaları ortaya topla.`);
     return;
   }
   const lengthwise = x > 0 ? 'öne' : 'arkaya';
   const sideways = y > 0 ? 'sola' : 'sağa';
   const direction = Math.abs(x) > Math.abs(y) ? lengthwise : sideways;
-  push('balance', 'warning', `Ağırlık merkezi ${round(offset)} mm ${direction} kaymış. Bataryayı ters yöne kaydır.`);
+  push('balance', 'warning', `Ağırlık merkezi ${round(offset)} mm ${direction} kaymış. Pili ters yöne kaydır.`);
 }

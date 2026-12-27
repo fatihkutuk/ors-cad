@@ -88,7 +88,7 @@ describe('performance is consistent', () => {
     expect(result.warnings.some((item) => item.id === 'cannot-hover')).toBe(true);
   });
 
-  it('çarpışan pervane, yanlış batarya ve kaçık ağırlık hata verir', () => {
+  it('çarpışan pervane, yanlış pil ve kaçık ağırlık hata verir', () => {
     const wrong = createDefaultDesign();
     wrong.layout.wheelbase = 150;
     wrong.battery = 'class-lipo-12s-5000';

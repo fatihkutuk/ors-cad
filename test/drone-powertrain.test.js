@@ -53,7 +53,7 @@ describe('motor model against T-Motor load tables', () => {
     expect(rootMeanSquare(current)).toBeLessThan(0.074);
   });
 
-  it('yarım gazda batarya akımı, 15 satır: hata %6,9', () => {
+  it('yarım gazda pil akımı, 15 satır: hata %6,9', () => {
     const errors = PART_THROTTLE_ROWS.map(([id, volt, ampere, rpm, torque]) => {
       const state = motorElectricalState(motorOf(id, true), rpm * RPM, torque);
       return escState(createEsc({}, 30), state.voltage, state.current, volt).batteryCurrent / ampere - 1;

@@ -13,15 +13,16 @@ import { GRAVITY } from './math.js';
 const RESERVE = 0.2;
 
 // camera: usual camera and transmitter, [g, W with flight controller]. blades: preferred count.
+// calmLimit: more thrust to weight than this makes the drone nervous for its purpose.
 // thrustRatio: lowest and wanted thrust to weight. propellers: inch range. Weights say what matters.
 export const PURPOSES = {
   whoop: {
-    label: 'Ev içi mini dron', layouts: ['quad-x'], camera: [4, 2.5], propellers: [1.2, 2], thrustRatio: [2, 3.5], minutes: 4,
+    label: 'Ev içi mini drone', layouts: ['quad-x'], camera: [4, 2.5], propellers: [1.2, 2], thrustRatio: [2, 3.5], minutes: 4,
     frame: 'printed', weights: { time: 2, thrust: 2, mass: 3, speed: 0 },
   },
   learning: {
-    label: 'İlk dron, öğrenme', layouts: ['quad-x'], camera: [12, 5], propellers: [2.5, 5.2], thrustRatio: [2.5, 4], minutes: 8,
-    frame: 'plate', weights: { time: 3, thrust: 1, mass: 2, speed: 0 },
+    label: 'İlk drone, öğrenme', layouts: ['quad-x'], camera: [12, 5], propellers: [2.5, 5.2], thrustRatio: [2.5, 4], calmLimit: 5.5, minutes: 8,
+    frame: 'plate', weights: { time: 3, thrust: 2, mass: 2, speed: 0 },
   },
   racing: {
     label: 'Yarış', layouts: ['quad-x'], camera: [15, 7], blades: 3, propellers: [5, 5.2], thrustRatio: [6, 10], minutes: 4,
@@ -159,10 +160,11 @@ function satisfaction(value, wanted) {
 }
 
 function scoreCandidate(goal, check) {
-  const { weights, thrustRatio } = goal.profile;
+  const { weights, thrustRatio, calmLimit } = goal.profile;
   const { resolved, ratio, minutes, top } = check;
   const timeScore = satisfaction(minutes, goal.minutes) ** 2;
-  const thrustScore = satisfaction(ratio, thrustRatio[1]);
+  const tooStrong = calmLimit && ratio > calmLimit;
+  const thrustScore = tooStrong ? Math.max(0, 1 - 2 * (ratio / calmLimit - 1)) : satisfaction(ratio, thrustRatio[1]);
   const usualMass = 14 * (resolved.propeller.diameter / 0.0254) ** 1.9 + goal.payload; // g
   const massScore = 1 / (1 + (resolved.mass * 1000) / usualMass);
   const pitchSpeed = (top.rpm / 60) * resolved.propeller.pitch;
@@ -188,10 +190,9 @@ function explain(goal, resolved, performance) {
   if (performance.hover.throttle < 0.55) reasons.push(`Havada durmak için gazın %${describe(performance.hover.throttle * 100, 0)} kadarı yeter; rüzgâra pay kalır.`);
   if (performance.hover.gramsPerWatt > 8) reasons.push(`Az güç harcar: her watt ${describe(performance.hover.gramsPerWatt)} gram kaldırır.`);
   if (goal.payload > 0) reasons.push(`${describe(goal.payload, 0)} g yükü taşır, ${describe(performance.payloadMargin * 1000, 0)} g daha payı var.`);
-  if (resolved.battery.chemistryId === 'liion') tradeOffs.push('Li-ion batarya uzun uçurur ama ani güç vermez; sert uçuşa uygun değil.');
+  if (resolved.battery.chemistryId === 'liion') tradeOffs.push('Li-ion pil uzun uçurur ama ani güç vermez; sert uçuşa uygun değil.');
   if (resolved.propeller.blades > 2) tradeOffs.push('Üç kanat daha iyi tutunur, iki kanattan biraz fazla harcar.');
   if (performance.noise.level === 'gürültülü' || performance.noise.level === 'çok gürültülü') tradeOffs.push('Sesi yüksektir.');
-  if (resolved.mass >= 0.25) tradeOffs.push('250 gramın üstünde; uçmadan önce kayıt kurallarına bak.');
   if (resolved.layout.rotors.length > 4) reasons.push('Motor sayısı fazla; biri durursa kontrollü inme şansı artar.');
   const doubtful = [resolved.items.motor, resolved.items.propeller, resolved.items.battery].filter((item) => item.confidence === 'typical');
   if (doubtful.length > 0) tradeOffs.push(`Sınıf değeriyle hesaplandı: ${doubtful.map((item) => item.name).join(', ')}. Alacağın ürünün değerini gir.`);
@@ -244,14 +245,13 @@ function keyOf(design) {
   return `${design.layout.type}|${design.propeller}|${design.motor}|${design.battery}`;
 }
 
-// At most two results with the same motor and never the same motor + propeller twice
+// Every result has its own motor, and a battery is offered at most twice, so that the choices really differ
 function pickDifferent(candidates, limit) {
   const chosen = [];
   for (const candidate of candidates) {
-    const { motor, propeller } = candidate.design;
-    const sameMotor = chosen.filter((item) => item.design.motor === motor);
-    if (sameMotor.length >= 2) continue;
-    if (sameMotor.some((item) => item.design.propeller === propeller)) continue;
+    const { motor, battery } = candidate.design;
+    if (chosen.some((item) => item.design.motor === motor)) continue;
+    if (chosen.filter((item) => item.design.battery === battery).length >= 2) continue;
     chosen.push(candidate);
     if (chosen.length === limit) break;
   }
