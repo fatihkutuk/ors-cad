@@ -8,5 +8,6 @@ describe('arama', () => {
   it('ölçüyü araca taşır', () => { expect(ne('5 mm yuvarla')[0]).toMatchObject({ tip: 'arac', id: 'yuvarla', deger: 5 }); });
   it('ölçüyü parçanın alanlarına yazar', () => { const k = ne('40x30x20 kutu').find(x => x.id === 'kutu'), b = PARCALAR.kutu.boy; expect(b.map(a => k.p[a])).toEqual([40, 30, 20]); });
   it('metrik somunu bulur', () => { const s = ne('m5 somun')[0]; expect(s.tip).toBe('parca'); expect(String(s.p.m)).toBe('5'); });
+  it('yalnız ölçü yazınca da öneri verir', () => { for (const m of ['80x60x30', '80 x 60 x 30 mm']) expect(ne(m)[0], m).toMatchObject({ id: 'kutu', p: { x: 80, y: 60, z: 30 } }); expect(ne('80x60')[0]).toMatchObject({ id: 'silindir', p: { d: 80, z: 60 } }); expect(ne('80x60x').length).toBe(1); expect(ne('5 mm').map(x => x.id)).toEqual(['yuvarla', 'pah']); expect(ne('m5').some(x => x.id === 'somun')).toBe(true); expect(ne('1x2x3x4')).toEqual([]); });
   it('kılavuz konusunu bulur, anlamsız metinde boş döner', () => { expect(ne('yedek').some(x => x.id === 'kayit')).toBe(true); expect(ne('qwxzqwxz')).toEqual([]); expect(ne('   ')).toEqual([]); });
 });

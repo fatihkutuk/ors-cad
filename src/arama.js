@@ -25,7 +25,12 @@ export function parcaOlcusu(P, { sayi, metrik, kelime = [] }) {
 }
 // araclar: [{ id, ad, ara, olcu }], parcalar: { tur: P }, konular: [{ id, ad, ara }]
 export function bul(metin, { araclar = [], parcalar = {}, konular = [] }, sinir = 9) {
-  const q = ayikla(metin); if (!q.kelime.length) return []; const l = [], olculu = q.sayi.length || q.metrik != null;
+  const q = ayikla(String(metin).replace(/(\d)\s*[x×*]\s*$/i, '$1')), l = [], olculu = q.sayi.length || q.metrik != null;
+  if (!q.kelime.length) { // yalnız ölçü yazıldı: üç sayı kutu, iki sayı silindir, tek sayı ölçülü araçlar, M5 o boyu olan parçalar
+    if (!olculu) return []; const par = t => { const P = parcalar[t], o = P && parcaOlcusu(P, q); return o ? [{ tip: 'parca', id: t, ad: `${P.ad}, ${o.not}`, p: o.p }] : []; };
+    if (q.metrik != null) return Object.keys(parcalar).filter(t => parcalar[t].alan.m).flatMap(par).slice(0, sinir);
+    if (q.sayi.length === 1) return araclar.filter(x => x.olcu).map(x => ({ tip: 'arac', id: x.id, ad: `${x.ad}, ${olcuYaz(q.sayi)}`, deger: q.sayi[0] })).slice(0, sinir); return par(q.sayi.length === 3 ? 'kutu' : 'silindir');
+  }
   for (const a of araclar) { const s = puan(q.kelime, sade(a.ad), sade(a.ara || '')); if (!s) continue; const d = a.olcu && q.sayi.length === 1 ? q.sayi[0] : undefined; l.push({ tip: 'arac', id: a.id, ad: a.ad + (d ? `, ${olcuYaz([d])}` : ''), deger: d, s: s + 1 + (d ? 3 : 0) }); }
   for (const [t, P] of Object.entries(parcalar)) { const s = puan(q.kelime, sade(P.ad), sade(`${P.grup} ${P.ara || ''}`)); if (!s) continue; const o = olculu ? parcaOlcusu(P, q) : null; l.push({ tip: 'parca', id: t, ad: P.ad + (o?.not ? `, ${o.not}` : ''), p: o?.p, s: s + (o ? 2 : 0) }); }
   for (const k of konular) { const s = puan(q.kelime, sade(k.ad), sade(k.ara || '')); if (s) l.push({ tip: 'konu', id: k.id, ad: k.ad, s: s - 1.5 }); }
