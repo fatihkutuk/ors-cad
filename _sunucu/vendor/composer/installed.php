@@ -3,7 +3,7 @@
         'name' => 'fatihkutuk/ors-cad-sunucu',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '22ebd4a6c916f989da64bdda165de69e868493e0',
+        'reference' => '16c8be8f5c82e4fae4077e9d2b0cac30787631fd',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -76,7 +76,7 @@
         'fatihkutuk/ors-cad-sunucu' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '22ebd4a6c916f989da64bdda165de69e868493e0',
+            'reference' => '16c8be8f5c82e4fae4077e9d2b0cac30787631fd',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
