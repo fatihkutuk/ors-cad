@@ -1,0 +1,23 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import Module from 'manifold-3d';
+import { cekirdekKur } from '../src/cekirdek.js';
+let K; beforeAll(async () => { const w = await Module(); w.setup(); K = cekirdekKur(w); });
+const tek = d => { const r = K.kur([{ id: 1, ...d }]).sonuc[0]; if (r.hata) throw new Error(r.hata); return r.m; }, hac = d => K.olcu(tek(d)).hacim;
+const kutu = { tur: 'kutu', p: { x: 40, y: 30, z: 20, r: 0 } }, ust = [[.5, 0, 1], [1, .5, 1], [.5, 1, 1], [0, .5, 1]];
+describe('işlemler', () => {
+  it('tek kenar pah: 2 mm', () => expect(hac({ ...kutu, isl: [{ t: 'pah', r: 2, k: [ust[0]] }] })).toBeCloseTo(24000 - 2 * 40, 0));
+  it('tek kenar yuvarlatma: 3 mm', () => expect(Math.abs(hac({ ...kutu, isl: [{ t: 'yuvarla', r: 3, k: [ust[0]] }] }) - (24000 - (9 - Math.PI * 9 / 4) * 40))).toBeLessThan(6));
+  it('üst dört kenar', () => { const m = tek({ ...kutu, isl: [{ t: 'yuvarla', r: 3, k: ust }] }); expect(m.genus()).toBe(0); expect(m.decompose().length).toBe(1); expect(K.olcu(m).boyut.map(v => Math.round(v * 100) / 100)).toEqual([40, 30, 20]); });
+  it('silindirin üst dairesi tek kenar', () => { const m = tek({ tur: 'silindir', p: { d: 30, z: 20 }, isl: [{ t: 'yuvarla', r: 4, k: [[1, .5, 1]] }] }), v = Math.PI * 225 * 20 - (16 - 4 * Math.PI) * 2 * Math.PI * (15 - .2234 * 4); expect(Math.abs(K.olcu(m).hacim - v)).toBeLessThan(60); expect(m.genus()).toBe(0); });
+  it('yuvarlak köşeli kutunun üst çevresi tek zincir', () => { const m = tek({ tur: 'kutu', p: { x: 40, y: 30, z: 20, r: 6 }, isl: [{ t: 'pah', r: 1.5, k: [[.5, 0, 1]] }] }), s = K.olcu(m); expect(m.slice(19.999).area()).toBeLessThan(37.2 * 27.2); expect(s.hacim).toBeGreaterThan(20000); expect(m.genus()).toBe(0); });
+  it('içbükey kenar dolar', () => { const L = { tur: 'lprofil', p: { x: 30, y: 20, z: 30, t: 4 } }; expect(hac({ ...L, isl: [{ t: 'yuvarla', r: 5, k: [[4 / 30, .5, 4 / 30]] }] }) - hac(L)).toBeCloseTo((25 - Math.PI * 25 / 4) * 20, -1); });
+  it('yüz çekme: büyütür, küçültür', () => { const y = [[[.5, .5, 1], [0, 0, 1]]]; expect(hac({ ...kutu, isl: [{ t: 'cek', m: 5, y }] })).toBeCloseTo(30000, 0); expect(hac({ ...kutu, isl: [{ t: 'cek', m: -5, y }] })).toBeCloseTo(18000, 0); });
+  it('delikli yüz çekilince delik korunur', () => { const g = { tur: 'grup', cocuk: [kutu, { tur: 'silindir', islem: 'delik', p: { d: 10, z: 40 }, kon: [0, 0, -5] }], isl: [{ t: 'cek', m: 6, y: [[[.05, .5, 1], [0, 0, 1]]] }] }; const m = tek(g); expect(m.genus()).toBe(1); expect(K.olcu(m).boyut[2]).toBeCloseTo(26, 2); });
+  it('kabuk: üstü açık kutu', () => { const m = tek({ ...kutu, isl: [{ t: 'kabuk', et: 2, y: [[[.5, .5, 1], [0, 0, 1]]] }] }); expect(K.olcu(m).hacim).toBeCloseTo(24000 - 36 * 26 * 18, 0); expect(m.genus()).toBe(0); });
+  it('kabuk: kapalı boşluk', () => expect(hac({ ...kutu, isl: [{ t: 'kabuk', et: 2 }] })).toBeCloseTo(24000 - 36 * 26 * 16, 0));
+  it('kabuk: dışbükey olmayan L gövde', () => { const e = { tur: 'eskiz', eskiz: { sekiller: [{ tur: 'cokgen', n: [[0, 0], [40, 0], [40, 15], [15, 15], [15, 40], [0, 40]] }] }, p: { h: 20 } }, m = tek({ ...e, isl: [{ t: 'kabuk', et: 2, y: [[[.1, .1, 1], [0, 0, 1]]] }] }); expect(K.olcu(m).hacim).toBeLessThan(975 * 20 - 500 * 18); expect(m.genus()).toBe(0); });
+  it('kesme: iki yarı, toplam hacim aynı', () => { const a = { t: 'kes', e: 0, o: 30 }; expect(hac({ ...kutu, isl: [a] })).toBeCloseTo(24000 * .3, 0); expect(hac({ ...kutu, isl: [{ ...a, ust: true }] })).toBeCloseTo(24000 * .7, 0); });
+  it('pimli kesme: iki yarıda delikler karşılıklı', () => { const a = tek({ ...kutu, isl: [{ t: 'kes', e: 0, o: 50, pim: 4 }] }), b = tek({ ...kutu, isl: [{ t: 'kes', e: 0, o: 50, pim: 4, ust: true }] }); const yer = m => m.slice ? K.olcu(m).hacim : 0; expect(yer(a)).toBeCloseTo(yer(b), 0); expect(yer(a)).toBeLessThan(11900); });
+  it('parça büyüyünce işlem kenarda kalır', () => { const m = tek({ ...kutu, p: { x: 80, y: 30, z: 20, r: 0 }, isl: [{ t: 'pah', r: 2, k: [[1, .5, 1]] }] }); expect(K.olcu(m).hacim).toBeCloseTo(48000 - 2 * 30, 0); });
+  it('sığmayan yarıçap hata verir ya da kapalı kalır', () => { const r = K.kur([{ id: 1, tur: 'kutu', p: { x: 10, y: 10, z: 10, r: 0 }, isl: [{ t: 'yuvarla', r: 0, k: [[.5, 0, 1]] }] }]).sonuc[0]; expect(r.hata).toMatch(/büyük/); });
+});

@@ -1,0 +1,34 @@
+// Bir parçayı istenen dış ölçüye getirir. Önce parçanın kendi ölçüsünü değiştirir (vida dişi, et kalınlığı bozulmaz);
+// karşılığı yoksa ve parça buna uygunsa o eksende ölçekler.
+import { hesapla } from './ifade.js';
+import { aciToQ, cevir } from './agac.js';
+import { PARCALAR } from './kitaplik/index.js';
+const yuv = (v, n = 1000) => Math.round(v * n) / n || 0, metinMi = v => typeof v === 'string' && !/^-?\d+([.,]\d+)?$/.test(v.trim());
+const SERBEST = new Set(['grup', 'eskiz', 'ag', 'cizim']);
+export function eksenDurumu(d, i) { // 'olcu' | 'olcek' | null
+  if (d.tur === 'eskiz' && i === 2 && d.p?.mod !== 'dondur') return 'olcu'; if (d.tur === 'cizim' && i === 2) return 'olcu';
+  const P = PARCALAR[d.tur]; if (SERBEST.has(d.tur)) return 'olcek'; if (P?.boy?.[i]) return 'olcu'; return P?.esnek ? 'olcek' : null;
+}
+export function boyutla(K, degListe, deg, d0, hedef, capa = [0, 0, -1]) {
+  let d = structuredClone(d0); const P = PARCALAR[d.tur], ilk = K.tek(d0, degListe).yk, boy = y => [0, 1, 2].map(i => y.max[i] - y.min[i]);
+  const ol = () => Array.isArray(d.olcek) ? d.olcek.map(v => hesapla(v ?? 1, deg)) : Array(3).fill(hesapla(d.olcek ?? 1, deg));
+  let yk = ilk; const yapilan = new Set();
+  for (const i of [0, 1, 2]) {
+    const T = hedef[i]; if (T == null) continue; if (!(T > 0)) throw new Error('Ölçü sıfırdan büyük olmalı');
+    const ad = d.tur === 'eskiz' || d.tur === 'cizim' ? (i === 2 ? 'h' : null) : P?.boy?.[i]; let oldu = false;
+    if (ad && yapilan.has(ad)) continue;
+    if (ad) {
+      yapilan.add(ad); const v0 = d.p?.[ad] ?? P?.alan[ad].v ?? (d.tur === 'cizim' ? 3 : 10); if (metinMi(v0)) throw new Error(`Bu ölçü "${v0}" formülüne bağlı. Değeri formülden değiştir`);
+      const b0 = hesapla(v0, deg), k = ol()[i]; let v = b0;
+      for (let n = 0; n < 6; n++) { const S = boy(yk)[i]; if (Math.abs(S - T) < .004) { oldu = true; break; } v = yuv(v + (T - S) / k * (n > 2 ? .6 : 1), 1000); const y = { ...d, p: { ...d.p, [ad]: v } }; yk = K.tek(y, degListe).yk; d = y; }
+      if (!oldu && Math.abs(boy(yk)[i] - T) < .06) oldu = true;
+      if (!oldu) { if (!P?.esnek && !SERBEST.has(d.tur)) continue; d.p = { ...d.p, [ad]: v0 }; yk = K.tek(d, degListe).yk; }
+    }
+    if (!oldu) { if (!P?.esnek && !SERBEST.has(d.tur)) throw new Error('Bu parçanın o ölçüsü sağdaki alanlardan değişir'); const o = ol(); o[i] = yuv(o[i] * T / boy(yk)[i], 1e6); d.olcek = o.every(v => v === o[0]) ? o[0] : o; yk = K.tek(d, degListe).yk; }
+  }
+  // Dayanak: -1 alt kenar, +1 üst kenar, 0 orta yerinde kalsın
+  const uc = (y, i) => capa[i] < 0 ? y.min[i] : capa[i] > 0 ? y.max[i] : (y.min[i] + y.max[i]) / 2, kay = [0, 1, 2].map(i => uc(ilk, i) - uc(yk, i));
+  const q = aciToQ([0, 1, 2].map(i => hesapla(d.don?.[i] ?? 0, deg))), w = cevir(q, kay); d.kon = [0, 1, 2].map(i => tasiDeger(d.kon?.[i] ?? 0, w[i])); return d;
+}
+// Konum formülse formülü koruyup farkı ekler
+export function tasiDeger(v, f) { f = yuv(f); if (!f) return v; if (typeof v === 'number') return yuv(v + f); if (!metinMi(v)) return yuv(parseFloat(v.replace(',', '.')) + f); const m = v.match(/^\((.*)\) \+ (-?[\d.]+)$/s); const t = yuv((m ? +m[2] : 0) + f), g = m ? m[1] : v; return t ? `(${g}) + ${t}` : g; }

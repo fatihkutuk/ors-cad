@@ -3,10 +3,12 @@ import Module from 'manifold-3d';
 import { unzipSync, strFromU8 } from 'fflate';
 import { cekirdekKur } from '../src/cekirdek.js';
 import { hesapla, degiskenleriCoz } from '../src/ifade.js';
-import { PARCALAR } from '../src/parcalar.js';
+import { PARCALAR } from '../src/kitaplik/index.js';
+import { TIPLER, tipEkle } from '../src/yazi.js';
+import { readFileSync } from 'node:fs';
 import { grubuCoz } from '../src/agac.js';
 import { stl, ucmf } from '../src/disa.js';
-let K; beforeAll(async () => { const w = await Module(); w.setup(); K = cekirdekKur(w); });
+let K; beforeAll(async () => { const w = await Module(); w.setup(); K = cekirdekKur(w); for (const t of Object.keys(TIPLER)) { const b = readFileSync(`public/yazi/${t}.ttf`); tipEkle(t, b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); } });
 const tek = (d, deg) => { const r = K.kur([{ id: 1, ...d }], deg).sonuc[0]; if (r.hata) throw new Error(r.hata); return r.m; };
 describe('ifade', () => {
   it('öncelik, üs, işlev', () => { expect(hesapla('2+3*4')).toBe(14); expect(hesapla('-2^2')).toBe(-4); expect(hesapla('max(1, 5)/2')).toBe(2.5); expect(hesapla('2,5*2')).toBe(5); expect(hesapla('sin(90)')).toBe(1); });
