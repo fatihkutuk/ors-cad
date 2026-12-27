@@ -46,8 +46,8 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | ✔ | Hobi kitaplığı: pompa, dron, Arduino ve Raspberry Pi kutuları, robot | Parçalar birbirine uyar, desteksiz basılır |
 | ✔ | Yönetim sayfası: kullanıcı, tasarım sayısı, MB, son kullanım | Yalnız yönetici görür |
 | 3 | Tanıtım sitesi orscad.com, program app.orscad.com | Eski adresteki yerel tasarımlar kurtarılır, eski e-posta bağlantıları çalışır |
-| 4 | Belge komutlarını arayüzden ayırma, parçalara kalıcı kimlik | Kaydet, aç, kopyala, geri al kimliği bozmaz |
-| 5 | MCP: canlı izle ya da doğrudan çiz | Arayüzsüz üretilen `.ors` açılır, düzenlenir |
+| ✔ | Belge komutlarını arayüzden ayırma, parçalara kalıcı kimlik | Kaydet, aç, kopyala, geri al kimliği bozmaz |
+| ✔ | MCP: canlı izle ya da doğrudan çiz | Arayüzsüz üretilen `.ors` açılır, düzenlenir |
 | 6 | Kullanıcıların tasarımlarını kitaplıkta paylaşması | İncelemeden geçen yayınlanır, lisansı seçilir, kaldırılabilir |
 | 7 | Eskiz kısıtları: paralel, dik, teğet, eşit, eş merkez; kırpma, öteleme | Bir ölçü değişince ilişkiler korunur, çelişki gösterilir |
 | 8 | OCCT ile kesin yuvarlatma, pah, kabuk ve STEP | STEP başka CAD programında açılır |

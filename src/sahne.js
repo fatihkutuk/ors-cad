@@ -96,6 +96,8 @@ export function sahneKur(tuval) {
     const c = kutuB.getCenter(V()), r = Math.max(kutuB.getSize(V()).length() / 2, 14), y = Array.isArray(yon) ? V(...yon) : yon ? V(...YON[yon]) : kam.position.clone().sub(orb.target), a = Math.min(1, tuval.clientWidth / tuval.clientHeight);
     ucur(c, c.clone().add(y.normalize().multiplyScalar(r / Math.tan(kam.fov * Math.PI / 360) / a * 1.32)), sure);
   }
+  /** Görünümü hedefin çevresinde çevirir (radyan). Üstten ve alttan taşmaz */
+  function cevir(yatay, dikey) { ucus = null; const y = kam.position.clone().sub(orb.target), r = y.length(), a = Math.atan2(y.y, y.x) + yatay, d = Math.min(Math.PI - 1e-4, Math.max(1e-4, Math.acos(Math.max(-1, Math.min(1, y.z / r))) + dikey)); kam.position.set(Math.sin(d) * Math.cos(a), Math.sin(d) * Math.sin(a), Math.cos(d)).multiplyScalar(r).add(orb.target); orb.dispatchEvent({ type: 'start' }); orb.update(); boya(); }
   const olcekle = k => { const y = kam.position.clone().sub(orb.target).multiplyScalar(k); ucur(orb.target.clone(), orb.target.clone().add(y), 160); };
 
   const sonra = []; // her çizimden önce çalışanlar (etiketler, küp)
@@ -109,5 +111,5 @@ export function sahneKur(tuval) {
   }
   new ResizeObserver(() => { const w = tuval.parentElement.clientWidth, h = tuval.parentElement.clientHeight; if (!w || !h) return; rn.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); boya(); }).observe(tuval.parentElement);
   rn.setAnimationLoop(dongu);
-  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, oynat, goster, geoAl, cikintiCiz, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra, cizimBak };
+  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, oynat, goster, geoAl, cikintiCiz, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, cevir, olcekle, sonra, cizimBak };
 }

@@ -22,7 +22,8 @@ import { aletKur } from './aletler.js';
 import { hareketKur } from './hareketpanel.js';
 import { olcumKur } from './olcumpanel.js';
 import { vidaKur } from './vidapanel.js';
-import { vidDenetle, vidAyir, metalsiz, metalVar, METAL } from './vida.js';
+import { vidAyir } from './vida.js';
+import * as B from './belge.js';
 import { stl, obj, ucmf } from './disa.js';
 import * as ice from './ice.js';
 import { eskizKur } from './eskiz.js';
@@ -30,14 +31,14 @@ import { yolBul, yolBol } from './eskizyol.js';
 import { simge } from './simge.js';
 import { yardimKur, KONULAR, ACIKLAMA } from './yardim.js';
 import { komutKur } from './komut.js';
+import { canliKur, canliAnahtar } from './canli.js';
 
-const $ = s => document.querySelector(s), kopya = x => structuredClone(x), yuv = v => Math.round(v * 1000) / 1000 || 0;
-export const RENKLER = ['#9aabbb', '#4b86a6', '#e0834a', '#7f9f5c', '#d3a543', '#5a9c92', '#c4605a', '#66737f', '#f2f2ee', '#2f3a41'];
+const $ = s => document.querySelector(s), kopya = x => structuredClone(x), { RENKLER, yuv, yeniId, yeniKimlik, denetle } = B;
 const wasm = await Module({ locateFile: () => wasmUrl }); wasm.setup(); const K = cekirdekKur(wasm);
 await tipleriYukle(async ad => { const r = await fetch(`./yazi/${ad}.ttf`); if (!r.ok) throw new Error('Yazı tipi yüklenemedi'); return r.arrayBuffer(); }).catch(e => console.error(e));
 
 // --- belge durumu
-let sayac = 1; const gecmis = [], gelecek = [], dinleyen = [];
+const gecmis = [], gelecek = [], dinleyen = [];
 const S = {
   belge: { ad: 'Adsız tasarım', dugum: [], deg: [] }, secili: new Set(), son: new Map(), deg: {}, hata: '', pano: null, sonCogalt: null,
   bul: id => S.belge.dugum.find(d => d.id === id), parca: t => PARCALAR[t], dinle: f => dinleyen.push(f),
@@ -62,15 +63,14 @@ const S = {
   cogaltYerinde() { const y = [...S.secili].map(id => { const d = yeniKimlik(kopya(S.bul(id))); d.ad = adBul(d.ad); return d; }); vidAyir(y, yeniId); S.sonCogalt = [...S.secili].map((id, i) => [id, y[i].id]); S.belge.dugum.push(...y); S.secili = new Set(y.map(d => d.id)); S.hesap(); S.ciz(); },
   birakildi: l => delikOner(l),
   // Baskıya girecek katı: birleşik parçanın içindeki vida ve somun çıkarılır
-  cikti(d) { const s = S.son.get(d.id)?.m; if (!s || !metalVar(d)) return s || null; const y = metalsiz(d); if (!y) return null; try { return K.tek(y, S.belge.deg).m; } catch { return s; } },
+  cikti: d => B.ciktiKati(K, d, S.belge.deg, S.son.get(d.id)?.m),
 };
 function geriYukle(j) { S.belge = JSON.parse(j); S.secili = new Set([...S.secili].filter(S.bul)); $('#belgeAd').value = S.belge.ad; oneriKapat(); S.guncelle(); }
-const yeniId = () => `n${Date.now().toString(36)}${(sayac++).toString(36)}`, yeniKimlik = d => ({ ...d, id: yeniId(), ...(d.cocuk ? { cocuk: d.cocuk.map(yeniKimlik) } : {}) });
-function adBul(ad) { const k = ad.replace(/ \d+$/, ''), v = new Set(S.belge.dugum.map(d => d.ad)); if (!v.has(k)) return k; let n = 2; while (v.has(`${k} ${n}`)) n++; return `${k} ${n}`; }
+const adBul = ad => B.adBul(S.belge.dugum, ad), grupYap = (l, ek) => B.grupYap(S.belge.dugum, l, ek), yeniDugum = (tur, ek) => B.yeniDugum(S.belge.dugum, tur, ek), kullanilanAg = (l, s) => B.kullanilanAg(K, l, s); S.kullanilanAg = kullanilanAg;
 
 // --- durum satırı ve öneri
-let ipucuZ, vida = null, hareket = null; function durum(t, kotu) { const d = $('#durum'); d.textContent = t; d.classList.toggle('kotu', !!kotu); clearTimeout(ipucuZ); if (t) ipucuZ = setTimeout(ipucu, kotu ? 9000 : 5000); if (kotu) d.title = ''; }
-function ipucu() { if (S.hata || T.surer || T.kip === 'delik') return; if (hareket?.acik() || vida?.acik() || T.kip === 'olc') { $('#durum').classList.remove('kotu'); $('#durum').textContent = hareket.acik() ? 'Motor olacak dişliye tıkla. Esc: bitir' : vida.acik() ? 'Vidanın gireceği yüze ya da deliğe tıkla. Esc: bitir' : 'Ölçmek için iki yere tıkla. Esc: bitir'; return; } const n = S.secili.size, d = $('#durum'); d.classList.remove('kotu'); clearTimeout(ipucuZ); const h = S.belge.dugum.find(q => S.secili.has(q.id) && S.son.get(q.id)?.hata); if (h) { d.textContent = `${h.ad}: ${S.son.get(h.id).hata}`; d.classList.add('kotu'); return; }
+let ipucuZ, vida = null, hareket = null, canli = null; function durum(t, kotu) { const d = $('#durum'); d.textContent = t; d.classList.toggle('kotu', !!kotu); clearTimeout(ipucuZ); if (t) ipucuZ = setTimeout(ipucu, kotu ? 9000 : 5000); if (kotu) d.title = ''; }
+function ipucu() { if (S.hata || T.surer || T.kip === 'delik') return; if (canli?.izliyor()) { $('#durum').classList.remove('kotu'); $('#durum').textContent = 'Yapay zekâ çiziyor. Sağ tuşla sürükle: çevir. Tekerlek: yaklaş'; return; } if (hareket?.acik() || vida?.acik() || T.kip === 'olc') { $('#durum').classList.remove('kotu'); $('#durum').textContent = hareket.acik() ? 'Motor olacak dişliye tıkla. Esc: bitir' : vida.acik() ? 'Vidanın gireceği yüze ya da deliğe tıkla. Esc: bitir' : 'Ölçmek için iki yere tıkla. Esc: bitir'; return; } const n = S.secili.size, d = $('#durum'); d.classList.remove('kotu'); clearTimeout(ipucuZ); const h = S.belge.dugum.find(q => S.secili.has(q.id) && S.son.get(q.id)?.hata); if (h) { d.textContent = `${h.ad}: ${S.son.get(h.id).hata}`; d.classList.add('kotu'); return; }
   d.textContent = !S.belge.dugum.length ? '' : !n ? 'Parçaya tıkla: seç. Boşlukta sürükle: çoklu seçim. Sağ tuş: çevir' : n === 1 ? 'Sürükle: taşı. Kareler: boyutlandır. Ölçüye tıkla: değer yaz' : `${n} parça seçili. Birleştir: Ctrl+G. Hizala: L`; }
 function oner(metin, dugme, is) { const o = $('#oneri'); o.replaceChildren(metin + ' '); const b = Object.assign(document.createElement('button'), { className: 'ana', textContent: dugme }); b.onclick = () => { oneriKapat(); if (S.onizleme || alet.aktif()) return durum('Önce açık aracı kapat', 1); is(); }; o.append(b); o.hidden = false; }
 function oneriKapat() { $('#oneri').hidden = true; }
@@ -113,14 +113,15 @@ const T = tutamakKur({ S, G, K, kat: $('#tutamak'), adim, durum, tercih, kipOldu
 function kutuHepsi(l) { const b = T.kutuTopla(l?.length ? l : S.belge.dugum.filter(d => !d.gizli).map(d => d.id)); if (b.isEmpty()) b.set(V(-55, -55, 0), V(55, 55, 25)); return b; }
 const bak = (g, sure) => G.bak(g, kutuHepsi([...S.secili]), sure);
 document.querySelectorAll('#gorunum [data-c]').forEach(b => { b.innerHTML = simge(b.dataset.c, 18); b.onclick = () => ({ ev: () => G.bak('iso', kutuHepsi()), sigdir: () => bak(), arti: () => G.olcekle(.75), eksi: () => G.olcekle(1.33) })[b.dataset.c](); });
-$('#kup').onclick = e => { const g = e.target.closest('[data-g]')?.dataset.g; if (g) bak(g); };
+// Küp iki yönlüdür: tutup sürükleyince sahne döner, sahne dönünce küp de döner. Yüzüne tıklayınca o görünüşe geçer
+{ const kup = $('#kup'); let bas = null, cevrildi = false; kup.onpointerdown = e => { if (e.button && e.button !== 2) return; e.preventDefault(); bas = [e.clientX, e.clientY]; cevrildi = false; kup.setPointerCapture(e.pointerId); }; kup.onpointermove = e => { if (!bas) return; const x = e.clientX - bas[0], y = e.clientY - bas[1]; if (!cevrildi && Math.hypot(x, y) < 4) return; cevrildi = true; kup.classList.add('tut'); G.cevir(-x * .016, -y * .016); bas = [e.clientX, e.clientY]; };
+  kup.onpointerup = e => { const t = bas; bas = null; kup.classList.remove('tut'); if (!t || cevrildi || e.button) return; const g = document.elementsFromPoint(e.clientX, e.clientY).find(q => q.dataset?.g)?.dataset.g; if (g) bak(g); }; kup.onpointercancel = () => { bas = null; kup.classList.remove('tut'); }; kup.oncontextmenu = e => e.preventDefault(); }
 for (const [g, r, u, n] of [['on', [1, 0, 0], [0, 0, 1], [0, -1, 0]], ['arka', [-1, 0, 0], [0, 0, 1], [0, 1, 0]], ['sag', [0, 1, 0], [0, 0, 1], [1, 0, 0]], ['sol', [0, -1, 0], [0, 0, 1], [-1, 0, 0]], ['ust', [1, 0, 0], [0, 1, 0], [0, 0, 1]], ['alt', [1, 0, 0], [0, -1, 0], [0, 0, -1]]]) $(`#kup [data-g=${g}]`).style.transform = `matrix3d(${[...r, 0, ...u.map(v => -v), 0, ...n, 0, ...n.map(v => v * 25), 1].join()})`;
 G.sonra.push(() => { const m = G.kam.matrixWorldInverse.elements, e = v => Math.abs(v) < 1e-6 ? 0 : v; $('#kup .ic').style.transform = `matrix3d(${[m[0], -m[1], m[2], 0, m[4], -m[5], m[6], 0, m[8], -m[9], m[10], 0, 0, 0, 0, 1].map(e).join()})`; });
 
 // --- komutlar
 const secimler = () => [...S.secili].map(S.bul).filter(Boolean), acikSecim = () => secimler().filter(d => !d.kilit);
-function bosYer(d, r) { const a = r.olcu.kutu, k = [...S.son.values()].filter(s => s.olcu).map(s => s.olcu.kutu), [X, Y] = S.tabla(), yv = S.tabla().yuvarlak, aday = []; for (let x = -X / 2 + 10; x <= X / 2 - 10; x += 10) for (let y = -Y / 2 + 10; y <= Y / 2 - 10; y += 10) if (!yv || Math.hypot(x, y) < X / 2 - 10) aday.push([x, y]); const uz = ([x, y]) => Math.hypot(x, y) + y * .35 - x * .1; aday.sort((p, q) => uz(p) - uz(q)); aday.unshift([0, 0]); const c = [(a.min[0] + a.max[0]) / 2, (a.min[1] + a.max[1]) / 2], w = (a.max[0] - a.min[0]) / 2 + 3, h = (a.max[1] - a.min[1]) / 2 + 3; const b = aday.find(([x, y]) => !k.some(q => x - w < q.max[0] && x + w > q.min[0] && y - h < q.max[1] && y + h > q.min[1])) || [0, 0]; d.kon = [yuv(b[0] - c[0]), yuv(b[1] - c[1]), yuv(-a.min[2])]; }
-function yeniDugum(tur, ek = {}) { const P = PARCALAR[tur]; return { id: yeniId(), tur, ad: adBul(ek.ad || P?.ad || 'Eskiz'), p: {}, kon: [0, 0, 0], don: [0, 0, 0], renk: RENKLER[S.belge.dugum.filter(d => d.islem !== 'delik').length % 7], ...(P?.delik ? { islem: 'delik' } : {}), ...(P?.metal ? { metal: true, renk: METAL } : {}), ...ek, ...(ek.ad ? { ad: adBul(ek.ad) } : {}) }; }
+function bosYer(d, r) { d.kon = B.bosYer(r.olcu.kutu, [...S.son.values()].filter(s => s.olcu).map(s => s.olcu.kutu), S.tabla(), S.tabla().yuvarlak); }
 function ekle(tur, ek = {}) { if (tur === 'eskiz' && !ek.eskiz) return eskizBasla(); const d = yeniDugum(tur, ek); if (!ek.kon) { try { const r = K.tek(d, S.belge.deg); bosYer(d, { olcu: K.olcu(r.m) }); } catch (e) { durum(e.message, 1); if (!S.belge.dugum.length && !PARCALAR[tur]) return null; } } S.degistir(() => { S.belge.dugum.push(d); S.secili = new Set([d.id]); }); palet.kullanildi(tur); const b = S.son.get(d.id)?.olcu?.kutu; if (b) gorunurYap(b); return d.id; }
 function gorunurYap(b) { const k = [[b.min[0], b.min[1], 0], [b.max[0], b.max[1], b.max[2]]].map(p => G.izdusum(V(...p))), w = $('#tuval').clientWidth, h = $('#tuval').clientHeight, sag = $('#ozellik').hidden || w < 700 ? 20 : 296; if (k.some(([x, y]) => x < 20 || y < 20 || x > w - sag || y > h - 20)) G.bak(null, kutuHepsi()); }
 function sil() { if (alet.aktif()) alet.kapat(false); const l = acikSecim(); if (!l.length) return; S.degistir(() => { S.belge.dugum = S.belge.dugum.filter(d => !l.includes(d)); S.secili.clear(); }); durum(`${l.length === 1 ? l[0].ad : l.length + ' parça'} silindi. Ctrl+Z geri getirir`); }
@@ -142,7 +143,6 @@ function cogalt() {
     else y.kon = [tasiDeger(d.kon[0], Math.round(b.max.x - b.min.x + 5)), d.kon[1], d.kon[2]];
     S.belge.dugum.push(y); yeni.push(y.id); es.push([d.id, y.id]); } S.secili = new Set(yeni); vidAyir(yeni.map(S.bul), yeniId); }); S.sonCogalt = es; durum(tekrar ? 'Aynı aralıkla çoğaltıldı' : 'Kopyayı yerine taşı, yine Ctrl+D: aynı hareketi tekrarlar');
 }
-const grupYap = (l, ek = {}) => ({ id: yeniId(), tur: 'grup', ad: adBul((l.find(d => d.islem !== 'delik') || l[0]).ad), cocuk: l, kon: [0, 0, 0], don: [0, 0, 0], renk: l.find(d => d.islem !== 'delik')?.renk || RENKLER[0], ...ek });
 function birlestir(kip) { const l = S.belge.dugum.filter(d => S.secili.has(d.id)); if (l.length < 2) return durum('Önce en az iki parça seç (Shift ile ya da boşlukta sürükleyerek)', 1); if (!l.some(d => d.islem !== 'delik')) return durum('Seçimde katı parça yok, hepsi kesici', 1); if (kip === 'kesisim' && l.filter(d => d.islem !== 'delik').length < 2) return durum('Kesişim için iki katı parça seç', 1);
   const g = grupYap(l, kip === 'kesisim' ? { kip } : {}); try { K.tek(g, S.belge.deg); } catch (e) { return durum(kip === 'kesisim' ? 'Bu parçaların ortak bölgesi yok' : `Birleştirilemedi: ${e.message}`, 1); } S.degistir(() => { S.belge.dugum = S.belge.dugum.filter(d => !S.secili.has(d.id)); g.ad = adBul(g.ad); S.belge.dugum.push(g); S.secili = new Set([g.id]); }); oneriKapat(); }
 function coz(zorla) { const g = secimler().filter(d => d.tur === 'grup'); if (!g.length) return durum('Seçili birleşik parça yok', 1); const is = g.reduce((a, d) => a + (d.isl?.filter(q => !q.kapali).length || 0), 0); if (is && zorla !== true) return oner(`Birleşik parçada ${is} işlem var. Çözersen bu işlemler kalkar.`, 'Yine de çöz', () => coz(true)); let y; try { y = g.map(d => grubuCoz(d, S.deg)); } catch (e) { return durum('Çözülemedi: ' + e.message, 1); } S.degistir(() => { S.belge.dugum = S.belge.dugum.filter(d => !g.includes(d)).concat(y.flat()); S.secili = new Set(y.flat().map(c => c.id)); }); oneriKapat(); }
@@ -247,7 +247,7 @@ const palet = paletKur({ yuzBul: e => alet.yuz(e), yuzeCiz, S, G, K, T, durum, e
 vida = vidaKur({ S, G, K, durum, adim, tercih, yeniId, bitti: () => cubukCiz(), mesgul: () => !!alet.aktif() });
 function hareketAc() { if (alet.aktif()) alet.kapat(true); if (alet.aktif()) return; palet.birak(); oneriKapat(); hareket.ac(); if (hareket.acik()) ipucu(); }
 function vidaAc() { if (alet.aktif()) alet.kapat(true); if (alet.aktif() || S.onizleme) return; palet.birak(); if (T.kip !== 'normal') T.kip = 'normal'; oneriKapat(); vida.ac(); }
-hareket = hareketKur({ S, G, K, T, kilit: v => diziKilit(v), durum });
+hareket = hareketKur({ S, G, K, T, kilit: v => diziKilit(v || !!canli?.izliyor()), durum });
 const alet = aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti: () => cubukCiz(), yeniKimlik, adBul });
 const hesap = hesapKur({ durum, async cikmadan() { await galeri.simdi(); try { await bulut.hemen(); } catch { throw new Error('son değişiklik hesabına kaydedilemedi, bağlantını denetle'); } bulut.dur(); }, silindi: id => bulut.unut(id), girildi: () => kilavuz.ilk(), degisti(k) { if (!k) bulut.dur(); else bulut.gecikenler().catch(() => {}); galeri.tazele(); } });
 const bulut = bulutKur({ depo, api: hesap.api, hesap: hesap.kim, tasindi: (...a) => galeri.tasindi(...a), haber(n, m, id, z) { if (n === 'gitti') galeri.bulutKayit(id, z, 'Hesabına kaydedildi'); else if (n === 'silinmis') durum(`${m} hesabından silinmiş. Bu bilgisayardaki hali duruyor, istersen Tasarımlarım'dan yeniden ekle`, 1); else if (n === 'cakisma') durum(`${m} başka bir cihazda da değişmiş. İki hali de duruyor: buradaki "(bu bilgisayar)" adıyla ayrıldı`, 1); else if (n === 'hata') { galeri.bulutKayit(id, null, 'Yalnız burada kayıtlı'); durum(`Hesabına kaydedilemedi: ${m}. Bu bilgisayarda kayıtlı`, 1); } } });
@@ -292,7 +292,6 @@ addEventListener('keydown', e => {
 // --- dosyalar
 const dosyaAd = () => S.belge.ad.trim().replace(/[ıİşŞğĞüÜöÖçÇ]/g, c => 'iIsSgGuUoOcC'['ıİşŞğĞüÜöÖçÇ'.indexOf(c)]).replace(/[^\w. -]/g, '').replace(/\s+/g, '-') || 'tasarim';
 function indir(v, ad) { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([v])), download: ad }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-function kullanilanAg(l, s = {}) { for (const d of l) { if (d.tur === 'ag' && K.aglar.has(d.ag)) { const a = K.aglar.get(d.ag); s[d.ag] = { v: Array.from(a.v), u: Array.from(a.u) }; } if (d.cocuk) kullanilanAg(d.cocuk, s); } return s; } S.kullanilanAg = kullanilanAg;
 function disa(t, yalniz) {
   if (t === 'ors') { indir(JSON.stringify({ surum: 2, ...S.belge, ag: kullanilanAg(S.belge.dugum) }), dosyaAd() + '.ors'); return durum(`${dosyaAd()}.ors indirildi`); } if (t === 'png') { const s = S.secili; S.secili = new Set(); S.ciz(); G.rn.render(G.sahne, G.kam); G.rn.domElement.toBlob(b => { indir(b, dosyaAd() + '.png'); S.secili = s; S.ciz(); }); return; }
   if (S.hata) return durum('İndirilmedi. Önce değişken hatasını düzelt: ' + S.hata, 1); const aday = S.belge.dugum.filter(d => !d.gizli && (!yalniz || S.secili.has(d.id))), bozuk = aday.find(d => S.son.get(d.id)?.hata); if (bozuk) return durum(`İndirilmedi. Önce düzelt: ${bozuk.ad}, ${S.son.get(bozuk.id).hata}`, 1);
@@ -302,7 +301,7 @@ function disa(t, yalniz) {
 $('#disaAc').onclick = () => { const m = $('#disaMenu'); if (!m.hidden) { m.hidden = true; return; } const n = S.secili.size; menu(m, [['STL <em>her dilimleyicide açılır</em>', () => disa('stl')], ['3MF <em>parçalar ayrı ve renkli</em>', () => disa('3mf')], ['OBJ', () => disa('obj')], ['Yalnız seçiliyi STL olarak', () => disa('stl', true), '', n > 0], null, ['Örs dosyası <em>sonra düzenlemek için</em>', () => disa('ors')], ['Resim (PNG)', () => disa('png')]]); };
 $('#iceAl').onclick = () => $('#dosya').click(); $('#dosya').onchange = async e => { const l = [...e.target.files]; e.target.value = ''; for (const f of l) await dosyaAl(f); };
 async function dosyaAl(f) {
-  if (S.onizleme) return durum('Önce açık olan dizme penceresini bitir', 1); if (alet.aktif()) alet.kapat(true);
+  if (S.onizleme) return durum('Önce açık olan işi bitir', 1); if (alet.aktif()) alet.kapat(true);
   const u = f.name.split('.').pop().toLowerCase(), ad = f.name.replace(/\.[^.]+$/, '').slice(0, 40); if (f.size > 80e6) return durum('Dosya 80 MB sınırını aşıyor', 1); durum(`${f.name} açılıyor`);
   try {
     if (u === 'ors' || u === 'json') { await galeri.yeni(JSON.parse(await f.text())); return; } if (u === 'svg') { const c = K.dolgu(await ice.svgOku(await f.text())); if (!c.length) throw new Error('SVG içinde dolu alan yok'); ekle('cizim', { cizim: c, p: { h: 3 }, ad }); return durum(`${f.name} 50 mm genişlikte eklendi`); }
@@ -313,15 +312,7 @@ async function dosyaAl(f) {
 }
 addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); }); addEventListener('drop', async e => { if (!e.dataTransfer?.files.length) return; e.preventDefault(); for (const f of e.dataTransfer.files) await dosyaAl(f); });
 
-// Dosyadan gelen belgeyi baştan sona denetler; eldeki belgeye dokunmaz. Kimlikler ve ağ numaraları yenilenir.
-function denetle(b) {
-  if (!b || typeof b !== 'object' || !Array.isArray(b.dugum)) throw new Error('Örs dosyası değil'); const ag = new Map(), agNo = {}, uc = (v, y) => Array.isArray(v) && v.length === 3 && v.every(q => (typeof q === 'number' && Number.isFinite(q)) || (typeof q === 'string' && q.length < 200)) ? v : y;
-  for (const [k, a] of Object.entries(b.ag || {})) { if (!a?.v || !a?.u) continue; const v = Float32Array.from(a.v), u = Uint32Array.from(a.u); if (v.length % 3 || u.length % 3 || v.some(q => !Number.isFinite(q)) || u.some(q => q >= v.length / 3)) throw new Error('Dosyadaki model bozuk'); agNo[k] = 'ag' + yeniId(); ag.set(agNo[k], { v, u }); }
-  let n = 0; const tamam = (d, derin) => { if (!d || typeof d !== 'object' || typeof d.tur !== 'string' || derin > 40 || ++n > 20000) throw new Error('Örs dosyası bozuk'); const q = { ...d, id: yeniId(), ad: String(d.ad || PARCALAR[d.tur]?.ad || 'Parça').slice(0, 80), kon: uc(d.kon, [0, 0, 0]), don: uc(d.don, [0, 0, 0]), renk: /^#[0-9a-f]{6}$/i.test(d.renk) ? d.renk : RENKLER[0], p: d.p && typeof d.p === 'object' ? d.p : {} }; delete q.vid; const vd = vidDenetle(d.vid, d); if (vd) q.vid = vd; if (d.metal !== true) delete q.metal; if (d.olcek !== undefined && !['number', 'string'].includes(typeof d.olcek)) q.olcek = uc(d.olcek, 1); if (d.mat && !(Array.isArray(d.mat) && d.mat.length === 9 && d.mat.every(Number.isFinite))) delete q.mat; if (d.isl) q.isl = Array.isArray(d.isl) ? d.isl.filter(i => i && typeof i.t === 'string') : undefined; if (d.tur === 'grup') { if (!Array.isArray(d.cocuk)) throw new Error('Örs dosyası bozuk'); q.cocuk = d.cocuk.map(c => tamam(c, derin + 1)); } else delete q.cocuk; if (d.tur === 'ag') q.ag = agNo[d.ag] || d.ag; return q; };
-  const dugum = b.dugum.map(d => tamam(d, 0)), adlar = new Set(), deg = (Array.isArray(b.deg) ? b.deg : []).map(q => ({ ad: String(q?.ad), ifade: String(q?.ifade) })).filter(q => q.ad && !adlar.has(q.ad) && adlar.add(q.ad)); const h = b.hareket, no = i => dugum[b.dugum.findIndex(d => d.id !== undefined && d.id === i)]?.id, hareket_ = h && typeof h === 'object' && no(h.motor) ? { motor: no(h.motor), hiz: Math.min(120, Math.max(1, +h.hiz || 20)), ...(h.ters ? { ters: true } : {}), ...(h.bagli && typeof h.bagli === 'object' ? { bagli: Object.fromEntries(Object.entries(h.bagli).map(([k, v]) => [no(k), no(v)]).filter(q => q[0] && q[1])) } : {}) } : null;
-  return { belge: { ad: String(b.ad || 'Adsız tasarım').slice(0, 80), dugum, deg, ...(hareket_ ? { hareket: hareket_ } : {}) }, ag };
-}
-function geciciKapat() { hareket.kapat(); vida.kapat(); if (alet.aktif()) alet.kapat(false); alet.cakSil(); palet.birak(); if (S.onizleme) $('#diziIptal').click(); if (T.kip !== 'normal') T.kip = 'normal'; }
+function geciciKapat() { hareket.kapat(); vida.kapat(); if (alet.aktif()) alet.kapat(false); alet.cakSil(); palet.birak(); if (S.onizleme && diziP.open) $('#diziIptal').click(); if (T.kip !== 'normal') T.kip = 'normal'; }
 function yukle(b) {
   const { belge, ag } = denetle(b); geciciKapat(); for (const [k, a] of ag) K.aglar.set(k, a); S.belge = belge; S.secili = new Set(); S.sonCogalt = null; S.gecmisSil();
   const kul = new Set([...Object.keys(kullanilanAg(belge.dugum)), ...Object.keys(kullanilanAg(S.pano || []))]); for (const k of [...K.aglar.keys()]) if (!kul.has(k)) K.aglar.delete(k); $('#belgeAd').value = belge.ad; S.guncelle(); G.bak('iso', kutuHepsi(), 0);
@@ -335,5 +326,6 @@ const komut = komutKur({ araclar: () => Object.entries(ARAC).map(([id, a]) => ({
 $('#basDosya').onclick = () => $('#dosya').click();
 
 await galeri.baslat();
-if (!await hesap.baslat()) kilavuz.ilk();
-window.ors = { alet, hareket, vida, kilavuz, komut, temaKoy, delikAc, S, G, T, K, orb: G.orb, kam: G.kam, ekle, birlestir, coz, yukle, bak, disa, sec: S.sec, degistir: S.degistir, guncelle: S.guncelle, dosyaAl, get belge() { return S.belge; }, son: S.son, secili: () => S.secili };
+if (!await hesap.baslat() && !canliAnahtar()) kilavuz.ilk();
+canli = canliKur({ S, G, K, T, kilit: diziKilit, durum, galeri, hareket, palet, denetle, kutuHepsi, mesgul: () => alet.aktif() || S.onizleme || vida.acik() || !!document.querySelector('dialog[open]') });
+window.ors = { alet, canli, hareket, vida, kilavuz, komut, temaKoy, delikAc, S, G, T, K, orb: G.orb, kam: G.kam, ekle, birlestir, coz, yukle, bak, disa, sec: S.sec, degistir: S.degistir, guncelle: S.guncelle, dosyaAl, get belge() { return S.belge; }, son: S.son, secili: () => S.secili };

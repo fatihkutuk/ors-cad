@@ -21,7 +21,7 @@ export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bu
   async function gecis() { geciciKapat(); if (!kirli() || !S.belge.dugum.length) return true; if (await yaz() && !kirli()) return true; if (uyarildi) return true; uyarildi = true; durum('Bu tasarım kaydedilemedi. Önce "Dışa aktar › Örs dosyası" ile indir. Yine de geçmek için bir daha tıkla', 1); p.close(); return false; }
   const degis = (b, k, taban = null) => { hazir = false; try { yukle(b); dok = { id: k, taban }; surum = kayitli = 0; } finally { hazir = true; } };
   async function ac_(k) { if (!await gecis()) return; try { await bulut.acmadan(k); } catch (e) { if (!await depo.oku(k)) return durum(`Buluttan açılamadı: ${e.message}`, 1); } const q = await depo.oku(k); if (!q) return durum('Tasarım bulunamadı', 1); try { degis({ ...q.belge, ag: q.ag }, k, q.zaman); } catch (e) { return durum(`Açılamadı: ${e.message}`, 1); } tercih('son', k); kayit('Kaydedildi'); p.close(); }
-  async function yeni(b) { if (b) denetle(b); if (!await gecis()) return; degis(b || { dugum: [] }, yeniKim()); if (b) sakla(); else kayit(''); p.close(); }
+  async function yeni(b) { if (b) denetle(b); if (!await gecis()) return false; degis(b || { dugum: [] }, yeniKim()); if (b) sakla(); else kayit(''); p.close(); return true; }
   const gecen = z => { const d = (Date.now() - z) / 6e4; return d < 1 ? 'az önce' : d < 60 ? `${Math.floor(d)} dk önce` : d < 1440 ? `${Math.floor(d / 60)} saat önce` : new Date(z).toLocaleDateString('tr'); };
   async function ciz() {
     p.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('acik', b.dataset.t === sekme)); const k = $('#galeriIc'); k.replaceChildren();
@@ -45,7 +45,7 @@ export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bu
       try { const s = await bulut.gonder(id, true); if (s === 'gitti' || s === 'ayni') { if (!kirli()) kayit('Hesabına kaydedildi'); durum('Hesabına kaydedildi'); } else { kayit('Yalnız burada kayıtlı'); durum(s === 'baska' ? 'Bu tasarım başka bir hesaba bağlı, yalnız burada kaydedildi' : 'Hesabına kaydedilemedi. Bu bilgisayarda kayıtlı', 1); } }
       catch (e) { kayit('Yalnız burada kayıtlı'); durum(`Hesabına kaydedilemedi: ${e.message}. Bu bilgisayarda kayıtlı`, 1); }
     },
-    sakla, yeni, async ac(s) { geciciKapat(); sekme = s; await yaz(); await ciz(); if (!p.open) p.showModal(); },
+    sakla, yeni, kimlik: () => dok.id, acik: () => dok, tasarimAc: ac_, async ac(s) { geciciKapat(); sekme = s; await yaz(); await ciz(); if (!p.open) p.showModal(); },
     async baslat() {
       dok = { id: yeniKim(), taban: null }; let l = []; try { l = await depo.hepsi(); } catch { depoVar = false; } const son = l.find(t => t.id === tercih('son')); let acildi = false;
       if (son) try { yukle({ ...son.belge, ag: son.ag }); dok = { id: son.id, taban: son.zaman }; acildi = true; kayit('Kaydedildi'); } catch (e) { console.error(e); }

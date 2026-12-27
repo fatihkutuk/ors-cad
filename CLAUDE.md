@@ -28,6 +28,8 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `src/panel.js`, `src/palet.js`, `src/galeri.js`, `src/sablon.js` | Sağ panel, parça paleti, tasarımlar, 13 hazır proje |
 | `src/ice.js`, `src/disa.js`, `src/depo.js` | İçe/dışa aktarma, IndexedDB kayıt |
 | `src/uygulama.js` | Belge, geri alma, komutlar; `window.ors` betik arayüzü |
+| `src/belge.js`, `src/tezgah.js` | Arayüzsüz belge işleri ve komutlar. Hatalı komut belgeyi değiştirmez |
+| `mcp/sunucu.mjs`, `mcp/canli.mjs`, `src/canli.js` | MCP sunucusu (bağımlılıksız, 2026-07-28 ve önceki belirtimler), 127.0.0.1 canlı izleme, programdaki pencere. `dist/`i sunar: önce `npm run build` |
 | `src/komut.js`, `src/arama.js`, `src/yardim.js` | Komut listesi, `Ctrl K` araması, kılavuz |
 | `src/hesap.js`, `src/bulut.js` | Giriş penceresi, bulut eşitlemesi (yerel depo asıldır, sürüm tutmazsa iki hal de kalır) |
 | `sunucu/` | Laravel: hesap, tasarım kaydı, KVKK. `cd sunucu && composer install && vendor/bin/phpunit` |
@@ -40,6 +42,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 - Kapalı katı doğru sonuç demek değildir. Yuvarlatma ve pah `denetle` ile sınanır (`src/islem.js`); yeni işlem eklerken benzer denetim koy.
 - Çekirdek kararı `docs/yol-haritasi.md` içinde: tarif tek, motor iki (Manifold canlı, OCCT kesin). Belgeye motor adı yazma. Ölçümler: `arac/cekirdek-deneme`.
 - Önizleme sürerken (`S.onizleme`) ya da alet açıkken (`alet.aktif()`) belge başka yoldan değişmemeli.
+- Canlı izlerken belge kilitlidir (`canli.izliyor()`), her adım `kaydet` ile kilidi bir an kaldırıp yazar. Yeni araç `src/tezgah.js`e eklenince `elle` metni ve `mcp/sunucu.mjs` şeması da eklenir.
 - `.nokta` gibi `translate` ile konumlanan öğelere CSS `scale` verme: konumu da büyütür.
 - Eski `.ors` dosyaları açılmaya devam etmeli.
 

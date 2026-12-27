@@ -1,5 +1,5 @@
 // Vida, somun ve pullar. Çoğu satın alınır (metal: true): tasarımda yer tutar, çıktıya girmez. Ölçüler: ISO 4762, DIN 7991, ISO 7380, DIN 985, 6923, 1587, 562, 125, 9021, 913.
-import { f, poz, TAU, METRIK, METRIKLER, metrik, disCubugu } from '../parcalar.js';
+import { f, poz, TAU, METRIK, METRIKLER, metrik, disCubugu, tavan } from '../parcalar.js';
 import * as A from './arac.js';
 const { sil, tas, U, F, rev, uz } = A, B = 'Bağlantı', D = 'Delikler', sec = l => ({ sec: l.map(String) }), M = { sec: METRIKLER };
 // silindir baş çapı, alyan ağzı · havşa baş çapı, baş yüksekliği · bombe baş çapı, yüksekliği, alyan
@@ -59,7 +59,7 @@ export default {
       if (o.h && o.h > p.z - .4) throw new Error('Baş yuvası derinlikten büyük');
       if (p.uc !== 'kilavuz' && p.uc !== 'dis' && p.uc !== 'pirinc' || p.tut > .05) l.push(sil(k, g, tut + e, 0, 0, -e));
       if (o.h) l.push(p.bas === 'havsa' ? U(k, [sil(k, o.r, .35 + 2 * e, 0, 0, -e), sil(k, o.r, o.r - g, 0, 0, .35, g)]) : sil(k, o.r, o.h + e, 0, 0, -e));
-      if (p.uc === 'somun' && p.h > 0) { if (p.h > p.z) throw new Error('Uç yuvası derinlikten büyük'); l.push(A.alt(k, s.sw + .3, p.h + e, 0, 0, p.z - p.h)); }
+      if (p.uc === 'somun' && p.h > 0) { if (p.h > p.z) throw new Error('Uç yuvası derinlikten büyük'); l.push(A.alt(k, s.sw + .3, p.h + e, 0, 0, p.z - p.h)); if (p.z - p.h > o.h + 1.6) l.push(k.cop(tavan(k, k.cop(k.C.circle((s.sw + .3) / Math.sqrt(3), 6)), g, 0).mirror([0, 0, 1]).translate([0, 0, p.z - p.h]))); } // basamaklı tavan: yuva alta bakınca desteksiz basılır
       if (p.uc === 'kilavuz') l.push(sil(k, (m - s.adim + .1) / 2, p.z - a, 0, 0, a));
       if (p.uc === 'pirinc') { const [d, h] = bul(PIRINC, m, 'Pirinç somun'); l.push(sil(k, d / 2, Math.min(h + .5, p.z - tut) + tut - a, 0, 0, a), sil(k, d / 2 + .4, .5, 0, 0, a, d / 2), sil(k, g, p.z - a, 0, 0, a)); }
       if (p.uc === 'dis') { const h = p.z - tut, c = disCubugu(k, m, s.adim, h + 2 * s.adim, .2); l.push(tas(k, k.cop(c.trimByPlane([0, 0, 1], s.adim)), 0, 0, a - s.adim)); }

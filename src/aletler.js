@@ -4,7 +4,8 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { THREE, V, SECIM } from './sahne.js';
 import { topoloji, yuzBul } from './topoloji.js';
-import { oranla, agAl } from './islem.js';
+import { agAl } from './islem.js';
+import { yerele as yerele_ } from './belge.js';
 import { aciToQ } from './agac.js';
 import { tasiDeger } from './boyut.js';
 const $ = s => document.querySelector(s), yuv = v => Math.round(v * 1000) / 1000 || 0, metin = v => String(yuv(v)).replace('.', ',');
@@ -31,11 +32,7 @@ export function aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti, yeniKimlik, a
   function yuzSec(e) { const v = G.vur(e); if (!v || (a?.id && v.id !== a.id && a.tip !== 'cek') || S.bul(v.id)?.kilit) return null; const s = S.son.get(v.id); if (!s) return null; if (!onbellek.has(s.no)) { if (s.m.numTri() > 150000) return null; onbellek.set(s.no, topoloji(agAl(s.m))); } const t = onbellek.get(s.no), y = yuzBul(t, v.nokta.toArray(), v.normal.toArray()); return y && y.ucgen.length ? { y, t, id: v.id, nokta: v.nokta, normal: V(...y.n) } : null; }
 
   // Dünya noktasını parçanın kendi kutusundaki orana çevirir
-  function yerele(d, nokta, normal) {
-    const s = S.son.get(d.id), ay = ['x', 'y', 'z'].map(q => d.ayna === q ? -1 : 1), M = new THREE.Matrix4().makeTranslation(...s.deger.kon).multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...aciToQ(s.deger.don)))).multiply(new THREE.Matrix4().makeScale(...ay));
-    const b = K.tek({ ...d, kon: [0, 0, 0], don: [0, 0, 0], ayna: undefined }, S.belge.deg).yk, kt = { a: b.min, w: [0, 1, 2].map(i => b.max[i] - b.min[i] || 1) }, l = nokta.clone().applyMatrix4(M.clone().invert()), n = normal && new THREE.Vector3(...normal).applyMatrix3(new THREE.Matrix3().setFromMatrix4(M).transpose()).normalize().toArray().map(v => Math.round(v * 1e6) / 1e6);
-    return { o: oranla(kt, l.toArray()), n };
-  }
+  const yerele = (d, nokta, normal) => yerele_(K, d, S.belge.deg, S.deg, nokta.toArray(), normal);
   function kilitle(id) { a.id = id; a.d0 = structuredClone(S.bul(id)); const s = S.son.get(id); a.taban = { m: s.m, no: s.no }; a.t = topo(id); if (!S.secili.has(id) || S.secili.size > 1) { S.secili = new Set([id]); S.ciz(); } }
   function uygula(is) { try { S.koy({ ...structuredClone(a.d0), isl: [...(a.d0.isl || []), is] }); S.hafif([a.id]); a.hata = null; durum(''); return true; } catch (e) { a.hata = e.message; S.koy(structuredClone(a.d0)); S.hafif([a.id]); durum(e.message, 1); return false; } }
   function yenile() { if (!a.id || a.tip === 'bol') return; const v = S.sayi(a.deger); const is = a.tip === 'cek' ? { t: 'cek', m: a.deger, y: a.secim.map(s => [s.yer.o, s.yer.n]) } : a.tip === 'egim' ? { t: 'egim', a: a.deger, y: a.secim.map(s => [s.yer.o, s.yer.n]), ...(a.ust ? { ust: true } : {}) } : a.tip === 'kabuk' ? { t: 'kabuk', et: a.deger, y: a.secim.map(s => [s.yer.o, s.yer.n]) } : { t: a.tip, r: a.deger, k: a.secim.map(s => s.yer.o) }; if (!a.secim.length && a.tip !== 'kabuk' || !Number.isFinite(v)) { S.koy(structuredClone(a.d0)); S.hafif([a.id]); a.is = null; } else a.is = uygula(is) ? is : null; ciz(); say(); }

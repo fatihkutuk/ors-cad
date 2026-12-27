@@ -20,6 +20,8 @@ Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [orscad.com](https
 
 **Dosya:** STL, 3MF, OBJ alır ve verir; SVG alır.
 
+**Yapay zekâyla çizim (MCP):** Claude Code gibi araçlar Örs'ün motoruyla tasarım yapar. İstersen adımları programda açıklanarak canlı izlersin, istersen doğrudan sonucu alırsın. Bkz. [Yapay zekâya çizdirme](#yapay-zekâya-çizdirme).
+
 **Arama ve kılavuz:** `Ctrl K` ile araç, parça ve kılavuz konusu aranır; `5 mm yuvarla`, `40x30x20 kutu`, `m5 somun` gibi ölçülü yazım anlaşılır. Kılavuz programın içindedir.
 
 ## Örnekler
@@ -37,11 +39,29 @@ npm run dev
 
 Testler: `npm test`
 
+## Yapay zekâya çizdirme
+
+MCP sunucusu kendi bilgisayarında çalışır, hesap ve internet istemez. Önce programı bir kez derle, sonra yapay zekâ aracına bağla. Claude Code için, proje klasöründe:
+
+```sh
+npm install
+npm run build
+claude mcp add ors -- node "$(pwd)/mcp/sunucu.mjs"
+```
+
+Başka araçlarda komut `node`, argüman `mcp/sunucu.mjs` dosyasının tam yoludur. Sonra örneğin "Örs ile 70×50 mm sensör kutusu çiz" de. Yapay zekâ önce sorar:
+
+- **Canlı izle:** Örs tarayıcıda açılır. Her adım gerçek araçlarla çizilir, neden yapıldığı ve elle nasıl yapılacağı yazar. Duraklatabilir, önceki adıma dönebilir, tasarımı devralıp geri verebilir, bitince baştan izleyebilirsin.
+- **Doğrudan çiz:** pencere açılmaz, `.ors`, `.stl`, `.3mf` ya da `.obj` dosyası hazırlanır.
+
+Canlı pencere yalnız `127.0.0.1` üzerinde açılır. `ORS_TARAYICI=0` ortam değişkeni tarayıcının kendiliğinden açılmasını kapatır.
+
 ## Mimari
 
 | Dosya | Görevi |
 |---|---|
 | `src/cekirdek.js` | Model ağacını katıya çevirir, değişmeyeni önbellekten verir |
+| `mcp/`, `src/tezgah.js`, `src/canli.js` | Yapay zekâ bağlantısı, arayüzsüz çizim, canlı izleme penceresi |
 | `src/kitaplik/` | Hazır parçalar. Her parça alanlarını ve çizimini kendi tanımlar |
 | `src/islem.js`, `src/topoloji.js` | Üçgen ağından kenar ve yüz bulur, yuvarlatma, pah, çekme, boşaltma yapar |
 | `src/boyut.js` | Tutamaçla verilen ölçüyü parçanın kendi ölçüsüne çevirir |
