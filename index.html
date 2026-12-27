@@ -1,0 +1,14 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Örs CAD</title><link rel="icon" href="./ors.svg"><link rel="stylesheet" href="/src/stil.css"></head><body>
+<header><div class="marka"><img src="./ors.svg" alt=""><b>Örs</b></div><input id="belgeAd" aria-label="Belge adı" value="Adsız parça">
+<div class="grup"><button id="yeni">Yeni</button><button id="ac">Aç</button><button id="kaydet">Kaydet</button></div>
+<div class="grup"><button id="geri" title="Ctrl+Z">Geri al</button><button id="ileri" title="Ctrl+Y">Yinele</button></div>
+<div class="grup" role="group" aria-label="Taşıma modu"><button id="mTasi" class="acik" title="G">Taşı</button><button id="mDon" title="R">Döndür</button></div>
+<div class="grup"><button id="bGrup" title="Ctrl+G">Birleştir</button><button id="bCoz" title="Ctrl+Shift+G">Çöz</button><button id="bDelik" title="H">Delik yap</button></div>
+<span class="bos"></span><div class="grup"><button id="xStl" class="ana">STL indir</button><button id="x3mf">3MF</button><button id="xObj">OBJ</button></div><input type="file" id="dosya" accept=".ors,.json" hidden></header>
+<main><aside id="sol"><button id="eskizAc" class="genis">Eskiz çiz</button><div id="palet"></div></aside>
+<section id="sahne"><canvas id="tuval" tabindex="0" aria-label="3B görünüm"></canvas><div id="etiketler"></div>
+<div id="gorunum"><button data-g="iso">İzo</button><button data-g="ust">Üst</button><button data-g="on">Ön</button><button data-g="sag">Sağ</button><button id="kesitAc">Kesit</button><button id="cikintiAc">Çıkıntı</button><input id="kesit" type="range" min="0" max="100" value="50" hidden aria-label="Kesit konumu"></div>
+<div id="durum" role="status"></div></section>
+<aside id="sag"><section><h2>Model</h2><ul id="agac"></ul></section><section id="ozellik"></section><section><h2>Değişkenler</h2><div id="degisken"></div><button id="degEkle">Değişken ekle</button></section><section><h2>Baskı kontrolü</h2><div id="baski"></div></section></aside></main>
+<dialog id="eskizPencere"><div class="eust"><b>Eskiz</b><div class="grup" id="eArac"><button data-a="cizgi" class="acik">Çizgi</button><button data-a="dortgen">Dikdörtgen</button><button data-a="daire">Daire</button><button data-a="sec">Seç</button></div><label><input type="checkbox" id="eDelik"> Boşluk olarak çiz</label><button id="eSil">Seçiliyi sil</button><span class="bos"></span><span id="eBilgi"></span><button id="eIptal">Vazgeç</button><button id="eTamam" class="ana">Katı yap</button></div><svg id="eSvg" tabindex="0"></svg></dialog>
+<script type="module" src="/src/uygulama.js"></script></body></html>

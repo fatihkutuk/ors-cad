@@ -25,7 +25,7 @@ export function cekirdekKur(wasm) {
       let c;
       if (s.tur === 'daire') { const r = hesapla(s.r, deg); if (!(r > 0)) throw new Error('Daire yarıçapı sıfırdan büyük olmalı'); c = k.cop(k.cop(C.circle(r, seg(r))).translate(s.m)); }
       else if (s.tur === 'dortgen') { const [a, b] = [s.a, s.b], w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); if (!w || !h) continue; c = k.cop(k.cop(C.square([w, h], true)).translate([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])); }
-      else { if (s.n.length < 3) continue; c = k.cop(C.ofPolygons([s.n], 'EvenOdd')); }
+      else { if (s.n.length < 3) continue; c = k.cop(new C([s.n], 'EvenOdd')); }
       (s.delik ? cikar : ekle).push(c);
     }
     if (!ekle.length) throw new Error('Eskizde kapalı şekil yok');

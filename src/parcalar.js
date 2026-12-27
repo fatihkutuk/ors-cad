@@ -24,7 +24,7 @@ export function metrik(d) { const m = METRIK[d]; if (!m) throw new Error(`M${d} 
 // Vida dişi: eksenel üçgen profil, kesitte açıya göre değişen yarıçaptır.
 // O kesiti döndürerek yükseltince gerçek helis diş çıkar.
 export function disCubugu(k, cap, adim, boy, pay = 0) {
-  const R = cap / 2 + pay, derin = 0.6134 * adim, n = 96;
+  const R = cap / 2 + pay, derin = 0.6134 * adim, n = 64;
   const pts = [];
   for (let i = 0; i < n; i++) {
     const t = i / n, u = t < .5 ? t * 2 : 2 - t * 2;      // 0..1..0
@@ -32,7 +32,7 @@ export function disCubugu(k, cap, adim, boy, pay = 0) {
     const r = R - derin * (1 - y);
     pts.push([r * Math.cos(t * TAU), r * Math.sin(t * TAU)]);
   }
-  const bol = Math.max(2, Math.ceil(boy / adim * 24));
+  const bol = Math.max(2, Math.ceil(boy / adim * 16));
   return k.cop(k.M.extrude([pts], boy, bol, 360 * boy / adim));
 }
 const altigen = (k, sw, h) => k.cop(k.M.cylinder(h, sw / Math.sqrt(3), sw / Math.sqrt(3), 6));
@@ -89,7 +89,7 @@ export const PARCALAR = {
     yap(k, p) { const z = Math.round(p.z); if (z < 8 || z > 200) throw new Error('Diş sayısı 8 ile 200 arasında olmalı'); poz(p.mod, 'Modül'); poz(p.h, 'Kalınlık');
       const rp = p.mod * z / 2, burgu = p.h * Math.tan(p.helis * Math.PI / 180) / rp * 180 / Math.PI;
       if (p.mil / 2 >= rp - 1.25 * p.mod - .8) throw new Error('Mil deliği dişliye göre büyük');
-      const g = k.cop(k.M.extrude(k.cop(k.C.ofPolygons([disliProfili(p.mod, z, 20, p.bos)], 'NonZero')), p.h, Math.ceil(Math.abs(burgu) / 3), burgu));
+      const g = k.cop(k.M.extrude(k.cop(new k.C([disliProfili(p.mod, z, 20, p.bos)], 'NonZero')), p.h, Math.ceil(Math.abs(burgu) / 3), burgu));
       return p.mil > 0 ? cik(k, g, tasi(k, silindir(k, p.mil / 2, p.h + 2), 0, 0, -1)) : g; } },
   rulmanyuva: { ad: '608 rulman yuvası', grup: 'Mekanik', alan: { et: f('Et kalınlığı', 4), pay: f('Boşluk', .15, { min: 0 }), taban: f('Taban', 3) },
     yap(k, p) { const R = 11 + p.pay, h = poz(p.taban, 'Taban') + 7; return cik(k, silindir(k, R + poz(p.et, 'Et'), h), birlestir(k, [tasi(k, silindir(k, R, 8), 0, 0, p.taban), tasi(k, silindir(k, 7, h + 2), 0, 0, -1)])); } },
