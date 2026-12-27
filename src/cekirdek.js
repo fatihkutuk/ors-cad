@@ -69,7 +69,7 @@ export function cekirdekKur(wasm) {
     let c = k.cop(C.union(ek)); if (ci.length) c = k.cop(c.subtract(k.cop(C.union(ci)))); if (c.isEmpty()) throw new Error('Kesit boş kaldı'); const y = hesapla(d.p?.yuk ?? 0, deg), g = yol.map(([n, kapali]) => supurYap(wasm, k, c, n, kapali, y)); return g.length === 1 ? g[0] : k.cop(M.union(g));
   }
   function yerel(d, deg) {
-    const t = temizlikci(), k = { M, C, cop: t.cop, yazi: (m, tip, h, ara) => t.cop(new C(yaziCokgen(m, tip, h, ara))) }; let m, tamam = false;
+    const t = temizlikci(), k = { M, C, Mesh: wasm.Mesh, cop: t.cop, yazi: (m, tip, h, ara) => t.cop(new C(yaziCokgen(m, tip, h, ara))) }; let m, tamam = false;
     try {
       if (d.tur === 'grup') {
         const arti = [], eksi = [], kes = [];

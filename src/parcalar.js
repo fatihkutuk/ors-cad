@@ -1,5 +1,6 @@
 // Parça kütüphanesi. Her parça: ad, grup, alanlar (varsayılanlar) ve yap(k, p) → Manifold.
 // k = { M: Manifold, C: CrossSection, cop: geçici nesneleri toplayan işlev }
+import { spurFields, spurGear, hasSpurOptions, buildSpur } from './gears/spur.js';
 export const TAU = Math.PI * 2;
 export const seg = r => Math.max(16, Math.min(128, Math.ceil(TAU * Math.abs(r) / 0.7 / 4) * 4));
 export const poz = (v, ad) => { if (!(v > 0)) throw new Error(`${ad} sıfırdan büyük olmalı`); return v; };
@@ -91,10 +92,11 @@ export const TEMEL = {
     yap(k, p) { const s = metrik(p.m), g = silindir(k, (+p.m + p.pay) / 2, poz(p.z, 'Derinlik')); return p.hd > 0 ? birlestir(k, [g, tasi(k, silindir(k, s.sw / Math.sqrt(3) + p.pay, p.hd), 0, 0, p.z - p.hd)]) : g; } },
   pul: { ad: 'Pul', grup: 'Bağlantı', boy: ['d', 'd', 'z'], alan: { d: f('Dış çap', 16), i: f('İç çap', 8.4), z: f('Kalınlık', 1.6) }, yap(k, p) { if (p.i >= p.d) throw new Error('İç çap dış çaptan küçük olmalı'); return cik(k, silindir(k, p.d / 2, poz(p.z, 'Kalınlık')), tasi(k, silindir(k, poz(p.i, 'İç çap') / 2, p.z + 2), 0, 0, -1)); } },
 
-  disli: { ad: 'Düz dişli', grup: 'Mekanik', boy: [0, 0, 'h'], alan: { mod: f('Modül', 1.5), z: f('Diş sayısı', 20, { tam: true }), h: f('Kalınlık', 8), mil: f('Mil deliği', 5, { min: 0 }), helis: f('Helis açısı', 0), bos: f('Diş boşluğu', .15, { min: 0 }) },
-    yap(k, p) { const z = Math.round(p.z); if (z < 8 || z > 200) throw new Error('Diş sayısı 8 ile 200 arasında olmalı'); poz(p.mod, 'Modül'); poz(p.h, 'Kalınlık');
+  disli: { ad: 'Düz dişli', grup: 'Mekanik', boy: [0, 0, 'h'], alan: { mod: f('Modül', 1.5), z: f('Diş sayısı', 20, { tam: true }), h: f('Kalınlık', 8), mil: f('Mil deliği', 5, { min: 0 }), helis: f('Helis açısı', 0), bos: f('Diş boşluğu', .15, { min: 0 }), ...spurFields },
+    gear: spurGear, yap(k, p) { const z = Math.round(p.z); if (z < 8 || z > 200) throw new Error('Diş sayısı 8 ile 200 arasında olmalı'); poz(p.mod, 'Modül'); poz(p.h, 'Kalınlık');
       const rp = p.mod * z / 2, burgu = p.h * Math.tan(p.helis * Math.PI / 180) / rp * 180 / Math.PI;
       if (p.mil / 2 >= rp - 1.25 * p.mod - .8) throw new Error('Mil deliği dişliye göre büyük');
+      if (hasSpurOptions(p)) return buildSpur(k, p, z, burgu);
       const g = k.cop(k.M.extrude(k.cop(new k.C([disliProfili(p.mod, z, 20, p.bos)])), p.h, Math.ceil(Math.abs(burgu) / 3), burgu));
       return p.mil > 0 ? cik(k, g, tasi(k, silindir(k, p.mil / 2, p.h + 2), 0, 0, -1)) : g; } },
   rulmanyuva: { ad: 'Rulman yuvası', grup: 'Mekanik', boy: [0, 0, 'taban'], alan: { tip: f('Rulman', '608', { sec: Object.entries(RULMAN).map(([a, r]) => [a, `${a} (${r.join('×')})`]) }), et: f('Et kalınlığı', 4), pay: f('Boşluk', .15, { min: 0 }), taban: f('Taban', 3) },
