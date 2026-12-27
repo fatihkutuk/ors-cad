@@ -8,7 +8,7 @@ const art = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s]
 export const agAl = m => { const g = m.getMesh(), n = g.numProp, v = n === 3 ? g.vertProperties : Float32Array.from({ length: g.numVert * 3 }, (_, i) => g.vertProperties[Math.floor(i / 3) * n + i % 3]); return { v, u: g.triVerts }; };
 
 function kenarCubugu(wasm, k, T, z, r, tip) {
-  const n = z.parca.length, P = z.nokta.map(i => T.P[i]), S = [];
+  const n = z.parca.length, P = z.nokta.map(i => T.P[i]), S = [], teget = [];
   const yer = z.parca.map(([n1, n2], i) => { const t = bir(cik(P[i + 1], P[i])), d1 = bir(vek(n1, t)), d2 = bir(vek(t, n2)); return { t, n1, n2, d1, d2, ic: nok(d1, n2) < 0 }; }), disbukey = yer.filter(q => q.ic).length * 2 >= n;
   for (let i = 0; i <= n; i++) {
     const a = yer[i === 0 ? (z.kapali ? n - 1 : 0) : i - 1], b = yer[i === n ? (z.kapali ? 0 : n - 1) : i], ort = (x, y) => { const s = bir(art(x, y)); return s.map(q => q / Math.max(.4, nok(s, x))); }, t = bir(art(a.t, b.t)), d1 = ort(a.d1, b.d1), d2 = ort(a.d2, b.d2), u1 = bir(d1), u2 = bir(d2), th = Math.acos(Math.max(-1, Math.min(1, nok(u1, u2)))); if (th < .15 || th > 3.05) throw new Error('Bu kenarın açısı uygun değil');
@@ -16,12 +16,30 @@ function kenarCubugu(wasm, k, T, z, r, tip) {
     // apeks azıcık dışarı (dışbükey) ya da gövdenin içine (içbükey) taşar, yüzeyler tam üst üste binmez
     const n1 = b.n1, n2 = b.n2, y = disbukey ? 1 : -1; h.push(art(p, dis, e * 2)); h.push(art(p1, n1, e * y));
     if (tip === 'pah') h.push(p1, p2); else { const m = art(p, bir(art(u1, u2)), r / Math.sin(th / 2)), A = cik(p1, m), B = cik(p2, m), fi = Math.PI - th, K = Math.max(4, Math.min(20, Math.ceil(fi / Math.PI * 24))), ra = bir(A), rb = bir(B), w = Math.acos(Math.max(-1, Math.min(1, nok(ra, rb)))); for (let j = 0; j <= K; j++) { const q = j / K, sa = Math.sin((1 - q) * w) / Math.sin(w), sb = Math.sin(q * w) / Math.sin(w); h.push(art(art(m, ra, sa * boy(A)), rb, sb * boy(B))); } }
-    h.push(art(p2, n2, e * y)); S.push(h);
+    h.push(art(p2, n2, e * y)); S.push(h); teget.push([p1, p2]);
   }
+  const iz = izle(P, yer, teget, Math.min(.2, .05 + r * .1)); // pay: eğri yüzde teğet noktası yüzeyden az ayrılır
   const M = S[0].length, v = [], tr = [], sayi = z.kapali ? n : n + 1; for (let i = 0; i < sayi; i++) for (const q of S[i]) v.push(...q);
   for (let i = 0; i < n; i++) { const i2 = z.kapali ? (i + 1) % n : i + 1; for (let j = 0; j < M; j++) { const j2 = (j + 1) % M, a = i * M + j, b = i * M + j2, c = i2 * M + j, d = i2 * M + j2; tr.push(a, b, d, a, d, c); } }
   if (!z.kapali) for (let j = 1; j < M - 1; j++) { tr.push(0, j + 1, j); tr.push(n * M, n * M + j, n * M + j + 1); }
-  const ku = t => { const g = new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(v), triVerts: Uint32Array.from(t) }); g.merge(); return k.cop(new wasm.Manifold(g)); }; let m = ku(tr); if (m.volume() < 0) m = ku(tr.flatMap((_, i) => i % 3 ? [] : [tr[i], tr[i + 2], tr[i + 1]])); return { m, disbukey };
+  const ku = t => { const g = new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(v), triVerts: Uint32Array.from(t) }); g.merge(); try { return k.cop(new wasm.Manifold(g)); } catch { throw new Error(TEMIZ_DEGIL); } }; let m = ku(tr); if (m.volume() < 0) m = ku(tr.flatMap((_, i) => i % 3 ? [] : [tr[i], tr[i + 2], tr[i + 1]])); return { m, disbukey, iz };
+}
+const TEMIZ_DEGIL = 'Bu kenarda temiz bir sonuç çıkmıyor. Ölçüyü değiştir ya da başka kenar seç', SIGMIYOR = 'Bu ölçü kenara sığmıyor, küçült', DIP = 1e-4;
+// Kenar boyunca beş yerde, yuvarlatmanın iki komşu yüze değdiği noktalar
+function izle(P, yer, teget, e) {
+  const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + boy(cik(P[i], P[i - 1])));
+  return [.1, .3, .5, .7, .9].map(o => { const h = o * L.at(-1); let i = 0; while (i < yer.length - 1 && L[i + 1] < h) i++; const t = (h - L[i]) / (L[i + 1] - L[i] || 1), ara = j => art(teget[i][j].map(v => v * (1 - t)), teget[i + 1][j], t); return [[ara(0), yer[i].n1, e], [ara(1), yer[i].n2, e]]; });
+}
+// Sonuç kapalı bir katı olsa da yanlış olabilir. Yuvarlatma ve pah delik ya da parça sayısını değiştirmez, değdiği yüzler de yerinde kalır.
+// Bir yerde komşu bir delik olabilir, uçları da köşedeki öteki yuvarlatma yemiş olabilir: hem orta nokta hem çoğunluk boştaysa ölçü sığmıyor demektir.
+function denetle(once, sonra, cubuk) {
+  for (const { iz } of cubuk) for (const j of [0, 1]) {
+    // Değme noktası tam yüzeydeyse (düz yüz) hemen altına bakılır; eğri yüzde nokta yüzeyden az ayrılır, orada pay bırakılır
+    const l = iz.map(q => q[j]), alt = once.windingNumber(l.map(([p, n]) => art(p, n, -DIP))), dis = once.windingNumber(l.map(([p, n]) => art(p, n, DIP))), bak = l.map(([p, n, e], i) => art(p, n, alt[i] > 0 && dis[i] < 1 ? -DIP : -e));
+    for (const m of [once, sonra]) { const w = m.windingNumber(bak); if (w[2] < 1 && w.filter(x => x < 1).length > 2) throw new Error(SIGMIYOR); }
+  }
+  const say = m => { const l = m.decompose(), n = l.length; l.forEach(q => q.delete()); return n; };
+  if (sonra.genus() !== once.genus() || say(sonra) !== say(once)) throw new Error(TEMIZ_DEGIL);
 }
 function yuzKesit(wasm, k, y) { const { x, y: yy } = duzlemEksen(y.n), o = y.halka[0][0]; const c = k.cop(new wasm.CrossSection(y.halka.map(h => h.map(p => { const d = cik(p, o); return [nok(d, x), nok(d, yy)]; })))); return { c, mat: [...x, 0, ...yy, 0, ...y.n, 0, ...o, 1] }; }
 function eskiyeCevir(k, m, mat) { return k.cop(m.transform(mat)); }
@@ -45,8 +63,8 @@ function pimYeri(k, c, r) { const g = k.cop(c.offset(-(r + 1.2), 'Round', 2, 24)
 
 export function islemUygula(wasm, k, m, is, sayi) {
   const kt = kutuOku(m), sinir = Math.max(2, Math.hypot(...kt.w) * .1); // seçilen yerden bu kadar uzaktaki kenar başka kenardır
-  if (is.t === 'yuvarla' || is.t === 'pah') { const r = sayi(is.r); if (!(r > 0)) throw new Error('Yarıçap sıfırdan büyük olmalı'); const T = topoloji(agAl(m)), v = new Set(), eksi = [], arti = []; for (const p of is.k) { const z = enYakinZincir(T, geriAl(kt, p)); if (!z || z.uzak > sinir) throw new Error('İşlemin kenarı artık yok. İşlemi sil ya da yeniden seç'); if (v.has(z.i)) continue; v.add(z.i); const c = kenarCubugu(wasm, k, T, z.z, r, is.t); (c.disbukey ? eksi : arti).push(c.m); }
-    let s = m; if (arti.length) s = k.cop(s.add(k.cop(wasm.Manifold.union(arti)))); if (eksi.length) s = k.cop(s.subtract(k.cop(wasm.Manifold.union(eksi)))); const b = s.boundingBox(); if (s.isEmpty() || (!eksi.length && [0, 1, 2].some(i => b.min[i] < kt.a[i] - .1 || b.max[i] > kt.a[i] + kt.w[i] + .1))) throw new Error('Bu ölçü kenara sığmıyor, küçült'); return s; }
+  if (is.t === 'yuvarla' || is.t === 'pah') { const r = sayi(is.r); if (!(r > 0)) throw new Error('Yarıçap sıfırdan büyük olmalı'); const T = topoloji(agAl(m)), v = new Set(), eksi = [], arti = [], cubuk = []; for (const p of is.k) { const z = enYakinZincir(T, geriAl(kt, p)); if (!z || z.uzak > sinir) throw new Error('İşlemin kenarı artık yok. İşlemi sil ya da yeniden seç'); if (v.has(z.i)) continue; v.add(z.i); const c = kenarCubugu(wasm, k, T, z.z, r, is.t); cubuk.push(c); (c.disbukey ? eksi : arti).push(c.m); }
+    let s = m; if (arti.length) s = k.cop(s.add(k.cop(wasm.Manifold.union(arti)))); if (eksi.length) s = k.cop(s.subtract(k.cop(wasm.Manifold.union(eksi)))); const b = s.boundingBox(); if (s.isEmpty() || (!eksi.length && [0, 1, 2].some(i => b.min[i] < kt.a[i] - .1 || b.max[i] > kt.a[i] + kt.w[i] + .1))) throw new Error(SIGMIYOR); denetle(m, s, cubuk); return s; }
   if (is.t === 'cek') { const d = sayi(is.m); if (!d) return m; const T = topoloji(agAl(m)); let s = m; for (const [p, n] of is.y) { const y = yuzBul(T, geriAl(kt, p), n); if (!y || y.uzak > sinir) throw new Error('İşlemin yüzü artık yok. İşlemi sil ya da yeniden seç'); const { c, mat } = yuzKesit(wasm, k, y), e = k.cop(k.cop(wasm.Manifold.extrude(c, Math.abs(d) + .02)).translate([0, 0, d > 0 ? -.02 : d])), g = eskiyeCevir(k, e, mat); s = k.cop(d > 0 ? s.add(g) : s.subtract(g)); } if (s.isEmpty()) throw new Error('Parçadan geriye bir şey kalmadı'); return s; }
   if (is.t === 'kabuk') { const t = sayi(is.et); if (!(t > 0)) throw new Error('Et kalınlığı sıfırdan büyük olmalı'); return kabuk(wasm, k, m, t, is.y || []); }
   if (is.t === 'kes') { const n = [0, 0, 0], o = Math.max(0, Math.min(100, sayi(is.o))) / 100; n[is.e] = 1; const d = kt.a[is.e] + kt.w[is.e] * o; let s = k.cop(is.ust ? m.trimByPlane(n, d) : m.trimByPlane(n.map(q => -q), -d)); if (s.isEmpty()) throw new Error('Kesim parçanın dışında kaldı'); if (is.pim) { const { x, y } = duzlemEksen(n), mat = [...x, 0, ...y, 0, ...n, 0, ...n.map(q => q * d), 1], dik = k.cop(m.transform(ters3(x, y, n))), c = k.cop(dik.slice(d - 1e-4)), r = sayi(is.pim) / 2, h = 8, l = pimYeri(k, c, r); if (!l.length) throw new Error('Kesit pim için dar'); s = k.cop(s.subtract(k.cop(wasm.Manifold.union(l.map(p => k.cop(k.cop(k.cop(wasm.Manifold.cylinder(2 * h, r + .15, r + .15, 28)).translate([p[0], p[1], -h])).transform(mat))))))); } return s; }
