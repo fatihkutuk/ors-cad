@@ -1,6 +1,6 @@
 # Örs CAD
 
-Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı. Kurulum ve üyelik istemez, tasarımların bilgisayarında kalır.
+Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı: [orscad.com](https://orscad.com). Kurulum ve üyelik istemez, tasarımların bilgisayarında kalır. Hesap açıp tasarımları başka cihazdan da açabilmek için gereken bölüm yazıldı, sitede henüz kapalı.
 
 ## Neler yapabiliyor
 
@@ -15,6 +15,8 @@ Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı. Kurulum v
 **Kontrol:** ölçme, kesit, desteksiz çıkıntı, çakışma, tablaya sığma ve devrilme uyarısı, değişken ve formül.
 
 **Dosya:** STL, 3MF, OBJ alır ve verir; SVG alır.
+
+**Arama ve kılavuz:** `Ctrl K` ile araç, parça ve kılavuz konusu aranır; `5 mm yuvarla`, `40x30x20 kutu`, `m5 somun` gibi ölçülü yazım anlaşılır. Kılavuz programın içindedir.
 
 ## Örnekler
 
@@ -38,12 +40,17 @@ npm test
 | `src/boyut.js` | Tutamaçla verilen ölçüyü parçanın kendi ölçüsüne çevirir |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | 3B görünüm, tutamaçlar, fareyle çalışan aletler |
 | `src/eskiz.js` | 2B çizim |
+| `src/arama.js`, `src/yardim.js` | Ölçülü arama, kullanım kılavuzu |
+| `src/hesap.js`, `src/bulut.js` | Giriş penceresi, tasarımların hesapla eşitlenmesi |
 | `src/uygulama.js` | Belge, geri alma, komutlar |
+| `sunucu/` | Web sürümünün sunucusu (Laravel, MySQL): hesap, tasarım kaydı, KVKK sayfaları |
+
+Web sürümü `main` dalından kendiliğinden derlenir (`.github/workflows/yayin.yml`) ve `yayin` dalına yazılır. Sunucuyu kendin kurmak için `sunucu/.env.example` dosyasına bak.
 
 Kullanılanlar: [Manifold](https://github.com/elalish/manifold) (geometri, WebAssembly, Apache-2.0), [three.js](https://threejs.org) (3B görünüm, MIT), [opentype.js](https://github.com/opentypejs/opentype.js) (yazı, MIT), [fflate](https://github.com/101arrowz/fflate) (3MF, MIT), [Vite](https://vite.dev) ve [Vitest](https://vitest.dev). Yazı tipleri OFL lisanslı, lisansları `public/yazi` içinde.
 
 ## Sınırlar
 
-Eskizde kısıtlar, montaj ve STEP desteği yok. Kenar yuvarlatma, birbirine çok yakın ya da çok sivri kenarlarda şekle sığmayabilir. Geçme ve diş boşlukları yazıcıya göre değişir, önce "Geçme payı testi" parçasını bas. Bazı parçalar henüz gerçek yazıcıda denenmedi.
+Eskizde kısıtlar, montaj ve STEP desteği yok. Kenar yuvarlatma ve pah, eğri yüzeylerin birleştiği kenarlarda (örneğin iç içe geçen iki silindir) çoğunlukla yapılamaz; birbirine çok yakın ya da çok sivri kenarlarda da şekle sığmayabilir. Bu durumda program bozuk parça üretmek yerine hata verir. Geçme ve diş boşlukları yazıcıya göre değişir, önce "Geçme payı testi" parçasını bas. Bazı parçalar henüz gerçek yazıcıda denenmedi. Telefonda açılır ama tasarım için bilgisayar gerekir. Hesaba kaydedilen tasarım en çok 8 MB olabilir; aynı tasarım iki yerde birden değişirse birleştirilmez, iki ayrı tasarım olarak kalır.
 
 Bu program yapay zekâ yardımıyla geliştirildi. Lisans: MIT

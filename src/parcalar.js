@@ -58,7 +58,7 @@ export function disliProfili(modul, z, basinc = 20, bosluk = 0, ust = 1, alt = 1
 export const RULMAN = { 608: [8, 22, 7], 623: [3, 10, 4], 625: [5, 16, 5], 626: [6, 19, 6], 688: [8, 16, 5], 6000: [10, 26, 8], 6001: [12, 28, 8], 6002: [15, 32, 9], 6200: [10, 30, 9], 6201: [12, 32, 10], 6202: [15, 35, 11], 6203: [17, 40, 12], 6204: [20, 47, 14] };
 
 export const TEMEL = {
-  kutu: { ad: 'Kutu', grup: 'Temel', boy: ['x', 'y', 'z'], alan: { x: f('Genişlik X', 40), y: f('Derinlik Y', 30), z: f('Yükseklik Z', 20), r: f('Köşe yarıçapı', 2, { min: 0 }), tum: f('Tüm kenarlar', false) },
+  kutu: { ad: 'Kutu', grup: 'Temel', boy: ['x', 'y', 'z'], alan: { x: f('En', 40), y: f('Boy', 30), z: f('Yükseklik', 20), r: f('Köşe yarıçapı', 2, { min: 0 }), tum: f('Tüm kenarlar', false) },
     yap(k, p) {
       poz(p.x, 'Genişlik'); poz(p.y, 'Derinlik'); poz(p.z, 'Yükseklik');
       if (p.tum && p.r > .05) {

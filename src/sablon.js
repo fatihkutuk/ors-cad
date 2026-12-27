@@ -1,5 +1,5 @@
 // Hazır projeler: açılır açılmaz basılabilen, ölçüsü ve yazısı değiştirilebilen küçük tasarımlar.
-let n = 0; const T = '#e0834a', M = '#4b86a6', Y = '#7f9f5c', S = '#d3a543', G = '#8d97a0';
+let n = 0; const T = '#9aabbb', M = '#4b86a6', Y = '#7f9f5c', S = '#c9a24b', G = '#66737f';
 const d = (tur, kon = [0, 0, 0], p = {}, ek = {}) => ({ id: `s${++n}`, tur, kon, don: [0, 0, 0], renk: T, p, ...ek }), delik = { islem: 'delik' };
 export const SABLONLAR = [
   { ad: 'Anahtar askısı', not: 'Duvara vidalanır, dört askı', kur: () => [d('grup', [0, 0, 0], {}, { ad: 'Anahtar askısı', cocuk: [

@@ -21,14 +21,23 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `src/panel.js`, `src/palet.js`, `src/galeri.js`, `src/sablon.js` | Sağ panel, parça paleti, tasarımlar, 8 hazır proje |
 | `src/ice.js`, `src/disa.js`, `src/depo.js` | İçe/dışa aktarma, IndexedDB kayıt |
 | `src/uygulama.js` | Belge, geri alma, komutlar; `window.ors` betik arayüzü |
+| `src/komut.js`, `src/arama.js`, `src/yardim.js` | Komut listesi, `Ctrl K` araması, kılavuz |
+| `src/hesap.js`, `src/bulut.js` | Giriş penceresi, bulut eşitlemesi (yerel depo asıldır, sürüm tutmazsa iki hal de kalır) |
+| `sunucu/` | Laravel: hesap, tasarım kaydı, KVKK. `cd sunucu && composer install && vendor/bin/phpunit` |
+| `arac/yayin.mjs`, `arac/logo.mjs` | Web yayın klasörü, logo üretimi |
 | `masaustu/main.cjs` | Electron, `ors://` protokolü. `ORS_DENEME=1` ile kendini sınayıp kapanır |
 
 ## Bilinmesi gerekenler
 - Manifold v4 `CrossSection` yalnız pozitif dolgu yapar: konturlar saat yönünün tersine olmalı. `isaretliAlan`, `tekCift`, `K.dolgu` bunun için var.
 - Belge şekli değil tarifi tutar. İşlemler (`isl`) kenar ve yüzü parçanın kutusuna göre oranla saklar; kaybolan kenar hata verir, başka kenara atlamaz.
+- Kapalı katı doğru sonuç demek değildir. Yuvarlatma ve pah `denetle` ile sınanır (`src/islem.js`); yeni işlem eklerken benzer denetim koy.
+- Çekirdek kararı `docs/yol-haritasi.md` içinde: tarif tek, motor iki (Manifold canlı, OCCT kesin). Belgeye motor adı yazma. Ölçümler: `arac/cekirdek-deneme`.
 - Önizleme sürerken (`S.onizleme`) ya da alet açıkken (`alet.aktif()`) belge başka yoldan değişmemeli.
 - `.nokta` gibi `translate` ile konumlanan öğelere CSS `scale` verme: konumu da büyütür.
 - Eski `.ors` dosyaları açılmaya devam etmeli.
+
+- Web sürümü: `main`e gönderince Actions `yayin` dalını yazar, Hostinger onu orscad.com'a çeker. `.env` ve `ors-depo` public_html'in bir üstündedir. Hesaplar `GIRIS_ACIK=true` olmadan kapalıdır ve o zaman veritabanına hiç dokunulmaz.
+- Açık tasarımı diske yazarken `depo.yazEger` kullan: başka sekmenin değişikliğini ezmez.
 
 ## Kurallar
 - Özellik gerçekten çalışmadan arayüze girmez. Birim testi ve gerçek fareyle deneme yap.

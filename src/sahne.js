@@ -4,12 +4,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 export { THREE };
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export const SECIM = '#1287c9';
+export let SECIM = '#1769d2';
+const TEMA = { acik: { zemin: '#e9edf1', tabla: '#fbfcfd', ince: '#e3e8ec', kalin: '#c6ced6', cerceve: '#8a97a5', secim: '#1769d2', kenar: '#26323a' }, koyu: { zemin: '#171b21', tabla: '#1c222a', ince: '#2b333d', kalin: '#3d4854', cerceve: '#5c6977', secim: '#65a5ff', kenar: '#0c1116' } };
 
 export function sahneKur(tuval) {
+  let renk = TEMA.acik, olcu = null;
   const rn = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, preserveDrawingBuffer: true });
   rn.setPixelRatio(Math.min(devicePixelRatio, 2)); rn.localClippingEnabled = true; rn.shadowMap.enabled = true;
-  const sahne = new THREE.Scene(); sahne.background = new THREE.Color('#e9eef0');
+  const sahne = new THREE.Scene(); sahne.background = new THREE.Color(renk.zemin);
   const kam = new THREE.PerspectiveCamera(32, 1, 1, 6000); kam.up.set(0, 0, 1); kam.position.set(120, -190, 135);
   const orb = new OrbitControls(kam, tuval); orb.target.set(0, 0, 8); orb.enableDamping = true; orb.dampingFactor = .18; orb.maxDistance = 2500; orb.minDistance = 8;
   orb.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
@@ -20,14 +22,16 @@ export function sahneKur(tuval) {
   const kesitD = new THREE.Plane(V(0, 1, 0), 0), ayar = { kesit: false, cikinti: false };
   let kirli = true; const boya = () => { kirli = true; }; orb.addEventListener('change', boya);
 
+  function tema(ad) { renk = TEMA[ad] || TEMA.acik; SECIM = renk.secim; sahne.background.set(renk.zemin); if (olcu) tablaKur(...olcu); boya(); }
   function tablaKur(x, y) {
+    olcu = [x, y];
     birak(tablaG); tablaG.clear();
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(x, y), new THREE.MeshStandardMaterial({ color: '#f7f9f9', roughness: 1 })); t.position.z = -.08; t.receiveShadow = true; tablaG.add(t);
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(x, y), new THREE.MeshStandardMaterial({ color: renk.tabla, roughness: 1 })); t.position.z = -.08; t.receiveShadow = true; tablaG.add(t);
     const ince = [], kalin = [], hat = (l, a) => l.push(...a);
     for (let i = -Math.floor(x / 20) * 10; i <= x / 2 + .01; i += 10) hat(i % 50 ? ince : kalin, [i, -y / 2, 0, i, y / 2, 0]);
     for (let i = -Math.floor(y / 20) * 10; i <= y / 2 + .01; i += 10) hat(i % 50 ? ince : kalin, [-x / 2, i, 0, x / 2, i, 0]);
     const cerceve = [-x / 2, -y / 2, 0, x / 2, -y / 2, 0, x / 2, -y / 2, 0, x / 2, y / 2, 0, x / 2, y / 2, 0, -x / 2, y / 2, 0, -x / 2, y / 2, 0, -x / 2, -y / 2, 0];
-    for (const [l, c] of [[ince, '#dfe6e8'], [kalin, '#bccace'], [cerceve, '#7f949b']]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c })); m.position.z = -.04; tablaG.add(m); }
+    for (const [l, c] of [[ince, renk.ince], [kalin, renk.kalin], [cerceve, renk.cerceve]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c })); m.position.z = -.04; tablaG.add(m); }
     boya();
   }
   const birak = o => o.traverse(c => { c.geometry?.dispose(); c.material?.dispose?.(); });
@@ -43,10 +47,10 @@ export function sahneKur(tuval) {
   function agYap(g, d, { delik, secili, gecici }) {
     const c = ayar.cikinti && !delik; let y = g.y;
     if (c) y = cikintiRenk(g.y, d.renk);
-    const m = new THREE.Mesh(y, new THREE.MeshStandardMaterial({ color: c ? '#fff' : delik ? '#8b99a1' : d.renk, vertexColors: c, roughness: .68, transparent: delik || gecici, opacity: gecici ? .7 : delik ? .42 : 1, depthWrite: !delik, side: ayar.kesit ? THREE.DoubleSide : THREE.FrontSide, clippingPlanes: ayar.kesit ? [kesitD] : [], clipShadows: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+    const m = new THREE.Mesh(y, new THREE.MeshStandardMaterial({ color: c ? '#fff' : delik ? '#7f9cbc' : d.renk, vertexColors: c, roughness: .68, transparent: delik || gecici, opacity: gecici ? .7 : delik ? .42 : 1, depthWrite: !delik, side: ayar.kesit ? THREE.DoubleSide : THREE.FrontSide, clippingPlanes: ayar.kesit ? [kesitD] : [], clipShadows: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     if (secili) { m.material.emissive.set(SECIM); m.material.emissiveIntensity = .07; }
     m.castShadow = !delik && !gecici; m.receiveShadow = !delik; const n = g.kenar.attributes.position.count;
-    m.add(new THREE.LineSegments(g.kenar, new THREE.LineBasicMaterial({ color: secili ? SECIM : delik ? '#4c5a62' : '#26323a', transparent: true, opacity: n > 9000 ? (secili ? .25 : .07) : secili ? 1 : .38, clippingPlanes: ayar.kesit ? [kesitD] : [] })));
+    m.add(new THREE.LineSegments(g.kenar, new THREE.LineBasicMaterial({ color: secili ? SECIM : delik ? '#4a6787' : renk.kenar, transparent: true, opacity: n > 9000 ? (secili ? .25 : .07) : secili ? 1 : .38, clippingPlanes: ayar.kesit ? [kesitD] : [] })));
     m.userData = { id: d.id, renkli: c ? y : null }; m.matrixAutoUpdate = false; return m;
   }
   function cikintiRenk(g, renk) {
@@ -59,7 +63,7 @@ export function sahneKur(tuval) {
   function parcaCiz(K, liste) {
     const var_ = new Set(), kul = new Set();
     for (const { d, m, no, secili } of liste) {
-      const delik = d.islem === 'delik', imza = [no, secili, d.renk, delik, ayar.kesit, ayar.cikinti].join('|'); var_.add(d.id); kul.add(no);
+      const delik = d.islem === 'delik', imza = [no, secili, d.renk, delik, ayar.kesit, ayar.cikinti, SECIM].join('|'); var_.add(d.id); kul.add(no);
       const e = agi.get(d.id); if (e?.imza === imza) { e.m.matrix.identity(); e.m.matrixWorldNeedsUpdate = true; continue; }
       if (e) sok(e.m); const y = agYap(geoAl(K, no, m), d, { delik, secili }); parcalar.add(y); agi.set(d.id, { m: y, imza });
     }
@@ -99,5 +103,5 @@ export function sahneKur(tuval) {
   }
   new ResizeObserver(() => { const w = tuval.parentElement.clientWidth, h = tuval.parentElement.clientHeight; if (!w || !h) return; rn.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); boya(); }).observe(tuval.parentElement);
   rn.setAnimationLoop(dongu);
-  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tablaKur, parcaCiz, onizle, geoAl, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra };
+  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, geoAl, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra };
 }
