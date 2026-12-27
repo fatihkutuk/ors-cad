@@ -1,6 +1,6 @@
 # Örs CAD
 
-Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı: [orscad.com](https://orscad.com). Kurulum ve üyelik istemez, tasarımların bilgisayarında kalır. Hesap açıp tasarımları başka cihazdan da açabilmek için gereken bölüm yazıldı, sitede henüz kapalı.
+Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı: [orscad.com](https://orscad.com). Kurulum istemez. Hesap ve bulut kaydı yazıldı, sitede henüz kapalı: şu an üyeliksiz açılır, tasarımların bilgisayarında kalır. Açılınca orscad.com'a hesapla girilecek. Hesapsız kullanmak için programı indirip kendi bilgisayarında [çalıştırabilirsin](#çalıştırma).
 
 ## Neler yapabiliyor
 
@@ -24,11 +24,14 @@ Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı: [orscad.c
 
 ## Çalıştırma
 
+Kendi bilgisayarında kullanmak için [Node.js](https://nodejs.org) gerekir. Kodu indir (yeşil **Code** düğmesi, **Download ZIP**), klasörde şunları çalıştır, çıkan adresi tarayıcıda aç:
+
 ```sh
 npm install
 npm run dev
-npm test
 ```
+
+Testler: `npm test`
 
 ## Mimari
 
