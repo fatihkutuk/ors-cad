@@ -3,7 +3,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import { cekirdekKur } from './cekirdek.js';
 import { PARCALAR, HAZIR, coz as hazirCoz } from './kitaplik/index.js';
 import { resizeSet, setNodes, splitKits } from './kitaplik/mechanisms-core.js';
-import { packBoxes } from './assembly/packing.js';
+import { placeSet } from './assembly/packing.js';
 import { hesapla } from './ifade.js';
 import { tipleriYukle } from './yazi.js';
 import { sahneKur, THREE, V } from './sahne.js';
@@ -130,16 +130,9 @@ function ekle(tur, ek = {}) { if (tur === 'eskiz' && !ek.eskiz) return eskizBasl
 /** Lays the pieces of a set side by side, clear of everything else in the document */
 function laySet(nodes, busy) {
   const boxes = nodes.map(d => K.olcu(K.tek({ ...d, kon: [0, 0, 0], don: [0, 0, 0] }, S.belge.deg).m).kutu);
-  const [w, h] = S.tabla();
-  const shifts = packBoxes(boxes, w - 4, h - 4) || packBoxes(boxes, 600, 600);
-  const min = [0, 1, 2].map(i => Math.min(...boxes.map((b, j) => b.min[i] + shifts[j][i])));
-  const max = [0, 1, 2].map(i => Math.max(...boxes.map((b, j) => b.max[i] + shifts[j][i])));
-  const right = busy.length ? Math.max(...busy.map(b => b.max[0])) : null;
-  const x = right === null ? 0 : right + 10 - min[0];
-  nodes.forEach((d, i) => { d.kon = [shifts[i][0] + x, shifts[i][1], shifts[i][2]].map(v => Math.round(v * 100) / 100 || 0); d.don = [0, 0, 0]; });
-  return { min: [min[0] + x, min[1], 0], max: [max[0] + x, max[1], max[2]] };
+  return placeSet(nodes, boxes, busy, S.tabla());
 }
-const boxesWithout = ids => S.belge.dugum.filter(d => !ids.has(d.id)).map(d => S.son.get(d.id)?.olcu?.kutu).filter(Boolean);
+const otherBoxes = kit => S.belge.dugum.filter(d => !kit || d.kit !== kit).map(d => S.son.get(d.id)?.olcu?.kutu).filter(Boolean);
 /** Puts all pieces of a ready set on the table and selects them, so that Montajla works on this set */
 function addSet(key) {
   const set = HAZIR[key];
@@ -147,7 +140,7 @@ function addSet(key) {
   let box;
   try {
     nodes = setNodes(set.set, yeniId);
-    box = laySet(nodes, boxesWithout(new Set()));
+    box = laySet(nodes, otherBoxes());
   } catch (e) {
     durum(e.message, 1);
     return null;
@@ -168,7 +161,7 @@ function offerSetResize(d, before) {
       result = now && resizeSet(S.belge.dugum, kit, before || {}, now.p, yeniId);
       if (!result) return;
       const ids = new Set(result.changed.map(q => q.id));
-      laySet(result.changed, S.belge.dugum.filter(q => q.kit !== kit).map(q => S.son.get(q.id)?.olcu?.kutu).filter(Boolean));
+      laySet(result.changed, otherBoxes(kit));
       const placed = new Map(result.changed.map(q => [q.id, q]));
       S.degistir(() => {
         S.belge.dugum = result.nodes.map(q => placed.get(q.id) || q);

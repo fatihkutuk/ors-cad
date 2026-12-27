@@ -27,6 +27,22 @@ export function packBoxes(boxes, width = 216, depth = 216, gap = GAP) {
   return shifts;
 }
 
+/**
+ * Gives the pieces of a set their places on the table, right of everything already there.
+ * boxes: bounding boxes of the pieces at the origin, busy: boxes of the other parts, table: [width, depth]
+ */
+export function placeSet(nodes, boxes, busy, [width, depth]) {
+  const shifts = packBoxes(boxes, width - 4, depth - 4) || packBoxes(boxes, 600, 600) || packBoxes(boxes, 1e4, 1e4);
+  const low = [0, 1, 2].map(i => Math.min(...boxes.map((b, j) => b.min[i] + shifts[j][i])));
+  const high = [0, 1, 2].map(i => Math.max(...boxes.map((b, j) => b.max[i] + shifts[j][i])));
+  const x = busy.length ? Math.max(...busy.map(b => b.max[0])) + 10 - low[0] : 0;
+  nodes.forEach((node, i) => {
+    node.kon = [shifts[i][0] + x, shifts[i][1], shifts[i][2]].map(v => Math.round(v * 100) / 100 || 0);
+    node.don = [0, 0, 0];
+  });
+  return { min: [low[0] + x, low[1], low[2]], max: [high[0] + x, high[1], high[2]] };
+}
+
 /** Every piece goes to the lowest free corner, then the leftmost one */
 function pack(items, width, depth) {
   const places = [];
