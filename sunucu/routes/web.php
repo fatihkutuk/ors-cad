@@ -1,0 +1,34 @@
+<?php
+
+use App\Http\Controllers\HesapController;
+use App\Http\Controllers\TasarimController;
+use App\Http\Middleware\GirisAcik;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/gizlilik', 'gizlilik');
+Route::get('/kvkk', fn () => config('ors.giris_acik') ? view('kvkk') : redirect('/gizlilik'));
+
+Route::prefix('api')->group(function () {
+    Route::get('oturum', [HesapController::class, 'oturum'])->middleware('throttle:120,1');
+
+    Route::middleware([GirisAcik::class, 'throttle:15,1,hesap'])->group(function () {
+        Route::post('google', [HesapController::class, 'google']);
+        Route::post('kayit', [HesapController::class, 'kayit']);
+        Route::post('dogrula', [HesapController::class, 'dogrula']);
+        Route::post('giris', [HesapController::class, 'giris']);
+        Route::post('unuttum', [HesapController::class, 'unuttum']);
+        Route::post('sifre', [HesapController::class, 'sifre']);
+    });
+
+    // auth.session: şifre değişince öteki cihazlardaki oturumlar düşer
+    Route::middleware([GirisAcik::class, 'auth', 'auth.session', 'throttle:120,1,api'])->group(function () {
+        Route::post('cikis', [HesapController::class, 'cikis']);
+        Route::get('verilerim', [HesapController::class, 'verilerim'])->middleware('throttle:5,1,indir');
+        Route::delete('hesap', [HesapController::class, 'sil'])->middleware('throttle:5,1,sil');
+
+        Route::get('tasarimlar', [TasarimController::class, 'liste']);
+        Route::get('tasarimlar/{kimlik}', [TasarimController::class, 'oku']);
+        Route::put('tasarimlar/{kimlik}', [TasarimController::class, 'yaz']);
+        Route::delete('tasarimlar/{kimlik}', [TasarimController::class, 'sil']);
+    });
+});

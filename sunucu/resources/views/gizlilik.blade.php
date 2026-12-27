@@ -1,0 +1,23 @@
+@extends('sayfa')
+@section('baslik', 'Gizlilik')
+@section('ic')
+<h1>Gizlilik</h1>
+<p class="t">Son güncelleme: 27 Aralık 2026</p>
+<h2>Giriş yapmadan kullanırken</h2>
+<p>Üyelik gerekmez. Tasarımların tarayıcının kendi deposunda, yalnız senin bilgisayarında durur; bize gönderilmez. Reklam ve ziyaretçi izleme aracı kullanmıyoruz. Siteyi barındıran Hostinger, her web sunucusunda olduğu gibi güvenlik için IP adresi, zaman ve istenen sayfa gibi erişim kayıtları tutabilir.</p>
+<p>Site, oturumu tanımak ve sahte istekleri önlemek için iki zorunlu çerez kullanır: <code>ors-oturum</code> ve <code>XSRF-TOKEN</code>.</p>
+@if (config('ors.giris_acik'))
+<h2>E-posta ve şifreyle üye olursan</h2>
+<p>Adını, e-posta adresini ve şifrenin geri çevrilemeyen özetini saklarız. Şifrenin kendisi saklanmaz. Doğrulama ve şifre yenileme postaları <code>destek@orscad.com</code> adresinden gelir.</p>
+<h2>Google ile giriş yaparsan</h2>
+<p>Google'dan yalnız adını, e-posta adresini ve hesap kimliğini alırız. Şifreni görmeyiz. Google hesabındaki başka hiçbir bilgiye erişmeyiz. Google düğmesi, sen "Giriş yap"a basana kadar yüklenmez.</p>
+<p>Girişliyken kaydettiğin tasarımlar hesabına da kaydedilir. Bunlar yalnız sana görünür, reklam için ya da yapay zekâ eğitimi için kullanılmaz, satılmaz.</p>
+<p>Google'dan alınan bilgiler, <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Hizmetleri Kullanıcı Verileri Politikası</a>'na ve oradaki sınırlı kullanım kurallarına uygun olarak yalnız giriş ve bulut kayıt için kullanılır.</p>
+<h2>Verilerin senin elinde</h2>
+<p>Hesap menüsünden bütün verini tek dosyada indirebilir, hesabını silebilirsin. Hesabı sildiğinde hesap bilgilerin ve buluttaki tasarımların veritabanından hemen silinir. Barındırma şirketinin yedeklerinden, yedek süresi dolunca çıkar.</p>
+<p>Ayrıntılar: <a href="/kvkk">KVKK aydınlatma metni</a>. Soruların için: <a href="mailto:{{ config('ors.iletisim') }}">{{ config('ors.iletisim') }}</a></p>
+@else
+<h2>Hesap ve giriş</h2>
+<p>Hesap açma ve bulutta kayıt hazırlanıyor, şu an kapalı. Açılmadan önce bu sayfa ve KVKK aydınlatma metni güncellenecek.</p>
+@endif
+@endsection
