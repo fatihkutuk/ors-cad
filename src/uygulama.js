@@ -8,7 +8,8 @@ import { sahneKur, THREE, V } from './sahne.js';
 import { tutamakKur } from './tutamak.js';
 import { aciToQ, qToAci, grubuCoz } from './agac.js';
 import { tasiDeger } from './boyut.js';
-import { duzlemEksen } from './topoloji.js';
+import { duzlemEksen, topoloji } from './topoloji.js';
+import { agAl } from './islem.js';
 import { panelKur } from './panel.js';
 import { paletKur } from './palet.js';
 import { galeriKur } from './galeri.js';
@@ -107,7 +108,7 @@ G.sonra.push(() => { const m = G.kam.matrixWorldInverse.elements, e = v => Math.
 const secimler = () => [...S.secili].map(S.bul).filter(Boolean), acikSecim = () => secimler().filter(d => !d.kilit);
 function bosYer(d, r) { const a = r.olcu.kutu, k = [...S.son.values()].filter(s => s.olcu).map(s => s.olcu.kutu), [X, Y] = S.tabla(), aday = []; for (let x = -X / 2 + 10; x <= X / 2 - 10; x += 10) for (let y = -Y / 2 + 10; y <= Y / 2 - 10; y += 10) aday.push([x, y]); const uz = ([x, y]) => Math.hypot(x, y) + y * .35 - x * .1; aday.sort((p, q) => uz(p) - uz(q)); aday.unshift([0, 0]); const c = [(a.min[0] + a.max[0]) / 2, (a.min[1] + a.max[1]) / 2], w = (a.max[0] - a.min[0]) / 2 + 3, h = (a.max[1] - a.min[1]) / 2 + 3; const b = aday.find(([x, y]) => !k.some(q => x - w < q.max[0] && x + w > q.min[0] && y - h < q.max[1] && y + h > q.min[1])) || [0, 0]; d.kon = [yuv(b[0] - c[0]), yuv(b[1] - c[1]), yuv(-a.min[2])]; }
 function yeniDugum(tur, ek = {}) { const P = PARCALAR[tur]; return { id: yeniId(), tur, ad: adBul(ek.ad || P?.ad || 'Eskiz'), p: {}, kon: [0, 0, 0], don: [0, 0, 0], renk: RENKLER[S.belge.dugum.filter(d => d.islem !== 'delik').length % 7], ...(P?.delik ? { islem: 'delik' } : {}), ...ek, ...(ek.ad ? { ad: adBul(ek.ad) } : {}) }; }
-function ekle(tur, ek = {}) { const d = yeniDugum(tur, ek); if (!ek.kon) { try { const r = K.tek(d, S.belge.deg); bosYer(d, { olcu: K.olcu(r.m) }); } catch (e) { durum(e.message, 1); if (!S.belge.dugum.length && !PARCALAR[tur]) return null; } } S.degistir(() => { S.belge.dugum.push(d); S.secili = new Set([d.id]); }); palet.kullanildi(tur); const b = S.son.get(d.id)?.olcu?.kutu; if (b) gorunurYap(b); return d.id; }
+function ekle(tur, ek = {}) { if (tur === 'eskiz' && !ek.eskiz) return eskizBasla(); const d = yeniDugum(tur, ek); if (!ek.kon) { try { const r = K.tek(d, S.belge.deg); bosYer(d, { olcu: K.olcu(r.m) }); } catch (e) { durum(e.message, 1); if (!S.belge.dugum.length && !PARCALAR[tur]) return null; } } S.degistir(() => { S.belge.dugum.push(d); S.secili = new Set([d.id]); }); palet.kullanildi(tur); const b = S.son.get(d.id)?.olcu?.kutu; if (b) gorunurYap(b); return d.id; }
 function gorunurYap(b) { const k = [[b.min[0], b.min[1], 0], [b.max[0], b.max[1], b.max[2]]].map(p => G.izdusum(V(...p))), w = $('#tuval').clientWidth, h = $('#tuval').clientHeight, sag = $('#ozellik').hidden || w < 700 ? 20 : 296; if (k.some(([x, y]) => x < 20 || y < 20 || x > w - sag || y > h - 20)) G.bak(null, kutuHepsi()); }
 function sil() { if (alet.aktif()) alet.kapat(false); const l = acikSecim(); if (!l.length) return; S.degistir(() => { S.belge.dugum = S.belge.dugum.filter(d => !l.includes(d)); S.secili.clear(); }); durum(`${l.length === 1 ? l[0].ad : l.length + ' parça'} silindi. Ctrl+Z geri getirir`); }
 function tablayaIndir() { S.degistir(() => { for (const d of acikSecim()) { const s = S.son.get(d.id); if (s?.olcu) d.kon = [d.kon[0], d.kon[1], tasiDeger(d.kon[2], -s.olcu.kutu.min[2])]; } }); }
@@ -135,12 +136,28 @@ function okYon(t) { const a = Math.atan2(G.kam.position.y - G.orb.target.y, G.ka
 const kipDegis = k => { if (alet.aktif()) alet.kapat(true); if (k === 'normal') delikHedef = null; if (k !== 'normal' && k !== 'olc') { if (!S.secili.size) return durum('Önce bir parça seç', 1); if (k === 'hizala' && S.secili.size < 2) return durum('Hizalamak için en az iki parça seç', 1); } palet.birak(); T.kip = T.kip === k ? 'normal' : k; if (T.kip === 'olc') durum('Ölçmek için iki noktaya tıkla. Köşelere yapışır'); else if (T.kip === 'normal') ipucu(); cubukCiz(); };
 const goruntuAyar = (k, b) => { G.ayar[k] = b ?? !G.ayar[k]; $('#kesitCubuk').hidden = !G.ayar.kesit; kesitKonum(); S.ciz(); cubukCiz(); };
 const kesitKonum = () => { const b = kutuHepsi(); G.kesitD.constant = -(b.min.y + (b.max.y - b.min.y) * $('#kesit').value / 100); G.boya(); }; $('#kesit').oninput = kesitKonum;
-const eskizAc = eskizKur(); async function eskizle(d) { const e = await eskizAc(d?.eskiz, d ? { dugme: 'Güncelle' } : {}); if (!e) return; if (d) S.degistir(() => { S.bul(d.id).eskiz = e; }); else ekle('eskiz', { eskiz: e, p: acikMi(e) ? { mod: 'boru', cap: 6 } : { h: 10 } }); }
-const acikMi = e => e.sekiller.every(s => s.acik), eskizBasla = () => S.belge.dugum.some(d => !d.gizli) ? alet.baslat('yuzciz') : eskizle();
+const eskizAc = eskizKur({ G }), TABLA = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], n: [0, 0, 1], tabla: true };
+// Çizim düzleminde yakalanacak yerler: öteki parçaların köşeleri ve daire merkezleri
+const koseler = new WeakMap(); function komsular(dz, haric) {
+  const l = [], g = new Set(); for (const d of S.belge.dugum) { const m = S.son.get(d.id)?.m; if (d.gizli || d.id === haric || !m || m.numTri() > 12000) continue; let k = koseler.get(m); if (!k) { const t = topoloji(agAl(m)); k = t.zincir.flatMap(z => z.kapali ? [[0, 1, 2].map(i => { const q = z.nokta.map(n => t.P[n][i]); return (Math.min(...q) + Math.max(...q)) / 2; })] : [t.P[z.nokta[0]], t.P[z.nokta.at(-1)]]); koseler.set(m, k); }
+    for (const p of k) { const f = [0, 1, 2].map(i => p[i] - dz.o[i]), q = [dz.x, dz.y].map(e => yuv(e[0] * f[0] + e[1] * f[1] + e[2] * f[2])), a = q.join(); if (!g.has(a) && l.length < 1500) { g.add(a); l.push(q); } } } return l;
+}
+// Eskiz sahnenin üstünde açılır; seçim kalkar, düzenlenen parça gizlenir, ötekiler yerinde görünür
+async function cizimAc(eskiz, dz, ek = {}) {
+  S.sec(null); const ag = ek.haric && G.parcalar.children.find(m => m.userData.id === ek.haric), h = G.orb.target, f = [h.x, h.y, h.z]; if (ag) ag.visible = false; const p = e => e[0] * (f[0] - dz.o[0]) + e[1] * (f[1] - dz.o[1]) + e[2] * (f[2] - dz.o[2]);
+  try { return await eskizAc(eskiz, dz ? { duzlem: dz, yakin: komsular(dz, ek.haric), bakis: { m: [Math.round(p(dz.x)), Math.round(p(dz.y))], g: G.pxmm(h) * $('#tuval').clientWidth }, ...ek } : ek); } finally { if (ag) ag.visible = true; G.boya(); }
+}
+// Var olan eskizin düzlemi. Aynalı, ölçekli ya da serbest matrisli eskiz düz zeminde açılır
+function eskizDuzlemi(d) { const s = S.son.get(d.id)?.deger; if (!s || d.ayna || d.mat || (d.olcek != null && [].concat(d.olcek).some(o => o !== 1))) return null; const q = new THREE.Quaternion(...aciToQ(s.don)), e = (...v) => V(...v).applyQuaternion(q).toArray(); return { o: s.kon, x: e(1, 0, 0), y: e(0, 1, 0), n: e(0, 0, 1), tabla: s.don.every(v => !v) && !s.kon[2] && !(s.kon[0] % 10) && !(s.kon[1] % 10) }; }
+async function eskizle(d) {
+  if (d) { const e = await cizimAc(d.eskiz, eskizDuzlemi(d), { dugme: 'Güncelle', haric: d.id }); if (e) S.degistir(() => { S.bul(d.id).eskiz = e; }); S.sec(d.id); return; }
+  const e = await cizimAc(null, TABLA, { yuzSec: S.belge.dugum.some(q => !q.gizli) }); if (e?.yuzSec) return alet.baslat('yuzciz'); if (e) ekle('eskiz', { eskiz: e, p: acikMi(e) ? { mod: 'boru', cap: 6 } : { h: 10 }, kon: [0, 0, 0] });
+}
+const acikMi = e => e.sekiller.every(s => s.acik), eskizBasla = () => { if (alet.aktif()) alet.kapat(true); palet.birak(); T.kip = 'normal'; eskizle(); };
 // Seçilen yüzün düzleminde çizim: sonuç yüze oturur, "Kes" seçilirse içeri oyulur
 async function yuzeCiz(u) {
   if (!u) return eskizle(); const { x, y } = duzlemEksen(u.y.n), n = u.y.n, h = u.y.halka, t = h.reduce((a, b) => a.length > b.length ? a : b), k = [0, 1, 2].map(i => { const l = t.map(q => q[i]); return Math.round((Math.min(...l) + Math.max(...l)) / 2 * 100) / 100; }), o = V(...k); o.addScaledVector(V(...n), V(...t[0]).sub(o).dot(V(...n)));
-  const zemin = h.map(l => l.map(p => { const q = V(...p).sub(o); return [q.dot(V(...x)), q.dot(V(...y))]; })), e = await eskizAc(null, { zemin, baslik: 'Yüze çizim' }); if (!e) return; const don = qToAci(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(...x), V(...y), V(...n))).toArray()).map(yuv), id = ekle('eskiz', { eskiz: e, p: acikMi(e) ? { mod: 'boru', cap: 4 } : { h: 5 }, don, kon: o.toArray().map(yuv) });
+  const zemin = h.map(l => l.map(p => { const q = V(...p).sub(o); return [q.dot(V(...x)), q.dot(V(...y))]; })), e = await cizimAc(null, { o: o.toArray(), x, y, n }, { zemin, baslik: 'Yüze çizim' }); if (!e) return; const don = qToAci(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(...x), V(...y), V(...n))).toArray()).map(yuv), id = ekle('eskiz', { eskiz: e, p: acikMi(e) ? { mod: 'boru', cap: 4 } : { h: 5 }, don, kon: o.toArray().map(yuv) });
   oner('Çizim yüzün üstüne kondu.', 'İçeri oy', () => { S.degistir(() => { const d = S.bul(id); if (!d) return; d.islem = 'delik'; d.kon = o.clone().addScaledVector(V(...n), -(S.sayi(d.p.h ?? 5)) + .01).toArray().map(yuv); }); delikOner([id]); });
 }
 
@@ -189,7 +206,7 @@ const acilir = (d, p) => { $(d).setAttribute('aria-expanded', 'false'); $(d).onc
 
 // --- paneller
 const panel = panelKur({ S, K, RENKLER, durum, tercih, komut: { delikYap, eskizle, kilitle, coz, turDegis } });
-const palet = paletKur({ yuzeCiz, S, G, K, T, durum, ekle, yeniDugum, adim, delikOner, eskizle, bitti: () => cubukCiz(), tercih });
+const palet = paletKur({ yuzBul: e => alet.yuz(e), yuzeCiz, S, G, K, T, durum, ekle, yeniDugum, adim, delikOner, eskizle, bitti: () => cubukCiz(), tercih });
 const alet = aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti: () => cubukCiz(), yeniKimlik, adBul });
 const hesap = hesapKur({ durum, async cikmadan() { await galeri.simdi(); try { await bulut.hemen(); } catch { throw new Error('son değişiklik hesabına kaydedilemedi, bağlantını denetle'); } bulut.dur(); }, silindi: id => bulut.unut(id), girildi: () => kilavuz.ilk(), degisti(k) { if (!k) bulut.dur(); else bulut.gecikenler().catch(() => {}); galeri.tazele(); } });
 const bulut = bulutKur({ depo, api: hesap.api, hesap: hesap.kim, tasindi: (...a) => galeri.tasindi(...a), haber(n, m, id, z) { if (n === 'gitti') galeri.bulutKayit(id, z, 'Hesabına kaydedildi'); else if (n === 'silinmis') durum(`${m} hesabından silinmiş. Bu bilgisayardaki hali duruyor, istersen Tasarımlarım'dan yeniden ekle`, 1); else if (n === 'cakisma') durum(`${m} başka bir cihazda da değişmiş. İki hali de duruyor: buradaki "(bu bilgisayar)" adıyla ayrıldı`, 1); else if (n === 'hata') { galeri.bulutKayit(id, null, 'Yalnız burada kayıtlı'); durum(`Hesabına kaydedilemedi: ${m}. Bu bilgisayarda kayıtlı`, 1); } } });
@@ -268,7 +285,7 @@ document.querySelectorAll('[data-kapat]').forEach(b => { b.onclick = () => b.clo
 const bakAc = { fare: [['Shift + tık', 'Seçime ekle, çıkar'], ['Boşlukta sürükle', 'Kutu içindekileri seç'], ['Sağ tuşla sürükle', 'Görünümü çevir'], ['Orta tuşla sürükle', 'Görünümü kaydır'], ['Tekerlek', 'Yaklaş, uzaklaş'], ['Ok tuşları', 'Adım kadar taşı. Shift: 10 kat. Ctrl: yukarı, aşağı']], tus: [['Ctrl+K', 'Ara'], ['Ctrl+L', 'Kilitle'], ['Ctrl+H', 'Gizle'], ['Ctrl+A', 'Tümünü seç'], ['Ctrl+S', 'Örs dosyası olarak indir'], ['F', 'Seçime yaklaş'], ['Esc', 'Vazgeç, seçimi bırak']] };
 const kilavuz = yardimKur({ kisayollar: [...bakAc.fare, ...bakAc.tus, ...Object.values(ARAC).filter(a => a[1]).map(a => [a[1], a[0]])], tercih }), yardim = () => kilavuz.ac(); $('#yardimAc').onclick = yardim;
 const komut = komutKur({ araclar: () => Object.entries(ARAC).map(([id, a]) => ({ id, ad: a[0], ara: `${a[4]} ${ACIKLAMA[id] || ''}`, olcu: a[5] })), parcalar: PARCALAR, konular: KONULAR, acik: id => !!ARAC[id][3](), calistir: (id, v) => ARAC[id][3]() ? ARAC[id][2](v) : durum('Önce bir parça seç', 1), ekle: (t, p) => ekle(t, p && Object.keys(p).length ? { p } : {}), konuAc: kilavuz.ac, surukle: (e, t, p, kapat) => palet.paletBasla(e, t, p, kapat) }); $('#araAc').onclick = () => komut.ac();
-$('#basEskiz').onclick = () => eskizBasla(); $('#basDosya').onclick = () => $('#dosya').click();
+$('#basDosya').onclick = () => $('#dosya').click();
 
 await galeri.baslat();
 if (!await hesap.baslat()) kilavuz.ilk();

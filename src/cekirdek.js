@@ -2,7 +2,7 @@
 import { hesapla, degiskenleriCoz } from './ifade.js';
 import { seg, yuvarlakDortgen } from './parcalar.js';
 import { PARCALAR } from './kitaplik/index.js';
-import { yolNokta, duzgunNokta } from './eskiz.js';
+import { yolNokta, duzgunNokta } from './eskizyol.js';
 import { islemUygula } from './islem.js';
 import { yaziCokgen, isaretliAlan } from './yazi.js';
 

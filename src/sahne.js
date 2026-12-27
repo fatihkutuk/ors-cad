@@ -20,7 +20,7 @@ export function sahneKur(tuval) {
   Object.assign(gun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, far: 700 }); gun.shadow.bias = -.0004; gun.shadow.normalBias = .35; sahne.add(gun);
   const parcalar = new THREE.Group(), ust = new THREE.Group(), tablaG = new THREE.Group(); sahne.add(tablaG, parcalar, ust);
   const kesitD = new THREE.Plane(V(0, 1, 0), 0), ayar = { kesit: false, cikinti: false };
-  let kirli = true; const boya = () => { kirli = true; }; orb.addEventListener('change', boya);
+  let cizimK = null, kirli = true; const boya = () => { kirli = true; }; orb.addEventListener('change', boya);
 
   function tema(ad) { renk = TEMA[ad] || TEMA.acik; SECIM = renk.secim; sahne.background.set(renk.zemin); if (olcu) tablaKur(...olcu); boya(); }
   function tablaKur(x, y) {
@@ -99,9 +99,13 @@ export function sahneKur(tuval) {
   const sonra = []; // her çizimden önce çalışanlar (etiketler, küp)
   function dongu(t) {
     if (ucus) { const q = Math.min(1, (performance.now() - ucus.t0) / ucus.sure), s = 1 - (1 - q) ** 3, mes = ucus.k0.distanceTo(ucus.h0) * (1 - s) + ucus.k.distanceTo(ucus.h) * s; orb.target.lerpVectors(ucus.h0, ucus.h, s); const a = ucus.k0.clone().sub(ucus.h0).normalize(), b = ucus.k.clone().sub(ucus.h).normalize(), qt = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(a, b), s); kam.position.copy(orb.target).add(a.applyQuaternion(qt).multiplyScalar(mes)); if (q >= 1) { kam.position.copy(ucus.k); ucus = null; } kirli = true; }
-    orb.update(); if (!kirli) return; kirli = false; kam.updateMatrixWorld(); for (const f of sonra) f(); rn.render(sahne, kam);
+    orb.update(); if (!kirli) return; kirli = false; kam.updateMatrixWorld(); for (const f of sonra) f(); rn.render(sahne, cizimK || kam);
+  }
+  // Eskiz çizerken: düzleme dik, paralel izdüşüm. d: { o, x, y, n }, k: düzlemdeki [sol, sağ, üst, alt]; null: eski görünüme döner
+  function cizimBak(d, k) {
+    gun.castShadow = !d; if (!d) { cizimK = null; boya(); return; } cizimK ||= new THREE.OrthographicCamera(); const o = V(...d.o); cizimK.position.copy(o).addScaledVector(V(...d.n), 3000); cizimK.matrixAutoUpdate = false; cizimK.matrix.makeBasis(V(...d.x), V(...d.y), V(...d.n)).setPosition(cizimK.position); cizimK.matrixWorldNeedsUpdate = true; Object.assign(cizimK, { left: k[0], right: k[1], top: k[2], bottom: k[3], near: 1, far: 7000 }); cizimK.updateProjectionMatrix(); boya();
   }
   new ResizeObserver(() => { const w = tuval.parentElement.clientWidth, h = tuval.parentElement.clientHeight; if (!w || !h) return; rn.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); boya(); }).observe(tuval.parentElement);
   rn.setAnimationLoop(dongu);
-  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, geoAl, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra };
+  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, geoAl, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra, cizimBak };
 }

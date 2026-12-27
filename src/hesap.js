@@ -33,7 +33,7 @@ export function hesapKur({ durum, degisti, cikmadan, silindi, girildi = () => {}
   }
   // Google düğmesi burada yüklenmez: ziyaretçi bir yol seçmeden dışarıya istek gitmez
   function karsila(not) {
-    $('#hesapAd').textContent = 'Örs CAD'; ic.replaceChildren(E('h2', { textContent: '3B yazıcın için parça tasarla' }), E('p', { textContent: 'Tarayıcıda çalışır, kurulum gerekmez. Tasarımların hesabında saklanır, başka bilgisayardan da açılır.' }), ...(not ? [E('p', { className: 'knot', role: 'status', textContent: not })] : []),
+    $('#hesapAd').textContent = 'Örs CAD'; ic.replaceChildren(E('h2', { textContent: '3B parçalar tasarla' }), E('p', { textContent: 'Tarayıcıda çalışır, kurulum gerekmez. Tasarımların hesabında saklanır, başka bilgisayardan da açılır.' }), ...(not ? [E('p', { className: 'knot', role: 'status', textContent: not })] : []),
       E('div', { className: 'ksec' }, E('button', { className: 'ana', textContent: 'Hesap aç', onclick: () => pencere('kayit') }), E('button', { textContent: 'Giriş yap', onclick: () => pencere('giris') })), alt());
     if (!p.open) p.showModal();
   }

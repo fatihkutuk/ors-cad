@@ -1,6 +1,6 @@
 # Örs CAD
 
-Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı: [orscad.com](https://orscad.com). Kurulum istemez. Hesap ve bulut kaydı yazıldı, sitede henüz kapalı: şu an üyeliksiz açılır, tasarımların bilgisayarında kalır. Açılınca orscad.com'a hesapla girilecek. Hesapsız kullanmak için programı indirip kendi bilgisayarında [çalıştırabilirsin](#çalıştırma).
+Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [orscad.com](https://orscad.com). Kurulum istemez. Hesap ve bulut kaydı yazıldı, sitede henüz kapalı: şu an üyeliksiz açılır, tasarımların bilgisayarında kalır. Açılınca orscad.com'a hesapla girilecek. Hesapsız kullanmak için programı indirip kendi bilgisayarında [çalıştırabilirsin](#çalıştırma).
 
 ## Neler yapabiliyor
 
@@ -10,7 +10,7 @@ Tarayıcıda çalışan, 3B yazıcı için parça tasarlama programı: [orscad.c
 
 **İşlemler:** kenar yuvarlatma, pah, yüz çekme, içini boşaltma, geçme pimli bölme, birleştirme, delik, kesişim, aynalama, dizi, hizalama, yüzeye koyma. Kenar ve yüz işlemleri parçada kayıtlı kalır, sonradan ölçüsü değiştirilir ya da kapatılır.
 
-**Eskiz:** çizgi, yay, dikdörtgen, daire, kanal, çokgen. Çizerken sayı yazıp Enter ile tam ölçü verilir. Bir yüzün üstüne çizilebilir, resim altlığı üstünden geçilebilir. Yükseltilir, döndürülür ya da boru yapılır.
+**Eskiz:** çizgi, yay, dikdörtgen, daire, kanal, çokgen. Sahnenin içinde çizilir, öteki parçalar yerinde görünür. Çizerken sayı yazıp Enter ile tam ölçü verilir; çizilen şekil karelerinden boyutlanır, ölçüsüne tıklanıp yazılır. Bir yüzün üstüne çizilebilir, resim altlığı üstünden geçilebilir. Yükseltilir, döndürülür ya da boru yapılır.
 
 **Kontrol:** ölçme, kesit, desteksiz çıkıntı, çakışma, tablaya sığma ve devrilme uyarısı, değişken ve formül.
 
