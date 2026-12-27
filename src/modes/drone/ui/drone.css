@@ -123,6 +123,10 @@
 #droneMode .drone-index .is-done button { color: var(--good); }
 #droneMode .drone-index .is-done button::after { content: ' ✓'; }
 
+.drone-toast { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3; max-width: min(560px, 90vw); padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--surface); box-shadow: var(--shadow); }
+.drone-toast:empty { display: none; }
+#droneMode .drone-toast.is-error { background: var(--bad); }
+
 .drone-flight { position: absolute; inset: 0; overflow: hidden; }
 .drone-flight canvas { display: block; width: 100%; height: 100%; }
 .drone-hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 10px 16px; border-radius: 10px; background: #14191fd9; color: #c3ccd6; pointer-events: none; }

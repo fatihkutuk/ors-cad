@@ -24,8 +24,8 @@ const SLOT_OF_GROUP = { motor: 'motor', propeller: 'propeller', battery: 'batter
 const SLOT_OF_PART = { esc: 'esc', 'flight-controller': 'flightController', receiver: 'receiver', camera: 'video', lens: 'video', antenna: 'video', gps: 'gps' };
 
 /**
- * host: { data, save(data), theme(): 'light' | 'dark', toast(text, isError), addToCad({ name, solids }), leave() }.
- * Returns { close(), refreshTheme(), store }.
+ * host: { data, save(data), theme(): 'light' | 'dark', addToCad({ name, solids }), suggestName(name), leave() }.
+ * Returns { close(), refreshTheme(), toast(text, isError), snapshot(), store }.
  */
 export function openDroneMode(host) {
   const store = createStore(host.data, host.save);
@@ -40,7 +40,15 @@ export function openDroneMode(host) {
   const redo = button('Yinele', () => store.redo(), { title: 'Ctrl Y' });
   const header = element('header', { className: 'drone-header' },
     button('← Tasarıma dön', () => host.leave(), { id: 'droneLeave' }), element('strong', { textContent: 'Drone tasarımcısı' }), steps, undo, redo);
-  const root = element('div', { id: 'droneMode', attributes: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Drone tasarımcısı' } }, header, element('div', { className: 'drone-body' }, panel, stage));
+  const message = element('div', { className: 'drone-toast', attributes: { role: 'status' } });
+  let messageTimer = 0;
+  function toast(text, isError = false) {
+    message.textContent = text;
+    message.classList.toggle('is-error', isError);
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => { message.textContent = ''; }, isError ? 9000 : 4500);
+  }
+  const root = element('div', { id: 'droneMode', attributes: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Drone tasarımcısı' } }, header, element('div', { className: 'drone-body' }, panel, stage), message);
   document.body.append(root);
 
   let active = null;
@@ -55,7 +63,7 @@ export function openDroneMode(host) {
     },
   });
   const context = {
-    store, view, host, toast: host.toast, open: null,
+    store, view, host, toast, open: null,
     get theme() { return host.theme(); },
     render: () => render(),
     /** Flight settings are kept, but changing them must not restart the flight. */
@@ -145,10 +153,13 @@ export function openDroneMode(host) {
   return {
     store,
     context,
+    toast,
+    snapshot: () => (store.results ? view.snapshot(320, 220) : null),
     active: () => active,
     refreshTheme() { view.paintTheme(); render(); },
     close() {
       unsubscribe();
+      clearTimeout(messageTimer);
       active?.dispose?.();
       view.dispose();
       root.remove();

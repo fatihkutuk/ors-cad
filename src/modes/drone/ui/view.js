@@ -120,6 +120,15 @@ export function createView(canvas, { onPick }) {
     show,
     highlight,
     paintTheme,
+    /** A picture for the design list. */
+    snapshot(width, height) {
+      renderer.render(scene, camera);
+      const scale = Math.max(width / canvas.width, height / canvas.height);
+      const picture = Object.assign(document.createElement('canvas'), { width, height });
+      const part = [width / scale, height / scale];
+      picture.getContext('2d').drawImage(canvas, (canvas.width - part[0]) / 2, (canvas.height - part[1]) / 2, ...part, 0, 0, width, height);
+      return picture.toDataURL('image/webp', 0.8);
+    },
     reset: () => { aim(span); dirty = true; },
     dispose() {
       cancelAnimationFrame(frame);

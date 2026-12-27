@@ -43,6 +43,7 @@ function shoppingTab({ store, wiring }) {
   return {
     stage: element('div', { className: 'drone-page' }, element('h2', { textContent: 'Sipariş listesi' }), groups),
     panel: [
+      note('Sipariş vermeden önce "Uçuş kuralları"nı oku. Türkiye\'de sertifikasız yazılımla dışarıda uçmak yasak; kendi yaptığın drone için SHGM\'ye sor.', 'warning'),
       element('p', { className: 'drone-lead', textContent: 'Aldıklarını işaretle. "Ara" düğmesi parçayı internette arar; satın almayı sen yaparsın.' }),
       button('Listeyi indir (Excel)', () => download('drone-siparis.csv', bomToCsv(list), 'text/csv'), { className: 'is-primary' }),
       note('Fiyat ve stok bilgisi yoktur. Ağırlık ya da ölçü farklıysa Parçalar adımında kendi parçanı yaz, hesap yenilensin.'),

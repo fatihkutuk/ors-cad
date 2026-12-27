@@ -54,7 +54,7 @@ export function performanceStep({ store, view }) {
     element('div', { className: 'drone-actions' }, button('Kablolara geç', () => store.goTo('wiring'), { className: 'is-primary' })));
 
   const curve = performance.speedCurve.filter((point) => Number.isFinite(point.minutes));
-  const stage = element('div', { className: 'drone-page', style: { paddingTop: '96px' } },
+  const stage = element('div', { className: 'drone-page' },
     curve.length > 2 ? [
       lineChart({
         title: 'Hıza göre havada kalma', yLabel: 'dakika', xLabel: 'km/sa', points: curve.map((point) => [point.speed * KMH, point.minutes]),

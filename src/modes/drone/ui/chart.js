@@ -60,7 +60,9 @@ export function lineChart({ title, points, xLabel, yLabel, mark }) {
     dot.setAttribute('cy', py);
     const flip = px > WIDTH - 220;
     text.setAttribute('x', px + (flip ? -10 : 10));
-    text.setAttribute('y', Math.max(EDGE.top + 4, py - 10));
+    // The words stand above the highest point of the line beneath them
+    const beneath = [0, 1, 2, 3, 4].map((index) => placeY(at(Math.max(0, Math.min(highestX, limited + (flip ? -1 : 1) * index * 0.07 * highestX)))));
+    text.setAttribute('y', Math.max(EDGE.top + 4, Math.min(py, ...beneath) - 10));
     text.setAttribute('text-anchor', flip ? 'end' : 'start');
     text.textContent = words ?? `${number(limited)} ${xLabel}: ${number(at(limited), 1)} ${yLabel}`;
   }

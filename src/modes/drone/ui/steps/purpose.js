@@ -62,6 +62,7 @@ export function purposeStep(context) {
     const payload = base.payload.filter((item) => !/kamera/i.test(item.name));
     const complete = completeElectronics({ ...base, payload, environment });
     store.update({ design: strengthenArms(fitFrame(complete)), step: 'parts' });
+    context.host.suggestName?.(PURPOSES[wishes.purpose].label);
     toast('Parçalar seçildi. Hepsini değiştirebilirsin.');
   }
 
