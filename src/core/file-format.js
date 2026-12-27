@@ -36,5 +36,13 @@ function translate(value, keys, values, reading, insideFields = false) {
 
 /** Saved record, file or server answer → the program's own names */
 export const fromStored = value => translate(value, toName, toValue, true);
+const convertWord = (word, keys, values) => {
+  const [head, ...rest] = word.split(':');
+  const converted = keys.get(head) ?? values.get(head) ?? head;
+  return [converted, ...rest].join(':');
+};
+/** A single stored word, such as one in a link or a ready-made part ("kasa:pi5") → the program's own name */
+export const readWord = word => convertWord(word, toName, toValue);
+export const storeWord = word => convertWord(word, toStoredName, toStoredValue);
 /** The program's own names → what is written to files, to the browser's storage and to the server */
 export const toStored = value => translate(value, toStoredName, toStoredValue, false);

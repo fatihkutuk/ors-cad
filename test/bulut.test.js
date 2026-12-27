@@ -5,7 +5,7 @@ import { bulutKur, kimlikUret } from '../src/bulut.js';
 function sunucu() {
   const t = new Map(); let kopuk = false, kayip = false, once = null;
   return { t, kopar(v) { kopuk = v; }, yanitKaybet() { kayip = true; }, once(f) { once = f; }, api: async (y, yol, g) => {
-    if (kopuk) throw new Error('ağ yok'); const id = yol.split('/')[1], v = t.get(id);
+    if (kopuk) throw new Error('ağ yok'); const id = yol.split('/')[2], v = t.get(id);
     if (y === 'GET' && !id) return { durum: 200, veri: { tasarimlar: [...t.values()].map(({ icerik, ...q }) => q) } };
     if (y === 'GET') return v ? { durum: 200, veri: structuredClone(v) } : { durum: 404, veri: {} };
     if (y === 'DELETE') { if (v && v.surum !== g.surum) return { durum: 409, veri: { surum: v.surum } }; t.delete(id); return { durum: 200, veri: {} }; }

@@ -1,9 +1,7 @@
 // Small per-browser settings. Their keys and fixed values keep the original names, so nobody loses a setting.
-import { KEYS, VALUES } from './legacy-names.js';
+import { readWord, storeWord } from './file-format.js';
 
 const PREFIX = 'ors-';
-const storedKeys = new Map(Object.entries(KEYS).map(([stored, name]) => [name, stored]));
-const storedValues = new Map(Object.entries(VALUES).map(([stored, name]) => [name, stored]));
 
 const mapText = (text, convert) => {
   if (!/^[[{]/.test(text)) return convert(text);
@@ -17,18 +15,15 @@ const mapJson = (value, convert) => {
   }
   return value;
 };
-const toCode = text => KEYS[text] ?? VALUES[text] ?? text;
-const toBrowser = text => storedKeys.get(text) ?? storedValues.get(text) ?? text;
-
 /** preference('theme') reads, preference('theme', 'dark') writes. Storage can be blocked: then it reads null. */
 export function preference(key, value) {
   try {
-    const place = PREFIX + (storedKeys.get(key) ?? key);
+    const place = PREFIX + storeWord(key);
     if (value === undefined) {
       const text = localStorage.getItem(place);
-      return text === null ? null : mapText(text, toCode);
+      return text === null ? null : mapText(text, readWord);
     }
-    localStorage.setItem(place, mapText(String(value), toBrowser));
+    localStorage.setItem(place, mapText(String(value), storeWord));
   } catch {
     return null;
   }
