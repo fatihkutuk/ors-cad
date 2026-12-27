@@ -9,7 +9,7 @@ export function bevelSpec({ z, mate, m, alphaDeg, shaftDeg, backlash = 0 }) {
   const cone = m * z / (2 * Math.sin(delta));
   return {
     kind: 'bevel', z, mate, m, alphaDeg, shaftDeg, backlash, delta, cone,
-    tip: delta + Math.atan(m / cone),
+    tipAngle: delta + Math.atan(m / cone),
     root: delta - Math.atan(1.25 * m / cone),
     base: Math.asin(Math.sin(delta) * Math.cos(alphaDeg * RAD)),
   };
@@ -54,7 +54,7 @@ export function bevelOutline(s, steps = 14) {
   const mate = mateSpec(s);
   const flank = [];
   for (let i = 0; i <= steps; i++) {
-    const t = s.root + (s.tip - s.root) * i / steps;
+    const t = s.root + (s.tipAngle - s.root) * i / steps;
     flank.push([Math.tan(t), Math.max(0.0004, bevelHalf(s, t, mate))]);
   }
   const points = [];

@@ -78,8 +78,8 @@ function cutterGapHalf(s, r) {
   const rp = pitchRadius(s);
   const slope = Math.tan(s.alphaDeg * RAD);
   const gap = Math.PI * s.m / 2 - 2 * (s.shift || 0) * s.m * slope + (s.backlash || 0);
-  const tip = rootRadius(s);
-  const reach = Math.acos(Math.min(1, tip / r));
+  const crest = rootRadius(s);
+  const reach = Math.acos(Math.min(1, crest / r));
   // A gear point at angle b from the line of centres is at depth r·cos(b), x = r·sin(b); the cutter has moved rp·turn
   return maximize(b => b - (r * Math.sin(b) - gap / 2 - (r * Math.cos(b) - rp) * slope) / rp, 0, reach);
 }

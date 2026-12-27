@@ -20,7 +20,7 @@ export const show = v => String(Math.round(v * 100) / 100).replace('.', ',');
 /** Angle of direction u around the axis of g, measured from its +X */
 export const angleOf = (g, u) => Math.atan2(dot(u, cross(g.n, g.e)), dot(u, g.e));
 
-const LENGTHS = ['m', 'r', 'cone', 'face', 'wormR', 'tip', 'd', 'eye', 'pin', 'ecc', 'radius', 'pinD', 'holeD', 'camD', 'inner', 'outer', 'backlash', 'rimWall', 'reach'];
+const LENGTHS = ['m', 'r', 'cone', 'face', 'wormR', 'tipRadius', 'd', 'eye', 'pin', 'ecc', 'radius', 'pinD', 'holeD', 'camD', 'inner', 'outer', 'backlash', 'rimWall', 'reach'];
 const EVEN_SCALE = new Set(['bevel', 'worm', 'wormWheel', 'crown', 'ratchet', 'pawl', 'genevaDriver', 'genevaWheel', 'cycloidHousing', 'cycloidDisc', 'cycloidCam', 'cycloidOutput']);
 
 /**
@@ -29,8 +29,9 @@ const EVEN_SCALE = new Set(['bevel', 'worm', 'wormWheel', 'crown', 'ratchet', 'p
  */
 export function worldElement(desc, frame) {
   const { scale: s, axial, el } = frame;
+  const { kind: toothKind, tip: tipRadius, ...rest } = desc;
   if (EVEN_SCALE.has(desc.type) && Math.abs(s - axial) > 1e-4 * s) return null;
-  const g = { ...desc, o: frame.o, n: frame.n, e: frame.e, el, tip: desc.type, a: (desc.from || 0) * axial, b: desc.width * axial };
+  const g = { ...rest, toothKind, tipRadius, o: frame.o, n: frame.n, e: frame.e, el, tip: desc.type, a: (desc.from || 0) * axial, b: desc.width * axial };
   for (const key of LENGTHS) if (typeof g[key] === 'number') g[key] *= s;
   for (const key of ['apex', 'pitchZ', 'plate', 'floor', 'width']) if (typeof g[key] === 'number') g[key] *= axial;
   if (desc.kind) {
@@ -41,13 +42,13 @@ export function worldElement(desc, frame) {
   return g;
 }
 
-export const toothSpec = g => ({ kind: g.kind || 'external', z: g.z, m: g.m, alphaDeg: g.alphaDeg ?? 20, shift: g.shift || 0, backlash: g.backlash || 0, generated: g.generated });
+export const toothSpec = g => ({ kind: g.toothKind || 'external', z: g.z, m: g.m, alphaDeg: g.alphaDeg ?? 20, shift: g.shift || 0, backlash: g.backlash || 0, generated: g.generated });
 
 /** Distance the axes should have. For a rack: axis to its pitch line */
 export function idealDistance(a, b) {
   if (a.shift || b.shift) return centreDistance(toothSpec(a), toothSpec(b));
-  if (a.kind === 'rack' || b.kind === 'rack') return a.kind === 'rack' ? b.r : a.r;
-  return a.kind === 'internal' || b.kind === 'internal' ? Math.abs(a.r - b.r) : a.r + b.r;
+  if (a.toothKind === 'rack' || b.toothKind === 'rack') return a.toothKind === 'rack' ? b.r : a.r;
+  return a.toothKind === 'internal' || b.toothKind === 'internal' ? Math.abs(a.r - b.r) : a.r + b.r;
 }
 
 /** Contact point data of a sector gear: does a tooth face direction u, and how far can it turn each way? */

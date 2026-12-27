@@ -121,7 +121,7 @@ export default {
       teeth(p.mate, 8, 120, 'Eş diş sayısı');
       need(!(p.shaftAngle >= 30 && p.shaftAngle <= 150), 'Miller arası açı 30 ile 150 derece arasında olmalı');
       const s = bevelOf(p);
-      need(s.tip > 86 * RAD || bevelSpec({ ...s, z: s.mate, mate: s.z }).tip > 86 * RAD, 'Bu açıda dişli koni olmaktan çıkıyor. Miller arası açıyı küçült');
+      need(s.tipAngle > 86 * RAD || bevelSpec({ ...s, z: s.mate, mate: s.z }).tipAngle > 86 * RAD, 'Bu açıda dişli koni olmaktan çıkıyor. Miller arası açıyı küçült');
       need(p.w > s.cone / 2, `Diş genişliği en çok ${show(s.cone / 2)} mm olabilir`);
       const apex = s.cone * Math.cos(s.delta);
       const scale = 1 - p.w / s.cone;
@@ -136,7 +136,7 @@ export default {
     alan: { mod: f('Modül', 1.5), starts: f('Ağız sayısı', 1, { tam: true }), d: f('Vida çapı', 18), L: f('Uzunluk', 36), hand: f('Yön', 'right', { sec: HANDS }), flank: f('Diş yanağı', 'print', { sec: FLANKS }), mil: f('Mil deliği', 5, { min: 0 }), bos: backlash, ...boreFields },
     gear: p => {
       const w = wormOf(p);
-      return { type: 'worm', z: w.z, m: w.m, r: w.r, hand: w.hand, printable: w.printable, tip: w.tip, leadDeg: w.leadAngle / RAD, backlash: p.bos, width: p.L };
+      return { type: 'worm', z: w.z, m: w.m, r: w.r, hand: w.hand, printable: w.printable, tip: w.tipRadius, leadDeg: w.leadAngle / RAD, backlash: p.bos, width: p.L };
     },
     yap(k, p) {
       const w = checkWorm(p);

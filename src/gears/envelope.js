@@ -19,7 +19,7 @@ export function wormSpec({ m, starts, d, hand = 1, printable = true, backlash = 
   return {
     kind: 'worm', m, z: starts, r, hand, printable, backlash, addendum,
     lowDeg: printable ? 45 : 20, highDeg: 20,
-    tip: r + addendum * m, root: r - dedendum * m,
+    tipRadius: r + addendum * m, root: r - dedendum * m,
     lead: Math.PI * m * starts, leadAngle: Math.atan(m * starts / d),
   };
 }
@@ -49,9 +49,9 @@ export function wormOutline(w) {
   };
   for (let i = 0; i < w.z; i++) {
     const c = i * pitchAngle;
-    flank(w.root, w.tip, r => c - first(r));
-    arc(w.tip, c - first(w.tip), c + last(w.tip));
-    flank(w.tip, w.root, r => c + last(r));
+    flank(w.root, w.tipRadius, r => c - first(r));
+    arc(w.tipRadius, c - first(w.tipRadius), c + last(w.tipRadius));
+    flank(w.tipRadius, w.root, r => c + last(r));
     arc(w.root, c + last(w.root), c + pitchAngle - first(w.root));
   }
   return points;
@@ -59,7 +59,7 @@ export function wormOutline(w) {
 
 /** Angles (left, right) of the gap edge at radius r in the slice at height t from the mid plane of the wheel */
 function wormGap(w, z, a, t, r) {
-  const cut = w.tip + TOOL_REACH * w.m;
+  const cut = w.tipRadius + TOOL_REACH * w.m;
   const r2 = w.m * z / 2;
   const perRad = w.hand * w.lead / TAU;
   const yMax = Math.sqrt(Math.max(0, cut ** 2 - t ** 2));
@@ -70,7 +70,7 @@ function wormGap(w, z, a, t, r) {
     const y = a - r * Math.cos(b);
     // the thread centre moves with the azimuth of the point around the worm axis
     const centre = perRad * Math.atan2(t, y);
-    return side * (b - (r * Math.sin(b) - centre) / r2) + (threadHalf(w, Math.min(w.tip, Math.hypot(y, t)), side) + w.backlash) / r2;
+    return side * (b - (r * Math.sin(b) - centre) / r2) + (threadHalf(w, Math.min(w.tipRadius, Math.hypot(y, t)), side) + w.backlash) / r2;
   };
   return [-maximize(edge(-1), -limit, limit, 60), maximize(edge(1), -limit, limit, 60)];
 }
@@ -87,7 +87,7 @@ export function wormWheelMesh({ worm: w, z, width, slices = 18, steps = 10 }) {
   for (let i = 0; i <= slices; i++) {
     const t = width * (i / slices - 0.5);
     const throat = Math.min(outer, a - Math.sqrt(Math.max(0, (w.root + 0.25 * w.m) ** 2 - t ** 2)));
-    const root = a - Math.sqrt(Math.max(0, (w.tip + 0.25 * w.m) ** 2 - t ** 2));
+    const root = a - Math.sqrt(Math.max(0, (w.tipRadius + 0.25 * w.m) ** 2 - t ** 2));
     if (throat - root < 0.3 * w.m) throw new Error('Çark vidaya göre çok geniş. Çarkı daralt ya da vida çapını büyüt');
     const right = [];
     const left = [];
@@ -148,14 +148,14 @@ function toothedDisc(rings, z) {
 /** Half angle of the crown gap at radius R and height h above the pitch plane */
 function crownGapHalf(pinion, z, R, h) {
   const v = pitchRadius(pinion) - h; // below the pinion axis
-  const tip = tipRadius(pinion);
-  const cut = tip + TOOL_REACH * pinion.m;
+  const outer = tipRadius(pinion);
+  const cut = outer + TOOL_REACH * pinion.m;
   const play = (pinion.backlash || 0) / pitchRadius(pinion);
   if (v >= cut) return 0;
   const limit = Math.asin(Math.min(1, Math.sqrt(cut ** 2 - v ** 2) / R));
   return maximize(b => {
     const y = R * Math.sin(b);
-    return b - (Math.atan2(y, v) - toothHalf(pinion, Math.min(tip, Math.hypot(y, v))) - play) * pinion.z / z;
+    return b - (Math.atan2(y, v) - toothHalf(pinion, Math.min(outer, Math.hypot(y, v))) - play) * pinion.z / z;
   }, -limit, limit, 80);
 }
 

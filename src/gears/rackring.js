@@ -21,7 +21,7 @@ export function helicalRack(k, p) {
   const extra = Math.ceil(p.w / 2 * Math.abs(slant) / pitch) + 1;
   const half = n * pitch / 2;
   const root = p.h;
-  const tip = p.h + 2.25 * p.mod;
+  const crest = p.h + 2.25 * p.mod;
   const line = p.h + 1.25 * p.mod;
   const points = [[-half - extra * pitch, 0], [half + extra * pitch, 0], [half + extra * pitch, root]];
   for (let i = n + extra - 1; i >= -extra; i--) {
@@ -29,8 +29,8 @@ export function helicalRack(k, p) {
     const w = pitch / 4 - p.bos / 2;
     points.push(
       [c + w + (line - root) * slope, root],
-      [c + w - (tip - line) * slope, tip],
-      [c - w + (tip - line) * slope, tip],
+      [c + w - (crest - line) * slope, crest],
+      [c - w + (crest - line) * slope, crest],
       [c - w - (line - root) * slope, root],
     );
   }
@@ -38,7 +38,7 @@ export function helicalRack(k, p) {
   const long = k.cop(k.M.extrude(k.cop(new k.C([points])), p.w, 0, 0, 1, true));
   const lying = k.cop(long.rotate([90, 0, 0]));
   const sheared = k.cop(lying.transform([1, 0, 0, 0, slant, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]));
-  const bar = k.cop(k.cop(k.M.cube([2 * half, p.w, tip + 1], true)).translate([0, 0, (tip + 1) / 2]));
+  const bar = k.cop(k.cop(k.M.cube([2 * half, p.w, crest + 1], true)).translate([0, 0, (crest + 1) / 2]));
   return k.cop(sheared.intersect(bar));
 }
 

@@ -23,13 +23,13 @@ function oge(d, T, deg, parca) {
   if (P.tahrik) { const t = P.tahrik(Object.fromEntries(Object.keys(P.alan).map(a => [a, p(a)]))); return { ...g, tip: 'motor', k: boy(ez), r: t.r * s, a: h(t.z), b: h(t.b) }; }
   if (P.gear && d.tur !== 'kremayer') return worldElement(P.gear(Object.fromEntries(Object.keys(P.alan).map(a => [a, p(a)]))), { o: T.t, n: g.n, e: g.e, el, scale: s, axial: boy(ez) });
   switch (d.tur) {
-    case 'balik': { const z = Math.round(p('z')), m = p('mod') * s; return { ...g, tip: 'dis', z, m, r: m * z / 2, b: h(p('h')), helis: 0, balik: true, kind: 'external', alphaDeg: 14, shift: 0, backlash: p('bos') * s, spread: p('a') * el, el }; }
+    case 'balik': { const z = Math.round(p('z')), m = p('mod') * s; return { ...g, tip: 'dis', z, m, r: m * z / 2, b: h(p('h')), helis: 0, balik: true, toothKind: 'external', alphaDeg: 14, shift: 0, backlash: p('bos') * s, spread: p('a') * el, el }; }
     case 'gt2': { const z = Math.round(p('z')), a = p('set') ? 8.2 : 1.2; return { ...g, tip: 'kasnak', z, ad: 'gt2', r: z / Math.PI * s, a: h(a), b: h(a + p('w')) }; }
     case 'zincirdisli': { const z = Math.round(p('z')), P_ = ZINCIR[p('tip')]; return { ...g, tip: 'kasnak', z, ad: p('tip'), r: P_ / 2 / Math.sin(Math.PI / z) * s, b: h(2.5) }; }
     case 'dispmil': return { ...g, tip: 'mil', r: p('d') / 2 * s, b: h(p('boy')) };
     case 'silindir': case 'gijon': return { ...g, tip: 'mil', r: (d.tur === 'gijon' ? +p('m') : p('d')) / 2 * s, b: h(p(d.tur === 'gijon' ? 'boy' : 'z')) };
     case 'planet': { const zs = Math.round(p('g')), zp = Math.round(p('p')); return { ...g, tip: 'planet', zs, zp, zr: zs + 2 * zp, m: p('mod') * s, r: p('mod') * s * (zs + zp) / 2, b: h(p('h')) }; }
-    case 'kremayer': { const m = p('mod'), n = Math.round(p('n')); if (Math.abs(boy(ez) - s) > 1e-4 * s) return null; return { tip: 'dogru', kind: 'rack', alphaDeg: 20, backlash: p('bos') * s, el, helis: Math.atan(Math.tan(p('helix') * Math.PI / 180) * boy(ey) / s) * 180 / Math.PI * el, e: birim(ex), o: top(uyg(T.A, [0, 0, p('h') + 1.25 * m]), T.t), yon: birim(ex), n: birim(ey), ust: birim(ez), m: m * s, z: n, L: n * Math.PI * m * s, a: -p('w') / 2 * boy(ey), b: p('w') / 2 * boy(ey) }; }
+    case 'kremayer': { const m = p('mod'), n = Math.round(p('n')); if (Math.abs(boy(ez) - s) > 1e-4 * s) return null; return { tip: 'dogru', toothKind: 'rack', alphaDeg: 20, backlash: p('bos') * s, el, helis: Math.atan(Math.tan(p('helix') * Math.PI / 180) * boy(ey) / s) * 180 / Math.PI * el, e: birim(ex), o: top(uyg(T.A, [0, 0, p('h') + 1.25 * m]), T.t), yon: birim(ex), n: birim(ey), ust: birim(ez), m: m * s, z: n, L: n * Math.PI * m * s, a: -p('w') / 2 * boy(ey), b: p('w') / 2 * boy(ey) }; }
   }
   return null;
 }

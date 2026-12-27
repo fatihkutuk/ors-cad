@@ -193,7 +193,7 @@ export function matchParams(ea, eb, values, types) {
       const wanted = pair.includes('ic') ? ea.helis : -ea.helis;
       set(pb, values.b, eb.tip === 'dis' ? 'helis' : 'helix', num(wanted * (eb.el || 1)));
     }
-    if (ea.kind !== 'internal' && ea.kind !== 'rack' && eb.kind === 'external' && types.a === 'disli' && types.b === 'disli') {
+    if (ea.toothKind !== 'internal' && ea.toothKind !== 'rack' && eb.toothKind === 'external' && types.a === 'disli' && types.b === 'disli') {
       const spec = [toothSpec({ ...ea }), toothSpec({ ...eb, m: ea.m })];
       if (sweepOverlap(...spec, idealDistance({ ...ea }, { ...eb, m: ea.m, r: ea.m * eb.z / 2 })) > TOUCHING) {
         const small = ea.z <= eb.z ? [pa, values.a] : [pb, values.b];
