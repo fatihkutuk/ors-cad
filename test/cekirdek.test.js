@@ -37,7 +37,7 @@ describe('dışa aktarma', () => {
 });
 
 describe('Codex incelemesinden çıkan hatalar', () => {
-  it('işlev içinde virgül ayırıcıdır', () => { expect(hesapla('max(1,5)')).toBe(5); expect(hesapla('min(2,5, 7)')).toBe(2); expect(hesapla('(2,5+1)*2')).toBe(7); });
+  it('işlev içinde virgül ayırıcıdır', () => { expect(hesapla('max(1,5)')).toBe(5); expect(hesapla('min(2,5, 7)')).toBe(2); expect(hesapla('(2,5+1)*2')).toBe(7); expect(hesapla('abs(1,5)')).toBe(1.5); expect(hesapla('sqrt(2,25)')).toBe(1.5); expect(hesapla('max(sqrt(2,25), 1)')).toBe(1.5); expect(() => hesapla('abs(1, 5)')).toThrow(); });
   it('ters koninin üst çapı tam', () => expect(K.olcu(tek({ tur: 'koni', p: { d1: 2, d2: 100, z: 20 } })).hacim).toBeGreaterThan(Math.PI * 20 / 3 * (1 + 50 + 2500) * .995));
   it('dar brakette büyük vida reddedilir', () => { expect(() => tek({ tur: 'braket', p: { m: 12 } })).toThrow(/dar/); });
   for (const [ad, ek] of [['ayna', { ayna: 'x' }], ['ayna + dönüş + ölçek', { ayna: 'x', don: [20, -35, 110], olcek: 'k', kon: [7, -3, 4] }], ['yalnız konum', { kon: [5, 6, 7] }]]) it(`çözmek şekli değiştirmez: ${ad}`, () => {
