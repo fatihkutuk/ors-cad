@@ -218,7 +218,7 @@ export function matchParams(ea, eb, values, types) {
     if (values.a.helis) pa.helis = 0;
     if (values.a.shift) pa.shift = 0;
   }
-  if (pair.startsWith('geneva')) for (const key of ['n', 'a', 'pin']) set(pb, values.b, key, values.a[key]);
+  if (/^geneva/.test(pair)) for (const key of ['n', 'a', 'pin']) set(pb, values.b, key, values.a[key]);
   if (pair === 'ratchet+pawl' || pair === 'pawl+ratchet') for (const key of ['n', 'd']) set(pb, values.b, key, values.a[key]);
   return { a: pa, b: pb };
 }

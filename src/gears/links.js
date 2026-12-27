@@ -29,9 +29,9 @@ const EVEN_SCALE = new Set(['bevel', 'worm', 'wormWheel', 'crown', 'ratchet', 'p
  */
 export function worldElement(desc, frame) {
   const { scale: s, axial, el } = frame;
-  const { kind: toothKind, tip: tipRadius, ...rest } = desc;
+  const { kind: toothKind, ...rest } = desc;
   if (EVEN_SCALE.has(desc.type) && Math.abs(s - axial) > 1e-4 * s) return null;
-  const g = { ...rest, toothKind, tipRadius, o: frame.o, n: frame.n, e: frame.e, el, tip: desc.type, a: (desc.from || 0) * axial, b: desc.width * axial };
+  const g = { ...rest, toothKind, o: frame.o, n: frame.n, e: frame.e, el, tip: desc.type, a: (desc.from || 0) * axial, b: desc.width * axial };
   for (const key of LENGTHS) if (typeof g[key] === 'number') g[key] *= s;
   for (const key of ['apex', 'pitchZ', 'plate', 'floor', 'width']) if (typeof g[key] === 'number') g[key] *= axial;
   if (desc.kind) {

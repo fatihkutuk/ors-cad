@@ -136,7 +136,7 @@ export default {
     alan: { mod: f('Modül', 1.5), starts: f('Ağız sayısı', 1, { tam: true }), d: f('Vida çapı', 18), L: f('Uzunluk', 36), hand: f('Yön', 'right', { sec: HANDS }), flank: f('Diş yanağı', 'print', { sec: FLANKS }), mil: f('Mil deliği', 5, { min: 0 }), bos: backlash, ...boreFields },
     gear: p => {
       const w = wormOf(p);
-      return { type: 'worm', z: w.z, m: w.m, r: w.r, hand: w.hand, printable: w.printable, tip: w.tipRadius, leadDeg: w.leadAngle / RAD, backlash: p.bos, width: p.L };
+      return { type: 'worm', z: w.z, m: w.m, r: w.r, hand: w.hand, printable: w.printable, tipRadius: w.tipRadius, leadDeg: w.leadAngle / RAD, backlash: p.bos, width: p.L };
     },
     yap(k, p) {
       const w = checkWorm(p);
