@@ -28,6 +28,8 @@ import { vidAyir } from './vida.js';
 import * as B from './belge.js';
 import { stl, obj, ucmf } from './disa.js';
 import * as ice from './ice.js';
+import { preference } from './core/preferences.js';
+import { fromStored, toStored } from './core/file-format.js';
 import { setupSketchEditor } from './sketch/editor.js';
 import { yolBul, yolBol } from './eskizyol.js';
 import { simge } from './simge.js';
@@ -103,7 +105,7 @@ const turDegis = id => S.degistir(() => { const d = S.bul(id); if (d.islem === '
 
 // --- görünüm
 const G = sahneKur($('#tuval'));
-const tercih = (k, v) => { try { if (v === undefined) return localStorage.getItem('ors-' + k); localStorage.setItem('ors-' + k, v); } catch { return null; } };
+const tercih = preference;
 if (tercih('adim')) $('#adimSec').value = tercih('adim');
 let yazici = yaziciOku(tercih('tabla')); S.tabla = () => Object.assign([...yazici.o], { yuvarlak: yazici.yuvarlak });
 const tablaAyar = () => { G.tablaKur(yazici.o[0], yazici.o[1], yazici.yuvarlak); $('#tablaAc span').textContent = yazici.ad; $('#tablaAc small').textContent = olcuYaz(yazici); }; tablaAyar();
@@ -298,7 +300,7 @@ addEventListener('keydown', e => {
 const dosyaAd = () => S.belge.ad.trim().replace(/[ıİşŞğĞüÜöÖçÇ]/g, c => 'iIsSgGuUoOcC'['ıİşŞğĞüÜöÖçÇ'.indexOf(c)]).replace(/[^\w. -]/g, '').replace(/\s+/g, '-') || 'tasarim';
 function indir(v, ad) { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([v])), download: ad }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 function disa(t, yalniz) {
-  if (t === 'ors') { indir(JSON.stringify({ surum: 2, ...S.belge, ag: kullanilanAg(S.belge.dugum) }), dosyaAd() + '.ors'); return durum(`${dosyaAd()}.ors indirildi`); } if (t === 'png') { const s = S.secili; S.secili = new Set(); S.ciz(); G.rn.render(G.sahne, G.kam); G.rn.domElement.toBlob(b => { indir(b, dosyaAd() + '.png'); S.secili = s; S.ciz(); }); return; }
+  if (t === 'ors') { indir(JSON.stringify(toStored({ surum: 2, ...S.belge, ag: kullanilanAg(S.belge.dugum) })), dosyaAd() + '.ors'); return durum(`${dosyaAd()}.ors indirildi`); } if (t === 'png') { const s = S.secili; S.secili = new Set(); S.ciz(); G.rn.render(G.sahne, G.kam); G.rn.domElement.toBlob(b => { indir(b, dosyaAd() + '.png'); S.secili = s; S.ciz(); }); return; }
   if (S.hata) return durum('İndirilmedi. Önce değişken hatasını düzelt: ' + S.hata, 1); const aday = S.belge.dugum.filter(d => !d.gizli && (!yalniz || S.secili.has(d.id))), bozuk = aday.find(d => S.son.get(d.id)?.hata); if (bozuk) return durum(`İndirilmedi. Önce düzelt: ${bozuk.ad}, ${S.son.get(bozuk.id).hata}`, 1);
   const kati = aday.filter(d => d.islem !== 'delik'), cikti = new Map(); let mt = 0; for (const d of kati) { const m = S.cikti(d); if (m) cikti.set(d.id, m); if (m !== S.son.get(d.id).m) mt++; } const l = kati.filter(d => cikti.has(d.id)); if (!l.length) return durum(mt ? (yalniz ? 'Seçili parça satın alınır, çıktıya girmez. Yine de basacaksan sağ panelde "Çıktıya girmesin" işaretini kaldır' : 'Tasarımda yalnız satın alınan parçalar var, basılacak parça yok') : 'İndirilecek katı parça yok', 1); const bos = aday.length - kati.length;
   if (t === '3mf') indir(ucmf(l.map(d => ({ ad: d.ad, renk: d.renk, ...K.ag(cikti.get(d.id)) }))), dosyaAd() + '.3mf'); else { const { m, sil: s } = K.birlesim(l.map(d => cikti.get(d.id))); indir((t === 'stl' ? stl : obj)(K.ag(m)), `${dosyaAd()}.${t}`); if (s) m.delete(); } durum(`${dosyaAd()}.${t} indirildi` + (mt ? '. Satın alınan parçalar (vida, yay gibi) çıktıya girmedi' : '') + (bos ? `. ${bos} açılmamış delik çıktıya girmedi` : '') + (S.belge.montaj && !yalniz ? '. Parçalar birleşik duruyor: basmak için önce Baskıya diz' : ''), !!bos || !!S.belge.montaj && !yalniz);
@@ -309,7 +311,7 @@ async function dosyaAl(f) {
   if (S.onizleme) return durum('Önce açık olan işi bitir', 1); if (alet.aktif()) alet.kapat(true);
   const u = f.name.split('.').pop().toLowerCase(), ad = f.name.replace(/\.[^.]+$/, '').slice(0, 40); if (f.size > 80e6) return durum('Dosya 80 MB sınırını aşıyor', 1); durum(`${f.name} açılıyor`);
   try {
-    if (u === 'ors' || u === 'json') { await galeri.yeni(JSON.parse(await f.text())); return; } if (u === 'svg') { const c = K.dolgu(await ice.svgOku(await f.text())); if (!c.length) throw new Error('SVG içinde dolu alan yok'); ekle('cizim', { cizim: c, p: { h: 3 }, ad }); return durum(`${f.name} 50 mm genişlikte eklendi`); }
+    if (u === 'ors' || u === 'json') { await galeri.yeni(fromStored(JSON.parse(await f.text()))); return; } if (u === 'svg') { const c = K.dolgu(await ice.svgOku(await f.text())); if (!c.length) throw new Error('SVG içinde dolu alan yok'); ekle('cizim', { cizim: c, p: { h: 3 }, ad }); return durum(`${f.name} 50 mm genişlikte eklendi`); }
     const l = u === 'stl' ? [ice.stlOku(await f.arrayBuffer())] : u === 'obj' ? [ice.objOku(await f.text())] : u === '3mf' ? ice.ucmfOku(await f.arrayBuffer()) : null; if (!l) throw new Error('Bu dosya türü desteklenmiyor. STL, OBJ, 3MF, SVG ya da .ors seç');
     const hz = ice.oturHep(l), dugum = []; for (const a of hz) { const no = 'ag' + yeniId(); K.aglar.set(no, a); try { K.tek({ tur: 'ag', ag: no }); } catch (h) { K.aglar.delete(no); throw h; } dugum.push(yeniDugum('ag', { ag: no, ad: a.ad || ad, kon: a.kon })); }
     if (hz.length === 1) { ekle('ag', { ag: dugum[0].ag, ad: l[0].ad || ad }); } else { S.degistir(() => { S.belge.dugum.push(...dugum); S.secili = new Set(dugum.map(d => d.id)); }); G.bak(null, kutuHepsi()); } durum(`${f.name} eklendi`);

@@ -1,5 +1,6 @@
 // Arayüzsüz çizim tezgâhı: tasarımı adım adım kurar, her adımı gerçek çekirdekle hesaplar. Hatalı adım belgeyi değiştirmez.
 // MCP sunucusu bunu kullanır; belgesi programın kendi belgesidir.
+import { toStored } from './core/file-format.js';
 import { PARCALAR, GRUPLAR } from './kitaplik/index.js';
 import { hesapla } from './ifade.js';
 import { aciToQ, qToAci, cevir, carp } from './agac.js';
@@ -124,7 +125,7 @@ export function tezgahKur(K) {
     if (!ad) return { ad: belge.ad, parcalar: belge.dugum.map(ozet), ...(belge.deg.length ? { degiskenler: belge.deg } : {}), uyarilar: kontrol() }; const d = bul(ad, true), P = PARCALAR[d.tur], ust = belge.dugum.includes(d); return { ...(ust ? ozet(d) : { ad: d.ad, tur: d.tur, konum: d.kon }), ...(P ? { olculer: Object.fromEntries(Object.entries(P.alan).map(([k, a]) => [k, d.p[k] ?? a.v])) } : d.p && Object.keys(d.p).length ? { olculer: d.p } : {}), ...(d.isl?.length ? { islemler: d.isl.map(i => i.t) } : {}), ...(ust && son.get(d.id)?.m ? { hacim_cm3: kisa(son.get(d.id).olcu.hacim / 1000), kenarlar: kenarlar(d).sort((a, b) => b.boy - a.boy).slice(0, 40).map(k => ({ orta: k.orta.map(kisa), boy: kisa(k.boy), ...(k.kapali ? { halka: true } : {}), yer: k.ust ? 'ust' : k.alt ? 'alt' : k.dikey ? 'dikey' : 'ara' })) } : {}) };
   }
   function cikti(tur) {
-    if (tur === 'ors') return JSON.stringify({ surum: 2, ...belge, ag: kullanilanAg(K, belge.dugum) }); const l = govde().map(d => ({ d, m: ciktiKati(K, d, belge.deg, son.get(d.id)?.m) })).filter(q => q.m); if (!l.length) throw new Error('Basılacak katı parça yok'); if (tur === '3mf') return ucmf(l.map(({ d, m }) => ({ ad: d.ad, renk: d.renk, ...K.ag(m) }))); const { m, sil } = K.birlesim(l.map(q => q.m)), v = (tur === 'stl' ? stl : obj)(K.ag(m)); if (sil) m.delete(); return v;
+    if (tur === 'ors') return JSON.stringify(toStored({ surum: 2, ...belge, ag: kullanilanAg(K, belge.dugum) })); const l = govde().map(d => ({ d, m: ciktiKati(K, d, belge.deg, son.get(d.id)?.m) })).filter(q => q.m); if (!l.length) throw new Error('Basılacak katı parça yok'); if (tur === '3mf') return ucmf(l.map(({ d, m }) => ({ ad: d.ad, renk: d.renk, ...K.ag(m) }))); const { m, sil } = K.birlesim(l.map(q => q.m)), v = (tur === 'stl' ? stl : obj)(K.ag(m)); if (sil) m.delete(); return v;
   }
   return {
     is: (ad, g) => { if (!Object.hasOwn(IS, ad)) throw new Error(`Bilinmeyen işlem: ${ad}`); return IS[ad](g || {}); }, geriAl, bul, incele, kontrol, cikti, ozet, get belge() { return belge; }, tabla: t => { if (t) tabla = t; return tabla; },

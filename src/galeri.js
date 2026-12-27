@@ -1,4 +1,5 @@
 // Tasarımlarım ve hazır projeler penceresi, otomatik kayıt.
+import { fromStored, toStored } from './core/file-format.js';
 import * as depo from './depo.js';
 import { kimlikUret as yeniKim } from './bulut.js';
 import { SABLONLAR } from './sablon.js';
@@ -50,7 +51,7 @@ export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bu
     async baslat() {
       dok = { id: yeniKim(), taban: null }; let l = []; try { l = await depo.hepsi(); } catch { depoVar = false; } const son = l.find(t => t.id === tercih('son')); let acildi = false;
       if (son) try { yukle({ ...son.belge, ag: son.ag }); dok = { id: son.id, taban: son.zaman }; acildi = true; kayit('Kaydedildi'); } catch (e) { console.error(e); }
-      if (!acildi) { let eski; try { eski = JSON.parse(localStorage.getItem('ors-belge')); } catch { eski = null; } try { yukle(eski?.dugum?.length ? eski : { dugum: [] }); if (eski?.dugum?.length) { hazir = true; sakla(); if (await yaz() && !kirli()) localStorage.removeItem('ors-belge'); } } catch { yukle({ dugum: [] }); } } hazir = true;
+      if (!acildi) { let eski; try { eski = fromStored(JSON.parse(localStorage.getItem('ors-belge'))); } catch { eski = null; } try { yukle(eski?.dugum?.length ? eski : { dugum: [] }); if (eski?.dugum?.length) { hazir = true; sakla(); if (await yaz() && !kirli()) localStorage.removeItem('ors-belge'); } } catch { yukle({ dugum: [] }); } } hazir = true;
     },
   };
 }

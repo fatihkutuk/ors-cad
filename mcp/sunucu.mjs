@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import Module from 'manifold-3d';
+import { fromStored } from '../src/core/file-format.js';
 import { cekirdekKur } from '../src/cekirdek.js';
 import { tipleriYukle } from '../src/yazi.js';
 import { YON, tezgahKur, parcaAra, parcaBilgi, elle, GRUPLAR } from '../src/tezgah.js';
@@ -55,8 +56,8 @@ const metin = (v, hata) => ({ content: [{ type: 'text', text: typeof v === 'stri
 
 async function basla(g, sor) {
   let iz = g.izleme; if (!['canli', 'dogrudan'].includes(iz)) { const c = await sor(); if (c?.bekle) return c.bekle; if (!c) return metin(`Tasarım henüz başlamadı. Önce kullanıcıya şunu sor ve cevabını bekle: "${SORU} Canlı izlersen Örs tarayıcıda açılır ve her adım açıklanarak çizilir. İstersen pencere açılmadan doğrudan çizerim." Cevaba göre tasarim_baslat aracını izleme: "canli" ya da "dogrudan" ile yeniden çağır.`); iz = c; }
-  if (g.dosya) { const y = ev(g.dosya); if (!/\.ors$/i.test(y)) throw new Error('dosya .ors olmalı'); if (statSync(y).size > 80e6) throw new Error('Dosya 80 MB sınırını aşıyor'); T.yukle(JSON.parse(readFileSync(y, 'utf8'))); } else T.yeni(g.ad); if (g.tabla) T.tabla(g.tabla.map(v => { if (!(v > 20 && v < 2000)) throw new Error('tabla ölçüsü 20 ile 2000 mm arasında olmalı'); return v; }));
-  izleme = iz; let not = ''; if (iz === 'canli') { canli ??= await canliKur(path.join(kok, 'dist')); const j = JSON.parse(T.cikti('ors')); const { ag, surum, ...belge } = j; not = await canli.basla(T.belge.ad, belge, ag) ? 'Örs penceresi açıldı, kullanıcı izliyor.' : `Pencere kendiliğinden açılmadı. Kullanıcıya bu adresi ver: ${canli.adres}`; }
+  if (g.dosya) { const y = ev(g.dosya); if (!/\.ors$/i.test(y)) throw new Error('dosya .ors olmalı'); if (statSync(y).size > 80e6) throw new Error('Dosya 80 MB sınırını aşıyor'); T.yukle(fromStored(JSON.parse(readFileSync(y, 'utf8')))); } else T.yeni(g.ad); if (g.tabla) T.tabla(g.tabla.map(v => { if (!(v > 20 && v < 2000)) throw new Error('tabla ölçüsü 20 ile 2000 mm arasında olmalı'); return v; }));
+  izleme = iz; let not = ''; if (iz === 'canli') { canli ??= await canliKur(path.join(kok, 'dist')); const j = fromStored(JSON.parse(T.cikti('ors'))); const { ag, surum, ...belge } = j; not = await canli.basla(T.belge.ad, belge, ag) ? 'Örs penceresi açıldı, kullanıcı izliyor.' : `Pencere kendiliğinden açılmadı. Kullanıcıya bu adresi ver: ${canli.adres}`; }
   return metin({ durum: 'başladı', izleme: iz, ...(not ? { not } : {}), ...(g.dosya ? T.incele() : {}), sonraki: 'parca_ara ile hazır parçalara bak, sonra küçük adımlarla kur' });
 }
 /** Kullanıcı bittikten sonra ya da araya girip tasarımı değiştirdiyse onun hali geçerlidir */
@@ -67,7 +68,7 @@ async function calistir(ad, g, sor) {
   if (ad === 'tasarim_baslat') return basla(g, sor); if (ad === 'parca_ara') { const l = parcaAra(g.sorgu, g.grup); return metin(l.length ? { bulunan: l.length, parcalar: l.slice(0, 12).map(parcaBilgi), ...(l.length > 12 ? { digerleri: l.slice(12, 80).join(', ') } : {}) } : `"${g.sorgu}" için hazır parça yok. Başka kelime dene ya da eskiz_ekle ile çiz.`); }
   if (!izleme) throw new Error('Önce tasarim_baslat çağır');
   if (IS[ad]) {
-    const not = await kullanicidanAl(), r = ad === 'geri_al' ? T.geriAl() : T.is(IS[ad], g); let cn; if (izleme === 'canli') { const h = elle(IS[ad], g); cn = await canli.adim({ baslik: baslik(ad, g, r), aciklama: String(g.aciklama || ''), elle: h.metin, arac: h.arac, is: IS[ad], tur: g.tur, yon: ad === 'vida_yerlestir' ? YON[g.yon || 'alt'].map(v => -v) : undefined, idler: r.idler || [], belge: T.belge, ag: JSON.parse(T.cikti('ors')).ag }); }
+    const not = await kullanicidanAl(), r = ad === 'geri_al' ? T.geriAl() : T.is(IS[ad], g); let cn; if (izleme === 'canli') { const h = elle(IS[ad], g); cn = await canli.adim({ baslik: baslik(ad, g, r), aciklama: String(g.aciklama || ''), elle: h.metin, arac: h.arac, is: IS[ad], tur: g.tur, yon: ad === 'vida_yerlestir' ? YON[g.yon || 'alt'].map(v => -v) : undefined, idler: r.idler || [], belge: T.belge, ag: fromStored(JSON.parse(T.cikti('ors'))).ag }); }
     const l = (r.idler || []).slice(0, 12).map(i => T.belge.dugum.find(d => d.id === i)).filter(Boolean).map(T.ozet); return metin({ tamam: true, parcalar: l, ...(r.uyari?.length ? { uyari: r.uyari } : {}), ...(r.vidalar ? { vidalar: r.vidalar } : {}), ...(r.hizlar ? { hizlar: r.hizlar } : {}), ...(r.benzer?.length ? { benzer: r.benzer } : {}), ...(cn === 'kapali' ? { canli: 'Pencere kapalı, çizim sürüyor. Adres: ' + canli.adres } : cn === 'geride' ? { canli: 'İzleyen duraklattı ya da geride, adımlar sırada bekliyor' } : {}), ...(not ? { not } : {}) });
   }
   if (ad === 'incele') { const not = await kullanicidanAl(); return metin({ ...T.incele(g.parca), ...(not ? { not } : {}) }); }

@@ -1,5 +1,6 @@
 // Giriş penceresi ve hesap menüsü. Web sürümünde programa hesapla girilir: giriş yapılmamışsa pencere kapıya dönüşür, kapanmaz.
 // Sunucu yoksa (masaüstü, kendi bilgisayarında çalıştırma, bağlantı kopukluğu) ya da hesaplar kapalıysa kapı da düğme de çıkmaz.
+import { fromStored, toStored } from './core/file-format.js';
 import { simge } from './simge.js';
 const $ = s => document.querySelector(s), E = (t, o = {}, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; };
 const cerez = ad => decodeURIComponent(document.cookie.split('; ').find(c => c.startsWith(ad + '='))?.slice(ad.length + 1) || '');
@@ -14,13 +15,13 @@ const ALAN = { ad: ['Adın', 'text', 'name'], eposta: ['E-posta', 'email', 'emai
 export function hesapKur({ durum, degisti, cikmadan, silindi, girildi = () => {} }) {
   let ot = { acik: false, kullanici: null }, gizli = '', gsi; const d = $('#hesapAc'), p = $('#hesapP'), ic = $('#hesapIc'), m = $('#hesapMenu');
   async function api(yontem, yol, govde, yeniden) {
-    const c = await fetch(`./api/${yol}`, { method: yontem, credentials: 'same-origin', headers: { Accept: 'application/json', 'X-XSRF-TOKEN': cerez('XSRF-TOKEN'), ...(govde ? { 'Content-Type': 'application/json' } : {}) }, body: govde && JSON.stringify(govde) });
+    const c = await fetch(`./api/${yol}`, { method: yontem, credentials: 'same-origin', headers: { Accept: 'application/json', 'X-XSRF-TOKEN': cerez('XSRF-TOKEN'), ...(govde ? { 'Content-Type': 'application/json' } : {}) }, body: govde && JSON.stringify(toStored(govde)) });
     if (c.status === 419 && !yeniden) { const once = ot.kullanici; await oturum(); if (once && !ot.kullanici) { dustu(); return { durum: 401, veri: { message: 'Oturumun kapandı' } }; } return api(yontem, yol, govde, true); }
     if (c.status === 401 && ot.kullanici) { ot.kullanici = null; await oturum().catch(() => {}); dustu(); }
-    let veri = null; try { veri = await c.json(); } catch { /* gövdesiz yanıt */ } return { durum: c.status, veri };
+    let veri = null; try { veri = fromStored(await c.json()); } catch { /* gövdesiz yanıt */ } return { durum: c.status, veri };
   }
   const dustu = () => { ciz('Oturumun kapandı. Yeniden girince kaldığın yerden devam edersin.'); degisti(null); };
-  async function oturum() { const c = await fetch('./api/oturum', { credentials: 'same-origin', headers: { Accept: 'application/json' } }); if (!c.ok || !c.headers.get('content-type')?.includes('json')) throw new Error('Sunucuya ulaşılamadı'); ot = await c.json(); return ot; }
+  async function oturum() { const c = await fetch('./api/oturum', { credentials: 'same-origin', headers: { Accept: 'application/json' } }); if (!c.ok || !c.headers.get('content-type')?.includes('json')) throw new Error('Sunucuya ulaşılamadı'); ot = fromStored(await c.json()); return ot; }
   const kapali = () => ot.acik && !ot.kullanici;
   function ciz(not = '') { const k = kapali(); p.classList.toggle('kapi', k); if (k) karsila(not); d.hidden = !ot.acik || k; m.hidden = true; d.innerHTML = ''; if (!ot.kullanici) return; d.className = 'yuz'; d.textContent = [...ot.kullanici.ad][0].toLocaleUpperCase('tr'); d.title = ot.kullanici.eposta; d.setAttribute('aria-label', 'Hesabım: ' + ot.kullanici.ad); }
   function girdi(k) { ot.kullanici = k; ot.nonce = null; p.close(); ciz(); durum(`Merhaba ${k.ad}. Tasarımların artık hesabına da kaydedilir`); degisti(k); girildi(); }
