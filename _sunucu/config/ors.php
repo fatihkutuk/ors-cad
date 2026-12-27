@@ -1,8 +1,8 @@
 <?php
 
 return [
-    // KVKK metni onaylanana kadar kapalı durur; kapalıyken giriş düğmesi görünmez, giriş isteği reddedilir.
-    'giris_acik' => (bool) env('GIRIS_ACIK', false),
+    // Hesaplar açıktır. Acil durumda .env içine GIRIS_KAPALI=true yazılınca giriş düğmesi görünmez, giriş isteği reddedilir.
+    'giris_acik' => ! env('GIRIS_KAPALI', false),
     'google_istemci' => env('GOOGLE_CLIENT_ID'),
     'google_anahtarlar' => 'https://www.googleapis.com/oauth2/v3/certs',
     'iletisim' => 'destek@orscad.com',
