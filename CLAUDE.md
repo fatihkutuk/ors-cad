@@ -17,7 +17,9 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `src/islem.js`, `src/topoloji.js` | Üçgen ağından kenar/yüz bulma; yuvarla, pah, çek, kabuk, kes |
 | `src/boyut.js`, `src/agac.js` | Tutamaçla boyutlandırma, grup çözme |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | three.js görünümü, tutamaçlar, fareyle çalışan aletler |
-| `src/eskiz.js` | 2B eskiz |
+| `src/eskiz.js`, `src/eskizyol.js`, `src/eskizsekil.js` | 2B eskiz; kontur ve boyutlandırma hesabı DOM'suz |
+| `src/cikinti.js` | Desteksiz yüzey bulma, en iyi baskı yönü. `test/cikinti.test.js` yeni parçanın desteksiz basıldığını da sınar |
+| `src/yazicilar.js` | Yazıcı listesi ve seçme penceresi |
 | `src/panel.js`, `src/palet.js`, `src/galeri.js`, `src/sablon.js` | Sağ panel, parça paleti, tasarımlar, 8 hazır proje |
 | `src/ice.js`, `src/disa.js`, `src/depo.js` | İçe/dışa aktarma, IndexedDB kayıt |
 | `src/uygulama.js` | Belge, geri alma, komutlar; `window.ors` betik arayüzü |

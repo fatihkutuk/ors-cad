@@ -57,6 +57,8 @@ export function disliProfili(modul, z, basinc = 20, bosluk = 0, ust = 1, alt = 1
 // Rulman ölçüleri: iç çap, dış çap, genişlik (mm)
 export const RULMAN = { 608: [8, 22, 7], 623: [3, 10, 4], 625: [5, 16, 5], 626: [6, 19, 6], 688: [8, 16, 5], 6000: [10, 26, 8], 6001: [12, 28, 8], 6002: [15, 32, 9], 6200: [10, 30, 9], 6201: [12, 32, 10], 6202: [15, 35, 11], 6203: [17, 40, 12], 6204: [20, 47, 14] };
 
+// Ortası delik yuvanın tavanı: önce kanal, sonra kare. Her katman iki duvar arasında köprü olur, destek istemez.
+export const tavan = (k, kesit, r, z, h = .4) => birlestir(k, [[k.cop(kesit.intersect(k.cop(k.C.square([999, 2 * r], true)))), h], [k.cop(k.C.square([2 * r, 2 * r], true)), 2 * h]].map(([c, y]) => k.cop(k.cop(k.M.extrude(c, y + .02)).translate([0, 0, z - .02]))));
 export const TEMEL = {
   kutu: { ad: 'Kutu', grup: 'Temel', boy: ['x', 'y', 'z'], alan: { x: f('En', 40), y: f('Boy', 30), z: f('Yükseklik', 20), r: f('Köşe yarıçapı', 2, { min: 0 }), tum: f('Tüm kenarlar', false) },
     yap(k, p) {
@@ -100,7 +102,7 @@ export const TEMEL = {
     yap(k, p) { const n = Math.round(p.n), R = poz(p.d, 'Çap') / 2, s = metrik(p.m); if (n < 6 || n > 90) throw new Error('Tırtıl 6 ile 90 arasında olmalı');
       const g = silindir(k, R, poz(p.z, 'Yükseklik')), c = Math.min(TAU * R / n * .32, R * .3), o = k.cop(k.M.cylinder(p.z + 2, c, c, 16));
       const cukur = Array.from({ length: n }, (_, i) => tasi(k, o, (R + c * .35) * Math.cos(i / n * TAU), (R + c * .35) * Math.sin(i / n * TAU), -1));
-      return cik(k, g, birlestir(k, [...cukur, tasi(k, altigen(k, s.sw + .3, s.somun + .3), 0, 0, -.01), tasi(k, silindir(k, p.m / 2 + .2, p.z + 2), 0, 0, -1)])); } },
+      return cik(k, g, birlestir(k, [...cukur, tasi(k, altigen(k, s.sw + .3, s.somun + .3), 0, 0, -.01), tavan(k, k.cop(k.C.circle((s.sw + .3) / Math.sqrt(3), 6)), p.m / 2 + .2, s.somun + .29), tasi(k, silindir(k, p.m / 2 + .2, p.z + 2), 0, 0, -1)])); } },
   mentese: { ad: 'Yerinde basılan menteşe', grup: 'Mekanik', boy: ['l', 'w', 0], alan: { w: f('Genişlik', 40), l: f('Kanat boyu', 22), t: f('Kalınlık', 4), pay: f('Hareket boşluğu', .4, { min: .2 }) },
     yap(k, p) { const n = 5, w = poz(p.w, 'Genişlik'), R = Math.max(3.2, poz(p.t, 'Kalınlık')), b = w / n, g = p.pay; if (b < 5) throw new Error('Genişlik en az 25 mm olmalı');
       const yatay = (m, y) => k.cop(k.cop(m.rotate([-90, 0, 0])).translate([0, y, R])); // Z ekseni → Y
@@ -144,7 +146,8 @@ export const TEMEL = {
       const a = p.aci * Math.PI / 180, C = k.C, cizgi = (x0, y0, x1, y1) => k.cop(C.hull([[x0, y0], [x1, y1]].map(q => k.cop(k.cop(C.circle(t / 2, 20)).translate(q)))));
       const o = [0, t / 2 + 10], u = [o[0] - Math.cos(a) * boy, o[1] + Math.sin(a) * boy], v = [Math.sin(a) * (yuva + t), Math.cos(a) * (yuva + t)], q = [o[0] + v[0], o[1] + v[1]], s = [q[0] - Math.cos(a) * 14, q[1] + Math.sin(a) * 14], arka = -Math.cos(a) * boy * .5 - boy * .42;
       const kes = k.cop(C.union([cizgi(...o, ...u), cizgi(...o, ...q), cizgi(...q, ...s), cizgi(arka, t / 2, q[0], t / 2), cizgi(...o, o[0], t / 2), cizgi(...q, q[0], t / 2), cizgi(arka, t / 2, o[0] - Math.cos(a) * boy * .62, o[1] + Math.sin(a) * boy * .62)]));
-      const g = k.cop(k.M.extrude(kes, w)), kablo = tasi(k, k.cop(k.M.cube([yuva + 2 * t, 40, 14], true)), o[0] + v[0] / 2 + t * .2, o[1], w / 2); return cik(k, g, kablo); } },
+      const X = yuva / 2 + t, c = Math.max(.01, Math.min(X - .5, w / 2 - 12)); // kablo ağzının tavanı 45° daralır, desteksiz basılır
+      const g = k.cop(k.M.extrude(kes, w)), kablo = tasi(k, k.cop(k.cop(k.M.extrude([[[-X, -7], [X, -7], [X, 7], [X - c, 7 + c], [c - X, 7 + c], [-X, 7]]], 40, 0, 0, 1, true)).rotate([90, 0, 0])), o[0] + v[0] / 2 + t * .2, o[1], w / 2); return cik(k, g, kablo); } },
   petek: { ad: 'Petek ızgara', grup: 'Ev ve atölye', boy: ['x', 'y', 'z'], alan: { x: f('X', 60), y: f('Y', 40), z: f('Kalınlık', 3), h: f('Petek', 8), t: f('Duvar', 1.6), c: f('Çerçeve', 3) },
     yap(k, p) { [p.x, p.y, p.z, p.h, p.t, p.c].forEach(v => poz(v, 'Ölçü')); const C = k.C, s = p.h + p.t, r = p.h / Math.sqrt(3), dx = s, dy = s * Math.sqrt(3) / 2, nx = Math.ceil(p.x / dx) + 1, ny = Math.ceil(p.y / dy) + 1; if (nx * ny > 2500) throw new Error('Petek çok küçük, delik sayısı fazla');
       const hx = k.cop(k.cop(C.circle(r, 6)).rotate(30)), d = []; for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) { const X = (i + (j & 1) / 2) * dx, Y = j * dy; if (Math.abs(X) < p.x / 2 + s && Math.abs(Y) < p.y / 2 + s) d.push(k.cop(hx.translate([X, Y]))); }

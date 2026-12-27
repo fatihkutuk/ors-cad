@@ -20,6 +20,8 @@ export const don = (k, m, x, y, z) => k.cop(m.rotate([x, y, z]));
 export const tas = (k, m, x, y, z) => k.cop(m.translate([x, y, z]));
 export const yatY = (k, r, L, x, y, z) => tas(k, don(k, k.cop(k.M.cylinder(L, r, r, seg(r), true)), 90, 0, 0), x, y, z);
 export const yatX = (k, r, L, x, y, z) => tas(k, don(k, k.cop(k.M.cylinder(L, r, r, seg(r), true)), 0, 90, 0), x, y, z);
+// Büyük yatay delik: tepesi 45° daralır, desteksiz basılır
+export const damlaX = (k, r, L, x, y, z) => tas(k, don(k, k.cop(k.M.extrude(topla2(k, [daire(k, r), cok(k, [[-.7071 * r, .7071 * r], [.7071 * r, .7071 * r], [.2643 * r, 1.15 * r], [-.2643 * r, 1.15 * r]])]), L, 0, 0, 1, true)), 90, 0, 90), x, y, z);
 export const zincir = (k, p, r, n = 20) => { const s = k.cop(k.M.sphere(r, n)), t = p.map(q => tas(k, s, ...q)); return U(k, t.slice(1).map((b, i) => k.cop(k.M.hull([t[i], b])))); };
 export const cevre = (n, R, f, a0 = 0) => Array.from({ length: n }, (_, i) => { const a = a0 + i / n * TAU; return f(R * Math.cos(a), R * Math.sin(a), a, i); });
 export const havsa = (k, d, t, x, y, z) => U(k, [sil(k, d / 2 + .25, t + 2, x, y, z - 1), sil(k, d / 2 + .2, d * .55, x, y, z + t - d * .55 + .01, d * 1.05 + .2)]);

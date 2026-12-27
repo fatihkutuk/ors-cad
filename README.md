@@ -12,7 +12,7 @@ Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [orscad.com](https
 
 **Eskiz:** çizgi, yay, dikdörtgen, daire, kanal, çokgen. Sahnenin içinde çizilir, öteki parçalar yerinde görünür. Çizerken sayı yazıp Enter ile tam ölçü verilir; çizilen şekil karelerinden boyutlanır, ölçüsüne tıklanıp yazılır. Bir yüzün üstüne çizilebilir, resim altlığı üstünden geçilebilir. Yükseltilir, döndürülür ya da boru yapılır.
 
-**Kontrol:** ölçme, kesit, desteksiz çıkıntı, çakışma, tablaya sığma ve devrilme uyarısı, değişken ve formül.
+**Kontrol:** ölçme, kesit, desteksiz çıkıntıyı yerinde gösterme, parçayı en az destek isteyen yöne çevirme, yaygın yazıcıların tabla ölçüleri, çakışma, tablaya sığma ve devrilme uyarısı, değişken ve formül.
 
 **Dosya:** STL, 3MF, OBJ alır ve verir; SVG alır.
 
@@ -43,6 +43,7 @@ Testler: `npm test`
 | `src/boyut.js` | Tutamaçla verilen ölçüyü parçanın kendi ölçüsüne çevirir |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | 3B görünüm, tutamaçlar, fareyle çalışan aletler |
 | `src/eskiz.js` | 2B çizim |
+| `src/cikinti.js`, `src/yazicilar.js` | Desteksiz yüzey hesabı ve baskı yönü, yazıcı listesi |
 | `src/arama.js`, `src/yardim.js` | Ölçülü arama, kullanım kılavuzu |
 | `src/hesap.js`, `src/bulut.js` | Giriş penceresi, tasarımların hesapla eşitlenmesi |
 | `src/uygulama.js` | Belge, geri alma, komutlar |

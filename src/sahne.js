@@ -23,14 +23,14 @@ export function sahneKur(tuval) {
   let cizimK = null, kirli = true; const boya = () => { kirli = true; }; orb.addEventListener('change', boya);
 
   function tema(ad) { renk = TEMA[ad] || TEMA.acik; SECIM = renk.secim; sahne.background.set(renk.zemin); if (olcu) tablaKur(...olcu); boya(); }
-  function tablaKur(x, y) {
-    olcu = [x, y];
+  function tablaKur(x, y, yuvarlak) {
+    olcu = [x, y, yuvarlak]; const yari = a => yuvarlak ? Math.sqrt(Math.max(0, x * x / 4 - a * a)) : null;
     birak(tablaG); tablaG.clear();
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(x, y), new THREE.MeshStandardMaterial({ color: renk.tabla, roughness: 1 })); t.position.z = -.08; t.receiveShadow = true; tablaG.add(t);
+    const t = new THREE.Mesh(yuvarlak ? new THREE.CircleGeometry(x / 2, 96) : new THREE.PlaneGeometry(x, y), new THREE.MeshStandardMaterial({ color: renk.tabla, roughness: 1 })); t.position.z = -.08; t.receiveShadow = true; tablaG.add(t);
     const ince = [], kalin = [], hat = (l, a) => l.push(...a);
-    for (let i = -Math.floor(x / 20) * 10; i <= x / 2 + .01; i += 10) hat(i % 50 ? ince : kalin, [i, -y / 2, 0, i, y / 2, 0]);
-    for (let i = -Math.floor(y / 20) * 10; i <= y / 2 + .01; i += 10) hat(i % 50 ? ince : kalin, [-x / 2, i, 0, x / 2, i, 0]);
-    const cerceve = [-x / 2, -y / 2, 0, x / 2, -y / 2, 0, x / 2, -y / 2, 0, x / 2, y / 2, 0, x / 2, y / 2, 0, -x / 2, y / 2, 0, -x / 2, y / 2, 0, -x / 2, -y / 2, 0];
+    for (let i = -Math.floor(x / 20) * 10; i <= x / 2 + .01; i += 10) hat(i % 50 ? ince : kalin, [i, -(yari(i) ?? y / 2), 0, i, yari(i) ?? y / 2, 0]);
+    for (let i = -Math.floor(y / 20) * 10; i <= y / 2 + .01; i += 10) hat(i % 50 ? ince : kalin, [-(yari(i) ?? x / 2), i, 0, yari(i) ?? x / 2, i, 0]);
+    const cerceve = yuvarlak ? Array.from({ length: 96 }, (_, i) => [i, i + 1].flatMap(j => [x / 2 * Math.cos(j * Math.PI / 48), x / 2 * Math.sin(j * Math.PI / 48), 0])).flat() : [-x / 2, -y / 2, 0, x / 2, -y / 2, 0, x / 2, -y / 2, 0, x / 2, y / 2, 0, x / 2, y / 2, 0, -x / 2, y / 2, 0, -x / 2, y / 2, 0, -x / 2, -y / 2, 0];
     for (const [l, c] of [[ince, renk.ince], [kalin, renk.kalin], [cerceve, renk.cerceve]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c })); m.position.z = -.04; tablaG.add(m); }
     boya();
   }
@@ -45,23 +45,21 @@ export function sahneKur(tuval) {
   }
   const cizgiKatmani = {};
   function agYap(g, d, { delik, secili, gecici }) {
-    const c = ayar.cikinti && !delik; let y = g.y;
-    if (c) y = cikintiRenk(g.y, d.renk);
-    const m = new THREE.Mesh(y, new THREE.MeshStandardMaterial({ color: c ? '#fff' : delik ? '#7f9cbc' : d.renk, vertexColors: c, roughness: .68, transparent: delik || gecici, opacity: gecici ? .7 : delik ? .42 : 1, depthWrite: !delik, side: ayar.kesit ? THREE.DoubleSide : THREE.FrontSide, clippingPlanes: ayar.kesit ? [kesitD] : [], clipShadows: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+    const c = ayar.cikinti && !delik; // saydam olur, içerideki kırmızı yer de görünür
+    const m = new THREE.Mesh(g.y, new THREE.MeshStandardMaterial({ color: delik ? '#7f9cbc' : d.renk, roughness: .68, transparent: delik || gecici || c, opacity: gecici ? .7 : delik ? .42 : c ? .3 : 1, depthWrite: !delik && !c, side: ayar.kesit ? THREE.DoubleSide : THREE.FrontSide, clippingPlanes: ayar.kesit ? [kesitD] : [], clipShadows: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     if (secili) { m.material.emissive.set(SECIM); m.material.emissiveIntensity = .07; }
-    m.castShadow = !delik && !gecici; m.receiveShadow = !delik; const n = g.kenar.attributes.position.count;
+    m.castShadow = !delik && !gecici && !c; m.receiveShadow = !delik; const n = g.kenar.attributes.position.count;
     m.add(new THREE.LineSegments(g.kenar, new THREE.LineBasicMaterial({ color: secili ? SECIM : delik ? '#4a6787' : renk.kenar, transparent: true, opacity: n > 9000 ? (secili ? .25 : .07) : secili ? 1 : .38, clippingPlanes: ayar.kesit ? [kesitD] : [] })));
-    m.userData = { id: d.id, renkli: c ? y : null }; m.matrixAutoUpdate = false; return m;
+    m.userData = { id: d.id }; m.matrixAutoUpdate = false; return m;
   }
-  function cikintiRenk(g, renk) {
-    const y = g.clone(), p = y.attributes.position, r = new Float32Array(p.count * 3), a = V(), b = V(), c = V(), t = new THREE.Color(renk), k = new THREE.Color('#d0230f');
-    for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a); const n = b.cross(c).normalize(), z = Math.min(p.getZ(i), p.getZ(i + 1), p.getZ(i + 2)), q = n.z < -.7072 && z > .15 ? k : t; for (let j = 0; j < 3; j++) r.set([q.r, q.g, q.b], (i + j) * 3); }
-    y.setAttribute('color', new THREE.BufferAttribute(r, 3)); return y;
-  }
-  function sok(m) { m.parent?.remove(m); m.userData.renkli?.dispose(); m.material.dispose(); m.children.forEach(c => c.material.dispose()); }
+  function sok(m) { m.parent?.remove(m); m.material.dispose(); m.children.forEach(c => c.material.dispose()); }
+  // Desteksiz çıkıntılar: birleşimden hesaplanan üçgenler. Parça değişince yenisi gelene kadar gizlenir.
+  const cikintiM = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#d0230f', side: THREE.DoubleSide, clippingPlanes: [] })); cikintiM.visible = false; sahne.add(cikintiM); let cikintiVar = false, sonIz = '', cikintiIz = '';
+  function cikintiCiz(p) { cikintiM.geometry.dispose(); cikintiM.geometry = new THREE.BufferGeometry(); if (p?.length) cikintiM.geometry.setAttribute('position', new THREE.BufferAttribute(p, 3)); cikintiVar = !!p?.length; cikintiIz = sonIz; cikintiGor(); }
+  function cikintiGor() { cikintiM.visible = ayar.cikinti && cikintiVar && cikintiIz === sonIz; cikintiM.material.clippingPlanes = ayar.kesit ? [kesitD] : []; boya(); }
   // liste: [{ d, m, no, secili }]
   function parcaCiz(K, liste) {
-    const var_ = new Set(), kul = new Set();
+    const var_ = new Set(), kul = new Set(); sonIz = liste.map(l => `${l.d.id}:${l.no}:${l.d.islem || ''}`).join(); cikintiGor();
     for (const { d, m, no, secili } of liste) {
       const delik = d.islem === 'delik', imza = [no, secili, d.renk, delik, ayar.kesit, ayar.cikinti, SECIM].join('|'); var_.add(d.id); kul.add(no);
       const e = agi.get(d.id); if (e?.imza === imza) { e.m.matrix.identity(); e.m.matrixWorldNeedsUpdate = true; continue; }
@@ -71,7 +69,7 @@ export function sahneKur(tuval) {
     if (geo.size > kul.size + 60) for (const [no, g] of geo) if (!kul.has(no)) { g.y.dispose(); g.kenar.dispose(); geo.delete(no); }
     boya();
   }
-  const onizle = (id, mat) => { const e = agi.get(id); if (e) { e.m.matrix.copy(mat); e.m.matrixWorldNeedsUpdate = true; boya(); } };
+  const onizle = (id, mat) => { const e = agi.get(id); if (e) { cikintiM.visible = false; e.m.matrix.copy(mat); e.m.matrixWorldNeedsUpdate = true; boya(); } };
 
   // --- fare
   const isinci = new THREE.Raycaster(), kutu = () => tuval.getBoundingClientRect();
@@ -91,7 +89,7 @@ export function sahneKur(tuval) {
   function ucur(hedef, konum, sure = 260) { if (!sure) { orb.target.copy(hedef); kam.position.copy(konum); orb.update(); boya(); return; } ucus = { t0: performance.now(), sure, h0: orb.target.clone(), k0: kam.position.clone(), h: hedef.clone(), k: konum.clone() }; boya(); }
   const YON = { iso: [.52, -.78, .56], ust: [0, -.0001, 1], alt: [0, -.0001, -1], on: [0, -1, .0001], arka: [0, 1, .0001], sag: [1, 0, .0001], sol: [-1, 0, .0001] };
   function bak(yon, kutuB, sure) {
-    const c = kutuB.getCenter(V()), r = Math.max(kutuB.getSize(V()).length() / 2, 14), y = yon ? V(...YON[yon]) : kam.position.clone().sub(orb.target), a = Math.min(1, tuval.clientWidth / tuval.clientHeight);
+    const c = kutuB.getCenter(V()), r = Math.max(kutuB.getSize(V()).length() / 2, 14), y = Array.isArray(yon) ? V(...yon) : yon ? V(...YON[yon]) : kam.position.clone().sub(orb.target), a = Math.min(1, tuval.clientWidth / tuval.clientHeight);
     ucur(c, c.clone().add(y.normalize().multiplyScalar(r / Math.tan(kam.fov * Math.PI / 360) / a * 1.32)), sure);
   }
   const olcekle = k => { const y = kam.position.clone().sub(orb.target).multiplyScalar(k); ucur(orb.target.clone(), orb.target.clone().add(y), 160); };
@@ -107,5 +105,5 @@ export function sahneKur(tuval) {
   }
   new ResizeObserver(() => { const w = tuval.parentElement.clientWidth, h = tuval.parentElement.clientHeight; if (!w || !h) return; rn.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); boya(); }).observe(tuval.parentElement);
   rn.setAnimationLoop(dongu);
-  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, geoAl, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra, cizimBak };
+  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, geoAl, cikintiCiz, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra, cizimBak };
 }

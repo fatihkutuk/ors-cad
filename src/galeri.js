@@ -38,6 +38,13 @@ export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bu
   return {
     // Çakışmada açık tasarım yeni kimlikle ayrıldı: bundan sonraki kayıtlar yeni kimliğe gider
     tasindi(eski, yeni, ad, taban) { if (dok.id !== eski) return; dok.id = yeni; dok.taban = taban; tercih('son', yeni); adYaz(ad); }, tazele() { if (p.open) ciz(); }, simdi: () => { const s = kirli() ? yaz() : kuyruk; return s; }, bulutKayit(id, z, metin) { if (dok.id === id && !kirli() && (z == null || z === dok.taban)) kayit(metin); },
+    // Ctrl+S: beklemeden bu bilgisayara, giriş yapılmışsa hesaba da yazar
+    async kaydet() {
+      if (!S.belge.dugum.length && !dok.taban) return durum('Kaydedilecek bir şey yok'); const once = kirli() ? yaz() : kuyruk; if (!await once || kirli()) return depoVar ? undefined : durum('Bu tarayıcı kayda izin vermiyor. Dışa aktar menüsünden Örs dosyası olarak indir', 1);
+      if (!girisli()) return durum('Bu bilgisayara kaydedildi'); const id = dok.id; kayit('Hesabına kaydediliyor');
+      try { const s = await bulut.gonder(id, true); if (s === 'gitti' || s === 'ayni') { if (!kirli()) kayit('Hesabına kaydedildi'); durum('Hesabına kaydedildi'); } else { kayit('Yalnız burada kayıtlı'); durum(s === 'baska' ? 'Bu tasarım başka bir hesaba bağlı, yalnız burada kaydedildi' : 'Hesabına kaydedilemedi. Bu bilgisayarda kayıtlı', 1); } }
+      catch (e) { kayit('Yalnız burada kayıtlı'); durum(`Hesabına kaydedilemedi: ${e.message}. Bu bilgisayarda kayıtlı`, 1); }
+    },
     sakla, yeni, async ac(s) { geciciKapat(); sekme = s; await yaz(); await ciz(); if (!p.open) p.showModal(); },
     async baslat() {
       dok = { id: yeniKim(), taban: null }; let l = []; try { l = await depo.hepsi(); } catch { depoVar = false; } const son = l.find(t => t.id === tercih('son')); let acildi = false;
