@@ -12,6 +12,7 @@ function hizala(A, B, a0, b0) {
   const n = 72, P = Array.from({ length: n }, (_, i) => { const q = A.al(i / n); return [q[0] - a0[0], q[1] - a0[1]]; }); let en = Infinity, s = 0;
   for (const k of [...B.t, ...Array.from({ length: 360 }, (_, i) => i / 360)]) { let f = 0; for (let i = 0; i < n && f < en; i++) { const q = B.al(i / n + k); f += (q[0] - b0[0] - P[i][0]) ** 2 + (q[1] - b0[1] - P[i][1]) ** 2; } if (f < en - 1e-9) { en = f; s = k; } } return s;
 }
+const tasmaz = (x, y) => x * y > 0 ? 2 * x * y / (x + y) : 0;
 const agdan = (wasm, k, v, t) => { const g = new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(v), triVerts: Uint32Array.from(t) }); g.merge(); return k.cop(new wasm.Manifold(g)); };
 
 // kesitler: aşağıdan yukarı, her biri tek kapalı çizgi. Aralık eşittir; yumusak olunca duvar kesitlerden kırılmadan geçer.
@@ -24,9 +25,9 @@ export function gecisYap(wasm, k, kesitler, h, { ortala = true, yumusak = false 
   for (let i = 0; i <= say * adim; i++) {
     const s = Math.min(say - 1, Math.floor(i / adim)), q = i / adim - s, z = h * i / (say * adim), a = halka[s], b = halka[s + 1], o = halka[Math.max(0, s - 1)], c = halka[Math.min(say, s + 2)];
     if (!yumusak) { kat.push([z, q ? b : a]); continue; }
-    // uçlarda duvar dik başlar ve biter, aradaki kesitlerden kırılmadan geçer
+    // uçlarda duvar dik başlar ve biter, aradaki kesitlerden kırılmadan geçer. Eğim iki komşu farkın harmonik ortasıdır: duvar hiçbir yerde kesitlerin dışına taşmaz, dar kesitin iki yanında duvarlar birbirini geçmez
     const h1 = 2 * q ** 3 - 3 * q * q + 1, h2 = q ** 3 - 2 * q * q + q, h3 = -2 * q ** 3 + 3 * q * q, h4 = q ** 3 - q * q;
-    kat.push([z, a.map((p, j) => [0, 1].map(e => h1 * p[e] + h3 * b[j][e] + h2 * (s ? (b[j][e] - o[j][e]) / 2 : 0) + h4 * (s < say - 1 ? (c[j][e] - p[e]) / 2 : 0)))]);
+    kat.push([z, a.map((p, j) => [0, 1].map(e => h1 * p[e] + h3 * b[j][e] + h2 * (s ? tasmaz(p[e] - o[j][e], b[j][e] - p[e]) : 0) + h4 * (s < say - 1 ? tasmaz(b[j][e] - p[e], c[j][e] - b[j][e]) : 0)))]);
   }
   for (let i = 0; i < kat.length; i++) for (const q of i < kat.length - 1 ? [0, .5] : [0]) { // hiçbir yükseklikte duvar duvara girmemeli
     const l = q ? kat[i][1].map((p, j) => [0, 1].map(e => p[e] + (kat[i + 1][1][j][e] - p[e]) * q)) : kat[i][1], a = isaretliAlan(l), c = k.cop(new wasm.CrossSection([l], 'Positive')); if (!(a > 0) || Math.abs(c.area() - a) > a * 2e-3) throw new Error('Bu kesitler arasında düzgün geçiş çıkmıyor. Şekilleri birbirine benzet ya da araya bir kesit ekle');

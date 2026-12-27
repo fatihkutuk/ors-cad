@@ -16,7 +16,12 @@ export function aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti, yeniKimlik, a
   const sil = () => { for (const c of [...cizgiG.children]) { c.geometry.dispose(); c.material.dispose(); cizgiG.remove(c); } };
   function kalin(l, renk, w = 4) { const g = new LineSegmentsGeometry().setPositions(l.flat()), m = new LineSegments2(g, new LineMaterial({ color: renk, linewidth: w, depthTest: false, transparent: true })); m.material.resolution.set(G.rn.domElement.clientWidth, G.rn.domElement.clientHeight); m.renderOrder = 12; cizgiG.add(m); }
   const zincirCizgi = (t, z) => z.nokta.slice(1).flatMap((n, i) => [t.P[z.nokta[i]], t.P[n]]), halkaCizgi = y => y.halka.flatMap(h => h.flatMap((q, i) => [q, h[(i + 1) % h.length]]));
-  function ciz(uzeri) { sil(); if (!a) return; const l = a.secim; for (const s of l) kalin(s.z ? zincirCizgi(a.t, s.z) : halkaCizgi(s.y), '#e4672b', 4); if (uzeri) kalin(uzeri.z ? zincirCizgi(uzeri.t, uzeri.z) : halkaCizgi(uzeri.y), SECIM, 5); G.boya(); }
+  // Eğilmiş yüzün önizlemedeki yeni yeri: sabit kenarda, yeni yönde aranır
+  function egikYuz(s) {
+    const g = S.son.get(a.id); if (!g?.m || g.m.numTri() > 40000) return null; const n = V(...s.y.n), z = V(0, 0, 1).applyQuaternion(new THREE.Quaternion(...aciToQ(g.deger.don))), yk = z.addScaledVector(n, -n.dot(z)).normalize(), P = s.y.halka.flat().map(q => V(...q)), h = P.map(q => q.dot(yk)), uc = a.ust ? Math.max(...h) : Math.min(...h), A = S.sayi(a.deger) * Math.PI / 180, sabit = P.filter((_, i) => Math.abs(h[i] - uc) < .01), o = sabit.reduce((t, q) => t.add(q), V()).divideScalar(sabit.length);
+    const yn = n.clone().multiplyScalar(Math.cos(A)).addScaledVector(yk, (a.ust ? -1 : 1) * Math.sin(A)), y = yuzBul(topoloji(agAl(g.m)), o.toArray(), yn.toArray()); return y?.ucgen.length && V(...y.n).dot(yn) > .999 && y.uzak < .5 ? y : null;
+  }
+  function ciz(uzeri) { sil(); if (!a) return; const l = a.secim, yeni = a.tip === 'egim' && a.is ? l.map(egikYuz) : []; for (const [i, s] of l.entries()) if (yeni[i]) { kalin(halkaCizgi(s.y), '#8794a3', 1.5); kalin(halkaCizgi(yeni[i]), '#e4672b', 4); } else kalin(s.z ? zincirCizgi(a.t, s.z) : halkaCizgi(s.y), '#e4672b', 4); if (uzeri) kalin(uzeri.z ? zincirCizgi(uzeri.t, uzeri.z) : halkaCizgi(uzeri.y), SECIM, 5); G.boya(); }
 
   // Fareye en yakın kenar zinciri (ekranda 13 piksel içinde, kameraya yakın olan)
   function kenarBul(e) {

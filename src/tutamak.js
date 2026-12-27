@@ -4,6 +4,7 @@ import { THREE, V } from './sahne.js';
 import { aciToQ, qToAci, aynaBirlestir } from './agac.js';
 import { boyutla, eksenDurumu, tasiDeger } from './boyut.js';
 import { simge } from './simge.js';
+import { temas, cevir, agBirles, SIRA, enYakin } from './yapis.js';
 const yuv = v => Math.round(v * 1000) / 1000 || 0, yaz = v => String(Math.round(v * 100) / 100 || 0).replace('.', ','), mm = v => yaz(v) + ' mm', farkli = v => (v > 0 ? '+' : '') + yaz(v);
 const EKSEN = ['x', 'y', 'z'], E3 = [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)], NS = 'http://www.w3.org/2000/svg', OLCU = ['En', 'Boy', 'Yükseklik'], DON = ['Öne, arkaya yatır', 'Sağa, sola yatır', 'Döndür'];
 const yol = (l, kapali) => 'M' + l.map(q => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L') + (kapali ? 'Z' : ''), sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -129,8 +130,18 @@ export function tutamakKur({ S, G, K, kat, adim, durum, tercih = () => null }) {
   const tasi = (l, v) => { for (const id of l) { const d = S.bul(id); d.kon = [0, 1, 2].map(i => tasiDeger(d.kon?.[i] ?? 0, v.getComponent(i))); } };
   const onizleTasi = (l, v) => { kayma.copy(v); const m = new THREE.Matrix4().makeTranslation(v); l.forEach(id => G.onizle(id, m)); };
   function yukselt(e, l) {
-    const b = kutuTopla(l), p0 = V((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z), t0 = G.eksendeki(e, p0, E3[2]) || 0, v = V(); yalniz('yukselt'); taban(b, true); const et = el('tt etiket ana', p0, mm(b.min.z)); et.kay = [24, -74, 0];
-    surukle(e, ev => { const t = G.eksendeki(ev, p0, E3[2]); if (t == null) return; let z = kes(t - t0); if (Math.abs(b.min.z + z) < Math.max(.6, (adim() || 1) * .6)) z = -b.min.z; v.set(0, 0, z); onizleTasi(l, v); et.textContent = mm(b.min.z + z); durum(`Tabladan yükseklik ${mm(b.min.z + z)}`); }, ok => { kayma.set(0, 0, 0); if (ok) { ogrenildi('kaldir'); S.degistir(() => tasi(l, v)); } else S.ciz(); });
+    const b = kutuTopla(l), p0 = V((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z), t0 = G.eksendeki(e, p0, E3[2]) || 0, v = V(), Y = yapisKur(l); yalniz('yukselt'); taban(b, true); const et = el('tt etiket ana', p0, mm(b.min.z)); et.kay = [24, -74, 0];
+    surukle(e, ev => { const t = G.eksendeki(ev, p0, E3[2]); if (t == null) return; let z = kes(t - t0); cizgiSil(); const sz = Math.max(.6, Math.min(4, G.pxmm(p0) * 10)), y = ev.ctrlKey ? null : enYakin([{ f: -b.min.z - z }, ...Y.bak(2, v.set(0, 0, z), sz)], 0, sz); if (y) { z += y.f; if (y.tip) Y.ciz(y); } v.set(0, 0, z); onizleTasi(l, v); et.textContent = mm(b.min.z + z); durum(y ? (y.tip ? `${S.bul(y.id).ad} parçasına değiyor. Ctrl: yapışmadan taşı` : 'Tablaya oturdu') : `Tabladan yükseklik ${mm(b.min.z + z)}`); }, ok => { kayma.set(0, 0, 0); cizgiSil(); if (ok) { ogrenildi('kaldir'); S.degistir(() => tasi(l, v)); } else S.ciz(); });
+  }
+
+  // --- yapışma: taşınan katılar yakındaki katının gerçek yüzüne kendiliğinden değer. Kesiciler yapışmaz, Ctrl kapatır
+  function yapisKur(l) {
+    const agi = new Map(), al = id => { let a = agi.get(id); if (a === undefined) { const m = S.son.get(id)?.m; agi.set(id, a = m && m.numTri() < 60000 ? [K.ag(m)] : null); } return a; }, ekseni = (a, i) => a[i + 1] ||= cevir(a[0], i);
+    const kati = id => { const d = S.bul(id); return d && !d.gizli && d.islem !== 'delik'; }, ben = l.filter(kati).map(al), A = ben.length && ben.every(Boolean) ? [agBirles(ben.map(a => a[0]))] : null, b = kutuTopla(l), komsu = A ? [...S.son.keys()].filter(id => !l.includes(id) && S.son.get(id).olcu && kati(id)) : [];
+    const bak = (i, h, sinir, uygun) => { const c = [], s = SIRA[i], g = j => h.getComponent(j); for (const id of komsu) { if (uygun && !uygun(id)) continue; const k = S.son.get(id).olcu.kutu; if ([0, 1, 2].some(j => { const e = j === i ? -sinir : .01; return b.min.getComponent(j) + g(j) > k.max[j] - e || b.max.getComponent(j) + g(j) < k.min[j] + e; })) continue; const a = al(id); if (!a) continue;
+      for (const t of temas(ekseni(A, i), ekseni(a, i), s.map(g), sinir)) { const q = t.tip === 'ust' ? k.max[i] - b.min.getComponent(i) - g(i) : k.min[i] - b.max.getComponent(i) - g(i); if (Math.abs(q - t.f) < .05) t.f = q; c.push({ ...t, i, id }); } } return c; };
+    const ciz = t => { const s = SIRA[t.i], [x0, y0, x1, y1] = t.r, n = (x, y) => { const q = V(); q.setComponent(s[0], x); q.setComponent(s[1], y); q.setComponent(s[2], t.z); return q; }, k = [n(x0, y0), n(x1, y0), n(x1, y1), n(x0, y1)]; cizgi(k.flatMap((q, j) => [q, k[(j + 1) % 4]]), '#1f9d55'); };
+    return { bak, ciz, bas: A ? new Set(bak(2, V(), 1e9).map(t => t.id)) : new Set(), var: !!A };
   }
 
   // --- gövdeden taşıma, akıllı kılavuzlarla
@@ -138,16 +149,19 @@ export function tutamakKur({ S, G, K, kat, adim, durum, tercih = () => null }) {
     let l = acikSec(); if (!l.length) return; let kaynak = null; const once = S.anlik(), eskiSec = [...S.secili]; const p0 = vurus.nokta.clone();
     if (e.altKey) { kaynak = l; }
     const b = kutuTopla(l), h = V(), dg = [...S.son].filter(([id, s]) => s.olcu && !S.secili.has(id) && !S.bul(id)?.gizli).map(([, s]) => s.olcu.kutu);
-    yalniz(); let ilk = true, et = null; const etKur = () => { yalniz(); et = el('tt etiket ana', V((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z), ''); et.kay = [0, -26]; };
+    let Y = null, oturuyor = false; yalniz(); let ilk = true, et = null; const etKur = () => { yalniz(); et = el('tt etiket ana', V((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z), ''); et.kay = [0, -26]; };
     surukle(e, ev => {
-      if (ilk) { ilk = false; if (kaynak) { S.cogaltYerinde(); l = acikSec(); } etKur(); }
+      if (ilk) { ilk = false; if (kaynak) { S.cogaltYerinde(); l = acikSec(); } etKur(); Y = yapisKur(l); oturuyor = Y.var && (Math.abs(b.min.z) < .01 || Y.bak(2, V(), .1).some(t => t.tip === 'ust' && Math.abs(t.f) < .01)); }
       const q = G.duzlem(ev, E3[2], p0); if (!q || q.distanceTo(p0) > 3000) return; h.copy(q.sub(p0)); h.z = 0; if (ev.shiftKey) { if (Math.abs(h.x) > Math.abs(h.y)) h.y = 0; else h.x = 0; } h.x = kes(h.x); h.y = kes(h.y);
-      cizgiSil(); const es = G.pxmm(p0) * 7; if (!ev.ctrlKey) for (const i of [0, 1]) {
-        if (ev.shiftKey && !h.getComponent(i)) continue; const kn = [b.min.getComponent(i), (b.min.getComponent(i) + b.max.getComponent(i)) / 2, b.max.getComponent(i)].map(v => v + h.getComponent(i)); let en = null;
+      cizgiSil(); const es = G.pxmm(p0) * 7, degen = []; if (!ev.ctrlKey) for (const i of [0, 1]) {
+        if (ev.shiftKey && !h.getComponent(i)) continue; const y = Y.var && enYakin(Y.bak(i, h, es * 1.6), 0, Math.min(6, es * 1.6)); if (y) { h.setComponent(i, h.getComponent(i) + y.f); degen.push(y); continue; } const kn = [b.min.getComponent(i), (b.min.getComponent(i) + b.max.getComponent(i)) / 2, b.max.getComponent(i)].map(v => v + h.getComponent(i)); let en = null;
         for (const k of dg) { const o = [k.min[i], (k.min[i] + k.max[i]) / 2, k.max[i]]; for (const [m, n] of [[1, 1], [0, 0], [2, 2], [0, 2], [2, 0]]) { const f = o[n] - kn[m]; if (Math.abs(f) < es && (!en || Math.abs(f) < Math.abs(en.f) - .001)) en = { f, v: o[n], k }; } }
         if (en) { h.setComponent(i, h.getComponent(i) + en.f); en.i = i; const j = 1 - i, u = [Math.min(en.k.min[j], b.min.getComponent(j) + h.getComponent(j)) - 6, Math.max(en.k.max[j], b.max.getComponent(j) + h.getComponent(j)) + 6], z = .1; cizgi(i ? [V(u[0], en.v, z), V(u[1], en.v, z)] : [V(en.v, u[0], z), V(en.v, u[1], z)], '#e0368c'); }
       }
-      onizleTasi(l, h); et.textContent = `X ${farkli(h.x)}   Y ${farkli(h.y)} mm`; durum(et.textContent);
+      // Yeni bir parçanın üstüne gelince azıcık yukarıda ya da aşağıda kaldıysa yüzüne oturur. Baştan üst üste duranlara dokunmaz: bırakılan boşluk bozulmasın
+      if (!ev.ctrlKey && Y.var) { const sz = Math.min(3, es), c = Y.bak(2, h, sz, id => !Y.bas.has(id)).filter(t => t.tip === 'ust'), y = enYakin(c, 0, sz); if (y) { h.z = y.f; degen.push(y); } else if (oturuyor && b.min.z > .01 && b.min.z < sz && !Y.bak(2, h, .1).some(t => t.tip === 'ust' && Math.abs(t.f) < .01)) h.z = -b.min.z; }
+      for (const y of degen) Y.ciz(y);
+      onizleTasi(l, h); et.textContent = `X ${farkli(h.x)}   Y ${farkli(h.y)}${h.z ? `   Z ${farkli(h.z)}` : ''} mm`; durum(degen.length ? `${S.bul(degen[0].id).ad} parçasına değiyor. Ctrl: yapışmadan taşı` : et.textContent);
     }, ok => { kayma.set(0, 0, 0); cizgiSil(); if (kaynak && !ilk) { if (ok) { tasi(l, h); S.isle(once); } else { S.sonCogalt = null; S.don(once); S.secili = new Set(eskiSec); S.ciz(); return; } } else if (ok && h.length() > 1e-6) S.degistir(() => tasi(l, h)); else S.ciz(); S.birakildi(l); });
   }
 

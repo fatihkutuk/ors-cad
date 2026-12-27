@@ -4,7 +4,7 @@ Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [orscad.com](https
 
 ## Neler yapabiliyor
 
-**Doğrudan modelin üstünde çalışma:** parçayı tutup sürükle, köşesinden boyutlandır, ölçünün üstüne tıklayıp yaz, okla kaldır, döndür. Taşırken komşu parçaların kenarına ve ortasına yapışır. Parçaları kütüphaneden bir yüzeyin üstüne bırakınca o yüzeye oturur.
+**Doğrudan modelin üstünde çalışma:** parçayı tutup sürükle, köşesinden boyutlandır, ölçünün üstüne tıklayıp yaz, okla kaldır, döndür. Taşırken komşu parçanın yüzüne, kenarına ve ortasına yapışır; yukarı aşağı taşırken tablaya ya da alttaki parçaya oturur (Ctrl kapatır). Parçaları kütüphaneden bir yüzeyin üstüne bırakınca o yüzeye oturur.
 
 **192 hazır parça:** temel şekiller, yazı, delikler (cıvata, havşa, somun yuvası, pirinç somun, USB, HDMI, pano butonu, gösterge, fan), gerçek dişli cıvata ve somun, dişli, planet takımı, kremayer, kasnak, rulman yuvası, kart kutusu, DIN ray klipsi, boru dirseği, T, manşon, DN15 ile DN100 arası flanş, Gridfinity kutusu, kavanoz, saksı, kulp, anahtarlık, bağlantı plakaları, zincir dişlisi, Cenevre mekanizması, lineer rulman ve servo tutucular, ofis eşyası, satranç takımı, oyun modelleri, yazıcı ayar baskıları. Hepsinin ölçüsü değişir.
 
