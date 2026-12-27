@@ -1,4 +1,4 @@
-// Web sürümünün yayın klasörünü kurar: cikti/yayin. Önce `vite build` ve `composer install --no-dev` çalışmış olmalı.
+// Web sürümünün yayın klasörünü kurar: cikti/yayin. Önce `npm run build` (programı dist'e, tanıtım sitesini cikti/tanitim'e derler) ve `composer install --no-dev` çalışmış olmalı.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 // Program app.orscad.com'da, tanıtım sayfası orscad.com'da durur; ikisi aynı klasörden sunulur, hesap ve veritabanı ortaktır.
@@ -6,9 +6,9 @@ import { createHash } from 'node:crypto';
 // "yetkili JavaScript kaynağı" olmadan true yapma: yeni adreste Google ile giriş çalışmaz.
 const TASINDI = true;
 const hedef = process.argv[2] || 'cikti/yayin', s = `${hedef}/_sunucu`;
-if (!existsSync('dist/index.html') || !existsSync('sunucu/vendor/autoload.php')) throw new Error('Önce derle: npm run build ve sunucu içinde composer install --no-dev');
+if (!existsSync('dist/index.html') || !existsSync('cikti/tanitim/index.html') || !existsSync('sunucu/vendor/autoload.php')) throw new Error('Önce derle: npm run build ve sunucu içinde composer install --no-dev');
 rmSync(hedef, { recursive: true, force: true }); mkdirSync(`${s}/bootstrap/cache`, { recursive: true });
-cpSync('dist', hedef, { recursive: true }); cpSync('tanitim', `${hedef}/tanitim`, { recursive: true }); cpSync('src/kucuk.webp', `${hedef}/tanitim/kucuk.webp`); // tanıtım duvarı
+cpSync('dist', hedef, { recursive: true }); cpSync('cikti/tanitim', `${hedef}/tanitim`, { recursive: true });
 for (const k of ['app', 'config', 'database/migrations', 'resources', 'routes', 'vendor', 'bootstrap/app.php', 'bootstrap/providers.php', 'composer.json', 'composer.lock', 'artisan']) cpSync(`sunucu/${k}`, `${s}/${k}`, { recursive: true });
 writeFileSync(`${s}/bootstrap/cache/.gitignore`, '*\n!.gitignore\n'); writeFileSync(`${s}/.htaccess`, 'Require all denied\n');
 writeFileSync(`${hedef}/index.php`, `<?php
@@ -39,6 +39,9 @@ ${TASINDI ? `RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
 RewriteRule ^admin(/.*)?$ https://app.orscad.com%{REQUEST_URI} [R=302,L]
 RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
 RewriteRule ^(index\\.html)?$ tanitim/index.html [L]
+RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
+RewriteRule ^(robots\\.txt|sitemap\\.xml)$ tanitim/$1 [L]
+RewriteRule ^robots\\.txt$ tanitim/robots-app.txt [L]
 ` : ''}RewriteRule ^tanitim/?$ tanitim/index.html [L]
 RewriteRule ^(api/.*|gizlilik|kvkk|admin(/.*)?)$ index.php [L]
 <IfModule mod_headers.c>
@@ -49,10 +52,10 @@ Header set Strict-Transport-Security "max-age=15552000"
 Header set Content-Security-Policy "${csp}"
 Header set Cache-Control "no-cache"
 </FilesMatch>
-<If "%{REQUEST_URI} =~ m#^/tanitim/.*(css|webp)$#">
+<If "%{REQUEST_URI} =~ m#^/tanitim/#">
 Header set Cache-Control "no-cache"
 </If>
-<If "%{REQUEST_URI} =~ m#^/assets/#">
+<If "%{REQUEST_URI} =~ m#^/(tanitim/)?assets/#">
 Header set Cache-Control "public, max-age=31536000, immutable"
 </If>
 </IfModule>

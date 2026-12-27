@@ -1,0 +1,66 @@
+// The public site: its gearbox must mesh for real, and its model files must open.
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'fflate';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { startEngine } from '../arac/site/engine.mjs';
+import { gearboxBodies } from '../arac/site/gearbox-design.mjs';
+import { gearboxPose, STAGE_RATIO } from '../tanitim/scripts/gearbox-kinematics.js';
+import { packModel, unpackModel } from '../tanitim/scripts/model-format.js';
+
+const DEGREES = 180 / Math.PI;
+
+describe('front page gearbox', () => {
+  let bodies;
+  beforeAll(async () => {
+    const { engine } = await startEngine();
+    bodies = gearboxBodies()
+      .filter(body => ['housing', 'sun', 'firstCarrier', 'secondCarrier', 'planet', 'bearing'].includes(body.part))
+      .map(body => ({ ...body, solid: engine.tek(body.node, []).m }));
+  }, 60000);
+
+  it('turns 25 to 1', () => {
+    const { second } = gearboxPose(25);
+    expect(STAGE_RATIO).toBe(5);
+    expect(second.carrierAngle).toBeCloseTo(1, 9);
+  });
+
+  it('has no colliding parts while it turns', () => {
+    const start = gearboxPose(0);
+    for (const motorAngle of [0, .13, .41, .9, 1.7, 3.3, 7.9]) {
+      const now = gearboxPose(motorAngle);
+      const seen = [0, 0];
+      const placed = bodies.map(body => {
+        const turn = { sun: now.first.sunAngle, firstCarrier: now.first.carrierAngle, secondCarrier: now.second.carrierAngle }[body.part];
+        if (turn !== undefined) return { ...body, solid: body.solid.rotate([0, 0, turn * DEGREES]) };
+        if (body.part !== 'planet') return body;
+        const index = seen[body.stage]++;
+        const from = [start.first, start.second][body.stage].planets[index];
+        const to = [now.first, now.second][body.stage].planets[index];
+        const solid = body.solid.translate([-from.x, -from.y, 0]).rotate([0, 0, (to.angle - from.angle) * DEGREES]).translate([to.x, to.y, 0]);
+        return { ...body, solid };
+      });
+      for (let i = 0; i < placed.length; i++) {
+        for (let j = i + 1; j < placed.length; j++) {
+          const overlap = placed[i].solid.intersect(placed[j].solid).volume();
+          expect(overlap, `${placed[i].node.ad} and ${placed[j].node.ad} at ${motorAngle}`).toBeLessThan(.01);
+        }
+      }
+    }
+  }, 120000);
+});
+
+describe('site model files', () => {
+  it('survive packing', () => {
+    const mesh = { name: 'Deneme', positions: new Float32Array([0, 0, 0, 10, 0, 0, 0, 20, 5]), indices: new Uint32Array([0, 1, 2, 2, 1, 0]) };
+    const [result] = unpackModel(gzipSync(packModel([mesh]))).meshes;
+    expect(result.name).toBe('Deneme');
+    expect([...result.indices]).toEqual([0, 1, 2, 2, 1, 0]);
+    result.positions.forEach((value, i) => expect(value).toBeCloseTo(mesh.positions[i], 3));
+  });
+
+  it.each(['gearbox', 'pump', 'sequence'])('%s.bin opens', name => {
+    const { meshes } = unpackModel(new Uint8Array(readFileSync(`tanitim/models/${name}.bin`)));
+    expect(meshes.length).toBeGreaterThan(5);
+    for (const mesh of meshes) expect(Math.max(...mesh.indices)).toBe(mesh.vertexCount - 1);
+  });
+});

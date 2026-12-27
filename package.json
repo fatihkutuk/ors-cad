@@ -4,7 +4,12 @@
   "description": "Tarayıcıda çalışan, 3D baskı odaklı parametrik CAD",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.site.config.js",
+    "site": "vite --config vite.site.config.js",
+    "site:models": "node arac/site/build-models.mjs",
+    "site:catalogue": "node arac/site/build-catalogue.mjs",
+    "site:posters": "node arac/site/shoot-posters.mjs",
+    "site:shots": "node arac/site/shoot-program.mjs",
     "test": "vitest run --dir test",
     "preview": "vite preview",
     "kucuk": "node arac/kucuk.mjs",
