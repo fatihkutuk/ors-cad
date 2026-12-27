@@ -581,9 +581,24 @@ function propClearance(wiring) {
 
 const DIGITAL_PROTOCOLS = ['DShot600', 'DShot300', 'DShot150'];
 
+// These ESC firmwares read DShot at every common speed. Spec sheets often write only "DShot",
+// only the fastest speed, or nothing at all.
+const DSHOT_FIRMWARES = ['BLHeli_32', 'AM32', 'Bluejay'];
+const COMMON_DSHOT = ['DShot300', 'DShot600'];
+
+function offeredProtocols(esc) {
+  const listed = esc?.protocols ?? [];
+  const analogueOnly = listed.length > 0 && !listed.some((name) => name.startsWith('DShot'));
+  const readsDshot = DSHOT_FIRMWARES.includes(esc?.firmware) && !analogueOnly;
+  if (readsDshot || listed.includes('DShot')) {
+    return [...new Set([...listed, ...COMMON_DSHOT])];
+  }
+  return listed;
+}
+
 /** The ESC protocol both the ESC and the firmware should use. */
 export function chooseMotorProtocol(esc, flightController) {
-  const offered = esc?.protocols ?? [];
+  const offered = offeredProtocols(esc);
   const slowBoard = /F405|F411/.test(flightController?.mcu ?? '');
   const order = slowBoard ? ['DShot300', 'DShot600', 'DShot150'] : DIGITAL_PROTOCOLS;
   const digital = order.find((name) => offered.includes(name));
@@ -601,13 +616,14 @@ function escProtocol(wiring) {
   }
   const wanted = wiring.parts.extras.motorProtocol;
   const best = chooseMotorProtocol(esc, wiring.parts.flightController);
-  if (wanted && !esc.protocols.includes(wanted)) {
+  const offered = offeredProtocols(esc);
+  if (wanted && !offered.includes(wanted)) {
     return [
       {
         id: 'esc-protocol',
         severity: 'error',
         title: 'ESC bu motor dilini bilmiyor',
-        message: `Seçilen ${wanted}, ESC’nin listesinde yok (${esc.protocols.join(', ') || 'liste boş'}). Motorlar dönmez.`,
+        message: `Seçilen ${wanted}, ESC’nin listesinde yok (${offered.join(', ') || 'liste boş'}). Motorlar dönmez.`,
         fix: { text: `${best} seç.`, change: { path: 'electronics.motorProtocol', value: best } },
         refs: ['FC', 'ESC1'],
       },
@@ -705,6 +721,18 @@ function firmwareSupport({ parts }) {
   const supported = wantsArdupilot ? board.ardupilotBoard : board.betaflightTarget;
   if (supported) {
     return [];
+  }
+  if (board.custom) {
+    return [
+      {
+        id: 'firmware-support',
+        severity: 'error',
+        title: 'Kendi kartının yazılımı yok',
+        message: `${board.name} senin tasarımın. Hiçbir uçuş yazılımı onu hazır tanımaz; kart da henüz denenmedi.`,
+        fix: { text: 'İlk dronunda hazır bir kart seç. Öneri: SpeedyBee F405 V4.', change: { path: 'flightController', value: 'speedybee-f405-v4' } },
+        refs: ['FC'],
+      },
+    ];
   }
   const name = wantsArdupilot ? 'ArduPilot' : 'Betaflight';
   const other = wantsArdupilot ? 'betaflight' : 'ardupilot';

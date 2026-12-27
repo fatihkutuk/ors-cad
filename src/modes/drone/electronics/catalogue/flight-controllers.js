@@ -48,7 +48,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MATEKF405TE',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MATEKF405TE/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MTKS/MATEKF405TE/config.h',
         year: 2026,
       },
       {
@@ -105,7 +105,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MATEKF405SE',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MATEKF405SE/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MTKS/MATEKF405SE/config.h',
         year: 2026,
       },
     ],
@@ -162,7 +162,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MATEKF405MINI',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MATEKF405MINI/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MTKS/MATEKF405MINI/config.h',
         year: 2026,
       },
     ],
@@ -213,7 +213,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MATEKF722SE',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MATEKF722SE/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MTKS/MATEKF722SE/config.h',
         year: 2026,
       },
     ],
@@ -264,7 +264,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MATEKF722MINI',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MATEKF722MINI/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MTKS/MATEKF722MINI/config.h',
         year: 2026,
       },
     ],
@@ -316,7 +316,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MATEKF722HD',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MATEKF722HD/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MTKS/MATEKF722HD/config.h',
         year: 2026,
       },
     ],
@@ -369,7 +369,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MATEKH743',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MATEKH743/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MTKS/MATEKH743/config.h',
         year: 2026,
       },
       {
@@ -436,7 +436,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition SPEEDYBEEF405V3',
-        url: 'https://github.com/betaflight/config/blob/master/configs/SPEEDYBEEF405V3/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SPBE/SPEEDYBEEF405V3/config.h',
         year: 2026,
       },
       {
@@ -508,7 +508,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition SPEEDYBEEF405V4',
-        url: 'https://github.com/betaflight/config/blob/master/configs/SPEEDYBEEF405V4/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SPBE/SPEEDYBEEF405V4/config.h',
         year: 2026,
       },
       {
@@ -575,7 +575,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition SPEEDYBEEF405V5',
-        url: 'https://github.com/betaflight/config/blob/master/configs/SPEEDYBEEF405V5/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SPBE/SPEEDYBEEF405V5/config.h',
         year: 2026,
       },
       {
@@ -642,7 +642,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition SPEEDYBEEF405MINI',
-        url: 'https://github.com/betaflight/config/blob/master/configs/SPEEDYBEEF405MINI/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SPBE/SPEEDYBEEF405MINI/config.h',
         year: 2026,
       },
       {
@@ -704,7 +704,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition SPEEDYBEEF405AIO',
-        url: 'https://github.com/betaflight/config/blob/master/configs/SPEEDYBEEF405AIO/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SPBE/SPEEDYBEEF405AIO/config.h',
         year: 2026,
       },
       {
@@ -765,7 +765,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition SPEEDYBEEF7V3',
-        url: 'https://github.com/betaflight/config/blob/master/configs/SPEEDYBEEF7V3/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SPBE/SPEEDYBEEF7V3/config.h',
         year: 2026,
       },
     ],
@@ -832,7 +832,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition KAKUTEF7',
-        url: 'https://github.com/betaflight/config/blob/master/configs/KAKUTEF7/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/HBRO/KAKUTEF7/config.h',
         year: 2026,
       },
       {
@@ -899,7 +899,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition KAKUTEH7',
-        url: 'https://github.com/betaflight/config/blob/master/configs/KAKUTEH7/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/HBRO/KAKUTEH7/config.h',
         year: 2026,
       },
       {
@@ -966,7 +966,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition KAKUTEH7V2',
-        url: 'https://github.com/betaflight/config/blob/master/configs/KAKUTEH7V2/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/HBRO/KAKUTEH7V2/config.h',
         year: 2026,
       },
     ],
@@ -1028,7 +1028,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition KAKUTEH7MINI',
-        url: 'https://github.com/betaflight/config/blob/master/configs/KAKUTEH7MINI/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/HBRO/KAKUTEH7MINI/config.h',
         year: 2026,
       },
       {
@@ -1084,7 +1084,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition KAKUTEF4V2',
-        url: 'https://github.com/betaflight/config/blob/master/configs/KAKUTEF4V2/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/HBRO/KAKUTEF4V2/config.h',
         year: 2026,
       },
     ],
@@ -1141,7 +1141,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MAMBAF405_2022B',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MAMBAF405_2022B/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/DIAT/MAMBAF405_2022B/config.h',
         year: 2026,
       },
     ],
@@ -1193,7 +1193,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MAMBAF722_2022B',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MAMBAF722_2022B/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/DIAT/MAMBAF722_2022B/config.h',
         year: 2026,
       },
     ],
@@ -1262,7 +1262,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MAMBAH743_2022B',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MAMBAH743_2022B/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/DIAT/MAMBAH743_2022B/config.h',
         year: 2026,
       },
       {
@@ -1330,7 +1330,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition FOXEERF405V2',
-        url: 'https://github.com/betaflight/config/blob/master/configs/FOXEERF405V2/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/FOXE/FOXEERF405V2/config.h',
         year: 2026,
       },
       {
@@ -1387,7 +1387,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition FOXEERF722V4',
-        url: 'https://github.com/betaflight/config/blob/master/configs/FOXEERF722V4/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/FOXE/FOXEERF722V4/config.h',
         year: 2026,
       },
     ],
@@ -1445,7 +1445,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition FOXEERH743',
-        url: 'https://github.com/betaflight/config/blob/master/configs/FOXEERH743/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/FOXE/FOXEERH743/config.h',
         year: 2026,
       },
       {
@@ -1507,7 +1507,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition GEPRC_TAKER_F405AIO',
-        url: 'https://github.com/betaflight/config/blob/master/configs/GEPRC_TAKER_F405AIO/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/GEPR/GEPRC_TAKER_F405AIO/config.h',
         year: 2026,
       },
     ],
@@ -1570,7 +1570,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition GEPRC_TAKER_H743',
-        url: 'https://github.com/betaflight/config/blob/master/configs/GEPRC_TAKER_H743/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/GEPR/GEPRC_TAKER_H743/config.h',
         year: 2026,
       },
       {
@@ -1628,7 +1628,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition TBS_LUCID_FC',
-        url: 'https://github.com/betaflight/config/blob/master/configs/TBS_LUCID_FC/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/TEBS/TBS_LUCID_FC/config.h',
         year: 2026,
       },
       {
@@ -1691,7 +1691,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition TBS_LUCID_H7',
-        url: 'https://github.com/betaflight/config/blob/master/configs/TBS_LUCID_H7/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/TEBS/TBS_LUCID_H7/config.h',
         year: 2026,
       },
       {
@@ -1748,7 +1748,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition IFLIGHT_BLITZ_F722',
-        url: 'https://github.com/betaflight/config/blob/master/configs/IFLIGHT_BLITZ_F722/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/IFRC/IFLIGHT_BLITZ_F722/config.h',
         year: 2026,
       },
     ],
@@ -1806,7 +1806,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition IFLIGHT_BLITZ_H7_PRO',
-        url: 'https://github.com/betaflight/config/blob/master/configs/IFLIGHT_BLITZ_H7_PRO/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/IFRC/IFLIGHT_BLITZ_H7_PRO/config.h',
         year: 2026,
       },
       {
@@ -1875,7 +1875,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition SKYSTARSH7HD',
-        url: 'https://github.com/betaflight/config/blob/master/configs/SKYSTARSH7HD/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SKST/SKYSTARSH7HD/config.h',
         year: 2026,
       },
       {
@@ -1941,7 +1941,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition BETAFPVF405',
-        url: 'https://github.com/betaflight/config/blob/master/configs/BETAFPVF405/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/BEFH/BETAFPVF405/config.h',
         year: 2026,
       },
       {
@@ -2003,7 +2003,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition FLYWOOF405PRO',
-        url: 'https://github.com/betaflight/config/blob/master/configs/FLYWOOF405PRO/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/FLWO/FLYWOOF405PRO/config.h',
         year: 2026,
       },
       {
@@ -2061,7 +2061,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition FLYWOOF745',
-        url: 'https://github.com/betaflight/config/blob/master/configs/FLYWOOF745/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/FLWO/FLYWOOF745/config.h',
         year: 2026,
       },
       {
@@ -2129,7 +2129,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition FLYWOOH743PRO',
-        url: 'https://github.com/betaflight/config/blob/master/configs/FLYWOOH743PRO/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/FLWO/FLYWOOH743PRO/config.h',
         year: 2026,
       },
       {
@@ -2191,7 +2191,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MICOAIR405MINI',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MICOAIR405MINI/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MICO/MICOAIR405MINI/config.h',
         year: 2026,
       },
       {
@@ -2254,7 +2254,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MICOAIR743',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MICOAIR743/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MICO/MICOAIR743/config.h',
         year: 2026,
       },
       {
@@ -2318,7 +2318,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition MICOAIR743V2',
-        url: 'https://github.com/betaflight/config/blob/master/configs/MICOAIR743V2/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/MICO/MICOAIR743V2/config.h',
         year: 2026,
       },
       {
@@ -2381,7 +2381,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition AOCODARCH7DUAL',
-        url: 'https://github.com/betaflight/config/blob/master/configs/AOCODARCH7DUAL/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/SJET/AOCODARCH7DUAL/config.h',
         year: 2026,
       },
       {
@@ -2444,7 +2444,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition HGLRC_H743_PRO',
-        url: 'https://github.com/betaflight/config/blob/master/configs/HGLRC_H743_PRO/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/HGLR/HGLRC_H743_PRO/config.h',
         year: 2026,
       },
       {
@@ -2506,7 +2506,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition TMOTORF7V2',
-        url: 'https://github.com/betaflight/config/blob/master/configs/TMOTORF7V2/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/TMTR/TMOTORF7V2/config.h',
         year: 2026,
       },
     ],
@@ -2566,7 +2566,7 @@ export const FLIGHT_CONTROLLERS = [
       },
       {
         title: 'Betaflight board definition TMOTORH743',
-        url: 'https://github.com/betaflight/config/blob/master/configs/TMOTORH743/config.h',
+        url: 'https://github.com/betaflight/config/blob/master/configs/TMTR/TMOTORH743/config.h',
         year: 2026,
       },
       {

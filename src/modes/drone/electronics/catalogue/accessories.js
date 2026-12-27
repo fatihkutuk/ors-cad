@@ -163,7 +163,7 @@ export const CONSUMABLES = [
     name: 'Mavi vida sabitleyici',
     why: 'Motor vidaları titreşimle gevşemez.',
     spec: 'Orta dayanım. Plastiğe sürme.',
-    search: 'loctite 243',
+    search: 'mavi vida sabitleyici orta dayanım',
     count: 1,
   },
   {
