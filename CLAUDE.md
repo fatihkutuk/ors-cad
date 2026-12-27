@@ -4,7 +4,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 
 ## Komutlar
 - `npm install`, `npm run dev`, `npm test`, `npm run build`
-- `npm run kucuk`: parça küçük resimleri (public/kucuk.webp, src/kucuk.json). Yeni parça eklenince çalıştır.
+- `npm run kucuk`: parça küçük resimleri (src/kucuk.webp, src/kucuk.json; adları derlemede içeriğe bağlanır, public/ içine koyma: tarayıcı eskisini saklar). Yeni parça eklenince çalıştır.
 - `npm run ornek`: `examples/` klasörünü yeniden üretir (.ors, .stl, .3mf)
 - `npm run masaustu`: Electron ile açar. `npm run kur`: Windows kurulum dosyası
 - `v*` etiketi GitHub Actions'ta (`.github/workflows/surum.yml`) kurulum dosyasını derler ve **taslak** sürüm açar. Bu yol henüz hiç çalıştırılmadı.
@@ -13,7 +13,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | Dosya | Görevi |
 |---|---|
 | `src/cekirdek.js` | Belge ağacını Manifold katısına çevirir, değişmeyeni önbellekten verir |
-| `src/kitaplik/*`, `src/parcalar.js` | 258 hazır parça; alanlar ve çizim parçanın kendi tanımında |
+| `src/kitaplik/*`, `src/parcalar.js` | 279 hazır parça; alanlar ve çizim parçanın kendi tanımında |
 | `src/islem.js`, `src/topoloji.js` | Üçgen ağından kenar/yüz bulma; yuvarla, pah, çek, kabuk, kes |
 | `src/boyut.js`, `src/agac.js` | Tutamaçla boyutlandırma, grup çözme |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | three.js görünümü, tutamaçlar, fareyle çalışan aletler |

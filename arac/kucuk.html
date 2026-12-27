@@ -1,12 +1,12 @@
 <!doctype html><meta charset="utf-8"><canvas id="c" width="1920" height="100"></canvas><script type="module">
 import * as THREE from 'three'; import Module from 'manifold-3d'; import wasmUrl from 'manifold-3d/manifold.wasm?url'; import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { cekirdekKur } from '/src/cekirdek.js'; import { PARCALAR } from '/src/kitaplik/index.js'; import { tipleriYukle } from '/src/yazi.js';
+import { cekirdekKur } from '/src/cekirdek.js'; import { PARCALAR, HAZIR, coz } from '/src/kitaplik/index.js'; import { tipleriYukle } from '/src/yazi.js';
 const w = await Module({ locateFile: () => wasmUrl }); w.setup(); await tipleriYukle(async a => (await fetch(`/yazi/${a}.ttf`)).arrayBuffer()); const K = cekirdekKur(w);
-const W = 160, H = 128, SU = 12, ad = Object.keys(PARCALAR), cv = document.getElementById('c'); cv.width = W * SU; cv.height = H * Math.ceil(ad.length / SU); const x = cv.getContext('2d');
+const W = 160, H = 128, SU = 12, ad = [...Object.keys(PARCALAR), ...Object.keys(HAZIR)], cv = document.getElementById('c'); cv.width = W * SU; cv.height = H * Math.ceil(ad.length / SU); const x = cv.getContext('2d');
 const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W * 2, H * 2);
 const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(22, W / H, .1, 5000); c.up.set(0, 0, 1); s.add(new THREE.HemisphereLight('#ffffff', '#6f7f8c', 2)); const l = new THREE.DirectionalLight('#ffffff', 2.4); l.position.set(-2.2, -4, 6); s.add(l);
 const ters = new Set(['kelepce']), onden = { kart: 1 };
-ad.forEach((t, i) => { const q = K.kur([{ id: 'p', tur: t }]).sonuc[0]; if (q.hata) { console.error(t, q.hata); return; } const P = PARCALAR[t], a = K.ag(q.m); let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a.v, 3)); g.setIndex(new THREE.BufferAttribute(a.u, 1)); const e = new THREE.EdgesGeometry(g, 30); g = toCreasedNormals(g, .6);
+ad.forEach((t, i) => { const [tur, ek] = coz(t), q = K.kur([{ id: 'p', tur, p: ek.p || {} }]).sonuc[0]; if (q.hata) { console.error(t, q.hata); return; } const P = PARCALAR[tur], a = K.ag(q.m); let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a.v, 3)); g.setIndex(new THREE.BufferAttribute(a.u, 1)); const e = new THREE.EdgesGeometry(g, 30); g = toCreasedNormals(g, .6);
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: P.delik ? '#5f8fc4' : '#9fb0c0', roughness: .7 })); if (e.attributes.position.count < 6000) m.add(new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: P.delik ? '#24476e' : '#34424f', transparent: true, opacity: .55 }))); s.add(m);
   const o = K.olcu(q.m), M = new THREE.Vector3(...[0, 1, 2].map(j => (o.kutu.min[j] + o.kutu.max[j]) / 2)), yon = new THREE.Vector3(...(P.bak || [.62, -1, .72])).normalize();
   // kutunun köşelerini kareye sığdır

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import Module from 'manifold-3d';
 import { readFileSync } from 'node:fs';
 import { cekirdekKur } from '../src/cekirdek.js';
-import { PARCALAR, GRUPLAR } from '../src/kitaplik/index.js';
+import { PARCALAR, HAZIR, GRUPLAR } from '../src/kitaplik/index.js';
 import { TIPLER, tipEkle } from '../src/yazi.js';
 import { SABLONLAR } from '../src/sablon.js';
 import { boyutla, eksenDurumu, tasiDeger } from '../src/boyut.js';
@@ -13,7 +13,7 @@ let K; beforeAll(async () => { const w = await Module(); w.setup(); K = cekirdek
 const tek = (d, deg) => { const r = K.kur([{ id: 1, ...d }], deg).sonuc[0]; if (r.hata) throw new Error(r.hata); return r.m; }, boy = m => K.olcu(m).boyut, fark = (a, b) => a.subtract(b).volume() + b.subtract(a).volume();
 describe('kitaplık', () => {
   it('her parçanın grubu listede, adı tek', () => { const ad = Object.values(PARCALAR).map(P => P.ad); expect(new Set(ad).size).toBe(ad.length); for (const P of Object.values(PARCALAR)) expect(GRUPLAR).toContain(P.grup); });
-  it('küçük resim listesi güncel', () => expect([...JSON.parse(readFileSync('src/kucuk.json'))].sort()).toEqual(Object.keys(PARCALAR).sort()));
+  it('küçük resim listesi güncel', () => expect([...JSON.parse(readFileSync('src/kucuk.json'))].sort()).toEqual([...Object.keys(PARCALAR), ...Object.keys(HAZIR)].sort()));
   it('planet dişlileri birbirine değmiyor', () => { for (const [g, p] of [[12, 12], [15, 12], [18, 15]]) { const l = tek({ tur: 'planet', p: { g, p } }).decompose(); expect(l.length).toBe(5); } });
   it('kavanoz kapağı gövdeye çakışmadan oturuyor', () => { const [a, b] = tek({ tur: 'kavanoz' }).decompose().sort((x, y) => y.boundingBox().max[2] - x.boundingBox().max[2]), M = m => { const q = m.boundingBox(); return m.translate([-(q.min[0] + q.max[0]) / 2, -(q.min[1] + q.max[1]) / 2, 0]); }, g = M(a), k = M(b).rotate([180, 0, 0]); let en = 1e9; const z = g.boundingBox().max[2] + 2.4 + .1; for (let i = 0; i < 90; i++) en = Math.min(en, g.intersect(k.rotate([0, 0, i * 4]).translate([0, 0, z])).volume()); expect(en).toBeLessThan(3); }, 60000);
   it('kremayer dişliyle eşleşiyor', () => { const d = tek({ tur: 'disli', p: { z: 20, mod: 1.5, mil: 0 } }), k = tek({ tur: 'kremayer', p: { mod: 1.5, n: 16 } }); const kr = k.rotate([90, 0, 0]).translate([0, 15 + 5.875, 4]); let en = 1e9; for (let x = -2.4; x < 2.4; x += .05) en = Math.min(en, d.intersect(kr.translate([x, 0, 0])).volume()); expect(en).toBeLessThan(1); });

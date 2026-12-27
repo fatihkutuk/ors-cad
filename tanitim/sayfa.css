@@ -16,7 +16,7 @@ section{padding-block:72px}.kahraman{padding-top:56px}.giris{font-size:clamp(18p
 figure{margin:48px 0 0}video,.ikili img,.proje img{border:1px solid var(--cizgi);border-radius:12px;background:var(--yuz);box-shadow:0 18px 50px #18212b1f}video{width:100%}figcaption{margin-top:12px;color:var(--soluk);font-size:15px}
 .ikili{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}
 .koyu{background:#1b232c;color:#eef2f6;padding-bottom:0;overflow:hidden}.koyu p{color:#b9c4cf}
-.duvar{margin-top:36px;height:384px;background:url(/kucuk.webp) center -2176px/1920px auto repeat-x}
+.duvar{margin-top:36px;height:384px;background:url(/tanitim/kucuk.webp) center -2176px/1920px auto repeat-x}
 .proje{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}.proje b{display:block;margin-top:14px;font-size:18px}.proje span{color:var(--soluk)}
 .sutun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding-top:24px}.sutun h2{font-size:23px}
 .son{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid var(--cizgi);padding-block:56px}

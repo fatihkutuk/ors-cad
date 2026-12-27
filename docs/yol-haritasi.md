@@ -3,7 +3,7 @@
 Hedef: sıfırdan ileri seviyeye, baştan sona iş gören açık kaynak bir tasarım programı. Önce 3B yazıcı için her şeyi kolayca tasarlamak, sonra oyun ve video için model, karakter ve animasyon, sonra simülasyon. Her aşama gerçekten çalışmadan sonrakine geçilmez.
 
 ## Şu an (0.2.0)
-258 hazır parça, 13 proje, akıllı vida, dişli hareketi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
+279 hazır parça, 13 proje, akıllı vida, dişli hareketi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
 
 ## Eksikler
 Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, montaj bağlantıları, sürüm geçmişi, STEP.
@@ -45,6 +45,7 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | ✔ | Tablada, boşlukta ve iki parça arasında ölçme | |
 | ✔ | Hobi kitaplığı: pompa, dron, Arduino ve Raspberry Pi kutuları, robot | Parçalar birbirine uyar, desteksiz basılır |
 | ✔ | Yönetim sayfası: kullanıcı, tasarım sayısı, MB, son kullanım | Yalnız yönetici görür |
+| ✔ | Kart ve giriş çıkış kutuları (bağlantı yerleri kesik), yaylı parçalar ve yuvaları | Takımlar yolu boyunca çarpışmaz |
 | 3 | Tanıtım sitesi orscad.com, program app.orscad.com | Eski adresteki yerel tasarımlar kurtarılır, eski e-posta bağlantıları çalışır |
 | ✔ | Belge komutlarını arayüzden ayırma, parçalara kalıcı kimlik | Kaydet, aç, kopyala, geri al kimliği bozmaz |
 | ✔ | MCP: canlı izle ya da doğrudan çiz | Arayüzsüz üretilen `.ors` açılır, düzenlenir |

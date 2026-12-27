@@ -6,7 +6,7 @@ export function ayikla(metin) {
   let s = sade(metin), metrik = null; const sayi = [];
   s = s.replace(/(^|\s)m(\d+(?:[.,]\d+)?)(?=\s|$)/, (_, b, v) => { metrik = parseFloat(v.replace(',', '.')); return b; });
   s = s.replace(/(^|\s)(\d+(?:[.,]\d+)?(?:\s*[x×*]\s*\d+(?:[.,]\d+)?){0,2})\s*(?:mm)?(?=\s|$)/g, (_, b, v) => { sayi.push(...v.split(/[x×*]/).map(q => parseFloat(q.trim().replace(',', '.')))); return b; });
-  const hepsi = s.split(/[\s,.;:?!()]+/).filter(Boolean), kelime = hepsi.filter(q => !BOS.has(q)); return { sayi: sayi.filter(v => v > 0), metrik, kelime: kelime.length ? kelime : hepsi };
+  const hepsi = s.split(/[\s,.;:?!()]+/).filter(Boolean), kelime = hepsi.filter(q => !BOS.has(q)); return { sayi: sayi.filter(v => v > 0), metrik, kelime: kelime.length ? kelime : hepsi, hepsi: sade(metin).split(/[^a-z0-9]+/).filter(q => q && !BOS.has(q)) };
 }
 // Sözcük başından eşleşme en iyisidir; "yuvarlatma" yazan da "yuvarla" aracını bulur
 function puan(kelime, ad, ek) {
@@ -24,7 +24,7 @@ export function parcaOlcusu(P, { sayi, metrik, kelime = [] }) {
   not.push(olcuYaz(sayi)); return { p, not: not.join(', ') };
 }
 // araclar: [{ id, ad, ara, olcu }], parcalar: { tur: P }, konular: [{ id, ad, ara }]
-export function bul(metin, { araclar = [], parcalar = {}, konular = [] }, sinir = 9) {
+export function bul(metin, { araclar = [], parcalar = {}, hazir = {}, konular = [] }, sinir = 9) {
   const q = ayikla(String(metin).replace(/(\d)\s*[x×*]\s*$/i, '$1')), l = [], olculu = q.sayi.length || q.metrik != null;
   if (!q.kelime.length) { // yalnız ölçü yazıldı: üç sayı kutu, iki sayı silindir, tek sayı ölçülü araçlar, M5 o boyu olan parçalar
     if (!olculu) return []; const par = t => { const P = parcalar[t], o = P && parcaOlcusu(P, q); return o ? [{ tip: 'parca', id: t, ad: `${P.ad}, ${o.not}`, p: o.p }] : []; };
@@ -33,6 +33,7 @@ export function bul(metin, { araclar = [], parcalar = {}, konular = [] }, sinir 
   }
   for (const a of araclar) { const s = puan(q.kelime, sade(a.ad), sade(a.ara || '')); if (!s) continue; const d = a.olcu && q.sayi.length === 1 ? q.sayi[0] : undefined; l.push({ tip: 'arac', id: a.id, ad: a.ad + (d ? `, ${olcuYaz([d], birimi(a))}` : ''), deger: d, s: s + 1 + (d ? 3 : 0) }); }
   for (const [t, P] of Object.entries(parcalar)) { const s = puan(q.kelime, sade(P.ad), sade(`${P.grup} ${P.ara || ''}`)); if (!s) continue; const o = olculu ? parcaOlcusu(P, q) : null; l.push({ tip: 'parca', id: t, ad: P.ad + (o?.not ? `, ${o.not}` : ''), p: o?.p, s: s + (o ? 2 : 0) }); }
+  for (const [t, H] of Object.entries(hazir)) { const s = puan(q.hepsi, sade(H.ad), sade(H.ara || '')); if (s) l.push({ tip: 'parca', id: t, ad: H.ad, s: s + .3 }); }
   for (const k of konular) { const s = puan(q.kelime, sade(k.ad), sade(k.ara || '')); if (s) l.push({ tip: 'konu', id: k.id, ad: k.ad, s: s - 1.5 }); }
   l.sort((a, b) => b.s - a.s); const konu = l.filter(x => x.tip === 'konu').slice(0, 3), diger = l.filter(x => x.tip !== 'konu').slice(0, sinir - Math.min(konu.length, 2)); return [...diger, ...konu].slice(0, sinir).map(({ s, ...x }) => x);
 }

@@ -8,7 +8,7 @@ const TASINDI = false;
 const hedef = process.argv[2] || 'cikti/yayin', s = `${hedef}/_sunucu`;
 if (!existsSync('dist/index.html') || !existsSync('sunucu/vendor/autoload.php')) throw new Error('Önce derle: npm run build ve sunucu içinde composer install --no-dev');
 rmSync(hedef, { recursive: true, force: true }); mkdirSync(`${s}/bootstrap/cache`, { recursive: true });
-cpSync('dist', hedef, { recursive: true }); cpSync('tanitim', `${hedef}/tanitim`, { recursive: true });
+cpSync('dist', hedef, { recursive: true }); cpSync('tanitim', `${hedef}/tanitim`, { recursive: true }); cpSync('src/kucuk.webp', `${hedef}/tanitim/kucuk.webp`); // tanıtım duvarı
 for (const k of ['app', 'config', 'database/migrations', 'resources', 'routes', 'vendor', 'bootstrap/app.php', 'bootstrap/providers.php', 'composer.json', 'composer.lock', 'artisan']) cpSync(`sunucu/${k}`, `${s}/${k}`, { recursive: true });
 writeFileSync(`${s}/bootstrap/cache/.gitignore`, '*\n!.gitignore\n'); writeFileSync(`${s}/.htaccess`, 'Require all denied\n');
 writeFileSync(`${hedef}/index.php`, `<?php
@@ -49,6 +49,9 @@ Header set Strict-Transport-Security "max-age=15552000"
 Header set Content-Security-Policy "${csp}"
 Header set Cache-Control "no-cache"
 </FilesMatch>
+<If "%{REQUEST_URI} =~ m#^/tanitim/.*(css|webp)$#">
+Header set Cache-Control "no-cache"
+</If>
 <If "%{REQUEST_URI} =~ m#^/assets/#">
 Header set Cache-Control "public, max-age=31536000, immutable"
 </If>

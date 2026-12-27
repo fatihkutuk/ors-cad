@@ -115,7 +115,7 @@ export const TEMEL = {
       const kanat = yon => k.cop(k.cop(k.M.cube([p.l - R - g, w, p.t])).translate([yon > 0 ? R + g : -p.l, -w / 2, 0]));
       return birlestir(k, [0, 1].map(t => { const govde = birlestir(k, [...parca[t], kanat(t ? 1 : -1)]); return oyuk[t].length ? cik(k, govde, birlestir(k, oyuk[t])) : govde; })); } },
 
-  proje: { ad: 'Elektronik kutusu', grup: 'Elektronik', boy: ['x', 0, 'z'], alan: { x: f('İç X', 70), y: f('İç Y', 45), z: f('İç Z', 25), et: f('Duvar', 2), r: f('Köşe', 4, { min: 0 }), m: f('Vida', 3, { sec: ['3', '4'] }), hava: f('Havalandırma', true) },
+  proje: { ad: 'Elektronik kutusu', grup: 'Kutular ve IO', boy: ['x', 0, 'z'], alan: { x: f('İç X', 70), y: f('İç Y', 45), z: f('İç Z', 25), et: f('Duvar', 2), r: f('Köşe', 4, { min: 0 }), m: f('Vida', 3, { sec: ['3', '4'] }), hava: f('Havalandırma', true) },
     yap(k, p) { const { x, y, z, et } = p; [x, y, z, et].forEach(v => poz(v, 'Ölçü')); const X = x + 2 * et, Y = y + 2 * et, dis = k.cop(k.M.extrude(yuvarlakDortgen(k, X, Y, p.r), z + et)), ic = tasi(k, k.cop(k.M.extrude(yuvarlakDortgen(k, x, y, p.r - et), z + 5)), 0, 0, et);
       const pr = +p.m + 1, kx = x / 2 - pr + .6, ky = y / 2 - pr + .6, dir = birlestir(k, koseler(kx, ky).map(([a, b]) => tasi(k, silindir(k, pr, z), a, b, et - .01))), del = birlestir(k, koseler(kx, ky).map(([a, b]) => tasi(k, silindir(k, p.m * .42, z), a, b, et + 2)));
       let g = cik(k, birlestir(k, [cik(k, dis, ic), k.cop(dir.intersect(dis))]), del);

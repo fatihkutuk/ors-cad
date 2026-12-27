@@ -3,29 +3,37 @@ import { f, poz } from '../parcalar.js';
 import * as A from './arac.js';
 const { kb, sil, U, F, tas, kutuYd } = A, hata = s => { throw new Error(s); };
 // Konektör: açıklık eni, karttan başlangıç yüksekliği, bitiş yüksekliği (kart üst yüzünden)
-export const KON = { usbb: [14, -1, 12.5], dc: [11, -1, 12.5], usbc: [12, -2, 5.5], mhdmi: [10, -2, 5], minihdmi: [14, -2, 5.5], musb: [11, -2, 5], ses: [9, -1, 8], usbcift: [16.5, -1, 17.5], rj45: [18, -1, 15.5], sd: [15, -5, .5] };
+export const KON = { usbb: [14, -1, 12.5], dc: [11, -1, 12.5], usbc: [12, -2, 5.5], mhdmi: [10, -2, 5], minihdmi: [14, -2, 5.5], musb: [11, -2, 5], ses: [9, -1, 8], usbcift: [16.5, -1, 17.5], rj45: [18, -1, 15.5], sd: [15, -5, .5], hdmi: [18, -1.5, 8.5] };
 const PI = [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]];
-// a: alt kenar (x), s: sağ kenar (y), l: sol kenar (y). g: GPIO dizisi [x, y, en, boy]
+// a: alt kenar (x), s: sağ kenar (y), l: sol kenar (y). g: GPIO dizisi [x, y, en, boy]. ek: kartın sağından taşan anten, b[0] içindedir
 export const KASA = {
   pi5: { ad: 'Raspberry Pi 5', b: [85, 56], v: 2.7, d: PI, a: [['usbc', 11.2], ['mhdmi', 25.8], ['mhdmi', 39.2]], s: [['rj45', 10.2], ['usbcift', 29.1], ['usbcift', 47]], l: [['sd', 28]], g: [32.5, 52.5, 52, 6.5] },
   pi4: { ad: 'Raspberry Pi 4B', b: [85, 56], v: 2.7, d: PI, a: [['usbc', 11.2], ['mhdmi', 26], ['mhdmi', 39.5], ['ses', 54]], s: [['usbcift', 9], ['usbcift', 27], ['rj45', 45.75]], l: [['sd', 28]], g: [32.5, 52.5, 52, 6.5] },
+  pi3: { ad: 'Raspberry Pi 3B / 3B+', b: [85, 56], v: 2.7, d: PI, a: [['musb', 10.6], ['hdmi', 32], ['ses', 53.5]], s: [['rj45', 10.25], ['usbcift', 29], ['usbcift', 47]], l: [['sd', 28]], g: [32.5, 52.5, 52, 6.5] },
   zero2: { ad: 'Raspberry Pi Zero 2 W', b: [65, 30], v: 2.7, d: [[3.5, 3.5], [61.5, 3.5], [3.5, 26.5], [61.5, 26.5]], a: [['minihdmi', 12.4], ['musb', 41.4], ['musb', 54]], s: [], l: [['sd', 16.9]], g: [32.5, 26.5, 52, 6.5] },
-  pico: { ad: 'Raspberry Pi Pico', b: [51, 21], v: 2, d: [[2, 4.8], [49, 4.8], [2, 16.2], [49, 16.2]], a: [], s: [], l: [['musb', 10.5]] },
+  pico: { ad: 'Raspberry Pi Pico / Pico 2', b: [51, 21], v: 2, d: [[2, 4.8], [49, 4.8], [2, 16.2], [49, 16.2]], a: [], s: [], l: [['musb', 10.5]] },
   uno: { ad: 'Arduino Uno R3', b: [68.6, 53.4], v: 3, d: [[14, 2.5], [15.2, 50.8], [66, 7.6], [66, 35.6]], a: [], s: [], l: [['usbb', 38.1], ['dc', 8.1]] },
+  unor4: { ad: 'Arduino Uno R4 Minima / WiFi', b: [68.6, 53.4], v: 3, d: [[14, 2.5], [15.2, 50.8], [66, 7.6], [66, 35.6]], a: [], s: [], l: [['usbc', 38], ['dc', 8.2]] },
   mega: { ad: 'Arduino Mega 2560', b: [101.6, 53.4], v: 3, d: [[14, 2.5], [15.2, 50.8], [66, 7.6], [66, 35.6], [90.2, 50.8], [96.5, 2.5]], a: [], s: [], l: [['usbb', 38.1], ['dc', 8.1]] },
-  nano: { ad: 'Arduino Nano', b: [45, 18], v: 0, d: [], a: [], s: [], l: [['musb', 9]] },
+  nano: { ad: 'Arduino Nano / Nano Every', b: [45, 18], v: 0, d: [], a: [], s: [], l: [['musb', 9]] },
+  nanoesp: { ad: 'Arduino Nano ESP32', b: [43.2, 17.8], v: 0, d: [], a: [], s: [], l: [['usbc', 8.9]] },
   esp32: { ad: 'ESP32 DevKit (30 bacak)', b: [51.8, 28.2], v: 0, d: [], a: [], s: [], l: [['musb', 14.1]] },
   nodemcu: { ad: 'ESP8266 NodeMCU', b: [48.3, 25.4], v: 0, d: [], a: [], s: [], l: [['musb', 12.7]] },
+  esp32s3: { ad: 'ESP32-S3 DevKitC-1', b: [69, 25.4], ek: 6.3, orta: 0, v: 0, d: [], a: [], s: [], l: [['usbc', 6], ['usbc', 19.4]] },
+  esp32c3: { ad: 'ESP32-C3 SuperMini', b: [22.5, 18], v: 0, d: [], a: [], s: [], l: [['usbc', 9]] },
+  d1mini: { ad: 'Wemos D1 mini (USB-C)', b: [34.3, 25.4], v: 0, d: [], a: [], s: [], l: [['usbc', 12.7]] },
+  bluepill: { ad: 'STM32 Blue Pill', b: [53, 22.5], v: 0, d: [], a: [], s: [], l: [['musb', 11.25]] },
 };
 const FAN = { 25: [20, 23, 2.9], 30: [24, 28, 3.3], 40: [32, 38, 3.4] };
 export function kasaYap(k, p) {
-  const K = KASA[p.kart], [X, Y] = K.b, e = poz(p.et, 'Duvar'), g = poz(p.g, 'Kart çevresi boşluk'), ay = poz(p.ay, 'Ayak yüksekliği'), ust = poz(p.ust, 'Kart üstü boşluk'), pcb = 1.6, z0 = e + ay + pcb, H = z0 + ust, ix = X + 2 * g, iy = Y + 2 * g, W = ix + 2 * e, D = iy + 2 * e, tk = e;
+  const K = KASA[p.kart], [X, Y] = K.b, e = poz(p.et, 'Duvar'), g = poz(p.g, 'Kart çevresi boşluk'), ay = Math.max(poz(p.ay, 'Ayak yüksekliği'), p.pin ? 9 : 0), ust = poz(p.ust, 'Kart üstü boşluk'), pcb = 1.6, z0 = e + ay + pcb, H = z0 + ust, ix = X + 2 * g, iy = Y + 2 * g, W = ix + 2 * e, D = iy + 2 * e, tk = e;
   if (e < 1.2 || e > 6) hata('Duvar 1,2 ile 6 mm arasında olmalı'); if (ay < 2) hata('Ayak yüksekliği en az 2 mm olmalı'); if (g > 15) hata('Kart çevresi boşluk en çok 15 mm olabilir, konektörler içeride kalır'); const kon = [...K.a.map(q => ['a', ...q]), ...K.s.map(q => ['s', ...q]), ...K.l.map(q => ['l', ...q])], enY = Math.max(0, ...kon.map(q => KON[q[1]][2])); if (ust < enY + 1.5) hata(`${K.ad} konektörleri için kart üstü boşluk en az ${Math.ceil(enY + 1.5)} mm olmalı`);
-  const x = v => v - X / 2, y = v => v - Y / 2, blok = (q, pay, a, b, dz) => { const [yer, t, m] = q, [w] = KON[t], g2 = w - 2 * pay; return yer === 'a' ? kb(k, g2, dz, b - a, x(m), -D / 2 + e / 2, a) : kb(k, dz, g2, b - a, (yer === 's' ? 1 : -1) * (W / 2 - e / 2), y(m), a); };
-  const kes = kon.map(q => blok(q, 0, Math.max(e, z0 + KON[q[1]][1]), H + 9, e * 2 + 1)), hv = []; if (p.hava) for (let q = -ix / 2 + 9; q <= ix / 2 - 9; q += 5) hv.push(kb(k, 2, e * 3, Math.min(ay + ust * .45, H - e - 6), q, D / 2, e + 2));
+  const x = v => v - X / 2, y = v => v - Y / 2, blok = (q, pay, a, b, dz, ic = 0) => { const [yer, t, m] = q, [w] = KON[t], g2 = w - 2 * pay; return yer === 'a' ? kb(k, g2, dz, b - a, x(m), -D / 2 + e / 2 + ic, a) : kb(k, dz, g2, b - a, (yer === 's' ? 1 : -1) * (W / 2 - e / 2 - ic), y(m), a); };
+  const kes = kon.map(q => blok(q, 0, Math.max(e, z0 + KON[q[1]][1]), H + 9, e + g + 1, (g - 1) / 2)), hv = []; if (p.hava) for (let q = -ix / 2 + 9; q <= ix / 2 - 9; q += 5) hv.push(kb(k, 2, e * 3, Math.min(ay + ust * .45, H - e - 6), q, D / 2, e + 2));
   const ayak = K.d.length ? K.d.map(([a, b]) => sil(k, K.v / 2 + 1.7, ay + e, x(a), y(b))) : [];
-  // Deliksiz kart: köşelerde oturma basamağı ve yan dayama
-  const kose = K.d.length ? [] : [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([a, b]) => [kutuYd(k, 5, 4, .6, ay + e, a * (X / 2 - 7), b * (Y / 2 - .6)), kutuYd(k, 5, Math.max(1.2, g + .6), .3, z0 + 1.2, a * (X / 2 - 7), b * (Y / 2 + .25 + Math.max(1.2, g + .6) / 2))]);
+  // Deliksiz kart: kısa kenarlarda, pin sıralarının arasında basamak ve uç dayaması; uzun kenarlarda yan dayama
+  const bL = X - (K.ek || 0), ucta = (a, m, md = m, w = 3) => { const u = a < 0 ? -X / 2 : bL - X / 2, d = a > 0 && K.ek ? 1.6 : g + .3, ku = (s, t, h, y, w) => kb(k, t - s, w, h, u + a * (s + t) / 2, y); return U(k, [ku(-1.6, d, ay + e, m, 3), ku(.25, Math.max(.9, d), a > 0 && K.ek ? z0 : z0 + 1.2, md, w)]); };
+  const kose = K.d.length ? [] : [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([a, b]) => [a > 0 ? ucta(a, b * (Y / 2 - 4.6)) : K.orta !== undefined ? ucta(a, b * (Y / 2 - 4.6), K.orta, 1.3) : ucta(a, b * (Y / 2 - 4.6), b * (Y / 2 - 1.5)), /* solda dayama USB açıklığının dışında kalır */ kutuYd(k, 5, Math.max(1.2, g + .6), .3, z0 + 1.2, a * (X / 2 - 7), b * (Y / 2 + .25 + Math.max(1.2, g + .6) / 2))]);
   const govde = F(k, U(k, [F(k, kutuYd(k, W, D, 3, H), kutuYd(k, ix, iy, 1.2, H + 9, 0, 0, e)), ...ayak, ...kose]), [...kes, ...hv, ...K.d.map(([a, b]) => sil(k, Math.max(.8, K.v / 2 - .3), ay + e, x(a), y(b), 1))]);
   // Kapak ters basılır: dudak ve diller yukarı bakar. Ters çevrildiği için x aynalanır
   const dil = kon.map(q => { const boy = H - (z0 + KON[q[1]][2]); return boy > .6 ? blok(q, .25, tk - .01, tk + boy, e - .1) : null; }).filter(Boolean), dudak = F(k, kutuYd(k, ix - .4, iy - .4, 1, tk + 3), kutuYd(k, ix - 3.4, iy - 3.4, 1, 99, 0, 0, -1));
@@ -33,5 +41,5 @@ export function kasaYap(k, p) {
   const kapak = k.cop(U(k, [F(k, U(k, [kutuYd(k, W, D, 3, tk), F(k, dudak, kesK)]), dl), ...dil]).mirror([1, 0, 0]));
   return { govde, kapak, D, W, H, z0 };
 }
-export default { kasa: { ad: 'Konektörlü kutu', grup: 'Elektronik', ara: 'arduino raspberry pi 4 5 zero pico esp32 esp8266 nodemcu nano mega usb hdmi muhafaza kılıf case', alan: { kart: f('Kart', 'pi5', { sec: Object.entries(KASA).map(([a, b]) => [a, b.ad]) }), ust: f('Kart üstü boşluk', 22), et: f('Duvar', 2), g: f('Kart çevresi boşluk', 1), ay: f('Ayak yüksekliği', 5), fan: f('Kapakta fan', 'yok', { sec: [['yok', 'Yok'], ['25', '25 mm'], ['30', '30 mm'], ['40', '40 mm']] }), gpio: f('GPIO açıklığı', true), hava: f('Havalandırma', true) },
+export default { kasa: { ad: 'Konektörlü kutu', grup: 'Kutular ve IO', ara: 'arduino raspberry pi 3 4 5 zero pico esp32 s3 c3 esp8266 nodemcu wemos d1 mini blue pill stm32 nano mega uno usb hdmi muhafaza kılıf case', alan: { kart: f('Kart', 'pi5', { sec: Object.entries(KASA).map(([a, b]) => [a, b.ad]) }), ust: f('Kart üstü boşluk', 22), et: f('Duvar', 2), g: f('Kart çevresi boşluk', 1), ay: f('Ayak yüksekliği', 5), pin: f('Altta pin başlığı', false), fan: f('Kapakta fan', 'yok', { sec: [['yok', 'Yok'], ['25', '25 mm'], ['30', '30 mm'], ['40', '40 mm']] }), gpio: f('GPIO açıklığı', true), hava: f('Havalandırma', true) },
   yap: (k, p) => { const q = kasaYap(k, p); return U(k, [tas(k, q.govde, 0, -q.D / 2 - 4, 0), tas(k, q.kapak, 0, q.D / 2 + 4, 0)]); } } };

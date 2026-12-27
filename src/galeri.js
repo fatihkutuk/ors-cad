@@ -2,6 +2,7 @@
 import * as depo from './depo.js';
 import { kimlikUret as yeniKim } from './bulut.js';
 import { SABLONLAR } from './sablon.js';
+import sablonResmi from './sablon.webp'; // adı içeriğe bağlı: tarayıcı eski resmi saklamaz
 import { simge } from './simge.js';
 const $ = s => document.querySelector(s), E = (t, o = {}, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; };
 export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bulut, girisli }) {
@@ -25,7 +26,7 @@ export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bu
   const gecen = z => { const d = (Date.now() - z) / 6e4; return d < 1 ? 'az önce' : d < 60 ? `${Math.floor(d)} dk önce` : d < 1440 ? `${Math.floor(d / 60)} saat önce` : new Date(z).toLocaleDateString('tr'); };
   async function ciz() {
     p.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('acik', b.dataset.t === sekme)); const k = $('#galeriIc'); k.replaceChildren();
-    if (sekme === 'hazir') { k.append(...SABLONLAR.map((s, i) => { const b = E('button', { className: 'tkart', onclick: () => yeni({ ad: s.ad, dugum: s.kur() }).catch(e => durum(e.message, 1)) }, E('i', { className: 'resim' }), E('b', { textContent: s.ad }), E('small', { textContent: s.not })); b.firstChild.style.cssText = `background-image:url(./sablon.webp);background-size:${SABLONLAR.length * 100}% 100%;background-position:${i / (SABLONLAR.length - 1) * 100}% 0`; return b; })); return; }
+    if (sekme === 'hazir') { k.append(...SABLONLAR.map((s, i) => { const b = E('button', { className: 'tkart', onclick: () => yeni({ ad: s.ad, dugum: s.kur() }).catch(e => durum(e.message, 1)) }, E('i', { className: 'resim' }), E('b', { textContent: s.ad }), E('small', { textContent: s.not })); b.firstChild.style.cssText = `background-image:url(${sablonResmi});background-size:${SABLONLAR.length * 100}% 100%;background-position:${i / (SABLONLAR.length - 1) * 100}% 0`; return b; })); return; }
     let l = depoVar ? await depo.hepsi() : [], uz = [], bg = new Map(), kopuk = '';
     if (depoVar && girisli()) { try { uz = await bulut.liste(); } catch (e) { kopuk = e.message; } bg = new Map((await depo.baglar()).map(b => [b.id, b])); const yerel = new Set(l.map(t => t.id)); l = [...l, ...uz.filter(u => !yerel.has(u.kimlik)).map(u => ({ id: u.kimlik, ad: u.ad, zaman: u.zaman, resim: u.resim, uzakta: true }))].sort((a, b) => b.zaman - a.zaman); if (sekme !== 'benim') return; k.replaceChildren(); }
     const yalniz = girisli() ? l.filter(t => !t.uzakta && (!bg.has(t.id) || (bg.get(t.id).hesap === girisli() && bg.get(t.id).surum === -1))) : []; if (kopuk) k.append(E('p', { className: 'gnot', textContent: 'Buluta ulaşılamadı, yalnız bu bilgisayardaki tasarımlar görünüyor.' })); else if (yalniz.length) k.append(E('p', { className: 'gnot' }, `${yalniz.length} tasarım yalnız bu bilgisayarda. `, E('button', { className: 'kucuk', textContent: 'Hepsini hesabıma ekle', onclick: async e => { e.target.disabled = true; let n = 0; try { for (const t of yalniz) if (await bulut.gonder(t.id, true) === 'gitti') n++; durum(`${n} tasarım hesabına eklendi`); } catch (h) { durum(`Eklenemedi: ${h.message}`, 1); } ciz(); } })));
