@@ -124,8 +124,8 @@ export function tutamakKur({ S, G, K, kat, adim, durum }) {
   function hizalaKur(l) {
     const ref = capaId && S.secili.has(capaId) ? kutuTopla([capaId]) : kutuTopla(l), b = kutuTopla(l), al = (q, i, n) => n === 1 ? (q.min.getComponent(i) + q.max.getComponent(i)) / 2 : n ? q.max.getComponent(i) : q.min.getComponent(i);
     const fark = (i, n) => l.filter(id => id !== capaId && !S.bul(id).kilit).map(id => { const v = V(); v.setComponent(i, al(ref, i, n) - al(kutuTopla([id]), i, n)); return [id, v]; });
-    const P = [n => V(al(ref, 0, n), b.min.y, 0), n => V(b.max.x, al(ref, 1, n), 0), n => V(b.min.x, b.max.y, al(ref, 2, n))], ad = [['Sola', 'Ortaya', 'Sağa'], ['Öne', 'Ortaya', 'Arkaya'], ['Alta', 'Ortaya', 'Üste']];
-    P.forEach((f, i) => [0, 1, 2].forEach(n => { const e = el('tt nokta', f(n), '', { title: `${ad[i][n]} hizala` }), geri = () => { l.forEach(id => G.onizle(id, new THREE.Matrix4())); }; e.disa = b.getCenter(V()).setZ(i === 2 ? al(ref, 2, n) : 0); e.itme = 24; if (fark(i, n).every(([, v]) => v.length() < .001)) e.classList.add('tamam');
+    const g = G.pxmm(b.getCenter(V())) * 30, P = [n => V(al(ref, 0, n), b.min.y - g, 0), n => V(b.max.x + g, al(ref, 1, n), 0), n => V(b.min.x - g * .7, b.max.y + g * .7, al(ref, 2, n))], ad = [['Sola', 'Ortaya', 'Sağa'], ['Öne', 'Ortaya', 'Arkaya'], ['Alta', 'Ortaya', 'Üste']];
+    P.forEach((f, i) => [0, 1, 2].forEach(n => { const e = el('tt nokta', f(n), '', { title: `${ad[i][n]} hizala` }), geri = () => { l.forEach(id => G.onizle(id, new THREE.Matrix4())); }; if (fark(i, n).every(([, v]) => v.length() < .001)) e.classList.add('tamam');
       e.onpointerenter = () => { fark(i, n).forEach(([id, v]) => G.onizle(id, new THREE.Matrix4().makeTranslation(v))); durum(`${ad[i][n]} hizala`); }; e.onpointerleave = geri; e.onpointerdown = ev => ev.stopPropagation(); e.onclick = () => { const q = fark(i, n); S.degistir(() => q.forEach(([id, v]) => tasi([id], v))); }; }));
     durum(capaId ? `${S.bul(capaId).ad} yerinde kalır, ötekiler ona hizalanır` : 'Bir noktaya tıkla. Sabit kalacak parçayı seçmek için parçaya tıkla');
   }

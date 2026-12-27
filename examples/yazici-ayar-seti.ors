@@ -1,0 +1,75 @@
+{
+ "surum": 2,
+ "ad": "Yazıcı ayar seti",
+ "dugum": [
+  {
+   "id": "s35",
+   "tur": "kalkup",
+   "kon": [
+    -60,
+    28,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#e0834a",
+   "p": {},
+   "ad": "Küp"
+  },
+  {
+   "id": "s36",
+   "tur": "tolerans",
+   "kon": [
+    15,
+    30,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#4b86a6",
+   "p": {},
+   "ad": "Geçme payı"
+  },
+  {
+   "id": "s37",
+   "tur": "cikintitest",
+   "kon": [
+    0,
+    -18,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#d3a543",
+   "p": {},
+   "ad": "Çıkıntı"
+  },
+  {
+   "id": "s38",
+   "tur": "koprutest",
+   "kon": [
+    0,
+    -44,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#7f9f5c",
+   "p": {},
+   "ad": "Köprü"
+  }
+ ],
+ "deg": []
+}

@@ -1,0 +1,46 @@
+{
+ "surum": 2,
+ "ad": "İsimli anahtarlık",
+ "dugum": [
+  {
+   "id": "s14",
+   "tur": "anahtarlik",
+   "kon": [
+    0,
+    18,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#e0834a",
+   "p": {
+    "metin": "ELİF"
+   },
+   "ad": "Anahtarlık 1"
+  },
+  {
+   "id": "s15",
+   "tur": "anahtarlik",
+   "kon": [
+    0,
+    -18,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#4b86a6",
+   "p": {
+    "metin": "YUSUF",
+    "tip": "anton"
+   },
+   "ad": "Anahtarlık 2"
+  }
+ ],
+ "deg": []
+}

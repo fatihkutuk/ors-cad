@@ -1,0 +1,83 @@
+{
+ "surum": 2,
+ "ad": "Pompa pano seti",
+ "dugum": [
+  {
+   "id": "s27",
+   "tur": "butonkutu",
+   "kon": [
+    -28,
+    0,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#d3a543",
+   "p": {
+    "n": 2
+   },
+   "ad": "Buton kutusu"
+  },
+  {
+   "id": "s28",
+   "tur": "etiket",
+   "kon": [
+    66,
+    30,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#8d97a0",
+   "p": {
+    "metin": "POMPA 1"
+   },
+   "ad": "Etiket POMPA 1"
+  },
+  {
+   "id": "s29",
+   "tur": "etiket",
+   "kon": [
+    66,
+    0,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#8d97a0",
+   "p": {
+    "metin": "START"
+   },
+   "ad": "Etiket START"
+  },
+  {
+   "id": "s30",
+   "tur": "etiket",
+   "kon": [
+    66,
+    -30,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#8d97a0",
+   "p": {
+    "metin": "STOP"
+   },
+   "ad": "Etiket STOP"
+  }
+ ],
+ "deg": []
+}

@@ -1,0 +1,24 @@
+{
+ "surum": 2,
+ "ad": "Arduino kutusu",
+ "dugum": [
+  {
+   "id": "s16",
+   "tur": "kartkutu",
+   "kon": [
+    0,
+    0,
+    0
+   ],
+   "don": [
+    0,
+    0,
+    0
+   ],
+   "renk": "#4b86a6",
+   "p": {},
+   "ad": "Arduino Uno kutusu"
+  }
+ ],
+ "deg": []
+}

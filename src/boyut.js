@@ -19,8 +19,8 @@ export function boyutla(K, degListe, deg, d0, hedef, capa = [0, 0, -1]) {
     if (ad && yapilan.has(ad)) continue;
     if (ad) {
       yapilan.add(ad); const v0 = d.p?.[ad] ?? P?.alan[ad].v ?? (d.tur === 'cizim' ? 3 : 10); if (metinMi(v0)) throw new Error(`Bu ölçü "${v0}" formülüne bağlı. Değeri formülden değiştir`);
-      const b0 = hesapla(v0, deg), k = ol()[i]; let v = b0;
-      for (let n = 0; n < 6; n++) { const S = boy(yk)[i]; if (Math.abs(S - T) < .004) { oldu = true; break; } v = yuv(v + (T - S) / k * (n > 2 ? .6 : 1), 1000); const y = { ...d, p: { ...d.p, [ad]: v } }; yk = K.tek(y, degListe).yk; d = y; }
+      const b0 = hesapla(v0, deg), k = ol()[i]; let v = b0, eg = k, vo = null, So = 0;
+      for (let n = 0; n < 6; n++) { const S = boy(yk)[i]; if (Math.abs(S - T) < .004) { oldu = true; break; } if (vo !== null && Math.abs(v - vo) > 1e-6 && Math.abs(S - So) > 1e-6) eg = (S - So) / (v - vo); vo = v; So = S; v = yuv(v + (T - S) / eg, 1000); const y = { ...d, p: { ...d.p, [ad]: v } }; yk = K.tek(y, degListe).yk; d = y; }
       if (!oldu && Math.abs(boy(yk)[i] - T) < .06) oldu = true;
       if (!oldu) { if (!P?.esnek && !SERBEST.has(d.tur)) continue; d.p = { ...d.p, [ad]: v0 }; yk = K.tek(d, degListe).yk; }
     }
