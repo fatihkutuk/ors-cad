@@ -44,7 +44,7 @@ export function canliKur({ S, G, K, T, kilit, durum, galeri, hareket, palet, den
     if (!gizli && a.is === 'degistir') await buyut(once, son, a.idler, iptal);
     if (!gizli && a.is === 'isle') { const bas = structuredClone(once), d = bas.dugum.find(q => q.id === a.idler[0]), s = son.dugum.find(q => q.id === a.idler[0])?.isl?.at(-1), e = s && ['r', 'm', 'a'].find(q => typeof s[q] === 'number'); if (d && e) { d.isl = [...(d.isl || []), { ...s, [e]: s[e] * .08 }]; await buyut(bas, son, a.idler, iptal); } } if (iptal()) return;
     S.belge = once; koy(son, gecmise); if (gecmise) kaydet(); secim(a.is === 'hareket' || a.is === 'bitti' ? [] : a.idler); if (a.is !== 'hareket') sigdir();
-    if (!gizli && yeni.length && ['parca_ekle', 'eskiz_ekle', 'cogalt', 'vida'].includes(a.is)) await inis(yeni, a.yon || [0, 0, 1], iptal); if (iptal()) return;
+    if (!gizli && yeni.length && ['parca_ekle', 'eskiz_ekle', 'cogalt', 'vida', 'gear_mate', 'gear_train'].includes(a.is)) await inis(yeni, a.yon || [0, 0, 1], iptal); if (iptal()) return;
     if (a.is === 'hareket') { sigdir(); kilitle(false); hareket.ac(); ciz(); await bekle(3500); }
     if (!gizli) await bekle(okumaSuresi(a));
   }

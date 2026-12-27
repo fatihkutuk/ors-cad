@@ -10,6 +10,7 @@ import { METRIKLER } from './parcalar.js';
 import { mekanizma, coz, hizala } from './hareket.js';
 import { montajla, donenler } from './montaj.js';
 import { parcaGirdi, montajUygula, montajDagit } from './montajgirdi.js';
+import { gearCommands, GEAR_HELP } from './gears/commands.js';
 import { cikintilar } from './cikinti.js';
 import { stl, obj, ucmf } from './disa.js';
 import { sade } from './arama.js';
@@ -66,13 +67,15 @@ export function tezgahKur(K) {
       let en = null; T.U.forEach((u, i) => { if (nok(T.N[i], n) < .999) return; const [A, B, C] = u.map(j => T.P[j]), o = A.map((v, j) => (v + B[j] + C[j]) / 3), e1 = B.map((v, j) => v - A[j]), e2 = C.map((v, j) => v - A[j]), al = Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]), p = q.nokta ? -uz(o, q.nokta) : nok(o, n); if (!en || p > en.p + 1e-3 || Math.abs(p - en.p) <= 1e-3 && al > en.al) en = { p, al, o, n: T.N[i] }; }); /* önce en dıştaki düzlem, aynı düzlemde en büyük üçgen */ if (!en) throw new Error('Bu yöne bakan düz yüz yok'); return en; });
   }
 
+  const gears = gearCommands({ K, doc: () => belge, deg: () => deg, change: dene, find: a => bul(a, true), makeNode: (l, tur, p, ad) => yeniDugum(l, tur, { p, ...(ad ? { ad } : {}) }), makeGroup: (l, c, ad) => grupYap(l, c, { ad: adBul(l, ad) }), freeX: () => { const k = kutular(); return k.length ? Math.max(...k.map(q => q.max[0])) : null; } });
   const IS = {
+    ...gears.commands,
     parca_ekle: g => dene(() => { if (!Object.hasOwn(PARCALAR, g.tur)) { const o = parcaAra(g.tur).slice(0, 5); throw new Error(`"${g.tur}" adlı parça türü yok.${o.length ? ` Yakınları: ${o.join(', ')}.` : ''} parca_ara ile bak`); } const d = yeniDugum(belge.dugum, g.tur, { ...ortak(g), p: olculer(g.tur, g.olculer) }); if (d.islem === undefined) delete d.islem; koy(d, g.konum); belge.dugum.push(d); return { idler: [d.id] }; }),
     eskiz_ekle: g => dene(() => { const y = YONTEM[g.yontem || 'yukselt']; if (!y) throw new Error(`yontem: ${Object.keys(YONTEM).join(', ')}`); const d = yeniDugum(belge.dugum, 'eskiz', { ad: 'Eskiz', ...ortak(g), eskiz: eskizYap(g.sekiller), p: y(g) }); if (d.islem === undefined) delete d.islem; koy(d, g.konum || (g.kesici ? [0, 0, 0] : null)); belge.dugum.push(d); return { idler: [d.id] }; }),
-    degistir: g => dene(() => {
+    degistir: g => dene(() => { const eskiDugum = structuredClone(belge.dugum);
       const d = bul(g.parca, true); degistirIc(d.id, q => { const y = { ...q, ...ortak(g), ...(g.ad && g.ad !== q.ad ? { ad: adBul(belge.dugum.filter(x => x.id !== q.id), String(g.ad).slice(0, 80)) } : {}), ...(g.konum ? { kon: uclu(g.konum, 'konum') } : {}), ...(g.kaydir ? { kon: uclu(g.kaydir, 'kaydir').map((v, i) => yuv(hesapla(q.kon[i] ?? 0, deg) + hesapla(v, deg))) } : {}), ...(g.gizli === undefined ? {} : { gizli: g.gizli || undefined }) }; if (y.islem === undefined) delete y.islem;
         if (g.olculer) { if (q.tur === 'grup') throw new Error(`${q.ad} birleşik parça. İçindeki parçanın adını ver: ${q.cocuk.map(c => c.ad).join(', ')}`); y.p = { ...q.p, ...(q.tur === 'eskiz' ? Object.fromEntries(Object.entries(g.olculer).map(([k, v]) => [{ yukseklik: 'h', icCap: 'ic', incelme: 'incel', yukseltme: 'yuk' }[k] || k, v])) : olculer(q.tur, g.olculer)) }; } if (g.sekiller) { if (q.tur !== 'eskiz') throw new Error('Yalnız eskizin şekilleri değişir'); y.eskiz = eskizYap(g.sekiller); } return y; });
-      const ust = belge.dugum.find(q => tum([q]).some(c => c.id === d.id)); return { idler: [ust.id], ...(g.olculer ? { benzer: tum().filter(q => q.id !== d.id && q.tur === d.tur && JSON.stringify(q.p) === JSON.stringify(d.p)).map(q => q.ad) } : {}) };
+      const ust = belge.dugum.find(q => tum([q]).some(c => c.id === d.id)), misfit = g.olculer ? gears.misfits(eskiDugum, ust.id) : []; return { idler: [ust.id], ...(misfit.length ? { uyari: [`${misfit.join(', ')} artık kavramıyor. gear_fit ile yerine oturt`] } : {}), ...(g.olculer ? { benzer: tum().filter(q => q.id !== d.id && q.tur === d.tur && JSON.stringify(q.p) === JSON.stringify(d.p)).map(q => q.ad) } : {}) };
     }),
     birlestir: g => dene(() => {
       const l = coklu(g.parcalar), kes = g.kesiciler?.length ? coklu(g.kesiciler) : []; for (const k of kes) if (!l.includes(k)) l.push(k); if (l.length < 2) throw new Error('En az iki parça ver'); const c = l.map(d => kes.includes(d) ? { ...d, islem: 'delik' } : d), kati = c.filter(d => d.islem !== 'delik'); if (!kati.length) throw new Error('En az bir katı parça gerekli, hepsi kesici');
@@ -105,8 +108,8 @@ export function tezgahKur(K) {
       return { idler: [r.kok, ...r.adimlar.map(a => a.id)], taban: ad(r.kok), sira, uyari: r.kalan.map(k => `${ad(k.id)}: ${k.neden}`), not: 'Parçalar birleşik duruyor. Baskı dosyası almadan önce dagit: true ile tablaya diz.' };
     }),
     hareket: g => dene(() => {
-      const m = bul(g.motor), a = { deg, parca: t => PARCALAR[t] }; belge.dugum = hizala(belge.dugum, a, m.id); const gor = govde(), bagli = gor.some(d => PARCALAR[d.tur]?.tahrik) && gor.length < 60 ? Object.fromEntries(donenler(gor.map(d => parcaGirdi(K, d, K.tek(d, belge.deg).m, deg)))) : {}, M = mekanizma(belge.dugum, { ...a, bagli }), c = coz(M, m.id); if (!c.hiz.size) throw new Error(`${m.ad} dönebilen bir parça değil: dişli, kasnak ya da mil seç`); if (c.hiz.size + Object.keys(M.bagli).length < 2) throw new Error(M.uyari.length ? M.uyari.join('. ') : `${m.ad} hiçbir dişliye ya da kasnağa değmiyor`); const hiz = Math.min(120, Math.max(1, +g.hiz || 20)); belge.hareket = { motor: m.id, hiz, ...(Object.keys(M.bagli).length ? { bagli: M.bagli } : {}) };
-      return { idler: [...c.hiz.keys()], uyari: [...M.uyari, ...(c.kilit.size ? ['Mekanizma kilitli: parçalar farklı hızlarda dönmeye zorlanıyor'] : [])], hizlar: Object.fromEntries([...c.hiz].map(([id, h]) => [belge.dugum.find(d => d.id === id).ad, M.govde.find(q => q.id === id).tip === 'dogru' ? 'ileri geri kayar' : `${kisa(h * hiz)} devir/dk`])) };
+      const m = bul(g.motor), a = { deg, parca: t => PARCALAR[t] }; belge.dugum = hizala(belge.dugum, a, m.id); const gor = govde(), bagli = gor.some(d => PARCALAR[d.tur]?.tahrik) && gor.length < 60 ? Object.fromEntries(donenler(gor.map(d => parcaGirdi(K, d, K.tek(d, belge.deg).m, deg)))) : {}, M = mekanizma(belge.dugum, { ...a, bagli }), c = coz(M, m.id); if (!c.hiz.size) throw new Error(`${m.ad} dönebilen bir parça değil: dişli, kasnak ya da mil seç`); if (c.hiz.size + Object.keys(M.bagli).length < 2) throw new Error(M.uyari.length ? M.uyari.join('. ') : `${m.ad} hiçbir dişliye ya da kasnağa değmiyor`); const hiz = Math.min(120, Math.max(1, +g.hiz || 20)); belge.hareket = { motor: m.id, hiz, ...(c.yon < 0 ? { ters: true } : {}), ...(Object.keys(M.bagli).length ? { bagli: M.bagli } : {}) };
+      return { idler: [...c.hiz.keys()], uyari: [...M.uyari, ...(c.neden.length ? c.neden : c.kilit.size ? ['Mekanizma kilitli: parçalar farklı hızlarda dönmeye zorlanıyor'] : []), ...(c.yon ? ['Mekanizma tek yöne döner'] : [])], hizlar: Object.fromEntries([...c.hiz].map(([id, h]) => [belge.dugum.find(d => d.id === id).ad, M.govde.find(q => q.id === id).tip === 'dogru' ? 'ileri geri kayar' : `${kisa(h * hiz)} devir/dk`])) };
     }),
   };
   function geriAl() { if (!gecmis.length) throw new Error('Geri alınacak adım yok'); belge = gecmis.pop(); say(); return { idler: [] }; }
@@ -128,6 +131,7 @@ export function tezgahKur(K) {
   }
   return {
     is: (ad, g) => { if (!Object.hasOwn(IS, ad)) throw new Error(`Bilinmeyen işlem: ${ad}`); return IS[ad](g || {}); }, geriAl, bul, incele, kontrol, cikti, ozet, get belge() { return belge; }, tabla: t => { if (t) tabla = t; return tabla; },
+    gearCheck: gears.gearCheck,
     yeni(ad) { belge = { ad: String(ad || 'Adsız tasarım').slice(0, 80), dugum: [], deg: [] }; gecmis = []; say(); },
     yukle(b) { const r = denetle(b); for (const [k, a] of r.ag) K.aglar.set(k, a); belge = r.belge; gecmis = []; say(); },
   };
@@ -141,6 +145,6 @@ export function elle(is, g) {
   if (is === 'degistir') return { metin: g.konum || g.kaydir ? 'Parçayı tutup sürükle ya da kartında konumunu yaz.' : g.olculer ? 'Parçaya tıkla, kartında ölçüyü değiştir. Uçlarındaki karelerden de çekebilirsin.' : 'Parçaya tıkla, kartından değiştir.' };
   if (is === 'birlestir') return g.kesisim ? { arac: 'kesisim', metin: 'Parçaları **Shift** ile seç, **Kesiştir** (Ctrl+I).' } : g.kesiciler?.length ? { arac: 'delik', metin: 'Kesecek parçayı yerine koy, ikisini **Shift** ile seç, **Delik aç** (O).' } : { arac: 'birlestir', metin: 'Parçaları **Shift** ile seç, **Birleştir** (Ctrl+G).' };
   if (is === 'isle') { const [a, t, n] = ARAC_AD[g.tur]; return { arac: g.tur, metin: `**${a}**${t ? ` (${t})` : ''}, ${n}, ölçüyü yaz.` }; }
-  return { vida: { arac: 'vida', metin: '**Akıllı vida** (V), vidanın gireceği yüze tıkla. Boyunu kendisi seçer.' }, cogalt: { arac: 'dizi', metin: 'Parçayı seç, **Diz** ile adedi ve aralığı yaz.' }, degisken: { metin: 'Sağda **Tasarım › Değişkenler** bölümünden ekle. Ölçü yerine adını yazabilirsin.' }, sil: { arac: 'sil', metin: 'Parçayı seç, **Delete**.' }, montajla: g.dagit ? { arac: 'dagit', metin: '**Baskıya diz** de.' } : { arac: 'montaj', metin: 'Parçaları seç, **Montajla** de, önizlemeye bak, **Birleştir**.' }, hareket: { arac: 'hareket', metin: '**Hareket** aracını aç, motor olacak dişliye tıkla.' }, geri_al: { arac: 'geri', metin: '**Ctrl+Z**' } }[is] || { metin: '' };
+  return { ...GEAR_HELP, vida: { arac: 'vida', metin: '**Akıllı vida** (V), vidanın gireceği yüze tıkla. Boyunu kendisi seçer.' }, cogalt: { arac: 'dizi', metin: 'Parçayı seç, **Diz** ile adedi ve aralığı yaz.' }, degisken: { metin: 'Sağda **Tasarım › Değişkenler** bölümünden ekle. Ölçü yerine adını yazabilirsin.' }, sil: { arac: 'sil', metin: 'Parçayı seç, **Delete**.' }, montajla: g.dagit ? { arac: 'dagit', metin: '**Baskıya diz** de.' } : { arac: 'montaj', metin: 'Parçaları seç, **Montajla** de, önizlemeye bak, **Birleştir**.' }, hareket: { arac: 'hareket', metin: '**Hareket** aracını aç, motor olacak dişliye tıkla.' }, geri_al: { arac: 'geri', metin: '**Ctrl+Z**' } }[is] || { metin: '' };
 }
 export { GRUPLAR };
