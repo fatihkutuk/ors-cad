@@ -115,6 +115,8 @@ export function cekirdekKur(wasm) {
       return { sonuc, deg };
     },
     // Tek düğümü, önbelleğin geri kalanına dokunmadan hesaplar (sürüklerken kullanılır).
+    // SVG yollarını kendi dolgu kurallarıyla doldurup tek, çakışmasız çizime çevirir
+    dolgu(yollar) { const t = temizlikci(), poz = l => t.cop(new C(l)); try { let s; for (const { kural, c } of yollar) { const p = kural === 'evenodd' ? tekCift(t, c) : t.cop(poz(c).add(poz(c.map(n => [...n].reverse())))); s = s ? t.cop(s.add(p)) : p; } return s.toPolygons().map(n => n.map(q => [q[0], q[1]])); } finally { t.bosalt(); } },
     tek(d, degListe = []) { const h = hazirla(d, degiskenleriCoz(degListe)); return { m: h.m, yk: h.yk, no: h.no }; },
     olcu(m) { const b = m.boundingBox(); return { kutu: b, boyut: [0, 1, 2].map(i => b.max[i] - b.min[i]), hacim: m.volume(), alan: m.surfaceArea() }; },
     ag(m) { const g = m.getMesh(), np = g.numProp; let v = g.vertProperties; if (np !== 3) { const y = new Float32Array(g.numVert * 3); for (let i = 0; i < g.numVert; i++) for (let j = 0; j < 3; j++) y[i * 3 + j] = v[i * np + j]; v = y; } return { v: new Float32Array(v), u: new Uint32Array(g.triVerts) }; },
