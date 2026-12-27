@@ -19,7 +19,7 @@ export const VIDEO_SYSTEMS = [
     mount: [25.5, 25.5],
     cameraSize: 20,
     size: [32.5, 30.5, 14.5],
-    note: 'Mass includes camera, not the ~3 g antenna. Size is the transmission module. Power, current and mount (M1.6) come from the review. DJI gives only an EIRP limit (FCC <33 dBm), so rfPower is null.',
+    sourceNote: 'Mass includes camera, not the ~3 g antenna. Size is the transmission module. Power, current and mount (M1.6) come from the review. DJI gives only an EIRP limit (FCC <33 dBm), so rfPower is null.',
     sources: [
       {
         title: 'Clifton Cameras - DJI O3 Air Unit specification (PDF)',
@@ -50,7 +50,7 @@ export const VIDEO_SYSTEMS = [
     mount: [25.5, 25.5],
     cameraSize: 12.36,
     size: [30, 30, 6],
-    note: 'Mass includes camera; 9.2 g with lens mount. Power, current, rfPower (maximum) and mount (M2) come from the review. The review lists Betaflight/iNav OSD without naming MSP DisplayPort. Its body says 25.5 mm but its table says 20x20.',
+    sourceNote: 'Mass includes camera; 9.2 g with lens mount. Power, current, rfPower (maximum) and mount (M2) come from the review. The review lists Betaflight/iNav OSD without naming MSP DisplayPort. Its body says 25.5 mm but its table says 20x20.',
     sources: [
       { title: 'DJI O4 Air Unit specs', url: 'https://www.dji.com/o4-air-unit/specs' },
       { title: 'Oscar Liang - DJI O4 Air Unit review', url: 'https://oscarliang.com/dji-o4-air-unit/' },
@@ -76,7 +76,7 @@ export const VIDEO_SYSTEMS = [
     mount: [25.5, 25.5],
     cameraSize: 20,
     size: [33.5, 33.5, 13],
-    note: 'Mass includes camera. Also 20x20 mount, M2. Power, current and rfPower (25 mW CE, 1200 mW FCC) come from the review, which lists Betaflight/iNav OSD without naming MSP DisplayPort.',
+    sourceNote: 'Mass includes camera. Also 20x20 mount, M2. Power, current and rfPower (25 mW CE, 1200 mW FCC) come from the review, which lists Betaflight/iNav OSD without naming MSP DisplayPort.',
     sources: [
       { title: 'DJI O4 Air Unit specs', url: 'https://www.dji.com/o4-air-unit/specs' },
       {
@@ -105,7 +105,7 @@ export const VIDEO_SYSTEMS = [
     mount: [25.5, 25.5],
     cameraSize: 19,
     size: [33.5, 33.5, 10.5],
-    note: 'Mass = VTX 19 g + camera 10 g + antenna 3 g; MotionRC gives VTX 15.4 g and camera 9.5 g. Also 20x20 mount. OSD is listed as "Canvas mode". Power draw not published; RF given only as an EIRP limit.',
+    sourceNote: 'Mass = VTX 19 g + camera 10 g + antenna 3 g; MotionRC gives VTX 15.4 g and camera 9.5 g. Also 20x20 mount. OSD is listed as "Canvas mode". Power draw not published; RF given only as an EIRP limit.',
     sources: [
       {
         title: 'Oscar Liang - Walksnail Avatar HD Pro/V2 Kit review',
@@ -137,7 +137,7 @@ export const VIDEO_SYSTEMS = [
     mount: [25.5, 25.5],
     cameraSize: 14,
     size: [30, 30, 6.5],
-    note: 'Kit mass. VTX 5.1 g, camera 1.8 g. Other listings give 3.1-13 V for this or later revisions; the lower limit is used. OSD protocol not stated.',
+    sourceNote: 'Kit mass. VTX 5.1 g, camera 1.8 g. Other listings give 3.1-13 V for this or later revisions; the lower limit is used. OSD protocol not stated.',
     sources: [
       {
         title: 'Oscar Liang - Walksnail Avatar HD Mini 1S Lite Kit review',
@@ -165,7 +165,7 @@ export const VIDEO_SYSTEMS = [
     mount: [20, 20],
     cameraSize: null,
     size: [29, 30, 14],
-    note: 'Power is the upper end of 6-15 W. 500 and 1000 mW only when unlocked; the manual says up to 900 mW on R1. VTX only, no camera.',
+    sourceNote: 'Power is the upper end of 6-15 W. 500 and 1000 mW only when unlocked; the manual says up to 900 mW on R1. VTX only, no camera.',
     sources: [
       {
         title: 'HDZero VTX docs - VTX targets',
@@ -198,7 +198,7 @@ export const VIDEO_SYSTEMS = [
     cameraSize: null,
     size: [32, 32, null],
     voltageNote: 'Üretici 1S–3S yazar; volt sınırı hücre sayısından hesaplandı.',
-    note: 'Input is stated as "1S-3S" without volts, so voltage is null. Power is the upper end of 5-6 W. Height not stated. VTX only, no camera.',
+    sourceNote: 'Input is stated as "1S-3S" without volts, so voltage is null. Power is the upper end of 5-6 W. Height not stated. VTX only, no camera.',
     sources: [
       {
         title: 'HDZero VTX docs - VTX targets',
@@ -230,7 +230,7 @@ export const VIDEO_SYSTEMS = [
     mount: [25.5, 25.5],
     cameraSize: 19,
     size: [30.6, 33, null],
-    note: 'Mass with fan; 25 g without. rfPower: 100 mW CE, 630 mW FCC. The page gives channel 161 rather than naming the 5.8 GHz band. Only bench diagnostic power is published, so power is null. BEC supply recommended.',
+    sourceNote: 'Mass with fan; 25 g without. rfPower: 100 mW CE, 630 mW FCC. The page gives channel 161 rather than naming the 5.8 GHz band. Only bench diagnostic power is published, so power is null. BEC supply recommended.',
     sources: [
       {
         title: 'OpenIPC docs - RunCam WiFiLink 2',
@@ -259,7 +259,7 @@ export const VIDEO_SYSTEMS = [
     mount: [20, 20],
     cameraSize: null,
     size: [28, 28, 3.3],
-    note: 'Mass with dust cover; 4.46 g without. Current at 800 mW.',
+    sourceNote: 'Mass with dust cover; 4.46 g without. Current at 800 mW.',
     sources: [{ title: 'MyFPVStore - Rush Tank Ultimate MINI', url: 'https://www.myfpvstore.com/?p=55140' }],
     confidence: 'typical',
   },
@@ -282,7 +282,7 @@ export const VIDEO_SYSTEMS = [
     mount: [20, 20],
     cameraSize: null,
     size: [28, 28, null],
-    note: 'Mass with heatsink, no antenna. Current is the upper end of 250-750 mA. Height not stated.',
+    sourceNote: 'Mass with heatsink, no antenna. Current is the upper end of 250-750 mA. Height not stated.',
     sources: [
       { title: 'Oscar Liang - SpeedyBee TX800 review', url: 'https://oscarliang.com/speedybee-tx800/' },
       {
@@ -311,7 +311,7 @@ export const VIDEO_SYSTEMS = [
     mount: null,
     cameraSize: null,
     size: [37, 25, 5.8],
-    note: 'The manual gives 6-36 V; the lower product-page limit is used. Current at 1000 mW. No mounting holes stated.',
+    sourceNote: 'The manual gives 6-36 V; the lower product-page limit is used. Current at 1000 mW. No mounting holes stated.',
     sources: [
       {
         title: 'Team BlackSheep - TBS Unify Pro32 HV',
@@ -344,7 +344,7 @@ export const VIDEO_SYSTEMS = [
     mount: null,
     cameraSize: 19,
     size: [19, 19, 20],
-    note: 'Current not stated. osd refers to the analogue video signal.',
+    sourceNote: 'Current not stated. osd refers to the analogue video signal.',
     sources: [
       {
         title: 'ReadyMadeRC - Caddx Ratel 2',
@@ -372,7 +372,7 @@ export const VIDEO_SYSTEMS = [
     mount: null,
     cameraSize: 19,
     size: [19, 19, 20],
-    note: 'Also 85 mA at 12 V. RunCam gives 19 mm depth, the retailer 20 mm. osd refers to the analogue video signal.',
+    sourceNote: 'Also 85 mA at 12 V. RunCam gives 19 mm depth, the retailer 20 mm. osd refers to the analogue video signal.',
     sources: [
       {
         title: 'RaceDayQuads - RunCam Phoenix 2',
@@ -404,7 +404,7 @@ export const VIDEO_SYSTEMS = [
     mount: null,
     cameraSize: 22,
     size: [22, 22, null],
-    note: 'Mass without cable. Also 64 mA at 12 V. Depth not stated. No longer sold by this shop. osd refers to the analogue video signal.',
+    sourceNote: 'Mass without cable. Also 64 mA at 12 V. Depth not stated. No longer sold by this shop. osd refers to the analogue video signal.',
     sources: [
       {
         title: 'fpv24 - Foxeer Razer Mini V3',

@@ -422,7 +422,7 @@ function addFlightController(context) {
       pads.push({ id: `TX${number}`, name: `TX${number}`, type: 'output', level: LOGIC_LEVEL });
     }
     if (uart.rx) {
-      pads.push({ id: `RX${number}`, name: `RX${number}`, type: 'input', tolerates: FIVE_VOLT_TOLERANT });
+      pads.push({ id: `RX${number}`, name: `RX${number}`, type: 'input', tolerates: board.ioTolerant ?? FIVE_VOLT_TOLERANT });
     }
   }
   pads.push({ id: 'CURR', name: 'CUR', type: 'input', tolerates: LOGIC_LEVEL });
