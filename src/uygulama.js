@@ -138,4 +138,4 @@ rn.setAnimationLoop(() => { orb.update(); etiketKonum(); rn.render(sahne, kam); 
   for (const [a, d] of Object.entries(g)) $('#palet').append(E('h2', { textContent: a }), d); r.dispose();
 })();
 let eski; try { eski = JSON.parse(localStorage.getItem('ors-belge')); } catch { eski = null; } try { if (eski?.dugum) yukle(eski); else guncelle(); } catch { yukle({ dugum: [] }); } bak('iso');
-window.ors = { giz, ekle, sec, birlestir, coz, bak, get belge() { return belge; }, degistir, yukle, son, secili: () => secili };
+window.ors = { giz, orb, kam, guncelle, ekle, sec, birlestir, coz, bak, get belge() { return belge; }, degistir, yukle, son, secili: () => secili };
