@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Örs CAD: tarayıcıda 3B parça tasarla</title>
+<meta name="description" content="Türkçe, ücretsiz ve açık kaynak 3B tasarım programı. Dişli, kutu, pompa, dron gövdesi: ölçüyü yaz, parça değişsin.">
+<meta property="og:title" content="Örs CAD"><meta property="og:description" content="Tarayıcıda çalışan, Türkçe, açık kaynak 3B tasarım programı"><meta property="og:image" content="https://orscad.com/tanitim/disli.webp"><meta property="og:type" content="website">
+<link rel="icon" href="/ors.svg"><link rel="apple-touch-icon" href="/ors-180.png"><link rel="preload" href="/yazi/poppins.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/tanitim/sayfa.css"><script src="/tanitim/eski.js" defer></script>
+</head>
+<body>
+<p id="eski" hidden>Bu tarayıcıda eski adreste kayıtlı tasarımların var. <a href="/tanitim/kurtar.html">Tasarımlarımı göster</a></p>
+<header class="ust ic"><a class="marka" href="/"><img src="/ors.svg" alt="" width="36" height="36">Örs CAD</a><nav><a href="#parcalar">Hazır parçalar</a><a href="#acik">Açık kaynak</a><a class="dugme" href="https://app.orscad.com/">Programı aç</a></nav></header>
+<main>
+<section class="kahraman ic">
+<h1>3B parçalar tasarla</h1>
+<p class="giris">Dişli kutusu, kart kutusu, pompa ya da dron gövdesi. Örs tarayıcıda açılır, Türkçedir ve ücretsizdir. Ölçüyü yazarsın, parça değişir.</p>
+<p class="eylem"><a class="dugme buyuk" href="https://app.orscad.com/">Programı aç</a><a class="duz" href="https://github.com/fatihkutuk/ors-cad">GitHub'dan indir, kendi bilgisayarında çalıştır</a></p>
+<figure><video src="/tanitim/disli.mp4" poster="/tanitim/disli.webp" width="1600" height="900" autoplay muted loop playsinline aria-label="Örs'te dönen dişli redüktör: küçük dişli dakikada 20, büyük dişli 5 devir yapıyor"></video><figcaption>Örs'te çizilmiş 4:1 redüktör. Dişliler gerçek diş oranıyla döner.</figcaption></figure>
+</section>
+<section class="ikili ic">
+<img src="/tanitim/vida.webp" width="1200" height="773" loading="lazy" alt="Redüktör kapağına yerleşmiş dört M3 vida ve vida ayarları">
+<div><h2>Vidanın yerini göster, gerisi hazır</h2><p>Yüze tıkla. Örs altındaki parçaları ölçer, deliği ve somun yuvasını açar, uygun boyda vidayı koyar.</p><p>Birini değiştirirsen ötekileri de değiştireyim mi diye sorar. Vida ve somun satın alındığı için baskı dosyasına girmez.</p></div>
+</section>
+<section class="koyu" id="parcalar"><div class="ic">
+<h2>258 hazır parça</h2><p>Hepsi ölçüyle değişir. Dişli, kasnak ve rulman yuvası; M2'den M16'ya vida; Raspberry Pi, Arduino ve ESP32 kutuları; pompa, dron ve robot parçaları; boru, flanş, kavanoz, kulp.</p></div>
+<div class="duvar" role="img" aria-label="Hazır parçalardan küçük resimler"></div></section>
+<section class="ic"><h2>Hazır projeden başla</h2>
+<ul class="proje">
+<li><img src="/tanitim/pi.webp" width="1200" height="773" loading="lazy" alt=""><b>Raspberry Pi 5 kutusu</b><span>Konektör yerleri açık, kapağı ayrı</span></li>
+<li><img src="/tanitim/pompa.webp" width="1200" height="773" loading="lazy" alt=""><b>Peristaltik pompa</b><span>NEMA 17 motorla hortumdan su basar</span></li>
+<li><img src="/tanitim/dron.webp" width="1200" height="773" loading="lazy" alt=""><b>5 inç dron gövdesi</b><span>Dört kol, iki plaka</span></li>
+<li><img src="/tanitim/robot.webp" width="1200" height="773" loading="lazy" alt=""><b>Robot araba</b><span>Şasi, motor braketi, serbest teker</span></li>
+</ul></section>
+<section class="ic sutun">
+<div><h2>Çizimden dosyaya</h2><p>Parça seç ya da eskiz çiz. Birleştir, delik aç, kenarını yuvarlat. İki yer arasını ölç. STL, 3MF ya da OBJ olarak indir. Örs, desteksiz basılmayacak yeri de gösterir.</p></div>
+<div><h2>Tasarımların nerede durur</h2><p>Ücretsiz hesabınla girersen tasarımların hesabında saklanır, başka bilgisayarda açılır. Hesap istemezsen programı indir: her şey kendi bilgisayarında kalır.</p></div>
+<div id="acik"><h2>Açık kaynak</h2><p>Kodun tamamı <a href="https://github.com/fatihkutuk/ors-cad">GitHub'da</a>, MIT lisanslı. Yapay zekâ yardımıyla geliştiriliyor.</p><p>Eskiz kısıtları, montaj bağlantıları ve STEP desteği henüz yok. Pompa, dron, robot ve kart kutuları bilgisayarda sınandı, henüz basılmadı.</p></div>
+</section>
+<section class="son ic"><h2>İlk parçanı çiz</h2><a class="dugme buyuk" href="https://app.orscad.com/">Programı aç</a></section>
+</main>
+<footer class="ic"><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK</a><a href="https://github.com/fatihkutuk/ors-cad">GitHub</a><a href="mailto:destek@orscad.com">destek@orscad.com</a></footer>
+</body></html>

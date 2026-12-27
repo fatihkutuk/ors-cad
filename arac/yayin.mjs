@@ -1,10 +1,14 @@
 // Web sürümünün yayın klasörünü kurar: cikti/yayin. Önce `vite build` ve `composer install --no-dev` çalışmış olmalı.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+// Program app.orscad.com'da, tanıtım sayfası orscad.com'da durur; ikisi aynı klasörden sunulur, hesap ve veritabanı ortaktır.
+// TASINDI false iken orscad.com da programı açar, tanıtım sayfasına /tanitim/ ile bakılır. Google istemcisinde https://app.orscad.com
+// "yetkili JavaScript kaynağı" olmadan true yapma: yeni adreste Google ile giriş çalışmaz.
+const TASINDI = false;
 const hedef = process.argv[2] || 'cikti/yayin', s = `${hedef}/_sunucu`;
 if (!existsSync('dist/index.html') || !existsSync('sunucu/vendor/autoload.php')) throw new Error('Önce derle: npm run build ve sunucu içinde composer install --no-dev');
 rmSync(hedef, { recursive: true, force: true }); mkdirSync(`${s}/bootstrap/cache`, { recursive: true });
-cpSync('dist', hedef, { recursive: true });
+cpSync('dist', hedef, { recursive: true }); cpSync('tanitim', `${hedef}/tanitim`, { recursive: true });
 for (const k of ['app', 'config', 'database/migrations', 'resources', 'routes', 'vendor', 'bootstrap/app.php', 'bootstrap/providers.php', 'composer.json', 'composer.lock', 'artisan']) cpSync(`sunucu/${k}`, `${s}/${k}`, { recursive: true });
 writeFileSync(`${s}/bootstrap/cache/.gitignore`, '*\n!.gitignore\n'); writeFileSync(`${s}/.htaccess`, 'Require all denied\n');
 writeFileSync(`${hedef}/index.php`, `<?php
@@ -22,11 +26,20 @@ writeFileSync(`${hedef}/.htaccess`, `Options -Indexes
 DirectoryIndex index.html
 AddType application/wasm .wasm
 RewriteEngine On
+RewriteCond %{HTTP_HOST} ^app\\.orscad\\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://app.orscad.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} !^app\\.orscad\\.com$ [NC]
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\\. [NC]
 RewriteRule ^ https://orscad.com%{REQUEST_URI} [R=301,L]
 RewriteRule ^(_sunucu|\\.git)(/|$) - [F,L]
 RewriteRule (^|/)\\.(?!well-known) - [F,L]
+${TASINDI ? `RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
+RewriteRule ^admin$ https://app.orscad.com/admin [R=302,L]
+RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
+RewriteRule ^(index\\.html)?$ tanitim/index.html [L]
+` : ''}RewriteRule ^tanitim/?$ tanitim/index.html [L]
 RewriteRule ^(api/.*|gizlilik|kvkk|admin)$ index.php [L]
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"

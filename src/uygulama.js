@@ -245,7 +245,7 @@ const acilir = (d, p) => { $(d).setAttribute('aria-expanded', 'false'); $(d).onc
 const panel = panelKur({ S, K, RENKLER, durum, tercih, komut: { benzerSor, vida: vidaAc, yatir, cikintiGit, cikintiVer: p => G.cikintiCiz(p), cikintiAcik: () => G.ayar.cikinti, cikintiKapat: () => goruntuAyar('cikinti', false), delikYap, eskizle, kilitle, coz, turDegis } });
 const palet = paletKur({ yuzBul: e => alet.yuz(e), yuzeCiz, S, G, K, T, durum, ekle, yeniDugum, adim, delikOner, eskizle, bitti: () => cubukCiz(), tercih });
 vida = vidaKur({ S, G, K, durum, adim, tercih, yeniId, bitti: () => cubukCiz(), mesgul: () => !!alet.aktif() });
-function hareketAc() { if (alet.aktif()) alet.kapat(true); if (alet.aktif()) return; palet.birak(); oneriKapat(); hareket.ac(); }
+function hareketAc() { if (alet.aktif()) alet.kapat(true); if (alet.aktif()) return; palet.birak(); oneriKapat(); hareket.ac(); if (hareket.acik()) ipucu(); }
 function vidaAc() { if (alet.aktif()) alet.kapat(true); if (alet.aktif() || S.onizleme) return; palet.birak(); if (T.kip !== 'normal') T.kip = 'normal'; oneriKapat(); vida.ac(); }
 hareket = hareketKur({ S, G, K, T, kilit: v => diziKilit(v), durum });
 const alet = aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti: () => cubukCiz(), yeniKimlik, adBul });
