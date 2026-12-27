@@ -141,7 +141,7 @@ defineSet({
 });
 
 defineSet({
-  id: 'scotchYoke', name: 'İskoç boyunduruğu', topic: TOPIC, note: 'Tam sinüs hareketli kızak, rulmanlı pim', search: 'scotch yoke boyunduruk sinüs kızak krank',
+  id: 'scotchYoke', name: 'İskoç krankı', topic: TOPIC, note: 'Tam sinüs hareketli kızak, rulmanlı pim', search: 'scotch yoke boyunduruk sinüs kızak krank',
   fields: { stroke: size('Kurs', 36, 16, 44), gap: gapField },
   plan(p) {
     const radius = p.stroke / 2;

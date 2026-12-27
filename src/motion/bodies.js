@@ -33,8 +33,10 @@ function describe(pose, body, range) {
   let travel = 0;
   let previous = start;
   let total = 0;
-  for (let i = 1; i <= 48; i++) {
-    const now = pose(from + (to - from) * i / 48)[body];
+  // Screws turn many times: at least twelve samples a turn
+  const samples = Math.max(48, Math.min(600, Math.ceil((to - from) / TAU * 12)));
+  for (let i = 1; i <= samples; i++) {
+    const now = pose(from + (to - from) * i / samples)[body];
     turn = Math.max(turn, angleBetween(start, now));
     travel = Math.max(travel, distance(start.t, now.t));
     total += angleBetween(previous, now);
@@ -44,6 +46,7 @@ function describe(pose, body, range) {
   if (start.stretch) return 'esner';
   if (turn < 0.002) return travel < 0.01 ? 'arada bir oynar' : `${text(travel)} mm gider gelir`;
   if (!range && total > TAU * 0.99) return 'tam tur döner';
+  if (range && total > TAU * 1.01) return `${text(total / TAU)} tur döner`;
   return `${text(turn * 180 / Math.PI)}° oynar`;
 }
 
