@@ -28,7 +28,7 @@ import { vidAyir } from './vida.js';
 import * as B from './belge.js';
 import { stl, obj, ucmf } from './disa.js';
 import * as ice from './ice.js';
-import { eskizKur } from './eskiz.js';
+import { setupSketchEditor } from './sketch/editor.js';
 import { yolBul, yolBol } from './eskizyol.js';
 import { simge } from './simge.js';
 import { yardimKur, KONULAR, ACIKLAMA } from './yardim.js';
@@ -160,7 +160,7 @@ function okYon(t) { const a = Math.atan2(G.kam.position.y - G.orb.target.y, G.ka
 const kipDegis = k => { if (alet.aktif()) alet.kapat(true); if (k === 'normal') delikHedef = null; if (k !== 'normal' && k !== 'olc') { if (!S.secili.size) return durum('Önce bir parça seç', 1); if (k === 'hizala' && S.secili.size < 2) return durum('Hizalamak için en az iki parça seç', 1); } palet.birak(); T.kip = T.kip === k ? 'normal' : k; if (T.kip === 'olc') durum('Ölçmek için iki yere tıkla: parça, tabla ya da boşluk'); else if (T.kip === 'normal') ipucu(); cubukCiz(); };
 const goruntuAyar = (k, b) => { G.ayar[k] = b ?? !G.ayar[k]; $('#kesitCubuk').hidden = !G.ayar.kesit; kesitKonum(); S.ciz(); cubukCiz(); };
 const kesitKonum = () => { const b = kutuHepsi(); G.kesitD.constant = -(b.min.y + (b.max.y - b.min.y) * $('#kesit').value / 100); G.boya(); }; $('#kesit').oninput = kesitKonum;
-const eskizAc = eskizKur({ G }), TABLA = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], n: [0, 0, 1], tabla: true };
+const eskizAc = setupSketchEditor({ G }), TABLA = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], n: [0, 0, 1], tabla: true };
 // Çizim düzleminde yakalanacak yerler: öteki parçaların köşeleri ve daire merkezleri
 const koseler = new WeakMap(); function komsular(dz, haric) {
   const l = [], g = new Set(); for (const d of S.belge.dugum) { const m = S.son.get(d.id)?.m; if (d.gizli || d.id === haric || !m || m.numTri() > 12000) continue; let k = koseler.get(m); if (!k) { const t = topoloji(agAl(m)); k = t.zincir.flatMap(z => z.kapali ? [[0, 1, 2].map(i => { const q = z.nokta.map(n => t.P[n][i]); return (Math.min(...q) + Math.max(...q)) / 2; })] : [t.P[z.nokta[0]], t.P[z.nokta.at(-1)]]); koseler.set(m, k); }
@@ -281,7 +281,7 @@ const kapatMenuler = () => { document.querySelectorAll('.menu,.acilirP').forEach
 function menu(m, l) { m.replaceChildren(...l.map(q => { if (!q) return document.createElement('hr'); const b = document.createElement('button'); b.innerHTML = `<span>${q[0]}</span>${q[2] ? `<small>${q[2]}</small>` : ''}`; b.disabled = q[3] === false; b.onclick = () => { m.hidden = true; q[1](); }; return b; })); m.hidden = false; }
 function sagTik(x, y, var_) { const m = $('#sagtik'), l = secimler(); menu(m, var_ ? [['Çoğalt', cogalt, 'Ctrl+D'], ['Kopyala', kopyala, 'Ctrl+C'], [l.every(d => d.islem === 'delik') ? 'Katıya çevir' : 'Kesiciye çevir', () => delikYap(), 'H'], ['Delik aç', delikAc, 'O'], null, ['Birleştir', () => birlestir(), 'Ctrl+G', l.length > 1], ['Çöz', coz, 'Ctrl+Shift+G', l.some(d => d.tur === 'grup')], ['Hizala', () => kipDegis('hizala'), 'L', l.length > 1], null, ['Tablaya indir', tablayaIndir, 'D'], ['Yüzeye koy', () => palet.yuzeyeKoy(), 'C'], ['Diz', diziAc], null, [l.every(d => d.kilit) ? 'Kilidi aç' : 'Kilitle', kilitle, 'Ctrl+L'], ['Gizle', gizle, 'Ctrl+H'], ['Sil', sil, 'Delete']] : [['Yapıştır', yapistir, 'Ctrl+V', !!S.pano], ['Tümünü seç', tumu, 'Ctrl+A'], ['Gizlenenleri göster', gosterHepsi, 'Ctrl+Shift+H', S.belge.dugum.some(d => d.gizli)], null, ['Sığdır', () => G.bak(null, kutuHepsi()), 'F']]); m.style.left = Math.min(x, innerWidth - 230) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px'; }
 // Yazılmakta olan ölçü önce işlenir, sonra kaydedilir. Pencere ya da alet açıkken belge yarımdır.
-function kaydet() { const a = document.activeElement; if (a?.matches?.('input,textarea') && !a.closest('dialog')) a.blur(); if (document.querySelector('#eskizPencere[open]')) return durum('Önce eskizi bitir, sonra kaydet', 1); if (S.onizleme || alet.aktif()) return durum('Önce açık aracı uygula ya da kapat, sonra kaydet', 1); if (!document.querySelector('dialog[open]')) galeri.kaydet(); }
+function kaydet() { const a = document.activeElement; if (a?.matches?.('input,textarea') && !a.closest('dialog')) a.blur(); if (document.querySelector('#sketchDialog[open]')) return durum('Önce eskizi bitir, sonra kaydet', 1); if (S.onizleme || alet.aktif()) return durum('Önce açık aracı uygula ya da kapat, sonra kaydet', 1); if (!document.querySelector('dialog[open]')) galeri.kaydet(); }
 const tumu = () => { S.secili = new Set(S.belge.dugum.filter(d => !d.gizli).map(d => d.id)); S.ciz(); ipucu(); for (const f of dinleyen) f(true); };
 // Yakalama aşamasında: ölçü alanları ve eskiz tuşları kendinde tutar, tarayıcının "sayfayı kaydet" penceresi hiç açılmasın
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) kaydet(); } }, true);

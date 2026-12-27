@@ -2,9 +2,10 @@
 // What is left becomes open lines; fresh ends that meet another open line's end are joined, and a ring that closes becomes a closed shape.
 import { closestOn, distance, intersect, reversePiece, round6, slicePiece } from './geometry.js';
 import { isNumeric, nextShapeId, normalizeShape, outline } from './shapes.js';
-import { remapConstraints } from './constraints.js';
+import { refreshSides, remapConstraints } from './constraints.js';
 
 const TOUCH = 1e-4;
+const KEEPS_DIRECTION = ['horizontal', 'vertical', 'parallel', 'perpendicular'];
 const key = JSON.stringify;
 
 // The piece under point p: { shape index, edge index in the outline, from, to, piece }. null when nothing is within reach.
@@ -78,13 +79,15 @@ export function trim(inputShapes, constraints, cut) {
   }
   let nextId = nextShapeId(shapes);
   const moved = new Map();
+  const secondHalves = new Map();
   const made = chains.filter(c => c.length).map((chain, c) => {
     const id = c ? nextId++ : shape.id;
     chain.forEach((item, i) => {
       if (item.edge != null) {
         const entry = { ref: [id, 'edge', i], partial: item.partial, line: !item.piece.center };
         const name = key([shape.id, 'edge', item.edge]);
-        if (!moved.has(name)) moved.set(name, entry);
+        if (moved.has(name)) secondHalves.set(name, entry);
+        else moved.set(name, entry);
         if (item.piece.center) moved.set(key([shape.id, 'center', item.edge]), { ref: [id, 'center', i] });
       }
       if (item.point != null) moved.set(key([shape.id, 'point', item.point]), { ref: [id, 'point', i] });
@@ -106,6 +109,17 @@ export function trim(inputShapes, constraints, cut) {
   }
   const list = [...shapes.slice(0, cut.index), ...made, ...shapes.slice(cut.index + 1)];
   const kept = remapConstraints(constraints, r => r[0] === shape.id ? moved.get(key(r)) || null : { ref: r });
+  // An edge cut in two: both halves keep its direction
+  for (const c of constraints) {
+    if (!KEEPS_DIRECTION.includes(c.type)) continue;
+    const index = c.refs.findIndex(r => secondHalves.has(key(r)));
+    if (index < 0) continue;
+    const half = secondHalves.get(key(c.refs[index]));
+    kept.push(...remapConstraints([c], r => {
+      if (r === c.refs[index]) return half;
+      return r[0] === shape.id ? moved.get(key(r)) || null : { ref: r };
+    }));
+  }
   const ends = cut.whole ? [] : [cut.piece.a, cut.piece.b];
   return joinEnds(list, kept, ends);
 }
@@ -159,5 +173,5 @@ export function joinEnds(inputShapes, constraints, points) {
     const joined = { tur: 'cokgen', n: piecesToPoints([...turned(piecesA, flipFirst), ...turned(piecesB, flipSecond)], false), acik: true, ...(a.delik && b.delik ? { delik: true } : {}), ...(id == null ? {} : { id }) };
     shapes = shapes.map((s, i) => i === first.index ? joined : s).filter((_, i) => i !== second.index);
   }
-  return { shapes, constraints: list };
+  return { shapes, constraints: refreshSides(shapes, list) };
 }

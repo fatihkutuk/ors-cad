@@ -6,7 +6,7 @@ import { arcInfo, cross, distance, dot, length, round6, sub } from './geometry.j
 import { edgeCount, isNumeric, normalizeShape, pointCount } from './shapes.js';
 
 const DEG = Math.PI / 180;
-const HEAVY = 1e-6;
+const HEAVY = 1e-8;
 const SOLVED = 1e-5;
 const key = JSON.stringify;
 
@@ -221,6 +221,15 @@ function sharedEnd(shapes, constraints, first, second) {
   return null;
 }
 
+// Which side of the line the other item lies on; kept in the constraint so that a long drag cannot flip it over
+function sideOf(kinds, items) {
+  if (kinds.length !== 2 || !kinds.includes('line')) return undefined;
+  const sign = v => v < 0 ? -1 : 1;
+  if (kinds[0] === 'line' && kinds[1] === 'line') return sign(signedDistance(middle(items[1]), items[0]));
+  const [line, other] = kinds[0] === 'line' ? items : [items[1], items[0]];
+  return sign(signedDistance(other.center || other, line));
+}
+
 // Builds the residual function of a constraint. Branches (side of a line, inner or outer contact) are taken from the current drawing x0.
 function compile(shapes, constraints, c, slots, x0) {
   const refs = c.refs.map(r => reader(slots, r));
@@ -237,7 +246,7 @@ function compile(shapes, constraints, c, slots, x0) {
   };
   const along = get => x => span(get(x));
   const pointOf = i => kinds[i] === 'point' ? refs[i].get : kinds[i] === 'arc' ? x => refs[i].get(x).center : null;
-  const side = v => v < 0 ? -1 : 1;
+  const s = c.side ?? sideOf(kinds, now);
   const residual = () => {
     switch (c.type) {
       case 'horizontal':
@@ -275,7 +284,6 @@ function compile(shapes, constraints, c, slots, x0) {
         }
         if (kinds[0] === 'line' || kinds[1] === 'line') {
           const [line, arc] = kinds[0] === 'line' ? [A, B] : [B, A];
-          const s = side(signedDistance(arc(x0).center, line(x0)));
           return x => [signedDistance(arc(x).center, line(x)) * s - arc(x).radius];
         }
         return x => {
@@ -304,10 +312,8 @@ function compile(shapes, constraints, c, slots, x0) {
     if (p && q) return x => [distance(p(x), q(x)) - d];
     if (p || q) {
       const [point, line] = p ? [p, B] : [q, A];
-      const s = side(signedDistance(point(x0), line(x0)));
       return x => [signedDistance(point(x), line(x)) * s - d];
     }
-    const s = side(signedDistance(middle(B(x0)), A(x0)));
     const turned = turnTo(along(A), along(B), [0, Math.PI]);
     return x => [turned(x), signedDistance(middle(B(x)), A(x)) * s - d];
   };
@@ -496,6 +502,8 @@ const isValid = (shapes, c) => {
 export const pruneConstraints = (shapes, constraints) => (constraints || []).filter(c => isValid(shapes, c));
 export const withoutShape = (constraints, id) => constraints.filter(c => !c.refs.some(r => r[0] === id));
 
+export const canRelate = (shapes, type, refs) => refs.some(r => r.length > 1) && !!RULES[type]?.includes(refs.map(r => refKind(shapes, r)).join(' '));
+
 // Kinds of geometry that can be picked next for a constraint
 export function nextKinds(shapes, type, picked) {
   const before = picked.map(r => refKind(shapes, r));
@@ -586,6 +594,10 @@ export function addConstraint(inputShapes, constraints, type, refs, value) {
     if (d < 1e-6) throw fail('Eş merkezli iki daire teğet olamaz');
     if (Math.abs(d - Math.abs(p.radius - q.radius)) < Math.abs(d - p.radius - q.radius)) c.inner = true;
   }
+  if (c.measure === 'distance' || (type === 'tangent' && !sharedEnd(shapes, constraints, ...refs))) {
+    const side = sideOf(kinds, refs.map(r => readRef(shapes, r)));
+    if (side) c.side = side;
+  }
   if (constraints.some(p => isSame(p, c))) throw fail(type === 'dimension' ? 'Bu ölçü zaten var. Değerine tıklayıp değiştir' : 'Bu ilişki zaten var');
   if (value == null && isImplied(shapes, constraints, c)) throw fail(type === 'dimension' ? 'Bu ölçüyü öteki ilişkiler zaten belirliyor' : 'Öteki ilişkiler bunu zaten sağlıyor');
   const next = [...constraints, c];
@@ -628,6 +640,14 @@ export function setDimension(inputShapes, constraints, index, value) {
     if (ok) return { shapes, constraints: withValue(round6(value)) };
   }
   throw conflictError(inputShapes, withValue(value), index);
+}
+
+// Sides depend on the direction a line is drawn in; read them again after lines were turned around
+export function refreshSides(shapes, constraints) {
+  return constraints.map(c => {
+    if (!c.side || !isValid(shapes, c)) return c;
+    return { ...c, side: sideOf(c.refs.map(r => refKind(shapes, r)), c.refs.map(r => readRef(shapes, r))) };
+  });
 }
 
 // Rewrites references after the drawing's topology changed. map(ref) returns { ref, reversed?, partial? } or null.
