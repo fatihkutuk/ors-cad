@@ -2,10 +2,10 @@
 @section('baslik', 'Gizlilik')
 @section('ic')
 <h1>Gizlilik</h1>
-<p class="t">Son güncelleme: 27 Aralık 2026</p>
+<p class="t">Son güncelleme: 28 Aralık 2026</p>
 @if (config('ors.giris_acik'))
 <h2>Hesap gerekir mi</h2>
-<p>orscad.com'daki programa hesapla girilir. Hesap açmak istemezsen programı GitHub'dan indirip kendi bilgisayarında çalıştırabilirsin; o zaman tasarımların bize gönderilmez. Reklam ve ziyaretçi izleme aracı kullanmıyoruz. Siteyi barındıran Hostinger, her web sunucusunda olduğu gibi güvenlik için IP adresi, zaman ve istenen sayfa gibi erişim kayıtları tutabilir.</p>
+<p>app.orscad.com'daki programa hesapla girilir. Hesap açmak istemezsen programı GitHub'dan indirip kendi bilgisayarında çalıştırabilirsin; o zaman tasarımların bize gönderilmez. Reklam ve ziyaretçi izleme aracı kullanmıyoruz. Siteyi barındıran Hostinger, her web sunucusunda olduğu gibi güvenlik için IP adresi, zaman ve istenen sayfa gibi erişim kayıtları tutabilir.</p>
 @else
 <h2>Giriş yapmadan kullanırken</h2>
 <p>Üyelik gerekmez. Tasarımların tarayıcının kendi deposunda, yalnız senin bilgisayarında durur; bize gönderilmez. Reklam ve ziyaretçi izleme aracı kullanmıyoruz. Siteyi barındıran Hostinger, her web sunucusunda olduğu gibi güvenlik için IP adresi, zaman ve istenen sayfa gibi erişim kayıtları tutabilir.</p>
