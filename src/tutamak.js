@@ -12,7 +12,7 @@ const yol = (l, kapali) => 'M' + l.map(q => `${q[0].toFixed(1)} ${q[1].toFixed(1
 const okBasi = (a, b, N = 13, W = 8.5) => { const u = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (b[0] - a[0]) / u, y = (b[1] - a[1]) / u; return yol([[b[0] + x * 7, b[1] + y * 7], [b[0] - x * (N - 7) - y * W, b[1] - y * (N - 7) + x * W], [b[0] - x * (N - 7) + y * W, b[1] - y * (N - 7) - x * W]], true); };
 const OK = '<svg width="32" height="72" viewBox="0 0 32 72" aria-hidden="true"><path d="M12 69V24H3L16 4l13 20h-9v45z"/></svg>';
 
-export function tutamakKur({ S, G, K, kat, adim, durum, tercih = () => null }) {
+export function tutamakKur({ S, G, K, kat, adim, durum, tercih = () => null, kipOldu = () => {} }) {
   let kip = 'normal', capaId = null, surer = null, kayma = V(), olcum = [], acik = true, aktif = null, cz = null, guncel = [];
   const el = (cls, p, html = '', ek = {}) => { const e = Object.assign(document.createElement('div'), { className: cls, innerHTML: html, ...ek }); e.p = p; kat.append(e); return e; };
   const sv = (t, a = {}, ust = cz) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); ust.append(e); return e; };
@@ -195,9 +195,12 @@ export function tutamakKur({ S, G, K, kat, adim, durum, tercih = () => null }) {
   function aynala(l, a, c) { const i = EKSEN.indexOf(a); for (const id of l) { const d = S.bul(id), s = S.son.get(id), y = aynaBirlestir(aciToQ(s.deger.don), d.ayna, a); d.don = qToAci(y.q).map(yuv); d.ayna = y.ayna; if (!d.ayna) delete d.ayna; d.kon = [0, 1, 2].map(j => tasiDeger(d.kon?.[j] ?? 0, j === i ? 2 * (c - s.deger.kon[i]) : 0)); } }
 
   // --- cetvel
-  function olcTikla(e) { const q = G.vur(e); let p = q?.nokta || G.duzlem(e, E3[2], V()); if (!p) return; if (q) { let en = 11; const [fx, fy] = G.izdusum(p); for (const k of q.ucgen) { const [x, y] = G.izdusum(k), u = Math.hypot(x - fx, y - fy); if (u < en) { en = u; p = k; } } } if (olcum.length === 2) olcum = []; olcum.push(p.clone()); durum(olcum.length === 1 ? 'İkinci noktaya tıkla' : `Uzaklık ${yaz(olcum[0].distanceTo(olcum[1]))} mm`); kur(); }
-  function olcumCiz() { if (!olcum.length) return; for (const p of olcum) el('tt olcun', p); if (olcum.length === 2) { const [a, b] = olcum, m = a.clone().add(b).multiplyScalar(.5); cizgi([a, b], '#e0368c'); const f = b.clone().sub(a); el('tt etiket olcu', m, `${yaz(f.length())} mm<small>X ${yaz(Math.abs(f.x))} · Y ${yaz(Math.abs(f.y))} · Z ${yaz(Math.abs(f.z))}</small>`); } }
+  let olc = null; function olcGoster(o) { if (!o && !olc) return; olc = o; olcum = o?.nokta || []; if (kip === 'olc' || !o) kur(); }
+  function olcumCiz() {
+    if (!olc) return; for (const p of olcum) el('tt olcun', p); const h = olc.uzeri; if (h) { el('tt olcun uzeri', h.p); if (!olc.ara) el('tt tad ustte', h.p, h.ad).itme = 0; }
+    const uc = olcum.length === 2 ? olcum : olc.ara ? [olcum[0], olc.ara] : null; if (!uc) return; const [a, b] = uc, m = a.clone().add(b).multiplyScalar(.5), f = b.clone().sub(a); cizgi([a, b], '#e0368c'); if (f.length() > .005) el('tt etiket olcu', m, `${yaz(f.length())} mm` + (olcum.length === 2 ? `<small>X ${yaz(Math.abs(f.x))} · Y ${yaz(Math.abs(f.y))} · Z ${yaz(Math.abs(f.z))}</small>` : ''));
+  }
 
   G.sonra.push(yerles);
-  return { kur, yerles, govdeBasla, olcTikla, kutuTopla, tasi, aynala, get kip() { return kip; }, set kip(k) { if (kip === 'olc' && k !== 'olc') olcum = []; kip = k; capaId = null; kur(); }, capa(id) { capaId = capaId === id ? null : id; kur(); }, get surer() { return !!surer; }, set acik(v) { acik = v; kur(); } };
+  return { kur, yerles, govdeBasla, olcGoster, kutuTopla, tasi, aynala, get kip() { return kip; }, set kip(k) { kip = k; capaId = null; kipOldu(k); kur(); }, capa(id) { capaId = capaId === id ? null : id; kur(); }, get surer() { return !!surer; }, set acik(v) { acik = v; kur(); } };
 }

@@ -18,7 +18,8 @@ export const birlestir = (k, l) => k.cop(k.M.union(l));
 export const koseler = (x, y) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => [a * x, b * y]);
 
 // Metrik dişler (ISO kaba diş): çap → adım, anahtar ağzı, somun yüksekliği, başlık yüksekliği
-export const METRIK = { 3: [.5, 5.5, 2.4, 2], 4: [.7, 7, 3.2, 2.8], 5: [.8, 8, 4.7, 3.5], 6: [1, 10, 5.2, 4], 8: [1.25, 13, 6.8, 5.3], 10: [1.5, 16, 8.4, 6.4], 12: [1.75, 18, 10.8, 7.5], 16: [2, 24, 14.8, 10] };
+export const METRIK = { 2: [.4, 4, 1.6, 1.4], 2.5: [.45, 5, 2, 1.7], 3: [.5, 5.5, 2.4, 2], 4: [.7, 7, 3.2, 2.8], 5: [.8, 8, 4.7, 3.5], 6: [1, 10, 5.2, 4], 8: [1.25, 13, 6.8, 5.3], 10: [1.5, 16, 8.4, 6.4], 12: [1.75, 18, 10.8, 7.5], 16: [2, 24, 14.8, 10] };
+export const METRIKLER = Object.keys(METRIK).sort((a, b) => a - b); // '2.5' anahtarı sayı sırasında sona düşer
 export function metrik(d) { const m = METRIK[d]; if (!m) throw new Error(`M${d} listede yok (${Object.keys(METRIK).map(x => 'M' + x).join(', ')})`); return { adim: m[0], sw: m[1], somun: m[2], bas: m[3] }; }
 
 // Vida dişi: eksenel üçgen profil, kesitte açıya göre değişen yarıçaptır.
@@ -81,12 +82,12 @@ export const TEMEL = {
   prizma: { ad: 'Çokgen', grup: 'Temel', boy: ['sw', 'sw', 'z'], alan: { n: f('Kenar sayısı', 6, { tam: true }), sw: f('Karşılıklı ölçü', 20), z: f('Yükseklik', 10) }, yap(k, p) { const n = Math.round(p.n); if (n < 3 || n > 60) throw new Error('Kenar sayısı 3 ile 60 arasında olmalı'); const r = poz(p.sw, 'Ölçü') / 2 / Math.cos(Math.PI / n); return k.M.cylinder(poz(p.z, 'Yükseklik'), r, r, n); } },
   kama: { ad: 'Kama', grup: 'Temel', boy: ['x', 'y', 'z'], alan: { x: f('Uzunluk', 30), y: f('Genişlik', 20), z: f('Yükseklik', 15) }, yap(k, p) { poz(p.x, 'Uzunluk'); poz(p.y, 'Genişlik'); poz(p.z, 'Yükseklik'); return k.cop(k.cop(k.M.extrude([[[-p.x / 2, 0], [p.x / 2, 0], [-p.x / 2, p.z]]], p.y, 0, 0, 1, true)).rotate([90, 0, 0])); } },
 
-  civata: { ad: 'Cıvata', grup: 'Bağlantı', boy: [0, 0, 'boy'], alan: { m: f('Metrik (M)', 8, { sec: Object.keys(METRIK) }), boy: f('Boy', 25), pay: f('Baskı payı', .15, { min: 0 }) },
+  civata: { ad: 'Cıvata', grup: 'Bağlantı', boy: [0, 0, 'boy'], alan: { m: f('Metrik (M)', 8, { sec: METRIKLER }), boy: f('Boy', 25), pay: f('Baskı payı', .15, { min: 0 }) },
     yap(k, p) { const s = metrik(p.m), g = disCubugu(k, +p.m, s.adim, poz(p.boy, 'Boy'), -p.pay), pah = silindir(k, p.m / 2 + p.boy, p.boy, p.m / 2 - s.adim * .7); return birlestir(k, [altigen(k, s.sw, s.bas), tasi(k, k.cop(g.intersect(pah)), 0, 0, s.bas - .001)]); } },
-  somun: { ad: 'Somun', grup: 'Bağlantı', alan: { m: f('Metrik (M)', 8, { sec: Object.keys(METRIK) }), pay: f('Baskı payı', .2, { min: 0 }) },
+  somun: { ad: 'Somun', grup: 'Bağlantı', alan: { m: f('Metrik (M)', 8, { sec: METRIKLER }), pay: f('Baskı payı', .2, { min: 0 }) },
     yap(k, p) { const s = metrik(p.m), g = altigen(k, s.sw, s.somun), d = disCubugu(k, +p.m, s.adim, s.somun + 2 * s.adim, p.pay), a = p.m / 2 + p.pay + .3;
       return cik(k, g, birlestir(k, [tasi(k, d, 0, 0, -s.adim), tasi(k, silindir(k, a, a, 0), 0, 0, -.01), tasi(k, silindir(k, 0, a, a), 0, 0, s.somun - a + .01)])); } },
-  civatadelik: { ad: 'Cıvata deliği', grup: 'Delikler', boy: [0, 0, 'z'], delik: true, alan: { m: f('Metrik (M)', 4, { sec: Object.keys(METRIK) }), z: f('Derinlik', 20), hd: f('Baş yuvası', 4, { min: 0 }), pay: f('Boşluk', .4, { min: 0 }) },
+  civatadelik: { ad: 'Cıvata deliği', grup: 'Delikler', boy: [0, 0, 'z'], delik: true, alan: { m: f('Metrik (M)', 4, { sec: METRIKLER }), z: f('Derinlik', 20), hd: f('Baş yuvası', 4, { min: 0 }), pay: f('Boşluk', .4, { min: 0 }) },
     yap(k, p) { const s = metrik(p.m), g = silindir(k, (+p.m + p.pay) / 2, poz(p.z, 'Derinlik')); return p.hd > 0 ? birlestir(k, [g, tasi(k, silindir(k, s.sw / Math.sqrt(3) + p.pay, p.hd), 0, 0, p.z - p.hd)]) : g; } },
   pul: { ad: 'Pul', grup: 'Bağlantı', boy: ['d', 'd', 'z'], alan: { d: f('Dış çap', 16), i: f('İç çap', 8.4), z: f('Kalınlık', 1.6) }, yap(k, p) { if (p.i >= p.d) throw new Error('İç çap dış çaptan küçük olmalı'); return cik(k, silindir(k, p.d / 2, poz(p.z, 'Kalınlık')), tasi(k, silindir(k, poz(p.i, 'İç çap') / 2, p.z + 2), 0, 0, -1)); } },
 
@@ -98,7 +99,7 @@ export const TEMEL = {
       return p.mil > 0 ? cik(k, g, tasi(k, silindir(k, p.mil / 2, p.h + 2), 0, 0, -1)) : g; } },
   rulmanyuva: { ad: 'Rulman yuvası', grup: 'Mekanik', boy: [0, 0, 'taban'], alan: { tip: f('Rulman', '608', { sec: Object.entries(RULMAN).map(([a, r]) => [a, `${a} (${r.join('×')})`]) }), et: f('Et kalınlığı', 4), pay: f('Boşluk', .15, { min: 0 }), taban: f('Taban', 3) },
     yap(k, p) { const [di, D, b] = RULMAN[p.tip] || RULMAN['608'], R = D / 2 + p.pay, h = poz(p.taban, 'Taban') + b, ic = (di + (D - di) * .43) / 2; return cik(k, silindir(k, R + poz(p.et, 'Et'), h), birlestir(k, [tasi(k, silindir(k, R, b + 1), 0, 0, p.taban), tasi(k, silindir(k, ic, h + 2), 0, 0, -1)])); } },
-  tirtil: { ad: 'Tırtıllı topuz', grup: 'Mekanik', boy: ['d', 'd', 'z'], alan: { d: f('Çap', 30), z: f('Yükseklik', 14), n: f('Tırtıl', 24, { tam: true }), m: f('Somun yuvası M', 5, { sec: Object.keys(METRIK) }) },
+  tirtil: { ad: 'Tırtıllı topuz', grup: 'Mekanik', boy: ['d', 'd', 'z'], alan: { d: f('Çap', 30), z: f('Yükseklik', 14), n: f('Tırtıl', 24, { tam: true }), m: f('Somun yuvası M', 5, { sec: METRIKLER }) },
     yap(k, p) { const n = Math.round(p.n), R = poz(p.d, 'Çap') / 2, s = metrik(p.m); if (n < 6 || n > 90) throw new Error('Tırtıl 6 ile 90 arasında olmalı');
       const g = silindir(k, R, poz(p.z, 'Yükseklik')), c = Math.min(TAU * R / n * .32, R * .3), o = k.cop(k.M.cylinder(p.z + 2, c, c, 16));
       const cukur = Array.from({ length: n }, (_, i) => tasi(k, o, (R + c * .35) * Math.cos(i / n * TAU), (R + c * .35) * Math.sin(i / n * TAU), -1));
@@ -122,7 +123,7 @@ export const TEMEL = {
       const kapak = k.cop(k.M.extrude(yuvarlakDortgen(k, X, Y, p.r), et)), dudak = cik(k, k.cop(k.M.extrude(yuvarlakDortgen(k, x - .4, y - .4, p.r - et), et + 2)), k.cop(k.M.extrude(yuvarlakDortgen(k, x - 3.4, y - 3.4, p.r - et), et + 3)));
       const kd = birlestir(k, koseler(kx, ky).flatMap(([a, b]) => [tasi(k, silindir(k, p.m / 2 + .2, 20), a, b, -1), tasi(k, silindir(k, pr + .3, 20), a, b, et)]));
       return birlestir(k, [tasi(k, g, 0, -Y / 2 - 4, 0), tasi(k, cik(k, birlestir(k, [kapak, dudak]), kd), 0, Y / 2 + 4, 0)]); } },
-  braket: { ad: 'L braket', grup: 'Ev ve atölye', boy: ['a', 'w', 'b'], alan: { a: f('Taban boyu', 40), b: f('Dik boy', 40), w: f('Genişlik', 25), t: f('Kalınlık', 4), m: f('Vida', 5, { sec: Object.keys(METRIK) }), des: f('Destek', true) },
+  braket: { ad: 'L braket', grup: 'Ev ve atölye', boy: ['a', 'w', 'b'], alan: { a: f('Taban boyu', 40), b: f('Dik boy', 40), w: f('Genişlik', 25), t: f('Kalınlık', 4), m: f('Vida', 5, { sec: METRIKLER }), des: f('Destek', true) },
     yap(k, p) { const { a, b, w, t } = p; [a, b, w, t].forEach(v => poz(v, 'Ölçü')); const kutu = (x, y, z, X, Y, Z) => k.cop(k.cop(k.M.cube([X, Y, Z])).translate([x, y, z]));
       const l = [kutu(0, -w / 2, 0, a, w, t), kutu(0, -w / 2, 0, t, w, b)];
       if (p.des) { const s = Math.min(a, b) * .55, u = k.cop(k.cop(k.M.extrude([[[0, 0], [s, 0], [0, s]]], t, 0, 0, 1, true)).rotate([90, 0, 0])); l.push(tasi(k, u, t - .01, 0, t - .01)); }
@@ -130,12 +131,12 @@ export const TEMEL = {
       const d = silindir(k, r, t + 2), y = p.des ? w / 4 + t / 4 : 0, ys = p.des ? [-y, y] : [0];
       const del = ys.flatMap(q => [tasi(k, d, a * .72, q, -1), k.cop(k.cop(d.rotate([0, 90, 0])).translate([-1, q, b * .72]))]);
       return tasi(k, cik(k, birlestir(k, l), birlestir(k, del)), -a / 2, 0, 0); } },
-  kelepce: { ad: 'Boru kelepçesi', grup: 'Su ve boru', boy: [0, 'w', 0], alan: { d: f('Boru çapı', 25), w: f('Genişlik', 15), et: f('Et', 4), m: f('Vida', 4, { sec: Object.keys(METRIK) }) },
+  kelepce: { ad: 'Boru kelepçesi', grup: 'Su ve boru', boy: [0, 'w', 0], alan: { d: f('Boru çapı', 25), w: f('Genişlik', 15), et: f('Et', 4), m: f('Vida', 4, { sec: METRIKLER }) },
     yap(k, p) { const r = poz(p.d, 'Boru çapı') / 2 + .2, R = r + poz(p.et, 'Et'), w = poz(p.w, 'Genişlik'), kul = +p.m * 2 + 5, C = k.C;
       const dis = k.cop(C.union([k.cop(C.circle(R, seg(R))), k.cop(k.cop(C.square([2 * (R + kul), 2 * p.et], true)))])), ust = k.cop(k.cop(C.square([4 * R + 4 * kul, 2 * R])).translate([-2 * R - 2 * kul, 0]));
       const kes = k.cop(k.cop(dis.intersect(ust)).subtract(k.cop(C.circle(r, seg(r))))), g = k.cop(k.cop(k.M.extrude(kes, w, 0, 0, 1, true)).rotate([90, 0, 0]));
       return cik(k, g, birlestir(k, [-1, 1].map(s => tasi(k, silindir(k, p.m / 2 + .25, p.et + 4), s * (R + kul / 2), 0, -2)))); } },
-  kanca: { ad: 'Duvar kancası', grup: 'Ev ve atölye', boy: [0, 0, 'w'], alan: { d: f('Kanca çapı', 30), t: f('Kalınlık', 6), w: f('Genişlik', 14), m: f('Vida', 4, { sec: Object.keys(METRIK) }) },
+  kanca: { ad: 'Duvar kancası', grup: 'Ev ve atölye', boy: [0, 0, 'w'], alan: { d: f('Kanca çapı', 30), t: f('Kalınlık', 6), w: f('Genişlik', 14), m: f('Vida', 4, { sec: METRIKLER }) },
     yap(k, p) { const R = poz(p.d, 'Çap') / 2, t = poz(p.t, 'Kalınlık'), w = poz(p.w, 'Genişlik'), C = k.C, H = p.d + 34;
       const halka = k.cop(k.cop(k.cop(C.circle(R + t, seg(R + t))).subtract(k.cop(C.circle(R, seg(R))))).intersect(k.cop(k.cop(C.square([4 * R + 4 * t, 2 * (R + t)])).translate([-2 * R - 2 * t, -2 * (R + t)]))));
       const uc = k.cop(k.cop(C.circle(t / 2, 24)).translate([R + t / 2, 0])), sirt = k.cop(k.cop(C.square([t, H])).translate([-R - t, -t]));

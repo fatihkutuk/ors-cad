@@ -71,6 +71,10 @@ export function sahneKur(tuval) {
   }
   const onizle = (id, mat) => { const e = agi.get(id); if (e) { cikintiM.visible = false; e.m.matrix.copy(mat); e.m.matrixWorldNeedsUpdate = true; boya(); } };
 
+  // Hareket: yalnız ağların matrisi oynar, listede olmayan yerinde durur
+  function oynat(l) { for (const [id, e] of agi) { const q = l.get(id); if (q) e.m.matrix.fromArray(q); else e.m.matrix.identity(); e.m.matrixWorldNeedsUpdate = true; } cikintiM.visible = false; boya(); }
+  const goster = (id, v) => { const e = agi.get(id); if (e) e.m.visible = v; };
+
   // --- fare
   const isinci = new THREE.Raycaster(), kutu = () => tuval.getBoundingClientRect();
   const isin = e => { const r = kutu(); isinci.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kam); return isinci.ray; };
@@ -105,5 +109,5 @@ export function sahneKur(tuval) {
   }
   new ResizeObserver(() => { const w = tuval.parentElement.clientWidth, h = tuval.parentElement.clientHeight; if (!w || !h) return; rn.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); boya(); }).observe(tuval.parentElement);
   rn.setAnimationLoop(dongu);
-  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, geoAl, cikintiCiz, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra, cizimBak };
+  return { rn, sahne, kam, orb, ust, parcalar, ayar, kesitD, boya, tema, tablaKur, parcaCiz, onizle, oynat, goster, geoAl, cikintiCiz, agYap, sok, birak, isin, vur, duzlem, eksendeki, izdusum, pxmm, ucur, bak, olcekle, sonra, cizimBak };
 }

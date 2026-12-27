@@ -1,7 +1,7 @@
-import { f, poz, seg, TAU, METRIK, disCubugu, tavan } from '../parcalar.js';
+import { f, poz, seg, TAU, METRIK, METRIKLER, disCubugu, tavan } from '../parcalar.js';
 import * as A from './arac.js';
 const { kb, sil, uz, cok, daire, dik, fark2, topla2, yanal, rev, U, F, tas, don, yatX, yatY, cevre, kutuYd, yd } = A;
-const S = 'Su ve boru', V = 'Ev ve atölye', D = 'Deneme baskıları', M = { sec: Object.keys(METRIK) }, hepsi = (p, l) => l.split(' ').forEach(a => poz(p[a], 'Ölçü'));
+const S = 'Su ve boru', V = 'Ev ve atölye', D = 'Deneme baskıları', M = { sec: METRIKLER }, hepsi = (p, l) => l.split(' ').forEach(a => poz(p[a], 'Ölçü'));
 const DN = { 15: [95, 65, 4, 14, 21.3], 20: [105, 75, 4, 14, 26.9], 25: [115, 85, 4, 14, 33.7], 32: [140, 100, 4, 18, 42.4], 40: [150, 110, 4, 18, 48.3], 50: [165, 125, 4, 18, 60.3], 80: [200, 160, 8, 18, 88.9], 100: [220, 180, 8, 18, 114.3] };
 const soket = (k, d, et, l, dur) => [sil(k, d / 2 + .15 + et, l + dur), U(k, [sil(k, d / 2 + .15, l + .01, 0, 0, dur), sil(k, d / 2 - 1.8, 2 * dur + 2, 0, 0, -1)])];
 const cizgi2 = (k, p, t) => topla2(k, p.slice(1).map((b, i) => k.cop(k.C.hull([p[i], b].map(q => daire(k, t / 2, ...q, 20))))));

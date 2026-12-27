@@ -24,8 +24,9 @@ describe('desteksiz çıkıntı', () => {
   it('45 derece eğim ve vida dişi destek istemez', () => { expect(alan(w.Manifold.cylinder(10, 5, 14.9, 64))).toBe(0); expect(alan(parca('civata'))).toBe(0); expect(alan(parca('somun'))).toBe(0); });
   // Biçimi ya da işi gereği altı boş kalanlar. Yeni parça buraya düşüyorsa önce tasarımına bak.
   const DOGAL = ['dirsek', 'te', 'yay', 'kulp', 'koprutest', 'cikintitest', 'simit', 'kelepce', 'kure', 'yatak', 'kapsul', 'mentese'];
+  // metal: satın alınan vida ve somunlar, basılmaz
   it('hazır parçalar desteksiz basılır', () => {
-    const l = Object.entries(PARCALAR).filter(([t, P]) => !P.delik && !DOGAL.includes(t)).map(([t]) => [t, Math.round(alan(parca(t)))]).filter(([, a]) => a); expect(l).toEqual([]);
+    const l = Object.entries(PARCALAR).filter(([t, P]) => !P.delik && !P.metal && !DOGAL.includes(t)).map(([t]) => [t, Math.round(alan(parca(t)))]).filter(([, a]) => a); expect(l).toEqual([]);
   });
   it('kulpu yan yatırır, uygun duranı ellemez', () => {
     const m = parca('kulp'), s = enIyiDurus(K.ag(m), durusAday(K.ag(m.hull()))); expect(s.once).toBeGreaterThan(500); expect(s.sonra).toBe(0); expect(Math.abs(s.n[1])).toBeCloseTo(1, 3);

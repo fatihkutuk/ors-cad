@@ -1,8 +1,8 @@
-import { f, poz, seg, TAU, METRIK, metrik } from '../parcalar.js';
+import { f, poz, seg, TAU, METRIK, METRIKLER, metrik } from '../parcalar.js';
 import { TIPLER } from '../yazi.js';
 import * as A from './arac.js';
 const { kb, sil, uz, cok, daire, dik, fark2, topla2, yanal, rev, U, F } = A;
-const T = 'Temel', D = 'Delikler', M = { sec: Object.keys(METRIK) }, tipSec = { sec: Object.entries(TIPLER) };
+const T = 'Temel', D = 'Delikler', M = { sec: METRIKLER }, tipSec = { sec: Object.entries(TIPLER) };
 const hepsi = p => Object.entries(p).forEach(([a, v]) => typeof v === 'number' && ['x', 'y', 'z', 'd', 't', 'h', 'et'].includes(a) && poz(v, 'Ölçü'));
 
 export default {

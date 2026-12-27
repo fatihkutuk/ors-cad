@@ -13,11 +13,14 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | Dosya | Görevi |
 |---|---|
 | `src/cekirdek.js` | Belge ağacını Manifold katısına çevirir, değişmeyeni önbellekten verir |
-| `src/kitaplik/*`, `src/parcalar.js` | 192 hazır parça; alanlar ve çizim parçanın kendi tanımında |
+| `src/kitaplik/*`, `src/parcalar.js` | 207 hazır parça; alanlar ve çizim parçanın kendi tanımında |
 | `src/islem.js`, `src/topoloji.js` | Üçgen ağından kenar/yüz bulma; yuvarla, pah, çek, kabuk, kes |
 | `src/boyut.js`, `src/agac.js` | Tutamaçla boyutlandırma, grup çözme |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | three.js görünümü, tutamaçlar, fareyle çalışan aletler |
 | `src/yapis.js` | Taşırken yapışma: iki gövdenin bir eksende değeceği yer |
+| `src/hareket.js`, `src/hareketpanel.js` | Birbirine değen dişli, kasnak, mil bulma ve döndürme. Belgeyi değiştirmez, seçim `belge.hareket`te |
+| `src/vida.js`, `src/vidapanel.js`, `src/kitaplik/vida.js` | Akıllı vida. Düğümde `vid` (grup, sıra, rol) ve `metal: true` (satın alınır, çıktıya girmez) |
+| `src/olcum.js`, `src/olcumpanel.js` | Ölçme ve iki gövde arasındaki en kısa aralık |
 | `src/eskiz.js`, `src/eskizyol.js`, `src/eskizsekil.js` | 2B eskiz; kontur ve boyutlandırma hesabı DOM'suz |
 | `src/gecis.js` | Eskizden geçiş (kesitler arası) ve süpürme |
 | `src/cikinti.js` | Desteksiz yüzey bulma, en iyi baskı yönü. `test/cikinti.test.js` yeni parçanın desteksiz basıldığını da sınar |

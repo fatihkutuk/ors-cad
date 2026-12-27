@@ -1,8 +1,8 @@
 // Bağlantı plakaları, ek mekanizmalar, elektronik tutucular, ofis ve ev eşyası, oyun ve model parçaları.
-import { f, poz, TAU, METRIK, RULMAN, disliProfili } from '../parcalar.js';
+import { f, poz, TAU, METRIK, METRIKLER, RULMAN, disliProfili } from '../parcalar.js';
 import * as A from './arac.js';
 const { kb, sil, uz, cok, daire, dik, fark2, topla2, yanal, rev, U, F, tas, don, yatX, yatY, cevre, kutuYd, havsa } = A;
-const B = 'Bağlantı', D = 'Delikler', ME = 'Mekanik', E = 'Elektronik', S = 'Su ve boru', T = 'Temel', V = 'Ev ve atölye', O = 'Ofis ve masa', R_ = 'Oyun ve model', M = { sec: Object.keys(METRIK) };
+const B = 'Bağlantı', D = 'Delikler', ME = 'Mekanik', E = 'Elektronik', S = 'Su ve boru', T = 'Temel', V = 'Ev ve atölye', O = 'Ofis ve masa', R_ = 'Oyun ve model', M = { sec: METRIKLER };
 const hepsi = (p, l) => l.split(' ').forEach(a => poz(p[a], 'Ölçü')), hata = (k, m) => { if (k) throw new Error(m); }, tamS = (v, a, b, ad) => { const n = Math.round(v); hata(n < a || n > b, `${ad} ${a} ile ${b} arasında olmalı`); return n; };
 const zarf = (k, l) => k.cop(k.C.hull(l)), orta = (n, a) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * a), vd = m => m / 2 + .25;
 const SERVO = { sg90: ['SG90, MG90S', 22.8, 12.5, 32.6, 27.8, 0, 1, 16.5], mg996: ['MG996R, standart', 41, 20.3, 55, 49.5, 5, 2.2, 28.5] };

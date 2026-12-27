@@ -3,10 +3,10 @@
 Hedef: sıfırdan ileri seviyeye, baştan sona iş gören açık kaynak bir tasarım programı. Önce 3B yazıcı için her şeyi kolayca tasarlamak, sonra oyun ve video için model, karakter ve animasyon, sonra simülasyon. Her aşama gerçekten çalışmadan sonrakine geçilmez.
 
 ## Şu an (0.2.0)
-192 hazır parça, 8 proje, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
+207 hazır parça, 8 proje, akıllı vida, dişli hareketi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
 
 ## Eksikler
-Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, montaj ve hareket, sürüm geçmişi, STEP.
+Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, montaj bağlantıları, sürüm geçmişi, STEP.
 
 ## Çekirdek kararı (27 Aralık 2026)
 
@@ -35,15 +35,30 @@ Denenmedi: Firefox ve Safari, uzun kullanımda bellek, STEP'in başka programda 
 
 ## Sıra
 
-0. **Temel.**
-   - 0a. Bozuk yuvarlatma ve pah artık sessiz geçmez, anlaşılır hata verir. *(yapıldı)*
-   - 0b. OCCT uyarlayıcısı ve Worker; kesin yuvarlatma, pah, kabuk; STEP; işlemlere kalıcı kimlik ve hedef.
-   - 0c. Yeni arayüz *(yapıldı)*: Tinkercad bilen yabancılık çekmesin. Parçalar sağda, küp solda, araçlar üstte ve seçime göre. Tutamaçların adı ve ölçüsü okunur, tutulan yön öne çıkar. Tuvalin üstünde küçültülebilen özellik kartı, komut arama, koyu tema.
-1. **Gelişmiş çizim.** Kısıt çözücü (yatay, dikey, dik, paralel, teğet, eşit, eş merkez, ölçü), eğri, budama, öteleme, bağlı düzlemler, işlem geçmişi.
-2. **Montaj.** Eklemler: sabit, döner, kayar, dişli çifti, kremayer. Sınırlar ve sürükleyerek hareket.
-3. **Dişliler.** Evolvent profil, modül, oran, eksen mesafesi, iç dişli, planet, konik, sonsuz vida. Dönerken gösterim.
-4. **Robot kol ve makineler.** Hazır şablonlar, ters kinematik, hareket zaman çizelgesi, servo ve step motor yuvaları.
-5. **Yayın.** Windows kurulum dosyası, GitHub sürümü, zengin `examples`. Web sürümü orscad.com: hesap, bulut kaydı, KVKK *(açıldı)*.
+Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 2026). Her adımın bitiş şartı: birim testi, gerçek fareyle deneme, eski `.ors` dosyalarının açılması, güncel kılavuz.
+
+| | Adım | Bitti sayılması için |
+|---|---|---|
+| ✔ | Yeni arayüz, web sürümü, hesap ve bulut kaydı | |
+| ✔ | Hareket: dişli, kremayer, planet, kasnak, mil | |
+| ✔ | Akıllı vida, benzerlerini de değiştirmeyi sorma | |
+| ✔ | Tablada, boşlukta ve iki parça arasında ölçme | |
+| 1 | Hobi kitaplığı: pompa, dron, Arduino ve Raspberry Pi kutuları, robot | Parçalar birbirine uyar, desteksiz basılır |
+| 2 | Yönetim sayfası: kullanıcı, tasarım sayısı, MB, son kullanım | Yalnız yönetici görür |
+| 3 | Tanıtım sitesi orscad.com, program app.orscad.com | Eski adresteki yerel tasarımlar kurtarılır, eski e-posta bağlantıları çalışır |
+| 4 | Belge komutlarını arayüzden ayırma, parçalara kalıcı kimlik | Kaydet, aç, kopyala, geri al kimliği bozmaz |
+| 5 | MCP: canlı izle ya da doğrudan çiz | Arayüzsüz üretilen `.ors` açılır, düzenlenir |
+| 6 | Kullanıcıların tasarımlarını kitaplıkta paylaşması | İncelemeden geçen yayınlanır, lisansı seçilir, kaldırılabilir |
+| 7 | Eskiz kısıtları: paralel, dik, teğet, eşit, eş merkez; kırpma, öteleme | Bir ölçü değişince ilişkiler korunur, çelişki gösterilir |
+| 8 | OCCT ile kesin yuvarlatma, pah, kabuk ve STEP | STEP başka CAD programında açılır |
+| 9 | İşlem geçmişi, bağlı düzlem, montaj eklemleri (sabit, döner, kayar) | Robot kol sürüklenerek çalışır |
+| 10 | Windows kurulumu | Temiz bilgisayarda kurulur, açılır, kaldırılır |
+| 11 | Oyun modeli: malzeme, UV, sadeleştirme, GLB | Oyun motorunda doğru ölçüyle açılır |
+| 12 | Karakter animasyonu: iskelet, ağırlık, poz, zaman çizelgesi | Animasyonlu GLB başka motorda oynar |
+| 13 | Oyun ve video: sahne, kamera, ışık, kurgu | Etkileşimli sahne, resim dizisi ve video çıkar |
+| 14 | Benzetim: temas, yer çekimi, dayanım tahmini | Bilinen örneklerle hata payı ölçülür |
+
+Codex'ten ayrılan yer: MCP'yi eskiz kısıtları ve OCCT'den sonraya koyuyordu. Öne alındı, çünkü canlı izlenen çizim aynı zamanda programı öğretir; yalnız ön koşulu olan 4. adım yerinde duruyor.
 
 ## Alanlar
 

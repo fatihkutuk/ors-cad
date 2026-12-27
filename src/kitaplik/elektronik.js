@@ -1,7 +1,7 @@
-import { f, poz, METRIK } from '../parcalar.js';
+import { f, poz, METRIK, METRIKLER } from '../parcalar.js';
 import * as A from './arac.js';
 const { kb, sil, uz, cok, daire, dik, fark2, topla2, yanal, U, F, tas, yatX, yatY, damlaX, kutuYd } = A;
-const E = 'Elektronik', M = { sec: Object.keys(METRIK) }, hepsi = (p, l) => l.split(' ').forEach(a => poz(p[a], 'Ölçü'));
+const E = 'Elektronik', M = { sec: METRIKLER }, hepsi = (p, l) => l.split(' ').forEach(a => poz(p[a], 'Ölçü'));
 export const KART = { uno: ['Arduino Uno', 68.6, 53.4, [[14, 2.5], [15.3, 50.7], [66.1, 7.6], [66.1, 35.5]]], pi: ['Raspberry Pi 3/4/5', 85, 56, [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]]], zero: ['Raspberry Pi Zero', 65, 30, [[3.5, 3.5], [61.5, 3.5], [3.5, 26.5], [61.5, 26.5]]], mega: ['Arduino Mega', 101.6, 53.4, [[14, 2.5], [15.3, 50.7], [66.1, 7.6], [66.1, 35.5], [90.2, 50.7], [96.5, 2.5]]], ozel: ['Kendi kartım'] };
 export const kartBilgi = p => p.kart === 'ozel' ? [p.x, p.y, [[p.o, p.o], [p.x - p.o, p.o], [p.o, p.y - p.o], [p.x - p.o, p.y - p.o]]] : KART[p.kart].slice(1);
 const kartAlan = { kart: f('Kart', 'uno', { sec: Object.entries(KART).map(([a, b]) => [a, b[0]]) }), x: f('Kart X', 60, { eger: ['kart', 'ozel'] }), y: f('Kart Y', 40, { eger: ['kart', 'ozel'] }), o: f('Delik kenar payı', 3.5, { eger: ['kart', 'ozel'] }) };

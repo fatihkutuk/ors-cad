@@ -1,8 +1,8 @@
-import { f, poz, seg, TAU, METRIK, RULMAN, metrik, disCubugu, disliProfili } from '../parcalar.js';
+import { f, poz, seg, TAU, METRIK, METRIKLER, RULMAN, metrik, disCubugu, disliProfili } from '../parcalar.js';
 import * as A from './arac.js';
 const { kb, sil, uz, cok, daire, dik, fark2, topla2, yanal, rev, U, F, tas, don, yatX, yatY, damlaX, cevre } = A;
-const B = 'Bağlantı', ME = 'Mekanik', M = { sec: Object.keys(METRIK) }, hepsi = (p, l) => l.split(' ').forEach(a => poz(p[a], 'Ölçü'));
-const IMBUS = { 3: [5.5, 2.5], 4: [7, 3], 5: [8.5, 4], 6: [10, 5], 8: [13, 6], 10: [16, 8], 12: [18, 10], 16: [24, 14] };
+const B = 'Bağlantı', ME = 'Mekanik', M = { sec: METRIKLER }, hepsi = (p, l) => l.split(' ').forEach(a => poz(p[a], 'Ölçü'));
+const IMBUS = { 2: [3.8, 1.5], 2.5: [4.5, 2], 3: [5.5, 2.5], 4: [7, 3], 5: [8.5, 4], 6: [10, 5], 8: [13, 6], 10: [16, 8], 12: [18, 10], 16: [24, 14] };
 const disDelik = (k, m, h, pay, z = 0) => { const s = metrik(m), a = m / 2 + pay + .3; return U(k, [tas(k, disCubugu(k, +m, s.adim, h + 2 * s.adim, pay), 0, 0, z - s.adim), sil(k, a, a, 0, 0, z - .01, .01), sil(k, .01, a, 0, 0, z + h - a + .01, a)]); };
 const disUc = (k, m, boy, pay) => { const s = metrik(m); return k.cop(disCubugu(k, +m, s.adim, boy, -pay).intersect(sil(k, m / 2 + boy, boy, 0, 0, 0, m / 2 - s.adim * .7))); };
 
