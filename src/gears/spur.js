@@ -6,17 +6,17 @@ const field = (label, value, extra = {}) => ({ e: label, v: value, ...extra });
 
 export const spurFields = {
   shift: field('Profil kaydırma', 0),
-  root: field('Diş dibi', 'plain', { sec: [['plain', 'Düz'], ['cut', 'Takım kesimi']] }),
+  root: field('Diş dibi', 'plain', { options: [['plain', 'Düz'], ['cut', 'Takım kesimi']] }),
   ...hubFields,
   ...webFields,
 };
 
 /** Tooth spec of the part, in its own size */
 export const spurSpec = p => ({
-  kind: 'external', z: Math.round(p.z), m: p.mod, alphaDeg: 20, shift: p.shift || 0, backlash: p.bos, generated: p.root === 'cut',
+  kind: 'external', z: Math.round(p.z), m: p.module, alphaDeg: 20, shift: p.shift || 0, backlash: p.backlash, generated: p.root === 'cut',
 });
 
-export const spurGear = p => ({ type: 'dis', ...spurSpec(p), width: p.h, helixDeg: p.helis });
+export const spurGear = p => ({ type: 'outer', ...spurSpec(p), width: p.h, helixDeg: p.helixAngle });
 
 export const hasSpurOptions = p => !!p.shift || p.root === 'cut' || hasHubOptions(p);
 
@@ -28,7 +28,7 @@ export function checkShift(spec) {
 export function buildSpur(k, p, z, twist) {
   const spec = spurSpec(p);
   checkShift(spec);
-  const section = k.cop(new k.C([gearOutline(spec)]));
-  const body = k.cop(k.M.extrude(section, p.h, Math.ceil(Math.abs(twist) / 3), twist));
+  const section = k.trash(new k.C([gearOutline(spec)]));
+  const body = k.trash(k.M.extrude(section, p.h, Math.ceil(Math.abs(twist) / 3), twist));
   return finishHub(k, body, p, { height: p.h, rim: rootRadius(spec) });
 }

@@ -1,6 +1,6 @@
 // The sketch being edited: shapes, constraints and undo history. DOM-free.
 // Every edit goes through here, so relations are always re-solved before a change becomes visible.
-import { cizgiYap, rotateShape } from '../eskizsekil.js';
+import { makeLine, rotateShape } from './shapeMath.js';
 import { addConstraint, freedom, lockedShapes, pruneConstraints, refKind, remapConstraints, setDimension, solve, withoutShape } from './constraints.js';
 import { round6 } from './geometry.js';
 import { offsetShape } from './offset.js';
@@ -37,12 +37,12 @@ export function mirror(shape, axis) {
   const copy = structuredClone(shape);
   for (const p of pointsOf(copy)) p[axis] = -p[axis] || 0;
   if (copy.n) copy.n = copy.n.map(p => p[2] ? [p[0], p[1], -p[2]] : p);
-  if (copy.k) copy.aci = axis ? -(copy.aci || 0) : 180 - (copy.aci || 0);
+  if (copy.k) copy.angle = axis ? -(copy.angle || 0) : 180 - (copy.angle || 0);
   return normalizeShape(copy);
 }
 
 export function createSketch(source) {
-  const shapes = withIds(structuredClone(source?.sekiller || []));
+  const shapes = withIds(structuredClone(source?.shapes || []));
   let state = { shapes, constraints: pruneConstraints(shapes, structuredClone(source?.constraints || [])) };
   let past = [];
   let future = [];
@@ -93,13 +93,13 @@ export function createSketch(source) {
   // A turned rectangle becomes a closed line; its relations move along and its right angles become real relations
   function rotate(original, angle) {
     const turned = { ...rotateShape(original, angle), id: original.id };
-    if (original.tur !== 'dortgen' || !isRelated(original.id)) return replace(turned);
-    if (turned.tur === 'dortgen') {
+    if (original.type !== 'rect' || !isRelated(original.id)) return replace(turned);
+    if (turned.type === 'rect') {
       const quarter = ((Math.round(angle / 90) % 4) + 4) % 4;
       const map = r => ({ ref: r[0] === original.id ? [r[0], r[1], (r[2] + quarter) % 4] : r });
       return replace(turned, { constraints: remapConstraints(state.constraints, map) });
     }
-    const rounded = cizgiYap(original).n.length === 8;
+    const rounded = makeLine(original).n.length === 8;
     const map = r => {
       if (r[0] !== original.id) return { ref: r };
       if (!rounded) return { ref: r };
@@ -155,7 +155,7 @@ export function createSketch(source) {
     // The saved form; old documents stay exactly as they were apart from the ids
     value() {
       const constraints = state.constraints.length ? { constraints: state.constraints } : {};
-      return { sekiller: state.shapes, ...constraints };
+      return { shapes: state.shapes, ...constraints };
     },
     add(shape) {
       const id = nextShapeId(state.shapes);
@@ -178,8 +178,8 @@ export function createSketch(source) {
     setHole(id, isHole) {
       const shapes = state.shapes.map(s => {
         if (s.id !== id) return s;
-        const { delik, ...rest } = s;
-        return isHole ? { ...rest, delik: true } : rest;
+        const { hole, ...rest } = s;
+        return isHole ? { ...rest, hole: true } : rest;
       });
       state = { ...state, shapes };
     },
@@ -197,7 +197,7 @@ export function createSketch(source) {
       const shape = state.shapes[cut.index];
       let { constraints } = state;
       // Without its fourth side a rectangle is only a line: real relations keep its sides level from now on
-      if (shape.tur === 'dortgen') {
+      if (shape.type === 'rect') {
         const level = [0, 1, 2, 3].map(i => ({ type: i % 2 ? 'vertical' : 'horizontal', refs: [[shape.id, 'edge', i]] }));
         constraints = [...constraints, ...level];
       }
@@ -206,7 +206,7 @@ export function createSketch(source) {
     },
     offset(id, distance, options) {
       const made = offsetShape(shapeAt(id), distance, options);
-      return made.map(s => this.add(options?.hole && !s.acik ? { ...s, delik: true } : s));
+      return made.map(s => this.add(options?.hole && !s.isOpen ? { ...s, hole: true } : s));
     },
   };
 }

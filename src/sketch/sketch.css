@@ -16,17 +16,17 @@
 .sketch-dialog[open] { display: flex; flex-direction: column; }
 
 .sketch-bar {
-  background: var(--yuzey);
+  background: var(--surface);
   min-height: 50px;
   display: flex;
   gap: 9px;
   align-items: center;
   padding: 10px 14px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--cizgi);
+  border-bottom: 1px solid var(--border);
 }
 .sketch-bar > b { margin-right: 4px; font-size: 16px; }
-.sketch-bar button.active { background: var(--secz); color: var(--sec); border-color: var(--sec); }
+.sketch-bar button.active { background: var(--select-soft); color: var(--select); border-color: var(--select); }
 .sketch-bar label,
 .sketch-foot label { display: flex; align-items: center; gap: 6px; }
 
@@ -38,19 +38,19 @@
 
 .sketch-edit-bar { gap: 3px; min-height: 0; padding: 5px 10px; }
 .sketch-edit-bar button { border-color: transparent; padding: 4px 9px; gap: 6px; min-height: 32px; }
-.sketch-edit-bar i { width: 1px; height: 22px; background: var(--cizgi); margin: 0 6px; }
+.sketch-edit-bar i { width: 1px; height: 22px; background: var(--border); margin: 0 6px; }
 .sketch-edit-bar label { padding: 0 8px; }
 
 .sketch-middle { flex: 1; min-height: 0; display: flex; position: relative; }
 .sketch-middle > svg { flex: 1; min-width: 0; min-height: 0; height: 100%; cursor: crosshair; touch-action: none; }
 .sketch-middle > svg:focus { outline: none !important; }
 .sketch-overlay { position: absolute; inset: 0 272px 0 0; pointer-events: none; overflow: hidden; }
-.sketch-overlay .etiket { position: absolute; left: 0; top: 0; pointer-events: auto; min-height: 0; box-shadow: var(--golge); }
-.sketch-overlay .driving { background: var(--sec); border-color: var(--sec); color: var(--secY); }
-.sketch-overlay .driving:hover { background: var(--secU); color: var(--secY); }
-.sketch-overlay .driving.selected { outline: 3px solid var(--secz); }
-.sketch-overlay .driving.conflict { background: var(--kotu); border-color: var(--kotu); }
-.sketch-overlay .driving input { background: var(--yuzey); color: var(--yazi); }
+.sketch-overlay .label { position: absolute; left: 0; top: 0; pointer-events: auto; min-height: 0; box-shadow: var(--shadow); }
+.sketch-overlay .driving { background: var(--select); border-color: var(--select); color: var(--on-select); }
+.sketch-overlay .driving:hover { background: var(--select-hover); color: var(--on-select); }
+.sketch-overlay .driving.selected { outline: 3px solid var(--select-soft); }
+.sketch-overlay .driving.conflict { background: var(--bad); border-color: var(--bad); }
+.sketch-overlay .driving input { background: var(--surface); color: var(--text); }
 .sketch-overlay .mark {
   position: absolute;
   left: 0;
@@ -61,41 +61,41 @@
   padding: 0;
   border-radius: 5px;
   pointer-events: auto;
-  color: var(--sec);
-  background: var(--yuzey);
+  color: var(--select);
+  background: var(--surface);
 }
 .sketch-overlay .mark svg { width: 14px; height: 14px; }
-.sketch-overlay .mark:is(:hover, .hover) { border-color: var(--sec); background: var(--secz); }
-.sketch-overlay .mark.selected { background: var(--sec); border-color: var(--sec); color: var(--secY); }
-.sketch-overlay .mark.conflict { background: var(--kotuz); border-color: var(--kotu); color: var(--kotu); }
+.sketch-overlay .mark:is(:hover, .hover) { border-color: var(--select); background: var(--select-soft); }
+.sketch-overlay .mark.selected { background: var(--select); border-color: var(--select); color: var(--on-select); }
+.sketch-overlay .mark.conflict { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 
-.sketch-panel { background: var(--yuzey); width: 272px; border-left: 1px solid var(--cizgi); padding: 14px; overflow-y: auto; }
-.sketch-panel .alan { grid-template-columns: 1fr 92px; }
+.sketch-panel { background: var(--surface); width: 272px; border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; }
+.sketch-panel .fields { grid-template-columns: 1fr 92px; }
 .sketch-panel h2 { margin: 18px 0 6px; }
 .sketch-panel h2:first-child { margin-top: 0; }
 .sketch-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 .sketch-relation { display: flex; align-items: center; gap: 2px; border-radius: 6px; }
-.sketch-relation:is(:hover, .hover) { background: var(--ikinci); }
-.sketch-relation.selected { background: var(--secz); }
-.sketch-relation.conflict { background: var(--kotuz); }
+.sketch-relation:is(:hover, .hover) { background: var(--secondary); }
+.sketch-relation.selected { background: var(--select-soft); }
+.sketch-relation.conflict { background: var(--bad-soft); }
 .sketch-relation button { border-color: transparent; background: none; min-height: 32px; padding: 3px 7px; }
 .sketch-relation button:first-child { flex: 1; justify-content: flex-start; }
-.sketch-relation output { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--soluk); }
+.sketch-relation output { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
 
 .sketch-foot {
-  background: var(--yuzey);
+  background: var(--surface);
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 8px 14px;
-  border-top: 1px solid var(--cizgi);
-  color: var(--soluk);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
 }
-.sketch-foot .error { color: var(--kotu); font-weight: 600; }
+.sketch-foot .error { color: var(--bad); font-weight: 600; }
 .sketch-position { font-variant-numeric: tabular-nums; }
-.sketch-freedom.full { color: var(--iyi); font-weight: 600; }
+.sketch-freedom.full { color: var(--good); font-weight: 600; }
 
-.sketching :is(#tutamak, #gorunum, #baslangic, #oneri, #tanitim) { visibility: hidden; }
+.sketching :is(#handles, #viewControls, #welcome, #suggestion, #tanitim) { visibility: hidden; }
 
 @media (max-width: 1180px) {
   .sketch-edit-bar button { padding: 4px 6px; }

@@ -1,18 +1,18 @@
-// Builds the public site (tanitim/) into cikti/tanitim. arac/yayin.mjs copies it into the publish folder.
+// Builds the public site (site/) into cikti/tanitim. tools/publish.mjs copies it into the publish folder.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
-import { PARCALAR } from './src/kitaplik/index.js';
+import { PARTS } from './src/parts/index.js';
 
-const root = resolve(import.meta.dirname, 'tanitim');
+const root = resolve(import.meta.dirname, 'site');
 
 /** Part count and catalogue come from the program's library, so the page never shows a stale number. */
 function partCatalogue() {
-  const countOf = group => Object.values(PARCALAR).filter(part => part.grup === group).length;
+  const countOf = group => Object.values(PARTS).filter(part => part.group === group).length;
   const rows = JSON.parse(readFileSync(resolve(root, 'media/parts.json'), 'utf8'));
   const items = rows.map(({ group, kinds }, row) => {
     const thumbs = kinds.map((kind, column) => `<i style="--column:${column};--row:${row}"></i>`).join('');
-    const names = kinds.map(kind => PARCALAR[kind]?.ad.split(',')[0]).filter(Boolean);
+    const names = kinds.map(kind => PARTS[kind]?.name.split(',')[0]).filter(Boolean);
     return `<li><span><b>${group}</b><small>${countOf(group)} parça: ${[...new Set(names)].slice(0, 3).join(', ')}…</small></span><span class="thumbs" aria-hidden="true">${thumbs}</span></li>`;
   });
   return {
@@ -20,7 +20,7 @@ function partCatalogue() {
     transformIndexHtml: {
       order: 'pre',
       handler: html => html
-        .replace('%PART_COUNT%', Object.keys(PARCALAR).length)
+        .replace('%PART_COUNT%', Object.keys(PARTS).length)
         .replace(/<!-- part-catalogue:.*?-->/, `<ul class="catalogue">\n${items.join('\n')}\n</ul>`),
     },
   };

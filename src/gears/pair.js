@@ -5,7 +5,7 @@ import { dot, sub, add, len, show, idealDistance, toothSpec, sectorRoom, special
 import { contactDirection } from './solve.js';
 import { seatFrame, currentDirection } from './place.js';
 
-const TOOTHED = new Set(['dis', 'ic', 'dogru']);
+const TOOTHED = new Set(['outer', 'inner', 'straight']);
 const TOUCHING = 0.02; // mm: overlap that is still only rounding
 
 /** What the change of a parameter is called on the button */
@@ -21,7 +21,7 @@ const PLACE_ONLY = new Set(['distance', 'place', 'angle', 'flip', 'level', 'far'
  * { possible, ok, reasons: [{ code, text }], warnings: [text], info: { ratio, distance, ideal, contact, backlash, … }, fix: { label, place } | null }
  */
 export function checkPair(a, b) {
-  const result = TOOTHED.has(a.tip) && TOOTHED.has(b.tip) ? checkToothed(a, b) : checkSpecial(a, b);
+  const result = TOOTHED.has(a.kind) && TOOTHED.has(b.kind) ? checkToothed(a, b) : checkSpecial(a, b);
   result.ok = result.possible && !result.reasons.length;
   const first = result.reasons.find(r => !PLACE_ONLY.has(r.code)) || result.reasons[0];
   result.fix = result.possible && first && FIX_LABELS[first.code] ? { label: FIX_LABELS[first.code], place: PLACE_ONLY.has(first.code) } : null;
@@ -31,23 +31,23 @@ export function checkPair(a, b) {
 const impossible = text => ({ possible: false, reasons: [{ code: 'kind', text }], warnings: [], info: {} });
 
 const NAMES = {
-  dis: 'düz dişli', ic: 'iç dişli', dogru: 'kremayer', bevel: 'konik dişli', worm: 'sonsuz vida', wormWheel: 'sonsuz vida çarkı', crown: 'taç dişli',
-  kasnak: 'kasnak', planet: 'planet takımı', ratchet: 'cırcır çarkı', pawl: 'cırcır tırnağı', genevaDriver: 'Cenevre sürücüsü', genevaWheel: 'Cenevre çarkı',
+  outer: 'düz dişli', inner: 'iç dişli', straight: 'kremayer', bevel: 'konik dişli', worm: 'sonsuz vida', wormWheel: 'sonsuz vida çarkı', crown: 'taç dişli',
+  pulley: 'kasnak', planetarySet: 'planet takımı', ratchet: 'cırcır çarkı', pawl: 'cırcır tırnağı', genevaDriver: 'Cenevre sürücüsü', genevaWheel: 'Cenevre çarkı',
   cycloidHousing: 'sikloid gövdesi', cycloidDisc: 'sikloid diski', cycloidCam: 'sikloid kamı', cycloidOutput: 'sikloid çıkışı',
 };
 const PARTNER = {
   bevel: 'Konik dişli yalnız konik dişliyle çalışır', worm: 'Sonsuz vida yalnız kendi çarkıyla çalışır', wormWheel: 'Bu çark yalnız sonsuz vidayla çalışır',
-  crown: 'Taç dişli yalnız düz dişliyle çalışır', kasnak: 'Kasnak kayış ya da zincirle çalışır, dişli değildir', planet: 'Planet takımı kendi içinde kapalıdır',
+  crown: 'Taç dişli yalnız düz dişliyle çalışır', pulley: 'Kasnak kayış ya da zincirle çalışır, dişli değildir', planetarySet: 'Planet takımı kendi içinde kapalıdır',
   ratchet: 'Cırcır çarkı tırnakla çalışır', pawl: 'Cırcır tırnağı cırcır çarkıyla çalışır', genevaDriver: 'Cenevre sürücüsü Cenevre çarkıyla çalışır', genevaWheel: 'Cenevre çarkı Cenevre sürücüsüyle çalışır',
 };
 
 function checkSpecial(a, b) {
-  if (a.tip.startsWith('cycloid') || b.tip.startsWith('cycloid')) return impossible('Sikloid parçaları takım olarak çalışır. Birini seçip takımı tamamla');
+  if (a.kind.startsWith('cycloid') || b.kind.startsWith('cycloid')) return impossible('Sikloid parçaları takım olarak çalışır. Birini seçip takımı tamamla');
   const u = a.n && currentDirectionSafe(a, b);
   const seat = u && seatFrame(a, b, u);
   if (!seat) {
-    const odd = PARTNER[a.tip] ? a : b;
-    return impossible(PARTNER[odd.tip] || `${NAMES[a.tip] || 'Bu parça'} ile ${NAMES[b.tip] || 'bu parça'} birlikte çalışmaz`);
+    const odd = PARTNER[a.kind] ? a : b;
+    return impossible(PARTNER[odd.kind] || `${NAMES[a.kind] || 'Bu parça'} ile ${NAMES[b.kind] || 'bu parça'} birlikte çalışmaz`);
   }
   // Judged once where it stands and once where it should stand: so the sizes are checked even when the parts are far apart
   const here = specialRelation(a, b);
@@ -98,19 +98,19 @@ function specialInfo(r, a) {
 }
 
 function checkToothed(a, b) {
-  if (a.tip !== 'dis' && b.tip !== 'dis') return impossible(a.tip === b.tip ? `İki ${NAMES[a.tip]} birbiriyle çalışmaz. Araya düz dişli gerekir` : 'İç dişli kremayerle çalışmaz');
+  if (a.kind !== 'outer' && b.kind !== 'outer') return impossible(a.kind === b.kind ? `İki ${NAMES[a.kind]} birbiriyle çalışmaz. Araya düz dişli gerekir` : 'İç dişli kremayerle çalışmaz');
   const reasons = [];
   const warnings = [];
-  const internal = a.tip === 'ic' || b.tip === 'ic';
-  const rack = a.tip === 'dogru' ? a : b.tip === 'dogru' ? b : null;
+  const internal = a.kind === 'inner' || b.kind === 'inner';
+  const rack = a.kind === 'straight' ? a : b.kind === 'straight' ? b : null;
   const m = Math.max(a.m, b.m);
-  if (!!a.balik !== !!b.balik) reasons.push({ code: 'kind', text: 'balıksırtı dişli yalnız balıksırtı dişliyle çalışır' });
+  if (!!a.herringboneGear !== !!b.herringboneGear) reasons.push({ code: 'kind', text: 'balıksırtı dişli yalnız balıksırtı dişliyle çalışır' });
   else if (a.alphaDeg !== b.alphaDeg) reasons.push({ code: 'pressure', text: `kavrama açıları farklı (${a.alphaDeg}° ve ${b.alphaDeg}°)` });
   if (Math.abs(a.m - b.m) > 0.002 * m) reasons.push({ code: 'module', text: `modülleri farklı (${show(a.m)} ve ${show(b.m)}), diş adımları tutmaz` });
-  if (a.balik && b.balik) {
+  if (a.herringboneGear && b.herringboneGear) {
     if (Math.abs(a.spread + b.spread) > 0.5) reasons.push({ code: 'helix', text: 'V yönleri ya da açıları uymuyor. Birinin açısı ötekinin eksilisi olmalı' });
-  } else if (!a.balik && !b.balik && Math.abs(a.helis - (internal ? b.helis : -b.helis)) > 0.5) {
-    reasons.push({ code: 'helix', text: `helisleri uymuyor (${show(a.helis)}° ve ${show(b.helis)}°). ${internal ? 'İç dişlide ikisi aynı olmalı' : 'Biri ötekinin eksilisi olmalı'}` });
+  } else if (!a.herringboneGear && !b.herringboneGear && Math.abs(a.helixAngle - (internal ? b.helixAngle : -b.helixAngle)) > 0.5) {
+    reasons.push({ code: 'helix', text: `helisleri uymuyor (${show(a.helixAngle)}° ve ${show(b.helixAngle)}°). ${internal ? 'İç dişlide ikisi aynı olmalı' : 'Biri ötekinin eksilisi olmalı'}` });
   }
   const hopeless = reasons.some(r => r.code === 'kind' || r.code === 'pressure');
   const sameTeeth = !reasons.some(r => r.code === 'module' || r.code === 'pressure' || r.code === 'kind');
@@ -139,8 +139,8 @@ function checkToothed(a, b) {
   if (rack) {
     const gear = rack === a ? b : a;
     const v = sub(gear.o, rack.o);
-    distance = dot(v, rack.ust);
-    if (distance > -gear.r && Math.abs(dot(v, rack.yon)) > rack.L / 2) reasons.push({ code: 'end', text: 'dişli kremayerin ucundan taşmış' });
+    distance = dot(v, rack.top);
+    if (distance > -gear.r && Math.abs(dot(v, rack.direction)) > rack.L / 2) reasons.push({ code: 'end', text: 'dişli kremayerin ucundan taşmış' });
   } else distance = len(add(w, a.n, -k));
   info.distance = distance;
   info.width = shared;
@@ -149,7 +149,7 @@ function checkToothed(a, b) {
   if (sameTeeth) {
     const far = Math.abs(off) > 2.2 * m;
     info.contact = far ? 0 : contactRatio(specA, specB, distance);
-    if (a.helis && !a.balik) info.overlap = overlapRatio(Math.max(0, shared), a.helis, a.m);
+    if (a.helixAngle && !a.herringboneGear) info.overlap = overlapRatio(Math.max(0, shared), a.helixAngle, a.m);
     info.backlash = far ? NaN : pairBacklash(specA, specB, distance);
     const clearance = far ? [1, 1] : tipClearance(specA, specB, distance);
     const tight = off * (internal ? -1 : 1) < 0;
@@ -184,16 +184,16 @@ export function matchParams(ea, eb, values, types) {
     if (current[key] === undefined || current[key] !== value) target[key] = value;
   };
   const num = v => Math.round(v * 1e4) / 1e4;
-  const pair = `${ea.tip}+${eb.tip}`;
-  const scaleB = values.b.mod ? eb.m / values.b.mod : 1;
-  if (values.b.mod && Math.abs(ea.m - eb.m) > 1e-6) set(pb, values.b, 'mod', num(ea.m / scaleB));
-  if (TOOTHED.has(ea.tip) && TOOTHED.has(eb.tip)) {
-    if (eb.balik && ea.balik) set(pb, values.b, 'a', num(-ea.spread * (eb.el || 1)));
-    else if (Math.abs(ea.helis - (pair.includes('ic') ? eb.helis : -eb.helis)) > 0.01) {
-      const wanted = pair.includes('ic') ? ea.helis : -ea.helis;
-      set(pb, values.b, eb.tip === 'dis' ? 'helis' : 'helix', num(wanted * (eb.el || 1)));
+  const pair = `${ea.kind}+${eb.kind}`;
+  const scaleB = values.b.module ? eb.m / values.b.module : 1;
+  if (values.b.module && Math.abs(ea.m - eb.m) > 1e-6) set(pb, values.b, 'module', num(ea.m / scaleB));
+  if (TOOTHED.has(ea.kind) && TOOTHED.has(eb.kind)) {
+    if (eb.herringboneGear && ea.herringboneGear) set(pb, values.b, 'a', num(-ea.spread * (eb.el || 1)));
+    else if (Math.abs(ea.helixAngle - (pair.includes('inner') ? eb.helixAngle : -eb.helixAngle)) > 0.01) {
+      const wanted = pair.includes('inner') ? ea.helixAngle : -ea.helixAngle;
+      set(pb, values.b, eb.kind === 'outer' ? 'helixAngle' : 'helix', num(wanted * (eb.el || 1)));
     }
-    if (ea.toothKind !== 'internal' && ea.toothKind !== 'rack' && eb.toothKind === 'external' && types.a === 'disli' && types.b === 'disli') {
+    if (ea.toothKind !== 'internal' && ea.toothKind !== 'rack' && eb.toothKind === 'external' && types.a === 'gear' && types.b === 'gear') {
       const spec = [toothSpec({ ...ea }), toothSpec({ ...eb, m: ea.m })];
       if (sweepOverlap(...spec, idealDistance({ ...ea }, { ...eb, m: ea.m, r: ea.m * eb.z / 2 })) > TOUCHING) {
         const small = ea.z <= eb.z ? [pa, values.a] : [pb, values.b];
@@ -208,14 +208,14 @@ export function matchParams(ea, eb, values, types) {
     set(pb, values.b, 'w', values.a.w);
   }
   if (pair === 'worm+wormWheel' || pair === 'wormWheel+worm') for (const key of ['starts', 'd', 'hand', 'flank']) set(pb, values.b, key, values.a[key]);
-  if (pair === 'crown+dis') {
+  if (pair === 'crown+outer') {
     set(pa, values.a, 'pinion', eb.z);
-    if (values.b.helis) pb.helis = 0;
+    if (values.b.helixAngle) pb.helixAngle = 0;
     if (values.b.shift) pb.shift = 0;
   }
-  if (pair === 'dis+crown') {
+  if (pair === 'outer+crown') {
     set(pb, values.b, 'pinion', ea.z);
-    if (values.a.helis) pa.helis = 0;
+    if (values.a.helixAngle) pa.helixAngle = 0;
     if (values.a.shift) pa.shift = 0;
   }
   if (/^geneva/.test(pair)) for (const key of ['n', 'a', 'pin']) set(pb, values.b, key, values.a[key]);

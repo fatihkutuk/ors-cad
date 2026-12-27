@@ -45,7 +45,7 @@ export function refKind(shapes, ref) {
   const i = ref[2];
   if (ref[1] === 'point') return i < pointCount(s) ? 'point' : null;
   if (i >= edgeCount(s)) return null;
-  const curved = s.tur === 'daire' || (s.tur === 'kanal' && i % 2 === 1) || (s.tur === 'cokgen' && !!s.n[i][2]);
+  const curved = s.type === 'circle' || (s.type === 'slot' && i % 2 === 1) || (s.type === 'polygon' && !!s.n[i][2]);
   if (ref[1] === 'center') return curved ? 'point' : null;
   return curved ? 'arc' : 'line';
 }
@@ -55,9 +55,9 @@ export function edgeEnds(shapes, ref) {
   const s = shapes.find(q => q.id === ref[0]);
   if (!s || ref[1] !== 'edge') return [];
   const i = ref[2];
-  if (s.tur === 'cokgen') return [[s.id, 'point', i], [s.id, 'point', (i + 1) % s.n.length]];
-  if (s.tur === 'dortgen') return [[s.id, 'point', i], [s.id, 'point', (i + 1) % 4]];
-  if (s.tur === 'duzgun') return [[s.id, 'point', i + 1], [s.id, 'point', (i + 1) % s.k + 1]];
+  if (s.type === 'polygon') return [[s.id, 'point', i], [s.id, 'point', (i + 1) % s.n.length]];
+  if (s.type === 'rect') return [[s.id, 'point', i], [s.id, 'point', (i + 1) % 4]];
+  if (s.type === 'regular') return [[s.id, 'point', i + 1], [s.id, 'point', (i + 1) % s.k + 1]];
   return [];
 }
 
@@ -75,7 +75,7 @@ function openVariables(shapes) {
   for (const s of shapes) {
     const slot = { shape: s, offset: values.length, bulges: {} };
     slots.set(s.id, slot);
-    if (s.tur === 'cokgen') {
+    if (s.type === 'polygon') {
       for (const p of s.n) {
         push(p[0]);
         push(p[1]);
@@ -86,14 +86,14 @@ function openVariables(shapes) {
         slot.bulges[i] = values.length;
         push(p[2], (2 / chord) ** 2);
       });
-    } else if (s.tur === 'dortgen' || s.tur === 'kanal') {
+    } else if (s.type === 'rect' || s.type === 'slot') {
       for (const v of [...s.a, ...s.b]) push(v);
-      if (s.tur === 'kanal') push(s.r);
+      if (s.type === 'slot') push(s.r);
     } else {
       push(s.m[0]);
       push(s.m[1]);
       push(s.r);
-      if (s.tur === 'duzgun') push((s.aci || 0) * DEG, 1 / Math.max(1, s.r) ** 2);
+      if (s.type === 'regular') push((s.angle || 0) * DEG, 1 / Math.max(1, s.r) ** 2);
     }
     slot.count = values.length - slot.offset;
   }
@@ -106,19 +106,19 @@ function closeVariables(shapes, x, slots) {
     if (!slot) return s;
     const at = i => round6(x[slot.offset + i]);
     const out = structuredClone(s);
-    if (s.tur === 'cokgen') {
+    if (s.type === 'polygon') {
       out.n = s.n.map((_, i) => {
         const bulge = slot.bulges[i];
         return bulge === undefined ? [at(2 * i), at(2 * i + 1)] : [at(2 * i), at(2 * i + 1), Math.round(x[bulge] * 1e9) / 1e9];
       });
-    } else if (s.tur === 'dortgen' || s.tur === 'kanal') {
+    } else if (s.type === 'rect' || s.type === 'slot') {
       out.a = [at(0), at(1)];
       out.b = [at(2), at(3)];
-      if (s.tur === 'kanal') out.r = at(4);
+      if (s.type === 'slot') out.r = at(4);
     } else {
       out.m = [at(0), at(1)];
       out.r = at(2);
-      if (s.tur === 'duzgun') out.aci = round6(x[slot.offset + 3] / DEG);
+      if (s.type === 'regular') out.angle = round6(x[slot.offset + 3] / DEG);
     }
     return out;
   });
@@ -135,7 +135,7 @@ function reader(slots, ref) {
   const point = (x, j) => [x[o + 2 * j], x[o + 2 * j + 1]];
   const all = Array.from({ length: count }, (_, j) => o + j);
 
-  if (s.tur === 'cokgen') {
+  if (s.type === 'polygon') {
     if (kind === 'point') return { vars: pair(i), get: x => point(x, i) };
     const j = (i + 1) % s.n.length;
     const bulge = bulges[i];
@@ -143,14 +143,14 @@ function reader(slots, ref) {
     const arc = x => ({ a: point(x, i), b: point(x, j), bulge: x[bulge], ...arcInfo(point(x, i), point(x, j), x[bulge]) });
     return { vars: [...pair(i), ...pair(j), bulge], get: kind === 'center' ? x => arc(x).center : arc };
   }
-  if (s.tur === 'dortgen') {
+  if (s.type === 'rect') {
     const corner = (x, j) => [x[o + (j === 1 || j === 2 ? 2 : 0)], x[o + (j > 1 ? 3 : 1)]];
     return { vars: all, get: kind === 'point' ? x => corner(x, i) : x => ({ a: corner(x, i), b: corner(x, (i + 1) % 4) }) };
   }
-  if (s.tur === 'daire') {
+  if (s.type === 'circle') {
     return kind === 'edge' ? { vars: all, get: x => ({ center: point(x, 0), radius: x[o + 2] }) } : { vars: pair(0), get: x => point(x, 0) };
   }
-  if (s.tur === 'kanal') {
+  if (s.type === 'slot') {
     if (kind === 'point') return { vars: pair(i), get: x => point(x, i) };
     if (i % 2) {
       const end = i === 1 ? 1 : 0;
@@ -403,11 +403,11 @@ const involved = (shapes, constraints) => {
 
 // Collapsed edges, vanished radii and flipped rectangles or arcs are not solutions
 function isSound(s, before) {
-  if (s.tur === 'dortgen') return s.b[0] - s.a[0] > .01 && s.b[1] - s.a[1] > .01;
-  if (s.tur === 'kanal') return s.r > .01 && distance(s.a, s.b) > .01;
-  if (s.tur !== 'cokgen') return typeof s.r !== 'number' || s.r > .01;
+  if (s.type === 'rect') return s.b[0] - s.a[0] > .01 && s.b[1] - s.a[1] > .01;
+  if (s.type === 'slot') return s.r > .01 && distance(s.a, s.b) > .01;
+  if (s.type !== 'polygon') return typeof s.r !== 'number' || s.r > .01;
   return s.n.every((p, i) => {
-    if (s.acik && i === s.n.length - 1) return true;
+    if (s.isOpen && i === s.n.length - 1) return true;
     const j = (i + 1) % s.n.length;
     if (distance(s.n[j], p) < .01 && distance(before.n[j], before.n[i]) >= .01) return false;
     return !p[2] || (Math.abs(p[2]) > 1e-5 && Math.abs(p[2]) < 1e4 && p[2] * before.n[i][2] > 0);
@@ -523,7 +523,7 @@ export function measure(shapes, refs) {
   const items = refs.map(r => readRef(shapes, r));
   if (refs.length === 1) {
     if (kinds[0] === 'line') return { measure: 'length', value: length(span(items[0])) };
-    const full = shapes.find(s => s.id === refs[0][0]).tur === 'daire';
+    const full = shapes.find(s => s.id === refs[0][0]).type === 'circle';
     return { measure: full ? 'diameter' : 'radius', value: items[0].radius * (full ? 2 : 1) };
   }
   const [p, q] = items.map((e, i) => kinds[i] === 'point' ? e : kinds[i] === 'arc' ? e.center : null);
@@ -631,13 +631,13 @@ export function setDimension(inputShapes, constraints, index, value) {
   const ends = c.measure === 'length' ? edgeEnds(inputShapes, c.refs[0]) : [];
   for (const held of [[ends[0] || c.refs[0]], []]) {
     let shapes = inputShapes;
-    let ok = true;
-    for (let i = 1; i <= steps && ok; i++) {
+    let arrow = true;
+    for (let i = 1; i <= steps && arrow; i++) {
       const result = solve(shapes, withValue(round6(c.value + (value - c.value) * i / steps)), { held });
-      ok = result.ok;
+      arrow = result.ok;
       shapes = result.shapes;
     }
-    if (ok) return { shapes, constraints: withValue(round6(value)) };
+    if (arrow) return { shapes, constraints: withValue(round6(value)) };
   }
   throw conflictError(inputShapes, withValue(value), index);
 }

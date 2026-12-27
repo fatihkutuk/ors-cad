@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="1920" height="100"></canvas><script type="module">
+import * as THREE from 'three'; import Module from 'manifold-3d'; import wasmUrl from 'manifold-3d/manifold.wasm?url'; import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { cekirdekKur } from '/src/kernel/manifold.js'; import { PARCALAR, HAZIR, coz } from '/src/parts/index.js'; import { tipleriYukle } from '/src/io/fonts.js'; import { assembledNodes } from '/src/parts/mechanisms-core.js';
+const w = await Module({ locateFile: () => wasmUrl }); w.setup(); await tipleriYukle(async a => (await fetch(`/yazi/${a}.ttf`)).arrayBuffer()); const K = cekirdekKur(w);
+const W = 160, H = 128, SU = 12, ad = [...Object.keys(PARCALAR), ...Object.keys(HAZIR)], cv = document.getElementById('c'); cv.width = W * SU; cv.height = H * Math.ceil(ad.length / SU); const x = cv.getContext('2d');
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W * 2, H * 2);
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(22, W / H, .1, 5000); c.up.set(0, 0, 1); s.add(new THREE.HemisphereLight('#ffffff', '#6f7f8c', 2)); const l = new THREE.DirectionalLight('#ffffff', 2.4); l.position.set(-2.2, -4, 6); s.add(l);
+// A ready set is drawn assembled, in the colours of its parts
+function drawSet(id, i) {
+  const group = new THREE.Group(), box = new THREE.Box3(); let n = 0;
+  for (const node of assembledNodes(id, () => 'k' + ++n)) {
+    const solid = K.tek(node).m, mesh = K.ag(solid); let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(mesh.v, 3)); g.setIndex(new THREE.BufferAttribute(mesh.u, 1)); const e = new THREE.EdgesGeometry(g, 30); g = toCreasedNormals(g, .6);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: node.renk, roughness: .7 })); if (e.attributes.position.count < 6000) m.add(new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: '#34424f', transparent: true, opacity: .4 }))); group.add(m); const o = solid.boundingBox(); box.union(new THREE.Box3(new THREE.Vector3(...o.min), new THREE.Vector3(...o.max)));
+  }
+  s.add(group); const M = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).toArray(), yon = new THREE.Vector3(.62, -1, .72).normalize(); aim(M, size, yon); r.render(s, c); x.drawImage(r.domElement, (i % SU) * W, Math.floor(i / SU) * H, W, H); s.remove(group);
+}
+function aim(M, size, yon) {
+  let d = 1; const R = new THREE.Vector3().crossVectors(yon, c.up).normalize(), Uu = new THREE.Vector3().crossVectors(R, yon).normalize(), tg = Math.tan(11 * Math.PI / 180); for (const X of [0, 1]) for (const Y of [0, 1]) for (const Z of [0, 1]) { const v = new THREE.Vector3((X - .5) * size[0], (Y - .5) * size[1], (Z - .5) * size[2]); d = Math.max(d, Math.abs(v.dot(Uu)) / tg + v.dot(yon), Math.abs(v.dot(R)) / tg / (W / H) + v.dot(yon)); }
+  c.position.copy(M).addScaledVector(yon, d * 1.12); c.lookAt(M);
+}
+ad.forEach((t, i) => { if (HAZIR[t]?.set) return drawSet(HAZIR[t].set, i); const [tur, ek] = coz(t), q = K.kur([{ id: 'p', tur, p: ek.p || {} }]).sonuc[0]; if (q.hata) { console.error(t, q.hata); return; } const P = PARCALAR[tur], a = K.ag(q.m); let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a.v, 3)); g.setIndex(new THREE.BufferAttribute(a.u, 1)); const e = new THREE.EdgesGeometry(g, 30); g = toCreasedNormals(g, .6);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: P.delik ? '#5f8fc4' : '#9fb0c0', roughness: .7 })); if (e.attributes.position.count < 6000) m.add(new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: P.delik ? '#24476e' : '#34424f', transparent: true, opacity: .55 }))); s.add(m);
+  const o = K.olcu(q.m), M = new THREE.Vector3(...[0, 1, 2].map(j => (o.kutu.min[j] + o.kutu.max[j]) / 2)), yon = new THREE.Vector3(...(P.bak || [.62, -1, .72])).normalize();
+  aim(M, o.boyut, yon); r.render(s, c); x.drawImage(r.domElement, (i % SU) * W, Math.floor(i / SU) * H, W, H); s.remove(m); });
+window.K = K; window.bitti = ad; </script>
+<script type="module">
+import * as THREE from 'three'; import { SABLONLAR } from '/src/gallery/templates.js'; import { assembledNodes } from '/src/parts/mechanisms-core.js';
+await new Promise(r => { const z = setInterval(() => window.bitti && (clearInterval(z), r()), 100); }); const { sahneKur } = await import('/src/viewport/scene.js');
+const kap = document.createElement('div'); kap.style.cssText = 'position:relative;width:640px;height:440px'; const t = document.createElement('canvas'); kap.append(t); document.body.append(kap); const G = sahneKur(t); G.rn.setSize(640, 440, false); G.kam.aspect = 640 / 440; G.kam.updateProjectionMatrix(); G.tablaKur(220, 220);
+const c = document.createElement('canvas'); const COLUMNS = 8; c.width = 320 * COLUMNS; c.height = 220 * Math.ceil(SABLONLAR.length / COLUMNS); /* same grid as src/gallery/gallery.js */ const x = c.getContext('2d'), K = window.K; let i = 0;
+// Motors hang below the base: the finished set is lifted onto the table
+function lifted(id) { let n = 0; const l = assembledNodes(id, () => 'm' + ++n), low = Math.min(...l.map(d => K.tek(d).m.boundingBox().min[2])); return l.map(d => ({ ...d, kon: [d.kon[0], d.kon[1], d.kon[2] - low] })); }
+for (const s of SABLONLAR) { const l = s.set ? lifted(s.set) : s.kur(), b = new THREE.Box3(), h = []; for (const d of l) { try { const r = K.tek(d), o = r.m.boundingBox(); h.push({ d, m: r.m, no: r.no }); b.union(new THREE.Box3(new THREE.Vector3(...o.min), new THREE.Vector3(...o.max))); } catch (e) { console.error(s.ad, d.ad, e.message); } } G.parcaCiz(K, h); G.bak('iso', b, 0); G.kam.updateMatrixWorld(); G.rn.render(G.sahne, G.kam); x.drawImage(G.rn.domElement, 320 * (i % COLUMNS), 220 * Math.floor(i / COLUMNS), 320, 220); i++; }
+window.sablon = c.toDataURL('image/webp', .85);
+</script>

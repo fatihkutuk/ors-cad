@@ -9,23 +9,23 @@ const DEG = Math.PI / 180;
 
 // A rectangle always stores its lower left corner first, so its references stay meaningful
 export function normalizeShape(s) {
-  if (s.tur !== 'dortgen') return s;
+  if (s.type !== 'rect') return s;
   const { a, b } = s;
   if (a[0] <= b[0] && a[1] <= b[1]) return s;
   return { ...s, a: [Math.min(a[0], b[0]), Math.min(a[1], b[1])], b: [Math.max(a[0], b[0]), Math.max(a[1], b[1])] };
 }
 
 export function edgeCount(s) {
-  if (s.tur === 'cokgen') return s.n.length - (s.acik ? 1 : 0);
-  if (s.tur === 'duzgun') return s.k;
-  return s.tur === 'daire' ? 1 : 4;
+  if (s.type === 'polygon') return s.n.length - (s.isOpen ? 1 : 0);
+  if (s.type === 'regular') return s.k;
+  return s.type === 'circle' ? 1 : 4;
 }
 
 export function pointCount(s) {
-  if (s.tur === 'cokgen') return s.n.length;
-  if (s.tur === 'dortgen') return 4;
-  if (s.tur === 'duzgun') return s.k + 1;
-  return s.tur === 'kanal' ? 2 : 1;
+  if (s.type === 'polygon') return s.n.length;
+  if (s.type === 'rect') return 4;
+  if (s.type === 'regular') return s.k + 1;
+  return s.type === 'slot' ? 2 : 1;
 }
 
 // Shapes sized by a formula cannot take part in constraints
@@ -38,19 +38,19 @@ export function nextShapeId(shapes) {
 // Outline of a shape as connected pieces. edgeRefs / pointRefs give the reference index of each piece and of its start point (null: none).
 export function outline(shape) {
   const s = normalizeShape(shape);
-  if (s.tur === 'daire') return { closed: true, circle: true, pieces: [makeCircle(s.m, s.r)], edgeRefs: [0], pointRefs: [null] };
+  if (s.type === 'circle') return { closed: true, circle: true, pieces: [makeCircle(s.m, s.r)], edgeRefs: [0], pointRefs: [null] };
   let points;
   let edgeRefs = null;
   let pointRefs = null;
-  if (s.tur === 'cokgen') {
+  if (s.type === 'polygon') {
     points = s.n;
-  } else if (s.tur === 'duzgun') {
+  } else if (s.type === 'regular') {
     points = Array.from({ length: s.k }, (_, i) => {
-      const angle = (s.aci || 0) * DEG + i / s.k * 2 * Math.PI;
+      const angle = (s.angle || 0) * DEG + i / s.k * 2 * Math.PI;
       return [s.m[0] + s.r * Math.cos(angle), s.m[1] + s.r * Math.sin(angle)];
     });
     pointRefs = points.map((_, i) => i + 1);
-  } else if (s.tur === 'kanal') {
+  } else if (s.type === 'slot') {
     const u = sub(s.b, s.a);
     const l = length(u) || 1;
     const n = [u[1] / l * s.r, -u[0] / l * s.r];
@@ -68,14 +68,14 @@ export function outline(shape) {
       points = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     }
   }
-  const count = points.length - (s.acik ? 1 : 0);
+  const count = points.length - (s.isOpen ? 1 : 0);
   const pieces = Array.from({ length: count }, (_, i) => {
     const p = points[i];
     const q = points[(i + 1) % points.length];
     return makePiece([p[0], p[1]], [q[0], q[1]], p[2]);
   });
   return {
-    closed: !s.acik,
+    closed: !s.isOpen,
     pieces,
     edgeRefs: edgeRefs || pieces.map((_, i) => i),
     pointRefs: pointRefs || points.map((_, i) => i),

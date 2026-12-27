@@ -31,17 +31,17 @@ export function createPanel(root, actions) {
       }
       actions.edit(write(n), result => Math.abs(read(result) - n) < .01 || name === 'Kenar');
     };
-    return make('label', { className: 'alan' }, make('span', { textContent: name }), input);
+    return make('label', { className: 'fields' }, make('span', { textContent: name }), input);
   }
 
   function shapeSection(shape) {
     const rows = [make('h2', { textContent: 'Şekil' }), ...panelFields(shape).map(f => numberField(f, shape))];
-    if (!shape.acik) {
-      const hole = make('input', { type: 'checkbox', checked: !!shape.delik });
+    if (!shape.isOpen) {
+      const hole = make('input', { type: 'checkbox', checked: !!shape.hole });
       hole.onchange = () => actions.setHole(hole.checked);
-      rows.push(make('label', { className: 'alan' }, make('span', { textContent: 'Boşluk' }), hole));
+      rows.push(make('label', { className: 'fields' }, make('span', { textContent: 'Boşluk' }), hole));
     }
-    const command = (text, run) => make('button', { className: 'kucuk', textContent: text, onclick: run });
+    const command = (text, run) => make('button', { className: 'small', textContent: text, onclick: run });
     rows.push(make('div', { className: 'sketch-actions' }, command('Çoğalt', actions.duplicate), command('Yatay aynala', () => actions.mirror(0)), command('Dikey aynala', () => actions.mirror(1))));
     return rows;
   }
@@ -67,7 +67,7 @@ export function createPanel(root, actions) {
     signature = next;
     const parts = [];
     if (shape) parts.push(...shapeSection(shape));
-    else parts.push(make('p', { className: 'bosluk', textContent: count ? 'Ölçüsünü yazmak için "Seç" ile bir şekle tıkla.' : 'Çizdiğin şekillerin ölçüsü burada görünür.' }));
+    else parts.push(make('p', { className: 'clearance', textContent: count ? 'Ölçüsünü yazmak için "Seç" ile bir şekle tıkla.' : 'Çizdiğin şekillerin ölçüsü burada görünür.' }));
     if (constraints.length) parts.push(make('h2', { textContent: `İlişkiler (${constraints.length})` }), ...constraints.map((c, i) => relationRow(c, i, { selected, conflicts })));
     root.replaceChildren(...parts);
   }

@@ -59,7 +59,7 @@ export function trim(inputShapes, constraints, cut) {
   const shapes = inputShapes.map(normalizeShape);
   const shape = shapes[cut.index];
   const line = outline(shape);
-  const flags = shape.delik ? { delik: true } : {};
+  const flags = shape.hole ? { hole: true } : {};
   const chains = [];
   const whole = i => ({ piece: line.pieces[i], edge: line.edgeRefs[i], point: line.pointRefs[i], partial: false });
   const part = (i, t0, t1) => ({ piece: slicePiece(line.pieces[i], t0, t1), edge: line.edgeRefs[i], point: t0 ? null : line.pointRefs[i], partial: true });
@@ -99,11 +99,11 @@ export function trim(inputShapes, constraints, cut) {
       const name = key([shape.id, 'point', point]);
       if (point != null && !moved.has(name)) moved.set(name, { ref: [id, 'point', chain.length] });
     }
-    return { tur: 'cokgen', n: piecesToPoints(chain.map(q => q.piece), false), acik: true, ...flags, ...(id == null ? {} : { id }) };
+    return { type: 'polygon', n: piecesToPoints(chain.map(q => q.piece), false), isOpen: true, ...flags, ...(id == null ? {} : { id }) };
   });
   // The centre points of circles and slots live on as the centre of their arcs
-  if (shape.tur === 'daire') alias(moved, [shape.id, 'point', 0], [shape.id, 'center', 0]);
-  if (shape.tur === 'kanal') {
+  if (shape.type === 'circle') alias(moved, [shape.id, 'point', 0], [shape.id, 'center', 0]);
+  if (shape.type === 'slot') {
     alias(moved, [shape.id, 'point', 0], [shape.id, 'center', 3]);
     alias(moved, [shape.id, 'point', 1], [shape.id, 'center', 1]);
   }
@@ -136,7 +136,7 @@ export function joinEnds(inputShapes, constraints, points) {
   for (const p of points) {
     const ends = [];
     shapes.forEach((s, index) => {
-      if (s.tur !== 'cokgen' || !s.acik) return;
+      if (s.type !== 'polygon' || !s.isOpen) return;
       if (distance(s.n[0], p) < TOUCH) ends.push({ index, start: true });
       if (distance(s.n.at(-1), p) < TOUCH) ends.push({ index, start: false });
     });
@@ -147,7 +147,7 @@ export function joinEnds(inputShapes, constraints, points) {
     if (first.index === second.index) {
       if (a.n.length < 3) continue;
       const last = a.n.length - 1;
-      const { acik, ...rest } = a;
+      const { isOpen, ...rest } = a;
       shapes[first.index] = { ...rest, n: a.n.slice(0, -1) };
       list = remapConstraints(list, r => r[0] === a.id && r[1] === 'point' && r[2] === last ? { ref: [a.id, 'point', 0] } : { ref: r });
       continue;
@@ -170,7 +170,7 @@ export function joinEnds(inputShapes, constraints, points) {
       if (b.id != null && r[0] === b.id) return place(r, nb, flipSecond, na);
       return { ref: r };
     });
-    const joined = { tur: 'cokgen', n: piecesToPoints([...turned(piecesA, flipFirst), ...turned(piecesB, flipSecond)], false), acik: true, ...(a.delik && b.delik ? { delik: true } : {}), ...(id == null ? {} : { id }) };
+    const joined = { type: 'polygon', n: piecesToPoints([...turned(piecesA, flipFirst), ...turned(piecesB, flipSecond)], false), isOpen: true, ...(a.hole && b.hole ? { hole: true } : {}), ...(id == null ? {} : { id }) };
     shapes = shapes.map((s, i) => i === first.index ? joined : s).filter((_, i) => i !== second.index);
   }
   return { shapes, constraints: refreshSides(shapes, list) };

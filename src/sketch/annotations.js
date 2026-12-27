@@ -75,10 +75,10 @@ export function dimensionGraphic(shapes, c, px) {
   if (c.measure === 'diameter' || c.measure === 'radius') {
     const { center, radius } = first.piece;
     const mid = c.measure === 'diameter' ? [Math.SQRT1_2, Math.SQRT1_2] : unit(sub(pointAt(first.piece, .5), center));
-    const tip = add(center, mid, radius);
+    const kind = add(center, mid, radius);
     const start = c.measure === 'diameter' ? add(center, mid, -radius) : center;
-    const end = add(tip, mid, 26 * px);
-    const arrows = [[tip, mid]];
+    const end = add(kind, mid, 26 * px);
+    const arrows = [[kind, mid]];
     if (c.measure === 'diameter') arrows.push([start, [-mid[0], -mid[1]]]);
     return { lines: [[start, end]], arrows, label: add(end, mid, 14 * px) };
   }

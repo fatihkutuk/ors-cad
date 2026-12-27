@@ -1,0 +1,35 @@
+# main'e gönderilen her değişiklikte testleri koşar, web sürümünü derler ve `yayin` dalına yazar.
+# Hostinger bu dalı izler ve orscad.com'a çeker. Gizli bilgi içermez: şifreler sunucudaki .env dosyasındadır.
+name: Yayın
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: write }
+concurrency: { group: yayin, cancel-in-progress: false }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_sqlite, mbstring, openssl', coverage: none, tools: composer }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+      - run: npm test
+      - run: npm run build
+      - run: composer install --no-interaction --prefer-dist && vendor/bin/phpunit
+        working-directory: sunucu
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader && rm -f bootstrap/cache/*.php
+        working-directory: sunucu
+      - run: node tools/publish.mjs "$RUNNER_TEMP/yayin"
+      - name: Dala yaz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin yayin --depth 1; then git worktree add -B yayin "$RUNNER_TEMP/dal" FETCH_HEAD; else git worktree add --orphan -b yayin "$RUNNER_TEMP/dal"; fi
+          cd "$RUNNER_TEMP/dal"
+          git rm -rfq --ignore-unmatch . && cp -a "$RUNNER_TEMP/yayin/." .
+          git add -Af .
+          git diff --cached --quiet && exit 0
+          git commit -qm "Yayın: ${GITHUB_SHA::7}"
+          git push origin yayin

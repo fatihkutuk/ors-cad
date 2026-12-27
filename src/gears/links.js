@@ -28,17 +28,17 @@ const EVEN_SCALE = new Set(['bevel', 'worm', 'wormWheel', 'crown', 'ratchet', 'p
  * frame: { o, n, e, el, scale, axial } with the radial and axial scale of the part
  */
 export function worldElement(desc, frame) {
-  const { scale: s, axial, el } = frame;
+  const { scale: s, axial, el: element } = frame;
   const { kind: toothKind, ...rest } = desc;
   if (EVEN_SCALE.has(desc.type) && Math.abs(s - axial) > 1e-4 * s) return null;
-  const g = { ...rest, toothKind, o: frame.o, n: frame.n, e: frame.e, el, tip: desc.type, a: (desc.from || 0) * axial, b: desc.width * axial };
+  const g = { ...rest, toothKind, o: frame.o, n: frame.n, e: frame.e, el: element, kind: desc.type, a: (desc.from || 0) * axial, b: desc.width * axial };
   for (const key of LENGTHS) if (typeof g[key] === 'number') g[key] *= s;
   for (const key of ['apex', 'pitchZ', 'plate', 'floor', 'width']) if (typeof g[key] === 'number') g[key] *= axial;
   if (desc.kind) {
     g.r = g.m * g.z / 2;
-    g.helis = Math.atan(Math.tan((desc.helixDeg || 0) * RAD) * s / axial) / RAD * el;
+    g.helixAngle = Math.atan(Math.tan((desc.helixDeg || 0) * RAD) * s / axial) / RAD * element;
   }
-  if (g.hand) g.hand *= el;
+  if (g.hand) g.hand *= element;
   return g;
 }
 
@@ -62,7 +62,7 @@ export function sectorRoom(g, u) {
 // ---- how the two parts stand to each other. Every function returns null when they are not near enough to be meant as a pair,
 // otherwise { ok, reasons: [text], ...geometry }
 
-const isType = (a, b, x, y) => (a.tip === x && b.tip === y ? [a, b] : b.tip === x && a.tip === y ? [b, a] : null);
+const isType = (a, b, x, y) => (a.kind === x && b.kind === y ? [a, b] : b.kind === x && a.kind === y ? [b, a] : null);
 
 function bevelPair(a, b) {
   const apexA = add(a.o, a.n, a.apex);
@@ -126,7 +126,7 @@ function crownPair(crown, gear) {
   const reasons = [];
   if (Math.abs(crown.m - gear.m) > 0.01 * crown.m) reasons.push(['module', `modülleri farklı (${show(crown.m)} ve ${show(gear.m)})`]);
   if (gear.z !== crown.pinion) reasons.push(['mate', `taç dişli ${crown.pinion} dişli eşe göre, eş ${gear.z} dişli`]);
-  if (Math.abs(gear.helis) > 0.5 || gear.balik) reasons.push(['helix', 'taç dişli yalnız düz dişliyle çalışır, helisi sıfır yap']);
+  if (Math.abs(gear.helixAngle) > 0.5 || gear.herringboneGear) reasons.push(['helix', 'taç dişli yalnız düz dişliyle çalışır, helisi sıfır yap']);
   if (gear.shift) reasons.push(['shift', 'taç dişlinin eşinde profil kaydırma olmamalı']);
   if (gear.arc) reasons.push(['mate', 'taç dişli sektör dişliyle çalışmaz']);
   if (Math.abs(dot(crown.n, gear.n)) > 0.005) reasons.push(['angle', 'milleri birbirine dik olmalı']);
@@ -169,8 +169,8 @@ function ratchetPair(wheel, pawl) {
   if (Math.abs(wheel.d - pawl.d) > 0.05) reasons.push(['size', `tırnak ${show(pawl.d)} mm çarka göre, çark ${show(wheel.d)} mm`]);
   if (p.s < 0 || wheel.el !== pawl.el) reasons.push(['flip', 'tırnak ters duruyor']);
   if (p.shared < 0.2) reasons.push(['level', 'tırnak çarkla aynı hizada değil']);
-  const el = wheel.el;
-  const psi = Math.atan2(pivot[1], pivot[0]) * el;
+  const element = wheel.el;
+  const psi = Math.atan2(pivot[1], pivot[0]) * element;
   const dir = unit(p.flat);
   const side = cross(wheel.n, dir);
   const rest = add(dir.map(v => v * Math.cos(-psi)), side, Math.sin(-psi)); // +X of the pair's own drawing
@@ -184,7 +184,7 @@ function ratchetPair(wheel, pawl) {
 const SPECIAL = [
   ['bevel', 'bevel', bevelPair],
   ['worm', 'wormWheel', wormPair],
-  ['crown', 'dis', crownPair],
+  ['crown', 'outer', crownPair],
   ['genevaDriver', 'genevaWheel', genevaPair],
   ['ratchet', 'pawl', ratchetPair],
 ];
@@ -207,28 +207,28 @@ export function specialLink(A, B, a, b) {
   const r = specialRelation(a, b);
   if (!r) return null;
   const hard = r.reasons.filter(([code]) => !PLACEMENT.has(code) || code === 'level' || code === 'angle');
-  if (hard.length || !r.loose) return { warn: `${A.ad} ve ${B.ad}: ${(hard[0] || r.reasons[0])[1]}` };
+  if (hard.length || !r.loose) return { warn: `${A.name} ve ${B.name}: ${(hard[0] || r.reasons[0])[1]}` };
   const firstIsA = r.first === a;
   const first = firstIsA ? A : B;
   const second = firstIsA ? B : A;
-  const link = { a: first.id, b: second.id, tip: r.type, da: r.first, db: r.second, rel: r };
-  if (r.type === 'bevel') return { ...link, oran: -r.first.z / r.second.z };
+  const link = { a: first.id, b: second.id, kind: r.type, da: r.first, db: r.second, rel: r };
+  if (r.type === 'bevel') return { ...link, ratio: -r.first.z / r.second.z };
   if (r.type === 'worm') {
-    return { ...link, oran: -r.side * r.first.hand * r.first.z / r.second.z, driver: first.id, oneWay: r.first.leadDeg < 20, blocked: 'Sonsuz vida çarktan döndürülemez. Motoru vidaya ver' };
+    return { ...link, ratio: -r.side * r.first.hand * r.first.z / r.second.z, driver: first.id, oneWay: r.first.leadDeg < 20, blocked: 'Sonsuz vida çarktan döndürülemez. Motoru vidaya ver' };
   }
-  if (r.type === 'crown') return { ...link, oran: r.s * r.first.z / r.second.z };
+  if (r.type === 'crown') return { ...link, ratio: r.s * r.first.z / r.second.z };
   if (r.type === 'genevaDriver') {
     const start = angleOf(r.first, unit(r.flat)) * -1;
     const n = r.first.slots;
-    return { ...link, tip: 'geneva', oran: -r.s / n, driver: first.id, oneWay: true, start, law: x => r.s * (mech.genevaAngle(n, start + x) - mech.genevaAngle(n, start)), blocked: 'Cenevre çarkı sürücüyü döndüremez. Motoru sürücüye ver' };
+    return { ...link, kind: 'genevaDrive', ratio: -r.s / n, driver: first.id, oneWay: true, start, law: x => r.s * (mech.genevaAngle(n, start + x) - mech.genevaAngle(n, start)), blocked: 'Cenevre çarkı sürücüyü döndüremez. Motoru sürücüye ver' };
   }
   const table = liftTable(r.size);
   const pitch = TAU / r.size.n;
-  const el = r.first.el;
-  const at = -el * r.wheelAt / pitch;
+  const element = r.first.el;
+  const at = -element * r.wheelAt / pitch;
   return {
-    ...link, oran: 0, driver: first.id, oneWay: true, freeTurn: -el, table, at,
-    law: x => el * (mech.liftAt(table, at - el * x / pitch) - mech.liftAt(table, at)),
+    ...link, ratio: 0, driver: first.id, oneWay: true, freeTurn: -element, table, at,
+    law: x => element * (mech.liftAt(table, at - element * x / pitch) - mech.liftAt(table, at)),
     blocked: 'Cırcır tırnağı çarkı döndürmez. Motoru çarka ver',
   };
 }
@@ -249,7 +249,7 @@ function liftTable(size) {
 const near = (a, b) => ['pins', 'holes'].every(k => a[k] === b[k]) && ['radius', 'pinD', 'ecc', 'camD', 'holeD'].every(k => Math.abs(a[k] - b[k]) < 0.02);
 
 export function cycloidLinks(bodies, warn) {
-  const pick = tip => bodies.flatMap(g => g.og.filter(o => o.tip === tip).map(o => ({ g, o })));
+  const pick = kind => bodies.flatMap(g => g.og.filter(o => o.kind === kind).map(o => ({ g, o })));
   const links = [];
   for (const cam of pick('cycloidCam')) {
     const same = list => list.filter(q => near(q.o, cam.o));
@@ -264,24 +264,24 @@ export function cycloidLinks(bodies, warn) {
     });
     if (!disc || !housing) {
       const any = same(pick('cycloidDisc')).find(q => parallel(cam.o, q.o)?.distance < 3 * cam.o.ecc);
-      if (any) warn(`${cam.g.ad}: ${housing ? 'disk kamın eksantriğine oturmuyor' : 'sikloid gövdesi olmadan disk nasıl döner bilinmez'}`);
+      if (any) warn(`${cam.g.name}: ${housing ? 'disk kamın eksantriğine oturmuyor' : 'sikloid gövdesi olmadan disk nasıl döner bilinmez'}`);
       continue;
     }
     const lobes = cam.o.pins - 1;
     const discTurn = -Math.sign(dot(cam.o.n, disc.o.n)) / lobes;
-    links.push({ a: cam.g.id, b: disc.g.id, tip: 'cycloid', da: cam.o, db: disc.o, housing: housing.o, oran: discTurn, driver: cam.g.id, oneWay: true, orbit: { o: cam.o.o, n: cam.o.n }, blocked: 'Sikloid diski kamı döndüremez. Motoru kama ver' });
+    links.push({ a: cam.g.id, b: disc.g.id, kind: 'cycloid', da: cam.o, db: disc.o, housing: housing.o, ratio: discTurn, driver: cam.g.id, oneWay: true, orbit: { o: cam.o.o, n: cam.o.n }, blocked: 'Sikloid diski kamı döndüremez. Motoru kama ver' });
     const output = same(pick('cycloidOutput')).find(coaxial);
-    if (output) links.push({ a: cam.g.id, b: output.g.id, tip: 'cycloidOutput', da: cam.o, db: output.o, oran: -Math.sign(dot(cam.o.n, output.o.n)) / lobes });
+    if (output) links.push({ a: cam.g.id, b: output.g.id, kind: 'cycloidOutput', da: cam.o, db: output.o, ratio: -Math.sign(dot(cam.o.n, output.o.n)) / lobes });
   }
   return links;
 }
 
-export const isCycloid = g => g.tip.startsWith('cycloid');
+export const isCycloid = g => g.kind.startsWith('cycloid');
 
 // ---- tooth phase
 
-const LINKS_WITH_TEETH = new Set(['disli', 'kremayer', 'bevel', 'worm', 'crown', 'geneva', 'ratchet', 'cycloid', 'cycloidOutput']);
-export const hasTeeth = link => LINKS_WITH_TEETH.has(link.tip);
+const LINKS_WITH_TEETH = new Set(['gear', 'rack', 'bevel', 'worm', 'crown', 'genevaDrive', 'ratchet', 'cycloid', 'cycloidOutput']);
+export const hasTeeth = link => LINKS_WITH_TEETH.has(link.kind);
 
 /** Is this phase error (radians of the second body) big enough to be seen as teeth standing on teeth? */
 export function phaseOff(link, error) {
@@ -294,22 +294,22 @@ export function phaseOff(link, error) {
 export function specialPhase(link) {
   const { da, db, rel } = link;
   const halfPitch = (g, u, centre = 0) => wrap(centre - angleOf(g, u) / (TAU / g.z), 1);
-  if (link.tip === 'bevel') {
+  if (link.kind === 'bevel') {
     const [first, second] = [da, db];
     const u = (g, o) => unit(across(o.n, g.n)).map(v => -v);
     const fa = halfPitch(first, u(first, second));
     const fb = halfPitch(second, u(second, first));
     return -wrap(fa + fb + 0.5, 1) * TAU / second.z;
   }
-  if (link.tip === 'crown') {
-    const [crown, gear] = da.tip === 'crown' ? [da, db] : [db, da];
+  if (link.kind === 'crown') {
+    const [crown, gear] = da.kind === 'crown' ? [da, db] : [db, da];
     const fc = halfPitch(crown, rel.u);
     const fg = halfPitch(gear, crown.n.map(v => -v));
     const [f1, f2, z] = db === gear ? [fc, fg, gear.z] : [fg, fc, crown.z];
     return wrap(rel.s * (f1 + 0.5) - f2, 1) * TAU / z;
   }
-  if (link.tip === 'worm') {
-    const [worm, wheel] = da.tip === 'worm' ? [da, db] : [db, da];
+  if (link.kind === 'worm') {
+    const [worm, wheel] = da.kind === 'worm' ? [da, db] : [db, da];
     const step = Math.PI * worm.m;
     const thread = worm.hand * worm.z * step / TAU * angleOf(worm, rel.u.map(v => -v));
     const fw = wrap((thread - rel.foot) / step, 1);
@@ -317,14 +317,14 @@ export function specialPhase(link) {
     if (db === wheel) return wrap(rel.side * fw - 0.5 - fg, 1) * TAU / wheel.z;
     return -worm.hand * wrap(rel.side * (fg + 0.5) - fw, 1) * TAU / worm.z;
   }
-  if (link.tip === 'geneva') return genevaPhase(link);
-  if (link.tip === 'ratchet') {
-    const el = da.el;
+  if (link.kind === 'genevaDrive') return genevaPhase(link);
+  if (link.kind === 'ratchet') {
+    const element = da.el;
     const pitch = TAU / rel.size.n;
-    if (db.tip === 'pawl') return el * mech.liftAt(link.table, link.at) - rel.pawlAt;
+    if (db.kind === 'pawl') return element * mech.liftAt(link.table, link.at) - rel.pawlAt;
     return -wrap(rel.wheelAt, pitch);
   }
-  if (link.tip === 'cycloid' && db.tip === 'cycloidDisc') {
+  if (link.kind === 'cycloid' && db.kind === 'cycloidDisc') {
     // disc centre stands at orbit angle t of the housing; the disc has then turned back by t / lobes
     const { housing } = link;
     const lobes = da.pins - 1;
@@ -338,7 +338,7 @@ export function specialPhase(link) {
 
 function genevaPhase(link) {
   const { da, db, rel } = link;
-  const [driver, wheel] = da.tip === 'genevaDriver' ? [da, db] : [db, da];
+  const [driver, wheel] = da.kind === 'genevaDriver' ? [da, db] : [db, da];
   const n = driver.slots;
   const toWheel = unit(rel.flat);
   const now = -angleOf(driver, toWheel);

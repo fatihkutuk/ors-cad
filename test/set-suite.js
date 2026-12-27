@@ -1,9 +1,9 @@
 // The checks every mechanism set must pass. `npm run setcheck` repeats them with finer steps for every field limit.
 import { describe, expect, it } from 'vitest';
 import * as T from './set-tools.js';
-import { SETS } from '../src/kitaplik/mechanisms-core.js';
-import { stl } from '../src/disa.js';
-import { stlOku } from '../src/ice.js';
+import { SETS } from '../src/parts/mechanisms-core.js';
+import { stl } from '../src/io/export.js';
+import { stlOku } from '../src/io/import.js';
 
 const MOTION_STEPS = 24;
 
@@ -29,11 +29,11 @@ export function testSets(title, expected) {
         const motion = T.runMotion(nodes, { steps: MOTION_STEPS });
         expect(motion.moving).toBe(moving);
         expect(motion.hits).toEqual([]);
-        const printed = new Set(nodes.filter(node => !node.metal).map(node => node.tur));
+        const printed = new Set(nodes.filter(node => !node.metal).map(node => node.type));
         expect(printed.size).toBe(Object.keys(SETS[id].parts).length);
         for (const type of printed) {
-          const solid = T.solidOf({ id: 'a', tur: type, kon: [0, 0, 0], don: [0, 0, 0], p: {} });
-          const back = stlOku(stl(T.kernel.ag(solid)).buffer);
+          const solid = T.solidOf({ id: 'a', type: type, position: [0, 0, 0], rotation: [0, 0, 0], p: {} });
+          const back = stlOku(stl(T.kernel.mesh(solid)).buffer);
           expect(Math.abs(volumeOf(back) / solid.volume() - 1), `${type} STL`).toBeLessThan(1e-3);
         }
       });

@@ -6,18 +6,18 @@
     "dev": "vite",
     "build": "vite build && vite build --config vite.site.config.js",
     "site": "vite --config vite.site.config.js",
-    "site:models": "node arac/site/build-models.mjs",
-    "site:catalogue": "node arac/site/build-catalogue.mjs",
-    "site:posters": "node arac/site/shoot-posters.mjs",
-    "site:shots": "node arac/site/shoot-program.mjs",
+    "site:models": "node tools/site/build-models.mjs",
+    "site:catalogue": "node tools/site/build-catalogue.mjs",
+    "site:posters": "node tools/site/shoot-posters.mjs",
+    "site:shots": "node tools/site/shoot-program.mjs",
     "test": "vitest run --dir test",
     "preview": "vite preview",
-    "layout": "node arac/mechanism-layout.mjs",
-    "setcheck": "node arac/mechanism-check.mjs",
-    "kucuk": "node arac/kucuk.mjs",
-    "ornek": "vitest run --dir arac",
-    "masaustu": "vite build && electron .",
-    "kur": "vite build && electron-builder --win nsis --publish never"
+    "layout": "node tools/mechanism-layout.mjs",
+    "setcheck": "node tools/mechanism-check.mjs",
+    "thumbnails": "node tools/thumbnails.mjs",
+    "examples": "vitest run --dir tools",
+    "desktop": "vite build && electron .",
+    "installer": "vite build && electron-builder --win nsis --publish never"
   },
   "keywords": [],
   "author": "Fatih Kütük",
@@ -37,14 +37,14 @@
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
-  "main": "masaustu/main.cjs",
+  "main": "desktop/main.cjs",
   "build": {
     "appId": "com.fatihkutuk.ors",
     "productName": "Örs CAD",
     "artifactName": "Ors-CAD-Kurulum-${version}.${ext}",
     "files": [
       "dist/**",
-      "masaustu/**",
+      "desktop/**",
       "package.json",
       "!node_modules"
     ],
@@ -53,7 +53,7 @@
     },
     "win": {
       "target": "nsis",
-      "icon": "masaustu/ikon.ico",
+      "icon": "desktop/icon.ico",
       "executableName": "Ors CAD"
     },
     "nsis": {

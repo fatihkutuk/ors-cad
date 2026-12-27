@@ -67,8 +67,8 @@ function rawOffset(pieces, closed, d, round) {
       out.push(makePiece(m.b, next.a, Math.tan(Math.abs(turn) * Math.sign(d) / 4)));
       return;
     }
-    const tip = [corner[0] + (n1[0] + n2[0]) * d / c, corner[1] + (n1[1] + n2[1]) * d / c];
-    out.push(makePiece(m.b, tip), makePiece(tip, next.a));
+    const kind = [corner[0] + (n1[0] + n2[0]) * d / c, corner[1] + (n1[1] + n2[1]) * d / c];
+    out.push(makePiece(m.b, kind), makePiece(kind, next.a));
   });
   return out.filter(e => pieceLength(e) > 1e-7);
 }
@@ -155,22 +155,22 @@ function crossesItself(pieces, closed) {
 // Returns the offset shapes (without ids). Throws when nothing is left.
 export function offsetShape(inputShape, d, { round = false } = {}) {
   const s = normalizeShape(inputShape);
-  const flags = s.delik ? { delik: true } : {};
+  const flags = s.hole ? { hole: true } : {};
   const none = () => new Error('Bu kadar içeri ötelenemez, şekil yok oluyor');
   if (!d) throw new Error('Mesafe sıfır olamaz');
-  if (s.tur === 'daire' || s.tur === 'kanal') {
+  if (s.type === 'circle' || s.type === 'slot') {
     if (s.r + d <= .01) throw none();
     const { id, ...rest } = structuredClone(s);
     return [{ ...rest, r: round6(s.r + d) }];
   }
-  if (s.tur === 'dortgen') {
+  if (s.type === 'rect') {
     const corner = s.yr ? Math.max(0, s.yr + d) : round && d > 0 ? d : 0;
     const a = [round6(s.a[0] - d), round6(s.a[1] - d)];
     const b = [round6(s.b[0] + d), round6(s.b[1] + d)];
     if (b[0] - a[0] <= .01 || b[1] - a[1] <= .01) throw none();
-    return [{ tur: 'dortgen', a, b, ...(corner ? { yr: round6(corner) } : {}), ...flags }];
+    return [{ type: 'rect', a, b, ...(corner ? { yr: round6(corner) } : {}), ...flags }];
   }
-  if (s.tur === 'duzgun' && !(round && d > 0)) {
+  if (s.type === 'regular' && !(round && d > 0)) {
     const r = s.r + d / Math.cos(Math.PI / s.k);
     if (r <= .01) throw none();
     const { id, ...rest } = structuredClone(s);
@@ -182,7 +182,7 @@ export function offsetShape(inputShape, d, { round = false } = {}) {
   if (crossesItself(pieces, line.closed)) throw new Error('Kendini kesen çizgi ötelenemez. Önce kırp');
   const chains = offsetOutline(pieces, line.closed, d, round);
   if (!chains.length) throw none();
-  return chains.map(c => ({ tur: 'cokgen', n: piecesToPoints(c.pieces, c.ring), ...(c.ring ? {} : { acik: true }), ...flags }));
+  return chains.map(c => ({ type: 'polygon', n: piecesToPoints(c.pieces, c.ring), ...(c.ring ? {} : { isOpen: true }), ...flags }));
 }
 
 // Signed distance for a mouse position: the side the pointer is on decides the direction

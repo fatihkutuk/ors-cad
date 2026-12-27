@@ -3,7 +3,7 @@ import { distance } from '../src/sketch/geometry.js';
 import { addConstraint, freedom, solve } from '../src/sketch/constraints.js';
 import { offsetShape } from '../src/sketch/offset.js';
 import { findTrim, trim } from '../src/sketch/trim.js';
-import { yolNokta } from '../src/eskizyol.js';
+import { pathPoint } from '../src/sketch/path.js';
 
 // Deterministic random numbers
 function random(seed) {
@@ -21,12 +21,12 @@ it('random sketches: accepted relations hold together, refused ones leave the dr
     const r = random(seed * 7919);
     const p = () => [Math.round(r(60, -60)), Math.round(r(60, -60))];
     const shapes = [
-      { id: 1, tur: 'cokgen', n: [p(), p(), p(), p()] },
-      { id: 2, tur: 'daire', m: p(), r: r(20, 3) },
-      { id: 3, tur: 'dortgen', a: [0, 0], b: [r(50, 10), r(50, 10)] },
-      { id: 4, tur: 'cokgen', n: [p(), [...p(), r(.8, .1)], p()], acik: true },
-      { id: 5, tur: 'kanal', a: p(), b: p(), r: r(8, 2) },
-      { id: 6, tur: 'duzgun', m: p(), r: r(20, 5), k: 6, aci: r(60) },
+      { id: 1, type: 'polygon', n: [p(), p(), p(), p()] },
+      { id: 2, type: 'circle', m: p(), r: r(20, 3) },
+      { id: 3, type: 'rect', a: [0, 0], b: [r(50, 10), r(50, 10)] },
+      { id: 4, type: 'polygon', n: [p(), [...p(), r(.8, .1)], p()], isOpen: true },
+      { id: 5, type: 'slot', a: p(), b: p(), r: r(8, 2) },
+      { id: 6, type: 'regular', m: p(), r: r(20, 5), k: 6, angle: r(60) },
     ];
     let s = { shapes, constraints: [] };
     for (let i = 0; i < 14; i++) {
@@ -59,7 +59,7 @@ it('random offsets keep their distance from the original', () => {
       const q = r(30, 10);
       return [q * Math.cos(a), q * Math.sin(a), ...(r(1) < .35 ? [r(.5, -.5)] : [])];
     });
-    const dense = yolNokta(n).flatMap((p, i, l) => {
+    const dense = pathPoint(n).flatMap((p, i, l) => {
       const q = l[(i + 1) % l.length];
       const steps = Math.ceil(distance(p, q) / .15);
       return Array.from({ length: steps }, (_, j) => [p[0] + (q[0] - p[0]) * j / steps, p[1] + (q[1] - p[1]) * j / steps]);
@@ -67,15 +67,15 @@ it('random offsets keep their distance from the original', () => {
     const d = r(6, -6);
     let parts;
     try {
-      parts = offsetShape({ tur: 'cokgen', n }, d, { round: true });
+      parts = offsetShape({ type: 'polygon', n }, d, { round: true });
     } catch (e) {
       expect(e.message).toMatch(d < 0 ? /yok oluyor|Kendini kesen/ : /Kendini kesen/);
       continue;
     }
     made++;
     for (const s of parts) {
-      expect(s.acik).toBeUndefined();
-      for (const p of yolNokta(s.n)) expect(Math.min(...dense.map(q => distance(p, q)))).toBeGreaterThan(Math.abs(d) - .02);
+      expect(s.isOpen).toBeUndefined();
+      for (const p of pathPoint(s.n)) expect(Math.min(...dense.map(q => distance(p, q)))).toBeGreaterThan(Math.abs(d) - .02);
     }
   }
   expect(made).toBeGreaterThan(50);
@@ -86,10 +86,10 @@ it('random trims never lose or invent lines', () => {
     const r = random(seed * 15485863);
     const p = () => [r(30, -30), r(30, -30)];
     let shapes = [
-      { id: 1, tur: 'daire', m: p(), r: r(20, 6) },
-      { id: 2, tur: 'cokgen', n: [p(), [...p(), r(.6, -.6)], p(), p()] },
-      { id: 3, tur: 'dortgen', a: [-15, -12], b: [r(25, 5), r(25, 5)] },
-      { id: 4, tur: 'kanal', a: p(), b: p(), r: r(8, 2) },
+      { id: 1, type: 'circle', m: p(), r: r(20, 6) },
+      { id: 2, type: 'polygon', n: [p(), [...p(), r(.6, -.6)], p(), p()] },
+      { id: 3, type: 'rect', a: [-15, -12], b: [r(25, 5), r(25, 5)] },
+      { id: 4, type: 'slot', a: p(), b: p(), r: r(8, 2) },
     ];
     const total = l => l.reduce((a, s) => a + size(s), 0);
     for (let i = 0; i < 6; i++) {
@@ -106,10 +106,10 @@ it('random trims never lose or invent lines', () => {
     return e.center ? Math.abs(e.sweep) * e.radius : distance(e.a, e.b);
   }
   function size(s) {
-    if (s.tur === 'daire') return 2 * Math.PI * s.r;
-    if (s.tur === 'dortgen') return 2 * (s.b[0] - s.a[0] + s.b[1] - s.a[1]);
-    if (s.tur === 'kanal') return 2 * Math.PI * s.r + 2 * distance(s.a, s.b);
-    const n = yolNokta(s.n, s.acik);
-    return n.reduce((a, q, i) => i < n.length - 1 || !s.acik ? a + distance(q, n[(i + 1) % n.length]) : a, 0);
+    if (s.type === 'circle') return 2 * Math.PI * s.r;
+    if (s.type === 'rect') return 2 * (s.b[0] - s.a[0] + s.b[1] - s.a[1]);
+    if (s.type === 'slot') return 2 * Math.PI * s.r + 2 * distance(s.a, s.b);
+    const n = pathPoint(s.n, s.isOpen);
+    return n.reduce((a, q, i) => i < n.length - 1 || !s.isOpen ? a + distance(q, n[(i + 1) % n.length]) : a, 0);
   }
 }, 60000);

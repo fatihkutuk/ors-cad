@@ -1,12 +1,12 @@
 import Module from 'manifold-3d';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { denetle } from '../src/belge.js';
-import { cekirdekKur } from '../src/cekirdek.js';
+import { validate } from '../src/core/document.js';
+import { createKernel } from '../src/kernel/manifold.js';
 import { fromStored, toStored } from '../src/core/file-format.js';
 import { solidsToNodes } from '../src/modes/cad-bridge.js';
 import { readModes } from '../src/modes/mode-data.js';
 import { MODES } from '../src/modes/registry.js';
-import { grupYap, yeniDugum } from '../src/belge.js';
+import { makeGroup, createNode } from '../src/core/document.js';
 import { airframeToSolids, propellerToSolids } from '../src/modes/drone/cad-export.js';
 import { proposeCombinations } from '../src/modes/drone/engine/index.js';
 import { completeElectronics, partOf } from '../src/modes/drone/parts.js';
@@ -16,14 +16,14 @@ const drone = { version: 1, data: { step: 'parts', design: { name: 'Deneme', lay
 
 describe('mod verisi', () => {
   it('dosyaya yazılıp okununca değişmez', () => {
-    const file = { surum: 2, ad: 'Kutu', dugum: [], modes: { drone } };
-    const loaded = denetle(fromStored(JSON.parse(JSON.stringify(toStored(file))))).belge;
+    const file = { version: 2, name: 'Kutu', nodes: [], modes: { drone } };
+    const loaded = validate(fromStored(JSON.parse(JSON.stringify(toStored(file))))).doc;
     expect(loaded.modes).toEqual({ drone });
-    expect(loaded.dugum).toEqual([]);
+    expect(loaded.nodes).toEqual([]);
   });
 
   it('eski dosyaya mod alanı eklemez, bozuk veriyi atar', () => {
-    expect(denetle({ dugum: [] }).belge).not.toHaveProperty('modes');
+    expect(validate({ nodes: [] }).doc).not.toHaveProperty('modes');
     expect(readModes({ drone: { version: 'x', data: {} }, 'Kötü Ad': drone, other: { version: 1, data: [] } })).toEqual({});
     expect(readModes([drone])).toEqual({});
     expect(() => readModes({ drone: { version: 1, data: { text: 'a'.repeat(600_000) } } })).toThrow('çok büyük');
@@ -59,13 +59,13 @@ describe('drone projesi', () => {
     let kernel;
     beforeAll(async () => { const wasm = await Module();
       wasm.setup();
-      kernel = cekirdekKur(wasm); });
+      kernel = createKernel(wasm); });
     const toNodes = (solids) => solidsToNodes(solids, {
-      makeNode: (type, extra) => yeniDugum([], type, extra),
-      makeGroup: (nodes, extra) => grupYap([], nodes, extra),
+      makeNode: (type, extra) => createNode([], type, extra),
+      makeGroup: (nodes, extra) => makeGroup([], nodes, extra),
       registerMesh({ positions, indices }) {
-        const id = `ag${kernel.aglar.size + 1}`;
-        kernel.aglar.set(id, { v: Float32Array.from(positions), u: Uint32Array.from(indices) });
+        const id = `ag${kernel.meshes.size + 1}`;
+        kernel.meshes.set(id, { v: Float32Array.from(positions), u: Uint32Array.from(indices) });
         return id;
       },
     });
@@ -73,25 +73,25 @@ describe('drone projesi', () => {
     it.each(['learning', 'whoop', 'longRange', 'lift'].filter((id) => proposeCombinations({ purpose: id }, 1).proposals.length))('%s: kapalı katı olur, kollar yerindedir', (purpose) => {
       const { airframe, resolved } = calculate(propose(purpose));
       const nodes = toNodes(airframeToSolids(airframe));
-      const { sonuc: results } = kernel.kur(nodes, []);
-      expect(results.filter((item) => item.hata)).toEqual([]);
-      const boxes = results.map((item) => kernel.olcu(item.m));
-      for (const measure of boxes) expect(measure.hacim).toBeGreaterThan(1);
-      const reach = Math.max(...boxes.map(({ kutu }) => kutu.max[0]));
+      const { result: results } = kernel.build(nodes, []);
+      expect(results.filter((item) => item.fail)).toEqual([]);
+      const boxes = results.map((item) => kernel.size(item.m));
+      for (const measure of boxes) expect(measure.volumeOf).toBeGreaterThan(1);
+      const reach = Math.max(...boxes.map(({ box }) => box.max[0]));
       const furthest = Math.max(...resolved.layout.rotors.map((rotor) => rotor.position[0] * 1000));
       expect(reach).toBeGreaterThan(furthest);
       expect(reach).toBeLessThan(furthest + 60);
-      expect(Math.min(...boxes.map(({ kutu }) => kutu.min[2]))).toBeCloseTo(0, 1);
+      expect(Math.min(...boxes.map(({ box }) => box.min[2]))).toBeCloseTo(0, 1);
     });
 
     it('pervane kapalı katı olur, mili geçer', () => {
       const design = propose('learning');
       const { resolved } = calculate(design);
       const [node] = toNodes(propellerToSolids(resolved.propeller, null, { spin: 1 }));
-      const { m } = kernel.tek(node, []);
-      const { kutu, hacim } = kernel.olcu(m);
-      expect(kutu.max[0] - kutu.min[0]).toBeGreaterThan(partOf(design, 'propeller').diameterInch * 25.4 * 0.9);
-      expect(hacim).toBeGreaterThan(100);
+      const { m } = kernel.single(node, []);
+      const { box, volumeOf } = kernel.size(m);
+      expect(box.max[0] - box.min[0]).toBeGreaterThan(partOf(design, 'propeller').diameterInch * 25.4 * 0.9);
+      expect(volumeOf).toBeGreaterThan(100);
     });
   });
 });

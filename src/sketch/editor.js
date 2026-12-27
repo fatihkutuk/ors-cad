@@ -1,8 +1,8 @@
 // 2D sketch window: drawn over the scene, looking straight at the chosen plane, so the other parts stay visible.
 // Numbers typed while drawing give exact sizes. Points of a line are [x, y] or [x, y, bulge], bulge = tan(angle / 4) of the arc to the next point.
 import './sketch.css';
-import { kareler, karele, kutu } from '../eskizsekil.js';
-import { duzgunNokta, yolNokta } from '../eskizyol.js';
+import { squares, squareUp, box as boxValue } from './shapeMath.js';
+import { regularPoint, pathPoint } from './path.js';
 import { dimensionGraphic, relationMarks } from './annotations.js';
 import { CONSTRAINT_NAMES, canRelate, nextKinds } from './constraints.js';
 import { distance } from './geometry.js';
@@ -16,7 +16,7 @@ import { createRenderer, formatNumber, pathOf, shapePath } from './render.js';
 import { boxSizes } from './sizes.js';
 import { findTrim } from './trim.js';
 
-const SHAPE_TYPE = { rectangle: 'dortgen', circle: 'daire', slot: 'kanal', polygon: 'duzgun' };
+const SHAPE_TYPE = { rectangle: 'rect', circle: 'circle', slot: 'slot', polygon: 'regular' };
 const DRAW_TOOLS = ['line', 'rectangle', 'circle', 'slot', 'polygon'];
 const TOOL_KEYS = { l: 'line', r: 'rectangle', c: 'circle', k: 'slot', p: 'polygon', v: 'select', t: 'trim', o: 'offset', d: 'dimension' };
 const DEG = 180 / Math.PI;
@@ -52,8 +52,8 @@ function cornersOf(points) {
 
 function snapPointsOf(s) {
   if (s.m) return [s.m];
-  if (s.tur === 'dortgen') return [s.a, [s.b[0], s.a[1]], s.b, [s.a[0], s.b[1]]];
-  return s.tur === 'kanal' ? [s.a, s.b] : s.n;
+  if (s.type === 'rect') return [s.a, [s.b[0], s.a[1]], s.b, [s.a[0], s.b[1]]];
+  return s.type === 'slot' ? [s.a, s.b] : s.n;
 }
 
 export function setupSketchEditor({ G }) {
@@ -122,7 +122,7 @@ export function setupSketchEditor({ G }) {
 
   // --- small helpers
 
-  function say(text, isError = false) {
+  function tally(text, isError = false) {
     notice = { text, isError };
   }
   function clearNotice() {
@@ -145,7 +145,7 @@ export function setupSketchEditor({ G }) {
       const keep = sketch.state;
       if (sketch.replace(shape) && (!verify || !sketch.isRelated(shape.id) || verify(sketch.shapeAt(shape.id)))) return;
       sketch.state = keep;
-      say('Bu ölçüyü bir ilişki tutuyor. Önce onu değiştir ya da kaldır', true);
+      tally('Bu ölçüyü bir ilişki tutuyor. Önce onu değiştir ya da kaldır', true);
     });
   }
 
@@ -214,7 +214,7 @@ export function setupSketchEditor({ G }) {
     const inverse = svg.getScreenCTM().inverse();
     const a = new DOMPoint(box.left, box.top).matrixTransform(inverse);
     const b = new DOMPoint(box.right, box.bottom).matrixTransform(inverse);
-    G.cizimBak(plane, [a.x, b.x, -a.y, -b.y]);
+    G.viewDrawing(plane, [a.x, b.x, -a.y, -b.y]);
   }
 
   function updateStatus() {
@@ -228,7 +228,7 @@ export function setupSketchEditor({ G }) {
     updateStatus();
     draw.start(view);
     alignCamera();
-    draw.background(view, { transparent: !!plane, grid: !plane?.tabla, image });
+    draw.background(view, { transparent: !!plane, grid: !plane?.plate, image });
     for (const points of faceOutlines) draw.outlineOfFace(points);
     for (const s of sketch.shapes) draw.shape(s, { selected: s.id === selectedId, locked: status.locked.has(s.id) });
     for (const [point, axis] of guides) draw.guide(point, axis, pointer);
@@ -256,7 +256,7 @@ export function setupSketchEditor({ G }) {
       const key = `size:${s.id}:${size.place}`;
       return {
         key,
-        className: 'etiket',
+        className: 'label',
         title: `${size.name}: tıkla, değer yaz`,
         text: `${size.prefix}${formatNumber(size.read(s))} mm`,
         at: isBottom ? [at[0], at[1] + 14] : [at[0] + 16, at[1]],
@@ -277,10 +277,10 @@ export function setupSketchEditor({ G }) {
       if (c.type !== 'dimension') return;
       const graphic = dimensionGraphic(sketch.shapes, c, px);
       if (!graphic) return;
-      draw.dimension(graphic, conflicts.includes(index) ? 'var(--kotu)' : 'var(--sec)');
+      draw.dimension(graphic, conflicts.includes(index) ? 'var(--bad)' : 'var(--select)');
       items.push({
         key: `dimension:${index}`,
-        className: `etiket driving${state(index)}`,
+        className: `label driving${state(index)}`,
         title: 'Çizimi süren ölçü: tıkla, değer yaz',
         text: relationValue(c),
         at: toOverlay(graphic.label),
@@ -318,7 +318,7 @@ export function setupSketchEditor({ G }) {
       } else {
         points.push(p);
       }
-      draw.preview(pathOf(yolNokta(points, true), true), false);
+      draw.preview(pathOf(pathPoint(points, true), true), false);
       const last = draft.n.at(-1);
       const l = distance(p, last);
       if (!draft.arcEnd && l) draw.label(...above(last, p), typed || formatNumber(l));
@@ -332,20 +332,20 @@ export function setupSketchEditor({ G }) {
         draw.label(...above(draft.a, p), typed || formatNumber(distance(draft.a, p)));
       } else {
         const r = slotRadius(p);
-        if (r > 0) draw.preview(shapePath({ tur: 'kanal', a: draft.a, b: draft.b, r }));
+        if (r > 0) draw.preview(shapePath({ type: 'slot', a: draft.a, b: draft.b, r }));
         draw.label((draft.a[0] + draft.b[0]) / 2, (draft.a[1] + draft.b[1]) / 2, typed || formatNumber(2 * r));
       }
     } else {
       const r = draft.r ?? distance(p, draft.m);
       if (draft.kind === 'circle') draw.previewCircle(draft.m, r);
-      else draw.preview(pathOf(duzgunNokta({ ...draft, r, aci: Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG })));
+      else draw.preview(pathOf(regularPoint({ ...draft, r, angle: Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG })));
       draw.label(draft.m[0], draft.m[1] + r + pixels(20), typed || `Ø ${formatNumber(2 * r)}`);
     }
   }
 
   function renderTrim() {
     const cut = findTrim(sketch.shapes, rawPointer, pixels(12));
-    if (cut) draw.highlight({ piece: cut.piece }, 'var(--kotu)', 5);
+    if (cut) draw.highlight({ piece: cut.piece }, 'var(--bad)', 5);
   }
 
   // Shape under the pointer: its outline first, then its inside
@@ -381,7 +381,7 @@ export function setupSketchEditor({ G }) {
   }
 
   function shapePathOf(s) {
-    if (s.tur !== 'daire') return shapePath(s);
+    if (s.type !== 'circle') return shapePath(s);
     const { m: [x, y], r } = s;
     return `M${x - r} ${-y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   }
@@ -397,17 +397,17 @@ export function setupSketchEditor({ G }) {
     const extent = view.width + Math.hypot(...view.center);
     for (const ref of picked) {
       const target = shapeOfRef(sketch.shapes, ref, extent);
-      if (target) draw.highlight(target, 'var(--sec)', 5);
+      if (target) draw.highlight(target, 'var(--select)', 5);
     }
     if (selectedRelation >= 0) {
       for (const ref of sketch.constraints[selectedRelation]?.refs || []) {
         const target = shapeOfRef(sketch.shapes, ref, extent);
-        if (target) draw.highlight(target, 'var(--sec)', 4);
+        if (target) draw.highlight(target, 'var(--select)', 4);
       }
     }
     const ref = hoveredRef();
     const target = ref && shapeOfRef(sketch.shapes, ref, extent);
-    if (target) draw.highlight(target, 'var(--ana)', 5);
+    if (target) draw.highlight(target, 'var(--primary)', 5);
   }
 
   function hintText() {
@@ -423,7 +423,7 @@ export function setupSketchEditor({ G }) {
       if (picked.length) return 'Shift ile seçmeyi sürdür ya da yukarıdan bir ilişki seç';
       return selected() ? 'Kareler: boyutlandır. Ölçüye tıkla: değer yaz. Yuvarlak nokta: köşeyi taşı, kenarı yay yap' : 'Şekle tıkla. Shift ile kenar ve nokta seçilir';
     }
-    return options.yolGoster?.(sketch.shapes) || (selected() ? 'Karelerinden boyutlandır ya da yeni şekil çiz' : 'Tıkla ya da basılı tutup sürükle. Sağ tuş: kaydır, tekerlek: yaklaş');
+    return options.showPath?.(sketch.shapes) || (selected() ? 'Karelerinden boyutlandır ya da yeni şekil çiz' : 'Tıkla ya da basılı tutup sürükle. Sağ tuş: kaydır, tekerlek: yaklaş');
   }
   function pickHint() {
     if (tool === 'fixed') return 'yerinde kalacak nokta, kenar ya da daireye tıkla';
@@ -437,8 +437,8 @@ export function setupSketchEditor({ G }) {
 
   function updateControls() {
     const { shapes, constraints } = sketch;
-    ui.done.disabled = !shapes.some(s => !s.delik);
-    ui.onFace.hidden = !options.yuzSec || !!shapes.length || !!draft;
+    ui.done.disabled = !shapes.some(s => !s.hole);
+    ui.onFace.hidden = !options.selectFace || !!shapes.length || !!draft;
     ui.remove.disabled = !selected() && selectedRelation < 0;
     ui.undo.disabled = !sketch.canUndo;
     ui.redo.disabled = !sketch.canRedo;
@@ -464,7 +464,7 @@ export function setupSketchEditor({ G }) {
 
   function addShape(shape) {
     sketch.change(() => {
-      if (ui.hole.checked && !shape.acik) shape.delik = true;
+      if (ui.hole.checked && !shape.isOpen) shape.hole = true;
       selectedId = sketch.add(shape);
     });
     draft = null;
@@ -480,21 +480,21 @@ export function setupSketchEditor({ G }) {
       else draft = { kind: tool, a: p };
       return;
     }
-    const tur = SHAPE_TYPE[tool];
+    const type = SHAPE_TYPE[tool];
     if (tool === 'rectangle') {
-      if (p[0] !== draft.a[0] && p[1] !== draft.a[1]) addShape({ tur, a: draft.a, b: p });
+      if (p[0] !== draft.a[0] && p[1] !== draft.a[1]) addShape({ type, a: draft.a, b: p });
     } else if (tool === 'slot') {
       if (!draft.b) {
         if (distance(p, draft.a) > 0) draft.b = p;
         return;
       }
       const r = slotRadius(p);
-      if (r > 0) addShape({ tur, a: draft.a, b: draft.b, r });
+      if (r > 0) addShape({ type, a: draft.a, b: draft.b, r });
     } else {
       const r = draft.r ?? round3(distance(p, draft.m));
       if (!(r > 0)) return;
-      if (tool === 'circle') addShape({ tur, m: draft.m, r });
-      else addShape({ tur, m: draft.m, r, k: draft.k, aci: round3(Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG) });
+      if (tool === 'circle') addShape({ type, m: draft.m, r });
+      else addShape({ type, m: draft.m, r, k: draft.k, angle: round3(Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG) });
     }
   }
 
@@ -510,13 +510,13 @@ export function setupSketchEditor({ G }) {
       if (bulge) n.at(-1)[2] = round3(bulge);
       delete draft.arcEnd;
       if (!isFirst(arcEnd)) n.push(arcEnd);
-      else if (n.length > 1) addShape({ tur: 'cokgen', n });
+      else if (n.length > 1) addShape({ type: 'polygon', n });
       return;
     }
     if (distance(n.at(-1), p) === 0) return;
     if (arcMode) draft.arcEnd = p;
     else if (!isFirst(p)) n.push(p);
-    else if (n.length > 2 || n.some(q => q[2])) addShape({ tur: 'cokgen', n });
+    else if (n.length > 2 || n.some(q => q[2])) addShape({ type: 'polygon', n });
   }
 
   function placeTyped() {
@@ -552,8 +552,8 @@ export function setupSketchEditor({ G }) {
       selectedRelation = -1;
     });
     const lost = count - sketch.constraints.length;
-    if (before.delik && !before.acik && !cut.whole) say('Boşluğun çizgisi açıldı. Kapanana kadar katıdan çıkarılmaz');
-    else if (wasRelated && lost > 0) say(`${lost} ilişki kırpılan kenarla birlikte kalktı`);
+    if (before.hole && !before.isOpen && !cut.whole) tally('Boşluğun çizgisi açıldı. Kapanana kadar katıdan çıkarılmaz');
+    else if (wasRelated && lost > 0) tally(`${lost} ilişki kırpılan kenarla birlikte kalktı`);
     render();
   }
 
@@ -566,7 +566,7 @@ export function setupSketchEditor({ G }) {
       sketch.change(() => sketch.offset(id, d, { round: ui.round.checked, hole: ui.hole.checked }));
       offsetId = null;
     } catch (e) {
-      say(e.message, true);
+      tally(e.message, true);
     }
     typed = '';
     refresh();
@@ -597,7 +597,7 @@ export function setupSketchEditor({ G }) {
       selectedId = null;
       selectedRelation = -1;
     } catch (e) {
-      say(e.message, true);
+      tally(e.message, true);
       conflicts = e.conflicts || [];
     }
     refresh();
@@ -610,7 +610,7 @@ export function setupSketchEditor({ G }) {
     try {
       sketch.change(() => sketch.setDimension(index, value));
     } catch (e) {
-      say(e.message, true);
+      tally(e.message, true);
       conflicts = e.conflicts || [];
     }
     refresh();
@@ -622,22 +622,22 @@ export function setupSketchEditor({ G }) {
     const { handle, original, from } = drag;
     const [name, detail] = handle.split(':');
     const keep = sketch.state;
-    let ok = true;
+    let arrow = true;
     if (name === 'box') {
-      const grip = kareler(original).find(q => q[0] === detail);
+      const grip = squares(original).find(q => q[0] === detail);
       if (!grip) return;
       const to = snap([grip[1] + p[0] - from[0], grip[2] + p[1] - from[1]], original.id);
       sketch.restart();
-      ok = sketch.replace({ ...karele(original, detail, to), id: original.id });
+      arrow = sketch.replace({ ...squareUp(original, detail, to), id: original.id });
     } else if (name === 'turn') {
-      const [x0, y0, x1, y1] = kutu(original);
+      const [x0, y0, x1, y1] = boxValue(original);
       const angleOf = q => Math.atan2(q[1] - (y0 + y1) / 2, q[0] - (x0 + x1) / 2) * DEG;
       const step = e.shiftKey ? 1 : 15;
       guides = [];
       const turn = Math.round((angleOf(p) - angleOf(from)) / step) * step;
       turnAngle = ((turn + 540) % 360) - 180;
       sketch.restart();
-      ok = sketch.rotate(original, turnAngle);
+      arrow = sketch.rotate(original, turnAngle);
     } else if (name === 'bend') {
       const i = +detail;
       const shape = structuredClone(original);
@@ -645,21 +645,21 @@ export function setupSketchEditor({ G }) {
       const bulge = bulgeThrough(shape.n[i], shape.n[(i + 1) % shape.n.length], p);
       shape.n[i] = bulge ? [x, y, round3(bulge)] : [x, y];
       sketch.restart();
-      ok = sketch.replace(shape, { held: [[shape.id, 'bulge', i], [shape.id, 'point', i]] });
+      arrow = sketch.replace(shape, { held: [[shape.id, 'bulge', i], [shape.id, 'point', i]] });
     } else {
       const i = +detail;
       const shape = structuredClone(selected());
       const to = snap(p, shape.id);
-      if (shape.tur === 'cokgen') {
+      if (shape.type === 'polygon') {
         shape.n[i][0] = to[0];
         shape.n[i][1] = to[1];
       } else {
         shape[i ? 'b' : 'a'] = to;
       }
-      ok = sketch.replace(shape, { held: [[shape.id, 'point', i]] });
+      arrow = sketch.replace(shape, { held: [[shape.id, 'point', i]] });
     }
-    if (!ok) sketch.state = keep;
-    drag.refused = !ok;
+    if (!arrow) sketch.state = keep;
+    drag.refused = !arrow;
   }
 
   function dragShape(p) {
@@ -678,7 +678,7 @@ export function setupSketchEditor({ G }) {
     if (!pan) {
       sketch.end();
       const stayed = JSON.stringify(original) === JSON.stringify(selected());
-      if (refused || ((moved || handle) && stayed && sketch.isRelated(original.id))) say('İlişkiler ve ölçüler bu şekli burada tutuyor');
+      if (refused || ((moved || handle) && stayed && sketch.isRelated(original.id))) tally('İlişkiler ve ölçüler bu şekli burada tutuyor');
     }
     refresh();
   }
@@ -921,7 +921,7 @@ export function setupSketchEditor({ G }) {
     }
     if (e.key === 'Enter' && e.target === svg) {
       if (typed) placeTyped();
-      else if (draft?.kind === 'line' && draft.n.length > 1) addShape({ tur: 'cokgen', n: draft.n, acik: true });
+      else if (draft?.kind === 'line' && draft.n.length > 1) addShape({ type: 'polygon', n: draft.n, isOpen: true });
       else if (isRelationTool() && canRelate(sketch.shapes, tool, picked)) return relate();
       return refresh();
     }
@@ -947,33 +947,33 @@ export function setupSketchEditor({ G }) {
     e.preventDefault();
     if (draft || selectedId !== null) return;
     if (!sketch.isChanged) return close(null);
-    say('Çizim duruyor. Bitirmek için sağ üstteki düğmeleri kullan');
+    tally('Çizim duruyor. Bitirmek için sağ üstteki düğmeleri kullan');
     render();
   });
 
   function close(value) {
     dialog.close();
     document.body.classList.remove('sketching');
-    G.cizimBak(null);
+    G.viewDrawing(null);
     finish?.(value);
     finish = null;
   }
   ui.cancel.onclick = () => close(null);
   ui.done.onclick = () => close(sketch.value());
-  ui.onFace.onclick = () => close({ yuzSec: true });
+  ui.onFace.onclick = () => close({ selectFace: true });
   new ResizeObserver(() => dialog.open && render()).observe(svg);
 
   function fitView() {
     const points = [
       ...sketch.shapes.flatMap(s => {
-        const box = kutu(s);
+        const box = boxValue(s);
         return [[box[0], box[1]], [box[2], box[3]]];
       }),
       ...faceOutlines.flat(),
     ];
     if (!points.length) {
-      view.center = options.bakis?.m || [0, 0];
-      view.width = Math.max(90, Math.min(420, options.bakis?.g || 130));
+      view.center = options.viewpoint?.m || [0, 0];
+      view.width = Math.max(90, Math.min(420, options.viewpoint?.g || 130));
       return;
     }
     const x = points.map(p => p[0]);
@@ -990,10 +990,10 @@ export function setupSketchEditor({ G }) {
     finish = resolve;
     options = settings;
     sketch = createSketch(source);
-    faceOutlines = settings.zemin || [];
+    faceOutlines = settings.ground || [];
     facePoints = faceOutlines.flatMap(cornersOf);
-    neighbours = settings.yakin || [];
-    plane = settings.duzlem || null;
+    neighbours = settings.near || [];
+    plane = settings.plane || null;
     image = null;
     drag = null;
     guides = [];
@@ -1001,13 +1001,13 @@ export function setupSketchEditor({ G }) {
     selectedId = null;
     overlay.clear();
     ui.image.textContent = 'Resim altlığı';
-    ui.title.textContent = settings.baslik || 'Eskiz';
-    ui.done.textContent = settings.dugme || 'Katı yap';
+    ui.title.textContent = settings.heading || 'Eskiz';
+    ui.done.textContent = settings.button || 'Katı yap';
     ui.hole.checked = false;
     fitView();
     document.body.classList.add('sketching');
     dialog.showModal();
-    selectTool(sketch.shapes.length ? 'select' : settings.arac || 'line');
+    selectTool(sketch.shapes.length ? 'select' : settings.helper || 'line');
     svg.focus();
   });
 }

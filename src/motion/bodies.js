@@ -1,26 +1,26 @@
 // Connects the mechanism sets of a document to the motion panel: finds the assembled pieces and gives each a matrix.
 import { angleBetween, compose, inverse, multiply, stretchMatrix, toMatrix } from './transform.js';
-import { aciToQ } from '../agac.js';
+import { eulerToQuaternion } from '../core/tree.js';
 import { threadAllowance } from '../assembly/seats.js';
-import { hesapla } from '../ifade.js';
+import { evaluate } from '../core/expressions.js';
 
 const NEAR = 0.05;
 const TAU = Math.PI * 2;
 
 function placeOf(node, variables) {
-  const read = list => [0, 1, 2].map(i => hesapla(list?.[i] ?? 0, variables));
-  return { q: aciToQ(read(node.don)), t: read(node.kon) };
+  const read = list => [0, 1, 2].map(i => evaluate(list?.[i] ?? 0, variables));
+  return { q: eulerToQuaternion(read(node.rotation)), t: read(node.position) };
 }
 
 function valuesOf(node, part, variables) {
-  return Object.fromEntries(Object.entries(part.alan).map(([key, field]) => {
+  return Object.fromEntries(Object.entries(part.fields).map(([key, field]) => {
     const value = node.p?.[key] ?? field.v;
     if (typeof field.v === 'boolean') return [key, !!value];
-    return [key, field.sec || field.metin ? String(value) : hesapla(value, variables)];
+    return [key, field.options || field.caption ? String(value) : evaluate(value, variables)];
   }));
 }
 
-const plain = node => (node.olcek === undefined || node.olcek === 1) && !node.mat && !node.ayna && !node.gizli && !node.cocuk;
+const plain = node => (node.scale === undefined || node.scale === 1) && !node.mat && !node.mirrorAxis && !node.hidden && !node.children;
 
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
@@ -54,38 +54,38 @@ function describe(pose, body, range) {
  * nodes: document nodes. part(type): part definition.
  * Returns { bodies: [entries for the motion list], links: [driver → body], warnings }.
  */
-export function mechanismBodies(nodes, { deg = {}, parca }) {
+export function mechanismBodies(nodes, { vars = {}, part }) {
   const bodies = [];
   const links = [];
   const warnings = [];
   const taken = new Set();
   const still = new Set();
   for (const root of nodes) {
-    const definition = parca(root.tur);
+    const definition = part(root.type);
     if (!definition?.motionOf || !plain(root) || taken.has(root.id)) continue;
     let motion;
     let seats;
     try {
-      const values = valuesOf(root, definition, deg);
+      const values = valuesOf(root, definition, vars);
       motion = definition.motionOf(values);
       seats = definition.seats(values);
     } catch {
       continue;
     }
     if (!motion) continue;
-    const base = placeOf(root, deg);
+    const base = placeOf(root, vars);
     const back = inverse(base);
     const found = [];
     for (const seat of seats.slice(1)) {
       const world = compose(base, seat.T);
-      const node = nodes.find(n => n !== root && !taken.has(n.id) && n.tur === seat.type && plain(n) && near(placeOf(n, deg), world));
+      const node = nodes.find(n => n !== root && !taken.has(n.id) && n.type === seat.type && plain(n) && near(placeOf(n, vars), world));
       if (!node) continue;
       taken.add(node.id);
       found.push({ seat, node });
     }
     const driver = found.find(q => q.seat.driver);
     if (!driver) {
-      if (found.length) warnings.push(`${root.ad}: döndüren parça yerinde değil. Önce Montajla`);
+      if (found.length) warnings.push(`${root.name}: döndüren parça yerinde değil. Önce Montajla`);
       continue;
     }
     const start = motion.pose(0);
@@ -110,18 +110,18 @@ export function mechanismBodies(nodes, { deg = {}, parca }) {
       return new Map(list.filter(q => q[1] > 0));
     };
     const texts = {};
-    const isMotor = !!parca(driver.node.tur)?.tahrik;
+    const isMotor = !!part(driver.node.type)?.drive;
     const ratio = isMotor ? driver.seat.driver : 1;
     for (const { seat, node } of found) {
       if (!seat.body) continue;
-      const ownMotor = !!parca(node.tur)?.tahrik;
+      const ownMotor = !!part(node.type)?.drive;
       if (node === driver.node && isMotor) continue;
       texts[seat.body] ??= describe(motion.pose, seat.body, motion.range);
-      bodies.push({ id: node.id, ad: node.ad, tip: 'link', og: [{ tip: 'link' }], mat: matrix(seat.body), rigid: `${root.id}:${seat.body}`, text: texts[seat.body], drive: node === driver.node, carried: ownMotor, ...(seat.threads ? { bites: bites(seat) } : {}) });
-      if (node !== driver.node) links.push({ a: driver.node.id, b: node.id, tip: 'link', oran: ratio });
+      bodies.push({ id: node.id, name: node.name, kind: 'link', og: [{ kind: 'link' }], mat: matrix(seat.body), rigid: `${root.id}:${seat.body}`, text: texts[seat.body], drive: node === driver.node, carried: ownMotor, ...(seat.threads ? { bites: bites(seat) } : {}) });
+      if (node !== driver.node) links.push({ a: driver.node.id, b: node.id, kind: 'link', ratio: ratio });
     }
     // A mechanism with one moving piece still needs its range
-    if (!links.some(l => l.a === driver.node.id)) links.push({ a: driver.node.id, b: driver.node.id, tip: 'link', oran: ratio });
+    if (!links.some(l => l.a === driver.node.id)) links.push({ a: driver.node.id, b: driver.node.id, kind: 'link', ratio: ratio });
     for (const { seat, node } of found) if (!seat.body && node !== driver.node) still.add(node.id);
     still.add(root.id);
     const range = motion.range && motion.range.map(v => v / ratio).sort((a, b) => a - b);

@@ -5,14 +5,14 @@ const same = (a, b) => a === b || (Number.isFinite(+a) && Number.isFinite(+b) &&
 
 /** Overlap a screw may have with the plastic it cuts its thread into, mm³ */
 export function threadAllowance(seat, piece) {
-  if (!seat?.threads || piece.tur !== seat.threads && !piece.tur.endsWith(seat.threads[0].toUpperCase() + seat.threads.slice(1))) return 0;
-  return 0.3 * seat.p.m ** 2 * seat.p.boy;
+  if (!seat?.threads || piece.type !== seat.threads && !piece.type.endsWith(seat.threads[0].toUpperCase() + seat.threads.slice(1))) return 0;
+  return 0.3 * seat.p.m ** 2 * seat.p.len;
 }
 
 /** Does the piece have the values the seat asks for? Fields the seat does not name are free. */
 function fits(seat, piece) {
   return Object.entries(seat.p).every(([key, value]) => {
-    const own = piece.olcu?.[key];
+    const own = piece.size?.[key];
     if (typeof value === 'boolean') return own === value || String(own) === String(value);
     return own !== undefined && (same(own, value) || String(own) === String(value));
   });
@@ -38,25 +38,25 @@ export function seatPlan(pieces) {
     const seats = root.seats.slice(1);
     // A locked piece stays, the base comes to it
     let shift = IDENTITY;
-    const locked = root.kilit ? null : pieces.find(p => p.kilit && !used.has(p.id) && seats.some(s => s.type === p.tur && fits(s, p)));
+    const locked = root.locked ? null : pieces.find(p => p.locked && !used.has(p.id) && seats.some(s => s.type === p.type && fits(s, p)));
     if (locked) {
-      const seat = seats.find(s => s.type === locked.tur && fits(s, locked));
-      shift = compose(locked.yer, inverse(seat.T), inverse(root.yer));
+      const seat = seats.find(s => s.type === locked.type && fits(s, locked));
+      shift = compose(locked.place, inverse(seat.T), inverse(root.place));
     }
     placed.push({ id: root.id, T: shift });
     for (const seat of seats) {
-      const free = pieces.filter(p => !used.has(p.id) && p.tur === seat.type && p.olcu && (!p.seats || types.has(p.tur)));
-      const piece = (locked && free.find(p => p === locked)) || free.find(p => !p.kilit && fits(seat, p));
+      const free = pieces.filter(p => !used.has(p.id) && p.type === seat.type && p.size && (!p.seats || types.has(p.type)));
+      const piece = (locked && free.find(p => p === locked)) || free.find(p => !p.locked && fits(seat, p));
       if (!piece) continue;
       used.add(piece.id);
-      const world = compose(shift, root.yer, seat.T);
-      const direction = compose(shift, root.yer);
-      const T = piece.kilit ? IDENTITY : compose(world, inverse(piece.yer));
+      const world = compose(shift, root.place, seat.T);
+      const direction = compose(shift, root.place);
+      const T = piece.locked ? IDENTITY : compose(world, inverse(piece.place));
       const n = compose({ q: direction.q, t: [0, 0, 0] }, { q: IDENTITY.q, t: seat.from }).t;
-      steps.push({ id: piece.id, T, n, seat, bag: [{ ile: root.id, tip: 'yuva' }], root: root.id });
+      steps.push({ id: piece.id, T, n, seat, link: [{ with: root.id, kind: 'socket' }], root: root.id });
     }
   }
   const known = new Set(roots.flatMap(r => r.seats.map(s => s.type)));
-  for (const p of pieces) if (!used.has(p.id) && known.has(p.tur) && p.fromSet) wrong.push(p.id);
+  for (const p of pieces) if (!used.has(p.id) && known.has(p.type) && p.fromSet) wrong.push(p.id);
   return { roots: placed, steps, wrong };
 }

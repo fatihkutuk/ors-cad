@@ -18,7 +18,7 @@ export function pickRef(shapes, p, reach, kinds, exclude = []) {
     if (!isNumeric(s)) continue;
     if (kinds.includes('point')) {
       for (let i = 0; i < pointCount(s); i++) points.push([[s.id, 'point', i], distance(readRef(shapes, [s.id, 'point', i]), p)]);
-      if (s.tur === 'cokgen') {
+      if (s.type === 'polygon') {
         for (let i = 0; i < edgeCount(s); i++) if (s.n[i][2]) points.push([[s.id, 'center', i], distance(readRef(shapes, [s.id, 'center', i]), p)]);
       }
     }

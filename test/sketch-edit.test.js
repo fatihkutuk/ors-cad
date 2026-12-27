@@ -3,15 +3,15 @@ import { distance } from '../src/sketch/geometry.js';
 import { addConstraint, measure } from '../src/sketch/constraints.js';
 import { offsetDistance, offsetShape } from '../src/sketch/offset.js';
 import { findTrim, trim } from '../src/sketch/trim.js';
-import { yolNokta } from '../src/eskizyol.js';
+import { pathPoint } from '../src/sketch/path.js';
 
-const line = (id, ...n) => ({ id, tur: 'cokgen', n, acik: true });
-const poly = (id, ...n) => ({ id, tur: 'cokgen', n });
-const rect = (id, x0, y0, x1, y1) => ({ id, tur: 'dortgen', a: [x0, y0], b: [x1, y1] });
-const circle = (id, x, y, r) => ({ id, tur: 'daire', m: [x, y], r });
+const line = (id, ...n) => ({ id, type: 'polygon', n, isOpen: true });
+const poly = (id, ...n) => ({ id, type: 'polygon', n });
+const rect = (id, x0, y0, x1, y1) => ({ id, type: 'rect', a: [x0, y0], b: [x1, y1] });
+const circle = (id, x, y, r) => ({ id, type: 'circle', m: [x, y], r });
 const cutAt = (shapes, p, constraints = []) => trim(shapes, constraints, findTrim(shapes, p, 1));
 const area = s => {
-  const p = yolNokta(s.n);
+  const p = pathPoint(s.n);
   return Math.abs(p.reduce((a, q, i) => a + q[0] * p[(i + 1) % p.length][1] - q[1] * p[(i + 1) % p.length][0], 0) / 2);
 };
 
@@ -34,9 +34,9 @@ describe('trim', () => {
   it('cuts a circle and keeps the other half', () => {
     const r = cutAt([circle(1, 0, 0, 5), line(2, [-10, 0], [10, 0])], [0, 5]);
     const half = r.shapes[0];
-    expect(half.acik).toBe(true);
-    expect(Math.min(...yolNokta(half.n, true).map(p => p[1]))).toBeCloseTo(-5, 2);
-    expect(Math.max(...yolNokta(half.n, true).map(p => p[1]))).toBeCloseTo(0, 6);
+    expect(half.isOpen).toBe(true);
+    expect(Math.min(...pathPoint(half.n, true).map(p => p[1]))).toBeCloseTo(-5, 2);
+    expect(Math.max(...pathPoint(half.n, true).map(p => p[1]))).toBeCloseTo(0, 6);
   });
   it('a tangent line does not cut a circle in two', () => {
     const r = cutAt([circle(1, 0, 0, 5), line(2, [-10, 5], [10, 5])], [0, -5]);
@@ -47,7 +47,7 @@ describe('trim', () => {
     s = cutAt(s.shapes, [10, 0]);
     s = cutAt(s.shapes, [2, 0]);
     expect(s.shapes).toHaveLength(1);
-    expect(s.shapes[0].acik).toBeUndefined();
+    expect(s.shapes[0].isOpen).toBeUndefined();
     const lens = 2 * 100 * Math.acos(.6) - 12 / 2 * Math.sqrt(400 - 144);
     expect(area(s.shapes[0])).toBeCloseTo(2 * Math.PI * 100 - lens, -1);
   });
@@ -56,13 +56,13 @@ describe('trim', () => {
     shapes = [rect(1, 0, 0, 40, 10), rect(2, 5, 5, 15, 30)];
     for (const p of [[10, 5], [5, 7], [15, 7], [10, 10]]) shapes = cutAt(shapes, p).shapes;
     expect(shapes).toHaveLength(1);
-    expect(shapes[0].acik).toBeUndefined();
+    expect(shapes[0].isOpen).toBeUndefined();
     expect(area(shapes[0])).toBeCloseTo(400 + 200, 6);
   });
   it('an edge without crossings goes completely', () => {
     const r = cutAt([rect(1, 0, 0, 10, 10)], [5, 10]);
     expect(r.shapes[0].n).toHaveLength(4);
-    expect(r.shapes[0].acik).toBe(true);
+    expect(r.shapes[0].isOpen).toBe(true);
   });
   it('concentric survives on the remaining arc', () => {
     const s = addConstraint([circle(1, 0, 0, 5), circle(2, 1, 1, 2), line(3, [-10, 0], [10, 0])], [], 'concentric', [[2, 'edge', 0], [1, 'edge', 0]]);
@@ -74,11 +74,11 @@ describe('trim', () => {
 
 describe('offset', () => {
   it('simple shapes stay simple', () => {
-    expect(offsetShape(circle(1, 2, 3, 5), 2)).toEqual([{ tur: 'daire', m: [2, 3], r: 7 }]);
+    expect(offsetShape(circle(1, 2, 3, 5), 2)).toEqual([{ type: 'circle', m: [2, 3], r: 7 }]);
     expect(offsetShape(rect(1, 0, 0, 40, 20), 3)[0]).toMatchObject({ a: [-3, -3], b: [43, 23] });
     expect(offsetShape(rect(1, 0, 0, 40, 20), 3, { round: true })[0].yr).toBe(3);
     expect(offsetShape({ ...rect(1, 0, 0, 40, 20), yr: 5 }, -2)[0].yr).toBe(3);
-    expect(offsetShape({ tur: 'duzgun', m: [0, 0], r: 10, k: 6, aci: 0 }, 2)[0].r).toBeCloseTo(12.3094, 4);
+    expect(offsetShape({ type: 'regular', m: [0, 0], r: 10, k: 6, angle: 0 }, 2)[0].r).toBeCloseTo(12.3094, 4);
   });
   it('too far inside is an error', () => {
     expect(() => offsetShape(poly(1, [0, 0], [10, 0], [10, 10], [0, 10]), -6)).toThrow(/yok oluyor/);
@@ -119,19 +119,19 @@ describe('offset', () => {
   });
   it('every point of the result is exactly d away', () => {
     const blob = poly(1, [0, 0, -.2], [30, 0, .5], [40, 20], [22, 14], [10, 30, .3], [-5, 12]);
-    const original = yolNokta(blob.n).flatMap((p, i, l) => {
+    const original = pathPoint(blob.n).flatMap((p, i, l) => {
       const q = l[(i + 1) % l.length];
       return Array.from({ length: 40 }, (_, j) => [p[0] + (q[0] - p[0]) * j / 40, p[1] + (q[1] - p[1]) * j / 40]);
     });
     for (const d of [-3, -1.5, 2, 6]) {
       for (const s of offsetShape(blob, d, { round: true })) {
-        for (const p of yolNokta(s.n)) expect(Math.abs(Math.min(...original.map(q => distance(p, q))) - Math.abs(d))).toBeLessThan(.03);
+        for (const p of pathPoint(s.n)) expect(Math.abs(Math.min(...original.map(q => distance(p, q))) - Math.abs(d))).toBeLessThan(.03);
       }
     }
   });
   it('open lines move to one side', () => {
     const [s] = offsetShape(line(1, [0, 0], [20, 0], [20, 20]), 3);
-    expect(s.acik).toBe(true);
+    expect(s.isOpen).toBe(true);
     expect(s.n).toEqual([[0, -3], [23, -3], [23, 20]]);
     expect(offsetShape(line(1, [0, 0], [20, 0], [20, 20]), -3)[0].n).toEqual([[0, 3], [17, 3], [17, 20]]);
   });

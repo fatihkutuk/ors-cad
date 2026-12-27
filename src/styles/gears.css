@@ -1,0 +1,28 @@
+/* Gear tool panel */
+#scene:has(#gear:not([hidden])) #properties { display: none }
+#gear { width: 292px }
+#gear .tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 12px }
+#gear .tabs button { border-radius: 0 }
+#gear .tabs button:first-child { border-radius: 7px 0 0 7px }
+#gear .tabs button:last-child { border-radius: 0 7px 7px 0; margin-left: -1px }
+#gear .tabs button[aria-selected=true] { background: var(--select-soft); color: var(--select); border-color: var(--select); z-index: 1 }
+#gear .text { margin: 8px 0; font-size: 13px; color: var(--muted) }
+#gear .bad { margin: 8px 0; font-size: 13px; color: var(--bad) }
+#gear .warn { margin: 8px 0; font-size: 13px; color: var(--warn) }
+#gear .state { display: flex; gap: 8px; align-items: center; margin: 10px 0 6px; padding: 8px 10px; border-radius: 7px; font-weight: 600; background: var(--good-soft); color: var(--good) }
+#gear .state.no { background: var(--bad-soft); color: var(--bad) }
+#gear .pairNames { margin: 0 0 4px; font-size: 13px }
+#gear dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; margin: 10px 0; font-size: 13px }
+#gear dt { color: var(--muted) }
+#gear dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums }
+#gear .buttons { display: grid; gap: 6px; margin-top: 12px }
+#gear .two { grid-template-columns: 1fr 1fr }
+#gear .angle { display: grid; grid-template-columns: auto minmax(0, 1fr) 62px; gap: 10px; align-items: center; margin: 8px 0; font-size: 13px }
+#gear .angle input[type=range] { accent-color: var(--select); min-width: 0; padding: 0 }
+#gear .choices { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 5px }
+#gear .choices button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; text-align: left; height: auto; padding: 7px 9px; white-space: normal }
+#gear .choices button[aria-pressed=true] { background: var(--select-soft); border-color: var(--select) }
+#gear .choices b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: normal }
+#gear .choices small { color: var(--muted); font-variant-numeric: tabular-nums }
+#gear .choices small:last-child { grid-column: 1 / -1 }
+#gear .hkapat { margin-top: 10px }

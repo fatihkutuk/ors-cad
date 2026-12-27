@@ -1,5 +1,5 @@
 // Rigid placements in space: { q: unit quaternion [x, y, z, w], t: translation }. No DOM, no three.js.
-import { quatMultiply as multiplyQuaternions, cevir as rotateVector } from '../agac.js';
+import { quatMultiply as multiplyQuaternions, rotateVector as rotateVector } from '../core/tree.js';
 
 const DEGREE = Math.PI / 180;
 

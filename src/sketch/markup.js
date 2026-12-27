@@ -54,9 +54,9 @@ export const DIALOG_HTML = `
   <button data-el="redo" title="Yinele">${icon(GLYPHS.redo)}</button>
   <button data-el="remove">Sil</button>
   <button data-el="onFace" title="Tabla yerine bir parçanın yüzüne çiz" hidden>Yüze çiz</button>
-  <span class="bos"></span>
+  <span class="backlash"></span>
   <button data-el="cancel">Vazgeç</button>
-  <button data-el="done" class="ana">Katı yap</button>
+  <button data-el="done" class="main">Katı yap</button>
 </div>
 <div class="sketch-bar sketch-edit-bar" data-el="editTools">
   ${button('tool', 'trim', 'Kırp', 'Kesişimler arasında kalan parçayı sil (T)')}
@@ -72,9 +72,9 @@ export const DIALOG_HTML = `
 </div>
 <div class="sketch-foot">
   <span data-el="hint"></span>
-  <span class="bos"></span>
+  <span class="backlash"></span>
   <span data-el="freedom" class="sketch-freedom"></span>
   <span data-el="position" class="sketch-position"></span>
-  <button data-el="image" class="kucuk">Resim altlığı</button>
+  <button data-el="image" class="small">Resim altlığı</button>
   <label>Adım <select data-el="grid"><option value="0.1">0,1</option><option value="0.5">0,5</option><option value="1" selected>1</option><option value="5">5</option></select> mm</label>
 </div>`;

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { addConstraint, freedom, lockedShapes, measure, nextKinds, pruneConstraints, readRef, refKind, setDimension, solve } from '../src/sketch/constraints.js';
 import { cross, distance, dot, length, sub } from '../src/sketch/geometry.js';
 
-const line = (id, ...n) => ({ id, tur: 'cokgen', n, acik: true });
-const poly = (id, ...n) => ({ id, tur: 'cokgen', n });
-const rect = (id, x0, y0, x1, y1) => ({ id, tur: 'dortgen', a: [x0, y0], b: [x1, y1] });
-const circle = (id, x, y, r) => ({ id, tur: 'daire', m: [x, y], r });
+const line = (id, ...n) => ({ id, type: 'polygon', n, isOpen: true });
+const poly = (id, ...n) => ({ id, type: 'polygon', n });
+const rect = (id, x0, y0, x1, y1) => ({ id, type: 'rect', a: [x0, y0], b: [x1, y1] });
+const circle = (id, x, y, r) => ({ id, type: 'circle', m: [x, y], r });
 const edge = (id, i = 0) => [id, 'edge', i];
 const point = (id, i = 0) => [id, 'point', i];
 const build = (shapes, ...steps) => steps.reduce((s, [type, refs, value]) => addConstraint(s.shapes, s.constraints, type, refs, value), { shapes, constraints: [] });
@@ -99,7 +99,7 @@ describe('sketch constraints: dimensions', () => {
     expect(measure([rect(1, 0, 0, 40, 25)], [edge(1, 0), edge(1, 2)])).toMatchObject({ measure: 'distance', value: 25 });
   });
   it('a slot keeps its shape', () => {
-    const s = build([{ id: 1, tur: 'kanal', a: [0, 0], b: [30, 0], r: 5 }], ['dimension', [point(1, 0), point(1, 1)]], ['dimension', [edge(1, 1)], 8]);
+    const s = build([{ id: 1, type: 'slot', a: [0, 0], b: [30, 0], r: 5 }], ['dimension', [point(1, 0), point(1, 1)]], ['dimension', [edge(1, 1)], 8]);
     expect(s.shapes[0].r).toBeCloseTo(8, 5);
     expect(distance(s.shapes[0].a, s.shapes[0].b)).toBeCloseTo(30, 5);
   });
@@ -180,7 +180,7 @@ describe('sketch constraints: dragging and bookkeeping', () => {
     expect(nextKinds(shapes, 'horizontal', [edge(1)])).toEqual([]);
   });
   it('a formula-sized circle is left alone', () => {
-    expect(refKind([{ id: 1, tur: 'daire', m: [0, 0], r: 'w/2' }], edge(1))).toBe(null);
+    expect(refKind([{ id: 1, type: 'circle', m: [0, 0], r: 'w/2' }], edge(1))).toBe(null);
   });
   it('a large sketch solves quickly', () => {
     let s = { shapes: Array.from({ length: 24 }, (_, i) => rect(i + 1, i * 12, 0, i * 12 + 10, 8 + i % 3)), constraints: [] };

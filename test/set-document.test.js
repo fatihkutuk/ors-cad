@@ -1,14 +1,14 @@
 // Ready sets inside a document: adding, resizing, copying and the command interface.
 import { describe, expect, it } from 'vitest';
 import * as T from './set-tools.js';
-import { SETS, resizeSet, setNodes, splitKits } from '../src/kitaplik/mechanisms-core.js';
-import LAYOUTS from '../src/kitaplik/mechanism-layouts.js';
-import { HAZIR, coz } from '../src/kitaplik/index.js';
+import { SETS, resizeSet, setNodes, splitKits } from '../src/parts/mechanisms-core.js';
+import LAYOUTS from '../src/parts/mechanism-layouts.js';
+import { PRESETS, solve } from '../src/parts/index.js';
 import { packBoxes } from '../src/assembly/packing.js';
-import { denetle } from '../src/belge.js';
-import { bul } from '../src/arama.js';
-import { elle, parcaAra, parcaBilgi, tezgahKur } from '../src/tezgah.js';
-import { PARCALAR } from '../src/kitaplik/index.js';
+import { validate } from '../src/core/document.js';
+import { lookup } from '../src/ui/search.js';
+import { manual, searchParts, partInfo, createWorkbench } from '../src/core/workbench.js';
+import { PARTS } from '../src/parts/index.js';
 
 let count = 0;
 const newId = () => `n${++count}`;
@@ -33,11 +33,11 @@ describe('hazır takımlar belgede', () => {
 
   it('takımın ölçüsü değişince vida, mil ve parça sayısı da uyar', () => {
     const nodes = setNodes('vise', newId);
-    const other = { id: 'x', tur: 'kutu', ad: 'Kutu', kon: [0, 0, 0], don: [0, 0, 0], p: {} };
+    const other = { id: 'x', type: 'box', name: 'Kutu', position: [0, 0, 0], rotation: [0, 0, 0], p: {} };
     const { nodes: next, changed } = resizeSet([...nodes, other], nodes[0].kit, {}, { open: 70 }, newId);
     expect(next.length).toBe(nodes.length + 1);
     expect(next.at(-1)).toBe(other);
-    const rod = list => list.find(d => d.tur === 'leadScrew');
+    const rod = list => list.find(d => d.type === 'leadScrew');
     expect(rod(changed).p.L).toBeGreaterThan(rod(nodes).p.L);
     expect(rod(changed).id).toBe(rod(nodes).id);
     const chain = setNodes('dragChain', newId);
@@ -60,32 +60,32 @@ describe('hazır takımlar belgede', () => {
     splitKits(copy, newId);
     expect(new Set(copy.map(d => d.kit)).size).toBe(1);
     expect(copy[0].kit).not.toBe(nodes[0].kit);
-    const { belge } = denetle({ surum: 2, ad: 'a', dugum: nodes, deg: [] });
-    expect(belge.dugum[0].kit).toBe(nodes[0].kit);
-    const broken = denetle({ surum: 2, ad: 'a', dugum: [{ ...nodes[0], kit: { a: 1 } }], deg: [] });
-    expect(broken.belge.dugum[0].kit).toBeUndefined();
+    const { doc } = validate({ version: 2, name: 'a', nodes: nodes, vars: [] });
+    expect(doc.nodes[0].kit).toBe(nodes[0].kit);
+    const broken = validate({ version: 2, name: 'a', nodes: [{ ...nodes[0], kit: { a: 1 } }], vars: [] });
+    expect(broken.doc.nodes[0].kit).toBeUndefined();
   });
 
   it('aramada takım, parçalarından önce çıkar', () => {
     for (const [word, id] of [['mengene', 'vise'], ['iris', 'iris'], ['enjektör pompası', 'syringePump'], ['kablo zinciri', 'dragChain']]) {
-      expect(bul(word, { parcalar: PARCALAR, hazir: HAZIR })[0].id, word).toBe(`set:${id}`);
-      expect(parcaAra(word)[0], word).toBe(`set:${id}`);
+      expect(lookup(word, { parts: PARTS, ready: PRESETS })[0].id, word).toBe(`set:${id}`);
+      expect(searchParts(word)[0], word).toBe(`set:${id}`);
     }
-    for (const key of Object.keys(HAZIR).filter(k => HAZIR[k].set)) expect(PARCALAR[coz(key)[0]].set).toBe(HAZIR[key].set);
+    for (const key of Object.keys(PRESETS).filter(k => PRESETS[k].set)) expect(PARTS[solve(key)[0]].set).toBe(PRESETS[key].set);
   });
 
   it('komutla eklenir, ölçüsüyle birleşir ve çalışır', () => {
-    const bench = tezgahKur(T.kernel);
-    bench.yeni('Deneme');
-    expect(parcaBilgi('set:vise').olculer.open.varsayilan).toBe(50);
-    expect(elle('parca_ekle', { tur: 'set:vise' }).metin).toMatch(/Vidalı mengene/);
-    expect(() => bench.is('parca_ekle', { tur: 'set:vise', olculer: { nope: 3 } })).toThrow(/ölçüsü yok/);
-    expect(bench.belge.dugum.length).toBe(0);
-    const added = bench.is('parca_ekle', { tur: 'set:vise', olculer: { open: 60 } });
-    expect(added.idler.length).toBe(SETS.vise.seats({}).length);
-    expect(new Set(bench.belge.dugum.map(d => d.ad)).size).toBe(added.idler.length);
-    expect(bench.is('montajla', {}).uyari || []).toEqual([]);
-    const motion = bench.is('hareket', { motor: 'Çevirme topuzu' });
-    expect(JSON.stringify(motion.uyari || [])).not.toMatch(/çarp/);
+    const bench = createWorkbench(T.kernel);
+    bench.fresh('Deneme');
+    expect(partInfo('set:vise').sizes.open.fallback).toBe(50);
+    expect(manual('add_part', { type: 'set:vise' }).caption).toMatch(/Vidalı mengene/);
+    expect(() => bench.is('add_part', { type: 'set:vise', sizes: { nope: 3 } })).toThrow(/ölçüsü yok/);
+    expect(bench.doc.nodes.length).toBe(0);
+    const added = bench.is('add_part', { type: 'set:vise', sizes: { open: 60 } });
+    expect(added.ids.length).toBe(SETS.vise.seats({}).length);
+    expect(new Set(bench.doc.nodes.map(d => d.name)).size).toBe(added.ids.length);
+    expect(bench.is('assemble', {}).warning || []).toEqual([]);
+    const motion = bench.is('motion', { motor: 'Çevirme topuzu' });
+    expect(JSON.stringify(motion.warning || [])).not.toMatch(/çarp/);
   });
 });

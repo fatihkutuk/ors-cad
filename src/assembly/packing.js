@@ -37,8 +37,8 @@ export function placeSet(nodes, boxes, busy, [width, depth]) {
   const high = [0, 1, 2].map(i => Math.max(...boxes.map((b, j) => b.max[i] + shifts[j][i])));
   const x = busy.length ? Math.max(...busy.map(b => b.max[0])) + 10 - low[0] : 0;
   nodes.forEach((node, i) => {
-    node.kon = [shifts[i][0] + x, shifts[i][1], shifts[i][2]].map(v => Math.round(v * 100) / 100 || 0);
-    node.don = [0, 0, 0];
+    node.position = [shifts[i][0] + x, shifts[i][1], shifts[i][2]].map(v => Math.round(v * 100) / 100 || 0);
+    node.rotation = [0, 0, 0];
   });
   return { min: [low[0] + x, low[1], low[2]], max: [high[0] + x, high[1], high[2]] };
 }

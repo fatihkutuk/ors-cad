@@ -29,46 +29,46 @@ function cycloidFrames(home, { floor, h, ecc }) {
   };
 }
 
-function cycloidHome(el, { floor, h, ecc }) {
-  const up = el.n;
+function cycloidHome(element, { floor, h, ecc }) {
+  const up = element.n;
   const seat = floor + PLAY;
-  if (el.tip === 'cycloidHousing') return { o: el.o, n: up, e: el.e };
-  if (el.tip === 'cycloidCam') return { o: add(el.o, up, -seat), n: up, e: el.e };
-  if (el.tip === 'cycloidDisc') return { o: add(add(el.o, up, -seat), el.e, -ecc), n: up, e: el.e };
+  if (element.kind === 'cycloidHousing') return { o: element.o, n: up, e: element.e };
+  if (element.kind === 'cycloidCam') return { o: add(element.o, up, -seat), n: up, e: element.e };
+  if (element.kind === 'cycloidDisc') return { o: add(add(element.o, up, -seat), element.e, -ecc), n: up, e: element.e };
   const n = up.map(v => -v);
-  return { o: add(el.o, n, -(floor + h + 0.3 + PLAY + OUTPUT_PLATE)), n, e: el.e };
+  return { o: add(element.o, n, -(floor + h + 0.3 + PLAY + OUTPUT_PLATE)), n, e: element.e };
 }
 
 /**
  * New nodes that complete the set of the given part.
  * make(tur, p) creates a node, elementOf(node) reads its gear element, u is the wanted direction
  */
-export function completeSet(node, el, values, { make, elementOf, u, only = null, deg }) {
-  const wanted = (SET_OF[node.tur] || []).filter(t => !only || only.includes(t));
-  if (!el.tip.startsWith('cycloid')) {
-    return wanted.map(tur => {
-      const fresh = make(tur, sharedParams(tur, values));
+export function completeSet(node, element, values, { make, elementOf, u, only = null, vars }) {
+  const wanted = (SET_OF[node.type] || []).filter(t => !only || only.includes(t));
+  if (!element.kind.startsWith('cycloid')) {
+    return wanted.map(type => {
+      const fresh = make(type, sharedParams(type, values));
       const mate = elementOf(fresh);
-      return moveNode(fresh, motionBetween(mate, seatFrame(el, mate, u)), deg);
+      return moveNode(fresh, motionBetween(mate, seatFrame(element, mate, u)), vars);
     });
   }
   const size = { floor: 3, h: values.h, ecc: values.ecc };
-  const frames = cycloidFrames(cycloidHome(el, size), size);
-  return wanted.map(tur => {
-    const fresh = make(tur, sharedParams(tur, values));
-    return moveNode(fresh, motionBetween(elementOf(fresh), frames[tur]), deg);
+  const frames = cycloidFrames(cycloidHome(element, size), size);
+  return wanted.map(type => {
+    const fresh = make(type, sharedParams(type, values));
+    return moveNode(fresh, motionBetween(elementOf(fresh), frames[type]), vars);
   });
 }
 
 const SHARED = {
-  geneva: ['n', 'a', 'h', 'pin', 'mil', 'gap'],
+  genevaDrive: ['n', 'a', 'h', 'pin', 'shaft', 'gap'],
   ratchet: ['d', 'n', 'h'],
-  cycloid: ['pins', 'radius', 'pinD', 'ecc', 'h', 'camD', 'mil', 'holes', 'holeD', 'gap'],
+  cycloid: ['pins', 'radius', 'pinD', 'ecc', 'h', 'camD', 'shaft', 'holes', 'holeD', 'gap'],
 };
 
 /** Sizes that every member of the set must have in common */
-export function sharedParams(tur, values) {
-  const family = tur.startsWith('cycloid') ? 'cycloid' : /^geneva/.test(tur) ? 'geneva' : 'ratchet';
+export function sharedParams(type, values) {
+  const family = type.startsWith('cycloid') ? 'cycloid' : /^geneva/.test(type) ? 'genevaDrive' : 'ratchet';
   return Object.fromEntries(SHARED[family].map(k => [k, values[k]]));
 }
 

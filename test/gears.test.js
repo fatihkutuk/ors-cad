@@ -11,7 +11,7 @@ import { make } from './gearhelper.js';
 const spur = (z, more = {}) => ({ kind: 'external', z, m: 1, alphaDeg: 20, backlash: 0.1, ...more });
 const ring = (z, more) => spur(z, { kind: 'internal', ...more });
 const rack = spur(20, { kind: 'rack' });
-const at = (node, kon, don = [0, 0, 0]) => ({ ...node, kon, don });
+const at = (node, position, rotation = [0, 0, 0]) => ({ ...node, position, rotation });
 
 describe('involute maths', () => {
   it('inverts the involute function', () => {
@@ -85,7 +85,7 @@ describe('involute maths', () => {
 
 describe('does this pair mesh?', () => {
   const says = (a, b) => judge(a, b).reasons.map(r => r.text).join(' | ');
-  const pair = (pa, pb, distance) => [make('disli', { mod: 2, z: 20, ...pa }), at(make('disli', { mod: 2, z: 30, ...pb }), [distance, 0, 0])];
+  const pair = (pa, pb, distance) => [make('gear', { module: 2, z: 20, ...pa }), at(make('gear', { module: 2, z: 30, ...pb }), [distance, 0, 0])];
 
   it('says yes and gives ratio, distance, contact and play', () => {
     const r = judge(...pair({}, {}, 50));
@@ -98,9 +98,9 @@ describe('does this pair mesh?', () => {
   });
 
   it('names the reason: module, helix, distance, height', () => {
-    expect(says(...pair({}, { mod: 1.5 }, 50))).toMatch(/modülleri farklı \(2 ve 1,5\)/);
-    expect(says(...pair({ helis: 15 }, { helis: 15 }, 50))).toMatch(/helisleri uymuyor/);
-    expect(judge(...pair({ helis: 15 }, { helis: -15 }, 50)).ok).toBe(true);
+    expect(says(...pair({}, { module: 1.5 }, 50))).toMatch(/modülleri farklı \(2 ve 1,5\)/);
+    expect(says(...pair({ helixAngle: 15 }, { helixAngle: 15 }, 50))).toMatch(/helisleri uymuyor/);
+    expect(judge(...pair({ helixAngle: 15 }, { helixAngle: -15 }, 50)).ok).toBe(true);
     expect(says(...pair({}, {}, 53))).toMatch(/eksen aralığı 50 mm olmalı, şu an 53 mm/);
     expect(says(...pair({}, {}, 48))).toMatch(/birbirine giriyor/);
     const [a, b] = pair({}, {}, 50);
@@ -108,43 +108,43 @@ describe('does this pair mesh?', () => {
   });
 
   it('knows which kinds never work together', () => {
-    expect(judge(make('icdisli'), make('icdisli')).possible).toBe(false);
-    expect(says(make('bevelGear'), make('disli'))).toMatch(/konik dişliyle/);
-    expect(says(make('worm'), make('disli'))).toMatch(/kendi çarkıyla/);
-    expect(says(make('balik'), make('disli'))).toMatch(/balıksırtı/);
+    expect(judge(make('ringGear'), make('ringGear')).possible).toBe(false);
+    expect(says(make('bevelGear'), make('gear'))).toMatch(/konik dişliyle/);
+    expect(says(make('worm'), make('gear'))).toMatch(/kendi çarkıyla/);
+    expect(says(make('herringboneGear'), make('gear'))).toMatch(/balıksırtı/);
   });
 
   it('checks bevel, worm and crown pairs too', () => {
     expect(says(make('bevelGear', { z: 20, mate: 20 }), at(make('bevelGear', { z: 30, mate: 30 }), [100, 0, 0]))).toMatch(/koni açıları/);
     expect(says(make('worm', { starts: 2 }), at(make('wormWheel'), [60, 0, 0]))).toMatch(/1 ağızlı vidaya göre, vida 2 ağızlı/);
     expect(says(make('worm', { hand: 'left' }), at(make('wormWheel'), [60, 0, 0]))).toMatch(/sağ, öteki sol/);
-    expect(says(make('crownGear', { pinion: 14 }), at(make('disli', { z: 18 }), [100, 0, 0]))).toMatch(/14 dişli eşe göre/);
+    expect(says(make('crownGear', { pinion: 14 }), at(make('gear', { z: 18 }), [100, 0, 0]))).toMatch(/14 dişli eşe göre/);
   });
 
   it('warns about a thin internal pair', () => {
-    expect(says(make('icdisli', { z: 40 }), at(make('disli', { z: 37 }), [2.25, 0, 0]))).toMatch(/diş sayıları çok yakın/);
+    expect(says(make('ringGear', { z: 40 }), at(make('gear', { z: 37 }), [2.25, 0, 0]))).toMatch(/diş sayıları çok yakın/);
   });
 
   it('one click makes the pair fit: module, helix, place, bevel cone, worm data', () => {
     const cases = [
-      pair({}, { mod: 1.5 }, 47),
-      pair({ helis: 20 }, { helis: 20 }, 60),
+      pair({}, { module: 1.5 }, 47),
+      pair({ helixAngle: 20 }, { helixAngle: 20 }, 60),
       pair({}, {}, 80),
-      [make('disli', { z: 18 }), at(make('icdisli', { z: 50, mod: 2 }), [30, 20, 0])],
-      [make('disli', { z: 18, helis: 12 }), at(make('kremayer', { n: 14 }), [0, -40, 0])],
+      [make('gear', { z: 18 }), at(make('ringGear', { z: 50, module: 2 }), [30, 20, 0])],
+      [make('gear', { z: 18, helixAngle: 12 }), at(make('rack', { n: 14 }), [0, -40, 0])],
       [make('bevelGear', { z: 18, mate: 18 }), at(make('bevelGear', { z: 30, mate: 12 }), [40, 10, 30], [0, 80, 0])],
       [make('worm', { starts: 2, d: 20 }), at(make('wormWheel', { z: 40 }), [60, 5, 12])],
       [make('wormWheel', { z: 40 }), at(make('worm', { hand: 'left', d: 22 }), [60, 5, 12])],
-      [make('disli', { z: 15, h: 6 }), at(make('crownGear', { z: 45, pinion: 12 }), [0, 0, -40])],
-      [make('crownGear', { z: 45, pinion: 12 }), at(make('disli', { z: 15, h: 6 }), [40, 0, 40])],
+      [make('gear', { z: 15, h: 6 }), at(make('crownGear', { z: 45, pinion: 12 }), [0, 0, -40])],
+      [make('crownGear', { z: 45, pinion: 12 }), at(make('gear', { z: 15, h: 6 }), [40, 0, 40])],
       [make('genevaDriver', { n: 5 }), at(make('genevaWheel', { n: 6 }), [70, 0, 0])],
       [make('ratchetWheel', { d: 50 }), at(make('pawl'), [40, 40, 0])],
     ];
     for (const [a, b] of cases) {
-      expect(judge(a, b).ok, `${a.tur}+${b.tur} should start broken`).toBe(false);
+      expect(judge(a, b).ok, `${a.type}+${b.type} should start broken`).toBe(false);
       const r = fitPair(a, b);
       const after = judge(r.a, r.b);
-      expect(after.reasons, `${a.tur}+${b.tur}`).toEqual([]);
+      expect(after.reasons, `${a.type}+${b.type}`).toEqual([]);
       expect(after.ok).toBe(true);
     }
   });
@@ -153,34 +153,34 @@ describe('does this pair mesh?', () => {
 describe('mates and refitting', () => {
   it('offers only mates that can exist', () => {
     const kinds = node => mateKinds(elementsOf(node)[0], node).map(k => k[0]);
-    expect(kinds(make('disli'))).toEqual(['spur', 'ring', 'rack', 'crown', 'sector']);
-    expect(kinds(make('disli', { helis: 20 }))).not.toContain('crown');
+    expect(kinds(make('gear'))).toEqual(['spur', 'ring', 'rack', 'crown', 'sector']);
+    expect(kinds(make('gear', { helixAngle: 20 }))).not.toContain('crown');
     expect(kinds(make('worm'))).toEqual(['wormWheel']);
     expect(kinds(make('cycloidCam'))).toEqual(['set']);
   });
 
   it('takes a ratio or a tooth count, and refuses an impossible one in Turkish', () => {
-    const a = make('disli', { z: 20 });
-    const el = elementsOf(a)[0];
-    expect(addMate(a, el, { kind: 'spur', ratio: 2.5 }, make)[0].p.z).toBe(50);
-    expect(() => addMate(a, el, { kind: 'ring', teeth: 22 }, make)).toThrow(/27 ile 200/);
-    expect(() => addMate(a, el, { kind: 'bevel' }, make)).toThrow(/eş eklenemez/);
+    const a = make('gear', { z: 20 });
+    const element = elementsOf(a)[0];
+    expect(addMate(a, element, { kind: 'spur', ratio: 2.5 }, make)[0].p.z).toBe(50);
+    expect(() => addMate(a, element, { kind: 'ring', teeth: 22 }, make)).toThrow(/27 ile 200/);
+    expect(() => addMate(a, element, { kind: 'bevel' }, make)).toThrow(/eş eklenemez/);
   });
 
   it('gives a small pinion a profile shift by itself', () => {
-    const a = make('disli', { z: 40 });
+    const a = make('gear', { z: 40 });
     const [b] = addMate(a, elementsOf(a)[0], { kind: 'spur', teeth: 9 }, make);
     expect(b.p.shift).toBeGreaterThan(0.2);
     expect(judge(a, b).ok).toBe(true);
   });
 
   it('re-fits a whole train after a tooth count or a module changes', () => {
-    const a = make('disli', { z: 16 });
+    const a = make('gear', { z: 16 });
     const [b] = addMate(a, elementsOf(a)[0], { kind: 'spur', teeth: 32, angle: 20 }, make);
     const [c] = addMate(b, elementsOf(b)[0], { kind: 'spur', teeth: 20, angle: -50 }, make);
-    const shaft = { ...make('silindir', { d: 4.8, z: 20 }), kon: b.kon };
+    const shaft = { ...make('cylinder', { d: 4.8, z: 20 }), position: b.position };
     const before = [a, b, c, shaft];
-    for (const p of [{ z: 22 }, { mod: 2.5 }, { helis: 18 }]) {
+    for (const p of [{ z: 22 }, { module: 2.5 }, { helixAngle: 18 }]) {
       const after = before.map(d => (d.id === a.id ? { ...d, p: { ...d.p, ...p } } : d));
       expect(brokenLinks(before, after, a.id).length).toBe(1);
       const r = refit(before, after, a.id);
@@ -188,25 +188,25 @@ describe('mates and refitting', () => {
       expect(r.left).toEqual([]);
       expect(judge(a2, b2).ok).toBe(true);
       expect(judge(b2, c2).ok).toBe(true);
-      expect(shaft2.kon[0]).toBeCloseTo(b2.kon[0], 3);
-      expect(shaft2.kon[1]).toBeCloseTo(b2.kon[1], 3);
-      expect(a2.kon).toEqual(a.kon);
+      expect(shaft2.position[0]).toBeCloseTo(b2.position[0], 3);
+      expect(shaft2.position[1]).toBeCloseTo(b2.position[1], 3);
+      expect(a2.position).toEqual(a.position);
     }
   });
 
   it('leaves a locked gear alone and reports it', () => {
-    const a = make('disli', { z: 16 });
+    const a = make('gear', { z: 16 });
     const [b] = addMate(a, elementsOf(a)[0], { kind: 'spur', teeth: 32 }, make);
-    const locked = { ...b, kilit: true, ad: 'Kilitli' };
+    const locked = { ...b, locked: true, name: 'Kilitli' };
     const r = refit([a, locked], [{ ...a, p: { ...a.p, z: 20 } }, locked], a.id);
     expect(r.nodes[1]).toBe(locked);
     expect(r.left).toEqual(['Kilitli']);
   });
 
   it('does not touch gears that still fit', () => {
-    const a = make('disli', { z: 16 });
+    const a = make('gear', { z: 16 });
     const [b] = addMate(a, elementsOf(a)[0], { kind: 'spur', teeth: 32 }, make);
-    expect(brokenLinks([a, b], [{ ...a, p: { ...a.p, h: 12, mil: 6 } }, b], a.id)).toEqual([]);
+    expect(brokenLinks([a, b], [{ ...a, p: { ...a.p, h: 12, shaft: 6 } }, b], a.id)).toEqual([]);
   });
 });
 

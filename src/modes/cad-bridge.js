@@ -12,14 +12,14 @@ function rootOf(solid, byId) {
 function describe(solid, registerMesh) {
   if (solid.shape === 'box') {
     const [x, y, z] = solid.size;
-    return { tur: 'kutu', p: { x: round(x), y: round(y), z: round(z), r: round(solid.corner ?? 0) }, height: z };
+    return { type: 'box', p: { x: round(x), y: round(y), z: round(z), r: round(solid.corner ?? 0) }, height: z };
   }
-  if (solid.shape === 'cylinder') return { tur: 'silindir', p: { d: round(solid.radius * 2), z: round(solid.height), pah: 0 }, height: solid.height };
+  if (solid.shape === 'cylinder') return { type: 'cylinder', p: { d: round(solid.radius * 2), z: round(solid.height), chamfer: 0 }, height: solid.height };
   if (solid.shape === 'tube') { // lies along its own x axis
     const [length, diameter] = solid.size;
-    return { tur: 'boru', p: { d: round(diameter), et: round(solid.wall), z: round(length) }, height: length, lying: true };
+    return { type: 'pipe', p: { d: round(diameter), wall: round(solid.wall), z: round(length) }, height: length, lying: true };
   }
-  if (solid.shape === 'mesh') return { tur: 'ag', p: {}, ag: registerMesh(solid.mesh), height: 0 };
+  if (solid.shape === 'mesh') return { type: 'mesh', p: {}, mesh: registerMesh(solid.mesh), height: 0 };
   throw new Error(`Bilinmeyen şekil: ${solid.shape}`);
 }
 
@@ -37,17 +37,17 @@ export function solidsToNodes(solids, { makeNode, makeGroup, registerMesh }) {
   }
   return [...families].map(([root, members]) => {
     const nodes = members.map((solid) => {
-      const { tur, p, ag, height, lying } = describe(solid, registerMesh);
+      const { type, p, mesh, height, lying } = describe(solid, registerMesh);
       const turn = solid.turn ?? 0;
       const angle = (turn * Math.PI) / 180;
       const axis = lying ? [Math.cos(angle), Math.sin(angle), 0] : [0, 0, 1];
       // A CAD part stands on its origin, a solid is given by its centre
       const place = solid.position.map((value, index) => round(value - (axis[index] * height) / 2));
-      return makeNode(tur, {
-        p, ad: solid.name, renk: solid.color, kon: place, don: [0, lying ? 90 : 0, round(turn)],
-        ...(ag ? { ag } : {}), ...(solid.hole ? { islem: 'delik' } : {}),
+      return makeNode(type, {
+        p, name: solid.name, color: solid.color, position: place, rotation: [0, lying ? 90 : 0, round(turn)],
+        ...(mesh ? { mesh } : {}), ...(solid.hole ? { operation: 'hole' } : {}),
       });
     });
-    return nodes.length === 1 ? nodes[0] : makeGroup(nodes, { ad: root.name });
+    return nodes.length === 1 ? nodes[0] : makeGroup(nodes, { name: root.name });
   });
 }

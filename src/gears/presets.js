@@ -2,9 +2,9 @@
 const words = 'dişli gear redüktör';
 
 export const GEAR_PRESETS = {
-  'gear:helical': { tur: 'disli', ad: 'Helis dişli', ara: `${words} helisel eğik sessiz`, p: { helis: 15 } },
-  'gear:hub': { tur: 'disli', ad: 'Göbekli dişli, D mil', ara: `${words} göbek tespit vidası motor mili setskur`, p: { z: 32, boreType: 'd', mil: 5, hubH: 7, hubD: 16, screw: '3' } },
-  'gear:spokes': { tur: 'disli', ad: 'Kollu dişli', ara: `${words} hafif boşaltma büyük çark`, p: { z: 60, mil: 8, hubH: 4, hubD: 20, web: 'spokes', webCount: 5 } },
-  'gear:helicalRing': { tur: 'icdisli', ad: 'Helis iç dişli', ara: `${words} halka helisel`, p: { helix: 15 } },
-  'gear:helicalRack': { tur: 'kremayer', ad: 'Helis kremayer', ara: `${words} doğrusal eğik cetvel`, p: { helix: 15 } },
+  'gear:helical': { type: 'gear', name: 'Helis dişli', search: `${words} helisel eğik sessiz`, p: { helixAngle: 15 } },
+  'gear:hub': { type: 'gear', name: 'Göbekli dişli, D mil', search: `${words} göbek tespit vidası motor mili setskur`, p: { z: 32, boreType: 'd', shaft: 5, hubH: 7, hubD: 16, screw: '3' } },
+  'gear:spokes': { type: 'gear', name: 'Kollu dişli', search: `${words} hafif boşaltma büyük çark`, p: { z: 60, shaft: 8, hubH: 4, hubD: 20, web: 'spokes', webCount: 5 } },
+  'gear:helicalRing': { type: 'ringGear', name: 'Helis iç dişli', search: `${words} halka helisel`, p: { helix: 15 } },
+  'gear:helicalRack': { type: 'rack', name: 'Helis kremayer', search: `${words} doğrusal eğik cetvel`, p: { helix: 15 } },
 };
