@@ -164,6 +164,29 @@ export function freeDirection(el, others) {
   }
   return best;
 }
+
+/**
+ * Like freeDirection, but also looks at the other bodies: obstacles are [{ o: centre, r }].
+ * Keeps the first choice when the mate has room there.
+ */
+export function roomyDirection(el, others, teeth, obstacles) {
+  const first = freeDirection(el, others);
+  if (el.tip !== 'dis' || el.arc) return first;
+  const reach = el.m * (el.z + teeth) / 2;
+  const radius = el.m * (teeth / 2 + 1);
+  let best = first;
+  let most = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const angle = (first + i * 45) % 360;
+    const centre = add(el.o, directionAt(el.n, angle), reach);
+    const room = Math.min(0, ...obstacles.map(q => len(sub(q.o, centre)) - q.r - radius));
+    if (room > most + 0.5) {
+      most = room;
+      best = angle;
+    }
+  }
+  return best;
+}
 const crossOf = g => [g.n[1] * g.e[2] - g.n[2] * g.e[1], g.n[2] * g.e[0] - g.n[0] * g.e[2], g.n[0] * g.e[1] - g.n[1] * g.e[0]];
 
 /**

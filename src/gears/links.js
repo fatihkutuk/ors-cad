@@ -282,6 +282,13 @@ export const isCycloid = g => g.tip.startsWith('cycloid');
 const LINKS_WITH_TEETH = new Set(['disli', 'kremayer', 'bevel', 'worm', 'crown', 'geneva', 'ratchet', 'cycloid', 'cycloidOutput']);
 export const hasTeeth = link => LINKS_WITH_TEETH.has(link.tip);
 
+/** Is this phase error (radians of the second body) big enough to be seen as teeth standing on teeth? */
+export function phaseOff(link, error) {
+  const z = link.d ? link.d.z : link.db.z;
+  const pitch = TAU / (z || 12);
+  return Math.abs(error) > 0.02 * pitch;
+}
+
 /** Turn of the second body of a new kind of link that puts its teeth into the gaps of the first one */
 export function specialPhase(link) {
   const { da, db, rel } = link;

@@ -94,7 +94,7 @@ export function wormWheelMesh({ worm: w, z, width, slices = 18, steps = 10 }) {
     for (let j = 0; j <= steps; j++) {
       const r = root + (throat - root) * j / steps;
       const gap = wormGap(w, z, a, t, r) || [0, 0];
-      if (gap[1] - gap[0] > TAU / z - 0.05 * w.m / r) throw new Error('Diş ucu sivri kalıyor. Vida çapını büyüt ya da çarkı daralt');
+      if (gap[1] - gap[0] > TAU / z - 0.05 * w.m / r) throw new Error('Çarkın diş ucu sivri kalıyor. Diş sayısını artır, vida çapını büyüt ya da çarkı daralt');
       right.push([r, gap[1]]);
       left.push([r, gap[0] + TAU / z]);
     }

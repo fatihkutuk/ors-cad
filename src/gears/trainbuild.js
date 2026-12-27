@@ -15,7 +15,7 @@ const gearSizes = (z, x, s, { height, bore, helix }, hand) => ({
 });
 
 /**
- * options: { height, bore, helix, distance, origin: [x, y, z], shafts: true }
+ * options: { height, bore, helix, distance, origin: [x, y, z], shafts: true, centreBed: printing places around the middle of the bed }
  * make(tur, p, name) creates a node, makeGroup(children, name) joins nodes to one body
  * Result: { nodes, motor: id of the input gear, bed: { id: { kon, don } } printing places }
  */
@@ -80,7 +80,7 @@ export function buildTrain(solution, options, { make, makeGroup }, deg = {}) {
       layOut(bed, shaft, o.bore / 2, o, mark);
     }
   }
-  return { nodes, motor: placed[0].id, bed };
+  return { nodes, motor: placed[0].id, bed: arranged(bed, o, mark) };
 }
 
 /** Printing place: in rows that fit a common printer, every body on its flat side */
@@ -94,6 +94,15 @@ function layOut(bed, node, r, o, mark) {
   mark.deep = Math.max(mark.deep, 2 * r);
   bed[node.id] = { kon: [o.origin[0] + mark.x + r, o.origin[1] + mark.y - r, lift].map(v => Math.round(v * 100) / 100), don };
   mark.x += 2 * r + 3;
+  mark.right = Math.max(mark.right || 0, mark.x - 3);
+}
+
+function arranged(bed, o, mark) {
+  if (!o.centreBed) return bed;
+  const dx = -o.origin[0] - mark.right / 2;
+  const dy = -o.origin[1] - (mark.y - mark.deep) / 2;
+  const round = v => Math.round(v * 100) / 100;
+  return Object.fromEntries(Object.entries(bed).map(([id, b]) => [id, { ...b, kon: [round(b.kon[0] + dx), round(b.kon[1] + dy), b.kon[2]] }]));
 }
 
 function buildWorm(solution, o, { make }, deg) {
@@ -127,5 +136,5 @@ function buildWorm(solution, o, { make }, deg) {
       layOut(bed, drive, d / 2, o, mark);
     }
   }
-  return { nodes, motor: worm.id, bed };
+  return { nodes, motor: worm.id, bed: arranged(bed, o, mark) };
 }
