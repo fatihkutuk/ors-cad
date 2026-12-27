@@ -2,11 +2,12 @@
 // Arayüzden bağımsızdır. Açılar radyan, uzunluklar mm; hızlar motorun bir radyanlık dönüşü içindir.
 import { hesapla } from './ifade.js';
 import { aciToQ, qToAci, carp, donusMat } from './agac.js';
+import { mechanismBodies } from './motion/bodies.js';
 const TAU = Math.PI * 2, nok = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], vek = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const cik = (a, b) => a.map((v, i) => v - b[i]), top = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), boy = a => Math.hypot(...a), birim = a => { const l = boy(a) || 1; return a.map(v => v / l); };
 const uyg = (A, v) => [0, 1, 2].map(r => A[r] * v[0] + A[r + 3] * v[1] + A[r + 6] * v[2]), carpM = (a, b) => [0, 3, 6].flatMap(s => uyg(a, b.slice(s, s + 3))), kose = v => [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]];
 const ZINCIR = { 25: 6.35, 35: 9.525, 40: 12.7, bis: 12.7 };
-export const ADLAR = { dis: 'dişli', ic: 'iç dişli', dogru: 'kremayer', kasnak: 'kasnak', mil: 'mil', planet: 'planet takımı', motor: 'motor' };
+export const ADLAR = { dis: 'dişli', ic: 'iç dişli', dogru: 'kremayer', kasnak: 'kasnak', mil: 'mil', planet: 'planet takımı', motor: 'motor', link: 'mekanizma parçası' };
 
 // Parçanın kendi ölçülerini dünyaya taşıyan dönüşüm: A sütun sütun 3×3, t öteleme
 export function donusum(d, deg) {
@@ -50,7 +51,10 @@ export function mekanizma(dugumler, { deg = {}, parca, bagli = {} } = {}) {
     g.push({ id: d.id, ad: d.ad, og: l, tip: a.tip, ...(a.tip === 'dogru' ? { yon: a.yon } : { o: a.o, n: a.n }) });
   }
   const bag = []; for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { const b = bagla(g[i], g[j], uyari); if (b) bag.push(b); }
-  return { govde: g, bag, uyari, bagli: Object.fromEntries(Object.entries(bagli).filter(([a, b]) => a !== b && !g.some(q => q.id === a && q.tip !== 'mil') && g.some(q => q.id === b))) };
+  const sets = mechanismBodies(dugumler, { deg, parca }); // pieces of mechanism sets move by their own solver
+  for (const body of sets.bodies) { const i = g.findIndex(q => q.id === body.id); if (i >= 0) g.splice(i, 1); g.push(body); }
+  bag.push(...sets.links); uyari.push(...sets.warnings);
+  return { govde: g, bag, uyari, still: sets.still, bagli: Object.fromEntries(Object.entries(bagli).filter(([a, b]) => a !== b && !sets.still.has(a) && !g.some(q => q.id === a && q.tip !== 'mil') && g.some(q => q.id === b))) };
 }
 const diz = (ad, z) => ad.join(' ve ') + z;
 function bagla(A, B, uyari) {
@@ -77,7 +81,9 @@ export function coz(M, motor) {
     if (!hiz.has(o)) { hiz.set(o, h); sira.push(o); } else if (Math.abs(hiz.get(o) - h) > 1e-6 * Math.max(1, Math.abs(h))) { kilit.add(id); kilit.add(o); } } }
   let en = -Infinity, son = Infinity; // kremayer dişliden çıkmadan önce motorun dönebileceği aralık
   for (const b of M.bag) if (b.tip === 'kremayer') { const k = b.donen === b.a ? b.b : b.a, v = hiz.get(k); if (!v) continue; const u = [(b.x - b.L / 2) / v, (b.x + b.L / 2) / v].sort((p, q) => p - q); en = Math.max(en, u[0]); son = Math.min(son, u[1]); }
-  return { hiz, kilit, aralik: Number.isFinite(en) ? [en, son] : null };
+  let cycles = 1; // driver turns after which a mechanism set repeats
+  for (const b of M.bag) if (b.tip === 'link' && hiz.get(b.a)) { const v = hiz.get(b.a); cycles = Math.max(cycles, b.cycles / Math.abs(v)); if (b.range) { const u = b.range.map(q => q / v).sort((p, q) => p - q); en = Math.max(en, u[0]); son = Math.min(son, u[1]); } }
+  return { hiz, kilit, cycles, aralik: Number.isFinite(en) ? [en, son] : null };
 }
 // Motorun t anındaki açısı: kremayer varsa uçlara gelince yavaşlayıp geri döner
 export function motorAcisi(yol, aralik) { if (!aralik) return yol; const [a, b] = aralik, L = b - a; if (!(L > 1e-6)) return 0; const f0 = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * (0 - a) / L))); return a + L * (1 - Math.cos(f0 + yol * 2 / L)) / 2; }
@@ -85,7 +91,7 @@ export function motorAcisi(yol, aralik) { if (!aralik) return yol; const [a, b] 
 // Rodrigues: n ekseni çevresinde q açısı, o noktasından geçen eksen. 4×4, sütun sütun
 export function donMat(o, n, q) { const c = Math.cos(q), s = Math.sin(q), t = 1 - c, [x, y, z] = n, R = [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c], p = cik(o, uyg(R, o)); return [R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, ...p, 1]; }
 const kayMat = v => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...v, 1];
-export const govdeMat = (g, h, q) => g.tip === 'dogru' ? kayMat(g.yon.map(v => v * h * q)) : donMat(g.o, g.n, h * q);
+export const govdeMat = (g, h, q) => g.mat ? g.mat(h * q) : g.tip === 'dogru' ? kayMat(g.yon.map(v => v * h * q)) : donMat(g.o, g.n, h * q);
 
 // Motorun gövdesi durur, yalnız mili döner. Mil, hacmi mil kadar olan ayrık katıdır
 export const motorMili = (o, hacim) => hacim < Math.PI * o.r * o.r * (o.b - o.a + 3 * o.k) * 1.02;
@@ -99,13 +105,13 @@ export function cisimler(M, C, katilar, atla = new Set()) {
   }
   return l;
 }
-const birlikte = (a, b) => !a.g && !b.g || a.g && b.g && (a.g === b.g || a.g.tip !== 'dogru' && b.g.tip !== 'dogru' && ayniEksen(a.g, b.g) && Math.abs(a.h - b.h * Math.sign(nok(a.g.n, b.g.n))) < 1e-9);
+const birlikte = (a, b) => a.g?.rigid || b.g?.rigid ? a.g?.rigid === b.g?.rigid : !a.g && !b.g || a.g && b.g && (a.g === b.g || a.g.tip !== 'dogru' && b.g.tip !== 'dogru' && ayniEksen(a.g, b.g) && Math.abs(a.h - b.h * Math.sign(nok(a.g.n, b.g.n))) < 1e-9);
 /** Verilen motor açısında birbirine giren parçalar: [{ a, b, hacim }] */
 export function carpanlar(l, q, esik = .5) {
   const y = [], s = []; try { for (const c of l) y.push(c.g ? c.m.transform(govdeMat(c.g, c.h, q)) : c.m); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { if (birlikte(l[i], l[j]) || l[i].id === l[j].id) continue; const k = y[i].intersect(y[j]); let v; try { v = k.volume(); } finally { k.delete(); } if (v > esik) s.push({ a: l[i].id, b: l[j].id, hacim: v }); } } finally { y.forEach((m, i) => { if (l[i].g) m.delete(); }); } return s;
 }
 /** En yavaş parça da bir tam tur atana dek (en çok 12 motor turu) bakılacak yollar */
-export function turYollari(C, n) { if (C.aralik) { n ||= 72; const L = C.aralik[1] - C.aralik[0]; return Array.from({ length: n }, (_, i) => i / n * Math.PI * L); } const h = [...C.hiz.values()].map(Math.abs).filter(v => v > 1e-6), t = Math.min(12, Math.max(1, 1 / Math.min(...h))); n ||= Math.max(72, Math.ceil(t * 36)); return Array.from({ length: n }, (_, i) => i / n * t * TAU); }
+export function turYollari(C, n) { if (C.aralik) { n ||= 72; const L = C.aralik[1] - C.aralik[0]; return Array.from({ length: n }, (_, i) => i / n * Math.PI * L); } const h = [...C.hiz.values()].map(Math.abs).filter(v => v > 1e-6), t = Math.min(12, Math.max(1, C.cycles || 1, 1 / Math.min(...h))); n ||= Math.max(72, Math.ceil(t * 36)); return Array.from({ length: n }, (_, i) => i / n * t * TAU); }
 
 // Planet takımı tek parçadır ama içi ayrı ayrı döner: güneş motorla, gezegenler çevresinde, çember durur. merkez: ayrılmış gövdenin kutu ortası; q: girişin açısı
 export function icHareket(o, merkez, boyut) {
