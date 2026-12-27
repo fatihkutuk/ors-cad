@@ -1,7 +1,7 @@
-// Parçaya sonradan uygulanan, ölçüsü değiştirilebilen işlemler: yuvarla, pah, çek, kabuk, kes.
+// Parçaya sonradan uygulanan, ölçüsü değiştirilebilen işlemler: yuvarla, pah, çek, kabuk, kes, eğim.
 // Seçilen kenar ve yüzler kutuya göre oranla saklanır; parça büyüyünce işlem yerinde kalır.
 import { topoloji, enYakinZincir, yuzBul, duzlemEksen, v3cik as cik, v3nok as nok, v3vek as vek, v3bir as bir, v3boy as boy } from './topoloji.js';
-export const ISLEM = { yuvarla: ['Kenar yuvarlatma', 'r', 'Yarıçap'], pah: ['Pah', 'r', 'Pah'], cek: ['Yüz çekme', 'm', 'Uzaklık'], kabuk: ['İçini boşaltma', 'et', 'Et kalınlığı'], kes: ['Kesme', 'o', 'Konum (%)'] };
+export const ISLEM = { yuvarla: ['Kenar yuvarlatma', 'r', 'Yarıçap'], pah: ['Pah', 'r', 'Pah'], cek: ['Yüz çekme', 'm', 'Uzaklık'], kabuk: ['İçini boşaltma', 'et', 'Et kalınlığı'], kes: ['Kesme', 'o', 'Konum (%)'], egim: ['Yüz eğimi', 'a', 'Açı'] };
 const kutuOku = m => { const b = m.boundingBox(); return { a: b.min, w: [0, 1, 2].map(i => b.max[i] - b.min[i] || 1) }; };
 export const oranla = (k, p) => p.map((v, i) => Math.round((v - k.a[i]) / k.w[i] * 1e5) / 1e5), geriAl = (k, o) => o.map((v, i) => k.a[i] + v * k.w[i]);
 const art = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
@@ -75,11 +75,34 @@ function kabuk(wasm, k, m, t, acik) {
 // Kesit içinde, kenarlardan uzak iki pim yeri
 function pimYeri(k, c, r) { const g = k.cop(c.offset(-(r + 1.2), 'Round', 2, 24)); if (g.isEmpty()) return []; const p = g.toPolygons().flat(); if (!p.length) return []; let en = -1, s = [p[0]]; const l = p.length > 160 ? p.filter((_, i) => i % Math.ceil(p.length / 160) === 0) : p; for (const a of l) for (const b of l) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > en) { en = d; s = d > 3 * r + 2 ? [a, b] : [a]; } } return s; }
 
+// Yan yüzü alt kenarından (ust: üst kenarından) çevirip içeri yatırır. Yüzün önündeki malzeme kama olarak kesilir.
+function egim(wasm, k, m, T, y, aci, ust) {
+  const n = y.n, z = [0, 0, 1], yatay = Math.hypot(n[0], n[1]); if (yatay < .1) throw new Error('Eğim yalnız yan yüzlere verilir, üst ve alt yüze verilmez');
+  if (egriParca(T, y)) throw new Error('Eğri yüzeye eğim verilmez, düz bir yan yüz seç');
+  const { c, mat } = yuzKesit(wasm, k, y), o = y.halka[0][0], P = y.halka.flat(), yk = bir(art(z, n, -n[2])), h = P.map(p => nok(cik(p, o), yk)), enAlt = Math.min(...h), enUst = Math.max(...h), H = enUst - enAlt, D = H * Math.tan(aci) + .01;
+  const x = mat.slice(0, 3), yy = mat.slice(4, 7), kt = kutuOku(m), en = Math.hypot(...kt.w), L = k.cop(m.transform(ters4(x, yy, n, o)));
+  // Dışbükey kenarda kama yüzün yanına taşmalı (altıgenin köşesinde kıymık kalmasın); yükselen komşuya ve aynı düzlemdeki başka yüze girmemeli
+  const kaba = k.cop(L.slice(.03)), esit = k.cop(k.cop(L.slice(-.001)).subtract(kaba)), ayni = k.cop(esit.subtract(k.cop(c.offset(.02, 'Miter', 2)))), pay = Math.min(en, 4 * D + Math.sqrt(2 * en * D)); let g = k.cop(c.offset(pay, 'Miter', 2));
+  if (!kaba.isEmpty()) g = k.cop(g.subtract(kaba)); if (ayni.area() > .01) g = k.cop(g.subtract(ayni)); g = k.cop(wasm.CrossSection.union([c, ...g.decompose().map(k.cop).filter(q => k.cop(q.intersect(c)).area() > 1e-3)]));
+  const s = ust ? -1 : 1, blok = k.cop(k.cop(wasm.Manifold.extrude(g, D + .02)).translate([0, 0, -D])), v = [nok(yk, x), nok(yk, yy)], bas = ust ? enUst : enAlt, nn = [v[0] * s * Math.sin(aci), v[1] * s * Math.sin(aci), Math.cos(aci)], kama = k.cop(blok.trimByPlane(nn, bas * s * Math.sin(aci)));
+  return eskiyeCevir(k, kama, mat);
+}
+// Silindir gibi eğri yüzün dilimi mi: yumuşak kenarla değdiği komşusu kendisiyle aynı büyüklükte
+function egriParca(T, y) {
+  const alan = l => l.reduce((t, i) => { const [a, b, c] = T.U[i].map(q => T.P[q]); return t + boy(vek(cik(b, a), cik(c, a))) / 2; }, 0), A = alan(y.ucgen), ic = new Set(y.ucgen);
+  for (const t of y.ucgen) { const [a, b, c] = T.U[t]; for (const [p, q] of [[a, b], [b, c], [c, a]]) { const o = T.yari.get(T.anah(q, p)); if (o === undefined || ic.has(o) || nok(T.N[o], y.n) < .9) continue; const u = T.U[o].map(i => T.P[i]), k = yuzBul(T, [0, 1, 2].map(i => (u[0][i] + u[1][i] + u[2][i]) / 3), T.N[o]); if (k && alan(k.ucgen) > A * .6 && alan(k.ucgen) < A * 1.7) return true; } } return false;
+}
+const ters4 = (x, y, n, o) => [x[0], y[0], n[0], 0, x[1], y[1], n[1], 0, x[2], y[2], n[2], 0, -nok(x, o), -nok(y, o), -nok(n, o), 1];
+
 export function islemUygula(wasm, k, m, is, sayi) {
   const kt = kutuOku(m), sinir = Math.max(2, Math.hypot(...kt.w) * .1); // seçilen yerden bu kadar uzaktaki kenar başka kenardır
   if (is.t === 'yuvarla' || is.t === 'pah') { const r = sayi(is.r); if (!(r > 0)) throw new Error('Yarıçap sıfırdan büyük olmalı'); const T = topoloji(agAl(m)), v = new Set(), eksi = [], arti = [], cubuk = []; for (const p of is.k) { const z = enYakinZincir(T, geriAl(kt, p)); if (!z || z.uzak > sinir) throw new Error('İşlemin kenarı artık yok. İşlemi sil ya da yeniden seç'); if (v.has(z.i)) continue; v.add(z.i); const c = kenarCubugu(wasm, k, T, z.z, r, is.t); cubuk.push(c); (c.disbukey ? eksi : arti).push(c.m); }
     let s = m; if (arti.length) s = k.cop(s.add(k.cop(wasm.Manifold.union(arti)))); if (eksi.length) s = k.cop(s.subtract(k.cop(wasm.Manifold.union(eksi)))); const b = s.boundingBox(); if (s.isEmpty() || (!eksi.length && [0, 1, 2].some(i => b.min[i] < kt.a[i] - .1 || b.max[i] > kt.a[i] + kt.w[i] + .1))) throw new Error(SIGMIYOR); denetle(m, s, cubuk); return s; }
   if (is.t === 'cek') { const d = sayi(is.m); if (!d) return m; const T = topoloji(agAl(m)); let s = m; for (const [p, n] of is.y) { const y = yuzBul(T, geriAl(kt, p), n); if (!y || y.uzak > sinir) throw new Error('İşlemin yüzü artık yok. İşlemi sil ya da yeniden seç'); const { c, mat } = yuzKesit(wasm, k, y), e = k.cop(k.cop(wasm.Manifold.extrude(c, Math.abs(d) + .02)).translate([0, 0, d > 0 ? -.02 : d])), g = eskiyeCevir(k, e, mat); s = k.cop(d > 0 ? s.add(g) : s.subtract(g)); } if (s.isEmpty()) throw new Error('Parçadan geriye bir şey kalmadı'); return s; }
+  if (is.t === 'egim') {
+    const a = sayi(is.a); if (!a) return m; if (!(a > 0 && a <= 60)) throw new Error('Eğim 0 ile 60 derece arasında olmalı'); const T = topoloji(agAl(m)), l = is.y.map(([p, n]) => { const y = yuzBul(T, geriAl(kt, p), n); if (!y || y.uzak > sinir) throw new Error('İşlemin yüzü artık yok. İşlemi sil ya da yeniden seç'); return egim(wasm, k, m, T, y, a * Math.PI / 180, is.ust); });
+    const s = k.cop(m.subtract(k.cop(wasm.Manifold.union(l)))), say = q => { const e = q.decompose(), n = e.length; e.forEach(x => x.delete()); return n; }; if (s.isEmpty() || say(s) !== say(m) || s.genus() !== m.genus()) throw new Error('Bu açı parçayı bozuyor, küçült'); return s;
+  }
   if (is.t === 'kabuk') { const t = sayi(is.et); if (!(t > 0)) throw new Error('Et kalınlığı sıfırdan büyük olmalı'); return kabuk(wasm, k, m, t, is.y || []); }
   if (is.t === 'kes') { const n = [0, 0, 0], o = Math.max(0, Math.min(100, sayi(is.o))) / 100; n[is.e] = 1; const d = kt.a[is.e] + kt.w[is.e] * o; let s = k.cop(is.ust ? m.trimByPlane(n, d) : m.trimByPlane(n.map(q => -q), -d)); if (s.isEmpty()) throw new Error('Kesim parçanın dışında kaldı'); if (is.pim) { const { x, y } = duzlemEksen(n), mat = [...x, 0, ...y, 0, ...n, 0, ...n.map(q => q * d), 1], dik = k.cop(m.transform(ters3(x, y, n))), c = k.cop(dik.slice(d - 1e-4)), r = sayi(is.pim) / 2, h = 8, l = pimYeri(k, c, r); if (!l.length) throw new Error('Kesit pim için dar'); s = k.cop(s.subtract(k.cop(wasm.Manifold.union(l.map(p => k.cop(k.cop(k.cop(wasm.Manifold.cylinder(2 * h, r + .15, r + .15, 28)).translate([p[0], p[1], -h])).transform(mat))))))); } return s; }
   throw new Error(`Bilinmeyen işlem: ${is.t}`);

@@ -4,6 +4,7 @@ import { seg, yuvarlakDortgen } from './parcalar.js';
 import { PARCALAR } from './kitaplik/index.js';
 import { yolNokta, duzgunNokta } from './eskizyol.js';
 import { islemUygula } from './islem.js';
+import { gecisYap, supurYap } from './gecis.js';
 import { yaziCokgen, isaretliAlan } from './yazi.js';
 
 export function cekirdekKur(wasm) {
@@ -26,18 +27,19 @@ export function cekirdekKur(wasm) {
 
   // Tek-çift kuralı: iç içe kapalı çizgilerin içteki boşluk olur, çizim yönü önemsizdir.
   function tekCift(k, l) { let s; for (const p of l) { const c = k.cop(new C([isaretliAlan(p) < 0 ? [...p].reverse() : p])); s = s ? k.cop(k.cop(s.subtract(c)).add(k.cop(c.subtract(s)))) : c; } return s; }
-  function eskizKesiti(k, d, deg) {
-    const ek = d.eskiz; if (!ek?.sekiller?.length) throw new Error('Eskiz boş');
-    const ekle = [], cikar = [], cember = (m, r) => k.cop(k.cop(C.circle(r, seg(r))).translate([m[0], m[1]]));
-    for (const s of ek.sekiller) {
-      let c; if (s.acik) continue;
+  // Tek eskiz şeklinin dolu kesiti; açık ya da ölçüsüz şekil için boş döner
+  function sekilKesiti(k, s, deg) {
+      const cember = (m, r) => k.cop(k.cop(C.circle(r, seg(r))).translate([m[0], m[1]])); let c; if (s.acik) return null;
       if (s.tur === 'daire') { const r = hesapla(s.r, deg); if (!(r > 0)) throw new Error('Daire yarıçapı sıfırdan büyük olmalı'); c = cember(s.m, r); }
-      else if (s.tur === 'dortgen') { const [a, b] = [s.a, s.b], w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); if (!w || !h) continue; c = k.cop(yuvarlakDortgen(k, w, h, s.yr || 0).translate([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])); }
+      else if (s.tur === 'dortgen') { const [a, b] = [s.a, s.b], w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); if (!w || !h) return null; c = k.cop(yuvarlakDortgen(k, w, h, s.yr || 0).translate([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])); }
       else if (s.tur === 'kanal') c = k.cop(C.hull([cember(s.a, s.r), cember(s.b, s.r)]));
       else if (s.tur === 'duzgun') c = tekCift(k, [duzgunNokta(s)]);
-      else { const n = yolNokta(s.n); if (n.length < 3) continue; c = tekCift(k, [n]); }
-      (s.delik ? cikar : ekle).push(c);
-    }
+      else { const n = yolNokta(s.n); if (n.length < 3) return null; c = tekCift(k, [n]); }
+      return c;
+  }
+  function eskizKesiti(k, d, deg) {
+    const ek = d.eskiz; if (!ek?.sekiller?.length) throw new Error('Eskiz boş');
+    const ekle = [], cikar = []; for (const s of ek.sekiller) { const c = sekilKesiti(k, s, deg); if (c) (s.delik ? cikar : ekle).push(c); }
     if (!ekle.length) throw new Error(ek.sekiller.some(s => s.acik) ? 'Açık çizgi katı olmaz. İşlemi "Boru" yap ya da çizgiyi kapat' : 'Eskizde kapalı şekil yok');
     let c = k.cop(C.union(ekle)); if (cikar.length) c = k.cop(c.subtract(k.cop(C.union(cikar))));
     const r = hesapla(d.p?.yuv ?? 0, deg);
@@ -51,6 +53,20 @@ export function cekirdekKur(wasm) {
     const p = d.p, D = hesapla(p.cap ?? 6, deg), e = hesapla(p.ic ?? 0, deg); if (!(D > 0)) throw new Error('Çap sıfırdan büyük olmalı'); if (e < 0 || e >= D) throw new Error('İç çap dış çaptan küçük olmalı');
     const iz = (r, uza) => { const l = []; for (const s of d.eskiz?.sekiller || []) { if (s.tur !== 'cokgen') continue; let n = yolNokta(s.n, s.acik); if (!s.acik) n = [...n, n[0]]; if (uza && s.acik) { const u = (a, b) => { const L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / L * r * 3, a[1] + (a[1] - b[1]) / L * r * 3]; }; n = [u(n[0], n[1]), ...n, u(n.at(-1), n.at(-2))]; } const t = k.cop(M.sphere(r, 28)), q = n.map(o => k.cop(t.translate([o[0], o[1], D / 2]))); if (q.length > 600) throw new Error('Çizgi çok uzun ya da çok kıvrımlı'); for (let i = 1; i < q.length; i++) l.push(k.cop(M.hull([q[i - 1], q[i]]))); } if (!l.length) throw new Error('Boru için "Çizgi" ile bir yol çiz'); return k.cop(M.union(l)); };
     const g = iz(D / 2); return e > 0 ? k.cop(g.subtract(iz(e / 2, true))) : g;
+  }
+  const tekHalka = c => { const l = c.toPolygons(); if (l.length !== 1) throw new Error('Kesit tek parça, içi dolu bir şekil olmalı'); return l[0].map(q => [q[0], q[1]]); };
+  // Geçiş: şekiller çizim sırasıyla alttan üste dizilir. Boşluk şekilleri aynı yolla içi oyar; tek boşluk boydan boya iner
+  function gecis(k, d, deg) {
+    const h = hesapla(d.p?.h ?? 20, deg), l = { false: [], true: [] }, s = { ortala: d.p?.ort ?? true, yumusak: !!d.p?.yum }; if (!(h > 0)) throw new Error('Yükseklik sıfırdan büyük olmalı');
+    for (const e of d.eskiz?.sekiller || []) { const c = sekilKesiti(k, e, deg); if (c && !c.isEmpty()) l[!!e.delik].push(tekHalka(c)); } if (l.false.length < 2) throw new Error('Geçiş için en az iki kapalı şekil çiz: ilki altta, sonraki üstte olur'); if (l.false.length > 12) throw new Error('Geçişte en çok 12 kesit olabilir');
+    const g = gecisYap(wasm, k, l.false, h, s); return l.true.length ? k.cop(g.subtract(gecisYap(wasm, k, l.true.length > 1 ? l.true : [l.true[0], l.true[0]], h, s))) : g;
+  }
+  // Süpürme: açık çizgi yoldur, kapalı şekiller kesittir. Açık çizgi yoksa en büyük kapalı şekil yol sayılır
+  function supur(k, d, deg) {
+    const l = (d.eskiz?.sekiller || []).map(s => ({ s, c: sekilKesiti(k, s, deg) })), acik = l.filter(q => q.s.acik && q.s.tur === 'cokgen'), kap = l.filter(q => q.c && !q.c.isEmpty()); let yol;
+    if (acik.length) yol = acik.map(q => [yolNokta(q.s.n, true), false]); else { const dolu = kap.filter(q => !q.s.delik); if (dolu.length > 1) { const b = dolu.reduce((a, q) => q.c.area() > a.c.area() ? q : a); kap.splice(kap.indexOf(b), 1); yol = [[tekHalka(b.c), true]]; } }
+    const ek = kap.filter(q => !q.s.delik).map(q => q.c), ci = kap.filter(q => q.s.delik).map(q => q.c); if (!yol || !ek.length) throw new Error('Süpürme için bir yol (açık çizgi) ve bir kapalı kesit çiz');
+    let c = k.cop(C.union(ek)); if (ci.length) c = k.cop(c.subtract(k.cop(C.union(ci)))); if (c.isEmpty()) throw new Error('Kesit boş kaldı'); const y = hesapla(d.p?.yuk ?? 0, deg), g = yol.map(([n, kapali]) => supurYap(wasm, k, c, n, kapali, y)); return g.length === 1 ? g[0] : k.cop(M.union(g));
   }
   function yerel(d, deg) {
     const t = temizlikci(), k = { M, C, cop: t.cop, yazi: (m, tip, h, ara) => t.cop(new C(yaziCokgen(m, tip, h, ara))) }; let m, tamam = false;
@@ -66,7 +82,7 @@ export function cekirdekKur(wasm) {
         const h = hesapla(d.p?.h ?? 3, deg); if (!(h > 0)) throw new Error('Kalınlık sıfırdan büyük olmalı');
         const c = tekCift(k, d.cizim); if (c.isEmpty()) throw new Error('Çizimde kapalı şekil yok'); m = t.cop(M.extrude(c, h));
       } else if (d.tur === 'eskiz') {
-        const p = d.p || {}; if (p.mod === 'boru') m = boru(k, d, deg); else { const c = eskizKesiti(k, d, deg);
+        const p = d.p || {}; if (p.mod === 'boru') m = boru(k, d, deg); else if (p.mod === 'gecis') m = gecis(k, d, deg); else if (p.mod === 'supur') m = supur(k, d, deg); else { const c = eskizKesiti(k, d, deg);
         if (p.mod === 'dondur') m = t.cop(M.revolve(c, 96, hesapla(p.aci ?? 360, deg)));
         else { const h = hesapla(p.h ?? 10, deg); if (!(h > 0)) throw new Error('Yükseklik sıfırdan büyük olmalı'); const b = hesapla(p.burgu ?? 0, deg), s = hesapla(p.incel ?? 1, deg); m = t.cop(M.extrude(c, h, Math.ceil(Math.abs(b) / 4), b, Math.max(0, s))); } }
       } else { const P = Object.hasOwn(PARCALAR, d.tur) && PARCALAR[d.tur]; if (!P) throw new Error(`Bilinmeyen parça: ${d.tur}`); m = t.cop(P.yap(k, coz(P.alan, d.p, deg))); }

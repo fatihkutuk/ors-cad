@@ -6,7 +6,7 @@ import { PARCALAR } from './kitaplik/index.js';
 const yuv = (v, n = 1000) => Math.round(v * n) / n || 0, metinMi = v => typeof v === 'string' && !/^-?\d+([.,]\d+)?$/.test(v.trim());
 const SERBEST = new Set(['grup', 'eskiz', 'ag', 'cizim']);
 export function eksenDurumu(d, i) { // 'olcu' | 'olcek' | null
-  if (!d.mat && d.tur === 'eskiz' && i === 2 && d.p?.mod !== 'dondur') return 'olcu'; if (!d.mat && d.tur === 'cizim' && i === 2) return 'olcu';
+  if (!d.mat && d.tur === 'eskiz' && i === 2 && [undefined, 'uzat', 'gecis'].includes(d.p?.mod)) return 'olcu'; if (!d.mat && d.tur === 'cizim' && i === 2) return 'olcu';
   const P = PARCALAR[d.tur]; if (SERBEST.has(d.tur) || d.mat) return 'olcek'; if (P?.boy?.[i]) return 'olcu'; return P?.esnek ? 'olcek' : null;
 }
 export function boyutla(K, degListe, deg, d0, hedef, capa = [0, 0, -1]) {
@@ -15,7 +15,7 @@ export function boyutla(K, degListe, deg, d0, hedef, capa = [0, 0, -1]) {
   let yk = ilk; const yapilan = new Set();
   for (const i of [0, 1, 2]) {
     const T = hedef[i]; if (T == null) continue; if (!(T > 0)) throw new Error('Ölçü sıfırdan büyük olmalı');
-    const ad = d.mat ? null : d.tur === 'eskiz' || d.tur === 'cizim' ? (i === 2 ? 'h' : null) : P?.boy?.[i]; let oldu = false;
+    const ad = d.mat ? null : d.tur === 'eskiz' || d.tur === 'cizim' ? (i === 2 && eksenDurumu(d, 2) === 'olcu' ? 'h' : null) : P?.boy?.[i]; let oldu = false;
     if (ad && yapilan.has(ad)) continue;
     if (ad) {
       yapilan.add(ad); const v0 = d.p?.[ad] ?? P?.alan[ad].v ?? (d.tur === 'cizim' ? 3 : 10); if (metinMi(v0)) throw new Error(`Bu ölçü "${v0}" formülüne bağlı. Değeri formülden değiştir`);

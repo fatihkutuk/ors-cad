@@ -11,3 +11,4 @@ describe('arama', () => {
   it('yalnız ölçü yazınca da öneri verir', () => { for (const m of ['80x60x30', '80 x 60 x 30 mm']) expect(ne(m)[0], m).toMatchObject({ id: 'kutu', p: { x: 80, y: 60, z: 30 } }); expect(ne('80x60')[0]).toMatchObject({ id: 'silindir', p: { d: 80, z: 60 } }); expect(ne('80x60x').length).toBe(1); expect(ne('5 mm').map(x => x.id)).toEqual(['yuvarla', 'pah']); expect(ne('m5').some(x => x.id === 'somun')).toBe(true); expect(ne('1x2x3x4')).toEqual([]); });
   it('kılavuz konusunu bulur, anlamsız metinde boş döner', () => { expect(ne('yedek').some(x => x.id === 'kayit')).toBe(true); expect(ne('qwxzqwxz')).toEqual([]); expect(ne('   ')).toEqual([]); });
 });
+it('açılı araçta birim derecedir', () => { const l = bul('10 derece eğim', { araclar: [{ id: 'egim', ad: 'Eğim', ara: 'draft', olcu: '°' }], parcalar: PARCALAR, konular: [] }); expect(l[0]).toMatchObject({ id: 'egim', ad: 'Eğim, 10°', deger: 10 }); });

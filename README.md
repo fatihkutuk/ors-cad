@@ -6,11 +6,11 @@ Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [orscad.com](https
 
 **Doğrudan modelin üstünde çalışma:** parçayı tutup sürükle, köşesinden boyutlandır, ölçünün üstüne tıklayıp yaz, okla kaldır, döndür. Taşırken komşu parçaların kenarına ve ortasına yapışır. Parçaları kütüphaneden bir yüzeyin üstüne bırakınca o yüzeye oturur.
 
-**120 hazır parça:** temel şekiller, yazı, delikler (cıvata, havşa, somun yuvası, pirinç somun, USB, HDMI, pano butonu, gösterge, fan), gerçek dişli cıvata ve somun, dişli, planet takımı, kremayer, kasnak, rulman yuvası, kart kutusu, DIN ray klipsi, boru dirseği, T, manşon, DN15 ile DN100 arası flanş, Gridfinity kutusu, kavanoz, saksı, kulp, anahtarlık, yazıcı ayar baskıları. Hepsinin ölçüsü değişir.
+**192 hazır parça:** temel şekiller, yazı, delikler (cıvata, havşa, somun yuvası, pirinç somun, USB, HDMI, pano butonu, gösterge, fan), gerçek dişli cıvata ve somun, dişli, planet takımı, kremayer, kasnak, rulman yuvası, kart kutusu, DIN ray klipsi, boru dirseği, T, manşon, DN15 ile DN100 arası flanş, Gridfinity kutusu, kavanoz, saksı, kulp, anahtarlık, bağlantı plakaları, zincir dişlisi, Cenevre mekanizması, lineer rulman ve servo tutucular, ofis eşyası, satranç takımı, oyun modelleri, yazıcı ayar baskıları. Hepsinin ölçüsü değişir.
 
-**İşlemler:** kenar yuvarlatma, pah, yüz çekme, içini boşaltma, geçme pimli bölme, birleştirme, delik, kesişim, aynalama, dizi, hizalama, yüzeye koyma. Kenar ve yüz işlemleri parçada kayıtlı kalır, sonradan ölçüsü değiştirilir ya da kapatılır.
+**İşlemler:** kenar yuvarlatma, pah, yüz çekme, yan yüze eğim, içini boşaltma, geçme pimli bölme, birleştirme, delik, kesişim, aynalama, sıra, ızgara, daire ve yol boyunca dizme, hizalama, yüzeye koyma. Kenar ve yüz işlemleri parçada kayıtlı kalır, sonradan ölçüsü değiştirilir ya da kapatılır.
 
-**Eskiz:** çizgi, yay, dikdörtgen, daire, kanal, çokgen. Sahnenin içinde çizilir, öteki parçalar yerinde görünür. Çizerken sayı yazıp Enter ile tam ölçü verilir; çizilen şekil karelerinden boyutlanır, ölçüsüne tıklanıp yazılır. Bir yüzün üstüne çizilebilir, resim altlığı üstünden geçilebilir. Yükseltilir, döndürülür ya da boru yapılır.
+**Eskiz:** çizgi, yay, dikdörtgen, daire, kanal, çokgen. Sahnenin içinde çizilir, öteki parçalar yerinde görünür. Çizerken sayı yazıp Enter ile tam ölçü verilir; çizilen şekil karelerinden boyutlanır, ölçüsüne tıklanıp yazılır. Bir yüzün üstüne çizilebilir, resim altlığı üstünden geçilebilir. Yükseltilir, döndürülür, boru yapılır; kesitler arasında geçiş (loft) kurulur ya da kesit bir yol boyunca süpürülür.
 
 **Kontrol:** ölçme, kesit, desteksiz çıkıntıyı yerinde gösterme, parçayı en az destek isteyen yöne çevirme, yaygın yazıcıların tabla ölçüleri, çakışma, tablaya sığma ve devrilme uyarısı, değişken ve formül.
 
@@ -43,6 +43,7 @@ Testler: `npm test`
 | `src/boyut.js` | Tutamaçla verilen ölçüyü parçanın kendi ölçüsüne çevirir |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | 3B görünüm, tutamaçlar, fareyle çalışan aletler |
 | `src/eskiz.js` | 2B çizim |
+| `src/gecis.js` | Kesitler arası geçiş ve süpürme |
 | `src/cikinti.js`, `src/yazicilar.js` | Desteksiz yüzey hesabı ve baskı yönü, yazıcı listesi |
 | `src/arama.js`, `src/yardim.js` | Ölçülü arama, kullanım kılavuzu |
 | `src/hesap.js`, `src/bulut.js` | Giriş penceresi, tasarımların hesapla eşitlenmesi |
@@ -55,6 +56,6 @@ Kullanılanlar: [Manifold](https://github.com/elalish/manifold) (geometri, WebAs
 
 ## Sınırlar
 
-Eskizde kısıtlar, montaj ve STEP desteği yok. Kenar yuvarlatma ve pah, eğri yüzeylerin birleştiği kenarlarda (örneğin iç içe geçen iki silindir) çoğunlukla yapılamaz; birbirine çok yakın ya da çok sivri kenarlarda da şekle sığmayabilir. Köşe kavisinden büyük yarıçap yalnız düz ve dışbükey bir yüzün çevresinde çalışır. Bu durumda program bozuk parça üretmek yerine hata verir. Geçme ve diş boşlukları yazıcıya göre değişir, önce "Geçme payı testi" parçasını bas. Bazı parçalar henüz gerçek yazıcıda denenmedi. Telefonda açılır ama tasarım için bilgisayar gerekir. Hesaba kaydedilen tasarım en çok 8 MB olabilir; aynı tasarım iki yerde birden değişirse birleştirilmez, iki ayrı tasarım olarak kalır.
+Eskizde kısıtlar, montaj ve STEP desteği yok. Kenar yuvarlatma ve pah, eğri yüzeylerin birleştiği kenarlarda (örneğin iç içe geçen iki silindir) çoğunlukla yapılamaz; birbirine çok yakın ya da çok sivri kenarlarda da şekle sığmayabilir. Süpürmede yol tek düzlemdedir, yalnız ucu yükselebilir. Eğim düz yan yüzlere verilir ve malzeme eksiltir. Köşe kavisinden büyük yarıçap yalnız düz ve dışbükey bir yüzün çevresinde çalışır. Bu durumda program bozuk parça üretmek yerine hata verir. Geçme ve diş boşlukları yazıcıya göre değişir, önce "Geçme payı testi" parçasını bas. Bazı parçalar henüz gerçek yazıcıda denenmedi. Telefonda açılır ama tasarım için bilgisayar gerekir. Hesaba kaydedilen tasarım en çok 8 MB olabilir; aynı tasarım iki yerde birden değişirse birleştirilmez, iki ayrı tasarım olarak kalır.
 
 Bu program yapay zekâ yardımıyla geliştirildi. Lisans: MIT
