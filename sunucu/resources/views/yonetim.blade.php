@@ -10,7 +10,7 @@ form{display:flex;gap:8px;margin:0 0 12px}input,button{font:inherit;color:inheri
 .bar{display:block;width:90px;height:4px;border-radius:2px;background:var(--c);margin:6px 0 0 auto;overflow:hidden}.bar i{display:block;height:100%;background:var(--b)}nav{display:flex;gap:16px;margin:16px 0}
 </style>
 <h1>Yönetim</h1>
-<p class="t">Üyeler ve ne kadar kullandıkları. Tasarımların adı ve içeriği burada görünmez.</p>
+<p class="t">Üyeler ve ne kadar kullandıkları. Tasarımların adı ve içeriği burada görünmez. <a href="/admin/paylasim">Paylaşımlar: {{ $bekleyen }} onay bekliyor</a></p>
 <div class="oz">@foreach ($ozet as $ad => $deger)<div><b>{{ $deger }}</b><span>{{ $ad }}</span></div>@endforeach</div>
 <form method="post" action="/admin?sira={{ $sira }}">@csrf<input name="ara" value="{{ $ara }}" placeholder="Ad ya da e-posta" aria-label="Ad ya da e-posta" maxlength="190"><button>Ara</button></form>
 @if ($ara !== '')<p>{{ $bulunan }} sonuç. <a href="/admin?sira={{ $sira }}">Bütün üyeler</a></p>@endif

@@ -48,7 +48,7 @@ export function hesapKur({ durum, degisti, cikmadan, silindi, girildi = () => {}
       for (const k of K.alan) { const [ad, type, autocomplete] = ALAN[k], i = al[k] = E('input', { type, autocomplete, required: true, maxLength: k === 'yeni' ? 72 : k === 'ad' ? 80 : 190, value: k === 'eposta' ? eposta : '' }); if (k === 'yeni') i.minLength = 10; f.append(E('label', {}, ad, i)); }
       f.append(h, b); ic.append(f); const l = E('div', { className: 'hlink' }); if (kip === 'giris') l.append(bag('Hesap aç', 'kayit'), bag('Şifremi unuttum', 'unuttum')); else l.append(bag('Girişe dön', 'giris')); ic.append(l);
     } else ic.append(h);
-    if (kip === 'giris' || kip === 'kayit') { const n = E('p', { className: 'hnot' }); n.innerHTML = '<span>Tasarımların hesabına kaydedilir ve yalnız sana görünür.</span><span><a href="./kvkk" target="_blank">KVKK aydınlatma metni</a> · <a href="./gizlilik" target="_blank">Gizlilik</a></span>'; ic.append(n); }
+    if (kip === 'giris' || kip === 'kayit') { const n = E('p', { className: 'hnot' }); n.innerHTML = '<span>Tasarımların hesabına kaydedilir, sen paylaşmadıkça yalnız sana görünür.</span><span><a href="./kvkk" target="_blank">KVKK aydınlatma metni</a> · <a href="./gizlilik" target="_blank">Gizlilik</a></span>'; ic.append(n); }
     if (!p.open) p.showModal(); ic.querySelector('input')?.focus();
   }
   const bag = (ad, kip, e) => E('button', { type: 'button', className: 'kucuk', textContent: ad, onclick: () => { if (kip !== 'sifre' && kip !== 'dogrula') gizli = ''; pencere(kip, e ?? ic.querySelector('input[type=email]')?.value ?? ''); } });
@@ -79,7 +79,7 @@ export function hesapKur({ durum, degisti, cikmadan, silindi, girildi = () => {}
   d.onclick = () => { if (m.hidden) menu(); else m.hidden = true; };
   addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('#hesapMenu,#hesapAc')) m.hidden = true; });
   return {
-    api, kim: () => ot.kullanici?.id ?? null,
+    api, kim: () => ot.kullanici?.id ?? null, topluluk: () => !!ot.kullanici?.topluluk,
     async baslat() {
       if (!/^https?:$/.test(location.protocol)) return false; const s = location.hash.match(/^#(dogrula|sifre)=([A-Za-z0-9]{64})$/); if (s) history.replaceState(null, '', location.pathname + location.search);
       try { await oturum(); } catch { return false; } ciz(); if (!ot.acik) return false; if (ot.kullanici) degisti(ot.kullanici); if (s) { gizli = s[2]; pencere(s[1]); return true; } return kapali();

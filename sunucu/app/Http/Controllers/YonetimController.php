@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Paylasim;
 use App\Models\Tasarim;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -46,6 +47,7 @@ class YonetimController
 
         return response()->view('yonetim', [
             'kisiler' => $liste->orderBy('id')->offset(($sayfa - 1) * self::SAYFA)->limit(self::SAYFA)->get(),
+            'bekleyen' => Paylasim::where('durum', 'incelemede')->count(),
             'bulunan' => $bulunan, 'sayfa' => $sayfa, 'sayfalar' => (int) ceil($bulunan / self::SAYFA), 'sira' => $sira, 'siralar' => self::SIRA, 'ara' => $ara,
             'ozet' => [
                 'Üye' => User::whereNotNull('dogrulandi')->count(),

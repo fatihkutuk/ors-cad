@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Mail\Posta;
+use App\Models\Paylasim;
 use App\Models\User;
 use App\Servis\GoogleKimlik;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -347,5 +349,117 @@ class SunucuTest extends TestCase
         $this->actingAs($y)->post('/admin', ['ara' => '%'])->assertOk()->assertSee('0 sonuç');
         $y->update(['dogrulandi' => null]);
         $this->actingAs($y->fresh())->get('/admin')->assertNotFound();
+    }
+
+    private function paylasim(array $fark = []): array
+    {
+        return $fark + ['kimlik' => 'abcdef1', 'baslik' => 'Hortum tutucu', 'aciklama' => 'Bahçe hortumunu duvara tutar.', 'grup' => 'su', 'lisans' => 'CC-BY', 'takma' => 'usta42', 'hak' => true, 'resim' => 'data:image/webp;base64,AAAA', 'icerik' => ['belge' => ['dugum' => [['tur' => 'kutu', 'p' => (object) []]]], 'ag' => (object) []]];
+    }
+
+    public function test_paylasim_onaylanmadan_kimseye_gorunmez(): void
+    {
+        [$y, $a, $b] = [$this->kisi('g-yon'), $this->kisi('g-a'), $this->kisi('g-b')];
+        $this->actingAs($a)->getJson('/api/topluluk')->assertNotFound(); // yönetici yokken kapalı
+        $this->actingAs($a)->getJson('/api/oturum')->assertJsonMissingPath('kullanici.topluluk');
+        config(['ors.yonetici' => ['g-yon@ornek.test']]);
+        $this->actingAs($a)->getJson('/api/oturum')->assertJsonPath('kullanici.topluluk', true);
+
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['hak' => false]))->assertUnprocessable();
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['lisans' => 'MIT']))->assertUnprocessable();
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['takma' => 'a@b.c']))->assertUnprocessable();
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['icerik' => ['belge' => ['dugum' => []]]]))->assertUnprocessable();
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['icerik' => ['belge' => ['dugum' => array_fill(0, 301, ['tur' => 'kutu'])]]]))->assertStatus(413);
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim())->assertOk();
+        $p = Paylasim::sole();
+
+        $this->actingAs($b)->getJson('/api/topluluk')->assertJsonCount(0, 'liste');
+        $this->actingAs($b)->getJson("/api/topluluk/{$p->kod}")->assertNotFound();
+        foreach (['', "/{$p->kod}/resim", "/{$p->kod}/dosya"] as $yol) {
+            $this->actingAs($b)->get('/admin/paylasim'.$yol)->assertNotFound();
+        }
+        $this->actingAs($b)->post("/admin/paylasim/{$p->kod}", ['karar' => 'onay', 'surum' => $p->updated_at->getTimestamp()])->assertNotFound();
+        $this->actingAs($y)->get('/admin')->assertSee('1 onay bekliyor');
+        $this->actingAs($y)->get('/admin/paylasim')->assertOk()->assertSee('Hortum tutucu')->assertSee('usta42');
+        $this->actingAs($y)->get("/admin/paylasim/{$p->kod}/resim")->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertStringContainsString('"p":{}', $this->actingAs($y)->get("/admin/paylasim/{$p->kod}/dosya")->assertOk()->getContent());
+        $this->actingAs($y)->post("/admin/paylasim/{$p->kod}", ['karar' => 'onay', 'surum' => 1])->assertStatus(409);
+        $this->actingAs($y)->post("/admin/paylasim/{$p->kod}", ['karar' => 'onay', 'surum' => $p->updated_at->getTimestamp()])->assertRedirect('/admin/paylasim');
+
+        $l = $this->actingAs($b)->getJson('/api/topluluk?grup=su&ara=HORTUM')->assertJsonCount(1, 'liste')->assertJsonPath('liste.0.takma', 'usta42');
+        foreach (['g-a', 'Ayşe', 'user_id', 'abcdef1'] as $gizli) {
+            $this->assertStringNotContainsString($gizli, $l->getContent());
+        }
+        $this->actingAs($b)->getJson('/api/topluluk?ara=%25')->assertJsonCount(0, 'liste');
+        $this->assertStringContainsString('"p":{}', $this->actingAs($b)->getJson("/api/topluluk/{$p->kod}")->assertOk()->getContent());
+        $this->assertSame(1, $p->fresh()->acilma);
+        $this->actingAs($b)->deleteJson("/api/topluluk/{$p->kod}")->assertNotFound();
+        $this->actingAs($a)->deleteJson("/api/topluluk/{$p->kod}")->assertOk();
+        $this->assertSame(0, Paylasim::count());
+    }
+
+    public function test_paylasimin_yeni_hali_onaylanana_dek_eskisi_kalir(): void
+    {
+        config(['ors.yonetici' => ['g-yon@ornek.test']]);
+        [$y, $a] = [$this->kisi('g-yon'), $this->kisi('g-a')];
+        $onayla = fn ($p) => $this->actingAs($y)->post("/admin/paylasim/{$p->kod}", ['karar' => 'onay', 'surum' => $p->updated_at->getTimestamp()])->assertRedirect();
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim())->assertOk();
+        $onayla($ilk = Paylasim::sole());
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['baslik' => 'Yeni tutucu']))->assertOk();
+        $this->actingAs($y)->getJson('/api/topluluk')->assertJsonCount(1, 'liste')->assertJsonPath('liste.0.baslik', 'Hortum tutucu');
+        $onayla(Paylasim::where('durum', 'incelemede')->sole());
+        $this->assertSame([$ilk->kod, 'Yeni tutucu'], [Paylasim::sole()->kod, Paylasim::sole()->baslik]);
+        $this->assertSame('usta42', $this->actingAs($a)->get('/api/verilerim')->assertOk()->streamedContent() ? json_decode($this->actingAs($a)->get('/api/verilerim')->streamedContent())->paylasimlar[0]->takma : null);
+        $this->actingAs($a)->deleteJson('/api/hesap', ['onay' => 'hesabımı sil'])->assertOk();
+        $this->assertSame(0, Paylasim::count());
+    }
+
+    public function test_paylasim_bildirimi_geri_cevirme_ve_turetme(): void
+    {
+        config(['ors.yonetici' => ['g-yon@ornek.test']]);
+        [$y, $a] = [$this->kisi('g-yon'), $this->kisi('g-a')];
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['lisans' => 'CC-BY-SA']))->assertOk();
+        $p = Paylasim::sole();
+        $karar = fn ($k, $g = '') => $this->actingAs($y)->post("/admin/paylasim/{$p->kod}", ['karar' => $k, 'gerekce' => $g, 'surum' => $p->fresh()->updated_at->getTimestamp()]);
+        $karar('geri')->assertUnprocessable();
+        $karar('geri', 'Açıklama eksik')->assertRedirect();
+        $this->actingAs($a)->getJson('/api/paylasimlarim')->assertJsonPath('liste.0.durum', 'geri')->assertJsonPath('liste.0.gerekce', 'Açıklama eksik');
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['lisans' => 'CC-BY-SA']))->assertOk();
+        $karar('onay')->assertRedirect();
+        $this->actingAs($a)->postJson("/api/topluluk/{$p->kod}/bildir", ['neden' => 'telif'])->assertNotFound(); // kendisininki
+        foreach (['g-1x', 'g-2x', 'g-3x'] as $i => $g) {
+            $k = $this->kisi($g);
+            if ($i === 0) {
+                $this->actingAs($k)->postJson('/api/topluluk', $this->paylasim(['kaynak' => $kay = $this->actingAs($k)->getJson("/api/topluluk/{$p->kod}")->json('kaynak')]))->assertUnprocessable(); // CC BY-SA aynı lisansı ister
+                $this->actingAs($k)->postJson('/api/topluluk', $this->paylasim(['kaynak' => $kay, 'lisans' => 'CC-BY-SA', 'takma' => 'ikinci']))->assertOk();
+                $tur = Paylasim::where('user_id', $k->id)->sole();
+                $this->assertSame('Hortum tutucu, usta42, CC BY-SA 4.0', $tur->kaynak);
+                $tur->update(['durum' => 'yayinda']);
+                $this->actingAs($a)->getJson("/api/topluluk/{$tur->kod}")->assertJsonPath('kaynak.metin', 'Hortum tutucu, usta42, CC BY-SA 4.0; Hortum tutucu, ikinci, CC BY-SA 4.0'); // zincir kopmaz
+                $this->actingAs($k)->getJson("/api/topluluk/{$tur->kod}")->assertJsonPath('kaynak.metin', 'Hortum tutucu, usta42, CC BY-SA 4.0');
+            }
+            $this->assertSame('yayinda', $p->fresh()->durum);
+            $this->actingAs($k)->postJson("/api/topluluk/{$p->kod}/bildir", ['neden' => 'telif'])->assertOk();
+        }
+        $this->assertSame('incelemede', $p->fresh()->durum);
+        $karar('kapat', 'Başkasının tasarımı')->assertRedirect();
+        $this->actingAs($y)->getJson("/api/topluluk/{$p->kod}")->assertNotFound();
+        $this->assertSame(0, DB::table('bildirimler')->count());
+    }
+
+    public function test_paylasim_sayisi_ve_turkce_arama(): void
+    {
+        config(['ors.yonetici' => ['g-yon@ornek.test']]);
+        [$y, $a] = [$this->kisi('g-yon'), $this->kisi('g-a')];
+        foreach (range(1, 30) as $i) {
+            Paylasim::create(['kimlik' => "tasarim$i", 'icerik' => '{}', 'user_id' => $a->id, 'kod' => "kod$i", 'arama' => 'x', 'durum' => 'yayinda', 'boyut' => 1] + array_diff_key($this->paylasim(), ['hak' => 1]));
+        }
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['kimlik' => 'tasarim31']))->assertStatus(413);
+        $this->actingAs($a)->postJson('/api/topluluk', $this->paylasim(['kimlik' => 'tasarim7', 'baslik' => 'ISLAK ÖLÇÜ İĞNESİ']))->assertOk(); // yayındakini yenilemek yer tutmaz
+        Paylasim::where('durum', 'incelemede')->sole()->update(['durum' => 'yayinda']);
+        foreach (['ıslak', 'Ölçü', 'iğnesi', 'İĞNE'] as $ara) {
+            $this->actingAs($y)->getJson('/api/topluluk?ara='.urlencode($ara))->assertJsonCount(1, 'liste');
+        }
+        $this->actingAs($y)->getJson('/api/topluluk')->assertJsonCount(24, 'liste')->assertJsonPath('devam', true);
+        $this->actingAs($y)->getJson('/api/topluluk?sayfa=2')->assertJsonCount(7, 'liste')->assertJsonPath('devam', false);
     }
 }

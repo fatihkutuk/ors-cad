@@ -77,8 +77,9 @@ Canlı pencere yalnız `127.0.0.1` üzerinde açılır. `ORS_TARAYICI=0` ortam d
 | `src/olcum.js`, `src/olcumpanel.js` | Ölçme, iki gövde arasındaki en kısa aralık |
 | `src/arama.js`, `src/yardim.js` | Ölçülü arama, kullanım kılavuzu |
 | `src/hesap.js`, `src/bulut.js` | Giriş penceresi, tasarımların hesapla eşitlenmesi |
+| `src/topluluk.js` | Topluluk: paylaşma, onaylananları açma, bildirme |
 | `src/uygulama.js` | Belge, geri alma, komutlar |
-| `sunucu/` | Web sürümünün sunucusu (Laravel, MySQL): hesap, tasarım kaydı, KVKK sayfaları |
+| `sunucu/` | Web sürümünün sunucusu (Laravel, MySQL): hesap, tasarım kaydı, topluluk paylaşımları, KVKK sayfaları |
 
 Web sürümü `main` dalından kendiliğinden derlenir (`.github/workflows/yayin.yml`) ve `yayin` dalına yazılır. Sunucuyu kendin kurmak için `sunucu/.env.example` dosyasına bak.
 

@@ -50,7 +50,7 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | 3 | Tanıtım sitesi orscad.com, program app.orscad.com | Eski adresteki yerel tasarımlar kurtarılır, eski e-posta bağlantıları çalışır |
 | ✔ | Belge komutlarını arayüzden ayırma, parçalara kalıcı kimlik | Kaydet, aç, kopyala, geri al kimliği bozmaz |
 | ✔ | MCP: canlı izle ya da doğrudan çiz | Arayüzsüz üretilen `.ors` açılır, düzenlenir |
-| 6 | Kullanıcıların tasarımlarını kitaplıkta paylaşması | İncelemeden geçen yayınlanır, lisansı seçilir, kaldırılabilir |
+| ✔ | Topluluk: kullanıcıların tasarımlarını paylaşması | İncelemeden geçen yayınlanır, lisansı seçilir, kaldırılabilir |
 | 7 | Eskiz kısıtları: paralel, dik, teğet, eşit, eş merkez; kırpma, öteleme | Bir ölçü değişince ilişkiler korunur, çelişki gösterilir |
 | 8 | OCCT ile kesin yuvarlatma, pah, kabuk ve STEP | STEP başka CAD programında açılır |
 | 9 | İşlem geçmişi, bağlı düzlem, montaj eklemleri (sabit, döner, kayar) | Robot kol sürüklenerek çalışır |

@@ -33,6 +33,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `mcp/sunucu.mjs`, `mcp/canli.mjs`, `src/canli.js` | MCP sunucusu (bağımlılıksız, 2026-07-28 ve önceki belirtimler), 127.0.0.1 canlı izleme, programdaki pencere. `dist/`i sunar: önce `npm run build` |
 | `src/komut.js`, `src/arama.js`, `src/yardim.js` | Komut listesi, `Ctrl K` araması, kılavuz |
 | `src/hesap.js`, `src/bulut.js` | Giriş penceresi, bulut eşitlemesi (yerel depo asıldır, sürüm tutmazsa iki hal de kalır) |
+| `src/topluluk.js` | Topluluk sekmesi: paylaş, onaylananın kopyasını aç, bildir. Yalnız `YONETICI_EPOSTA` tanımlıysa açılır, onay `/admin/paylasim` sayfasında |
 | `sunucu/` | Laravel: hesap, tasarım kaydı, KVKK. `cd sunucu && composer install && vendor/bin/phpunit` |
 | `arac/yayin.mjs`, `arac/logo.mjs` | Web yayın klasörü, logo üretimi |
 | `masaustu/main.cjs` | Electron, `ors://` protokolü. `ORS_DENEME=1` ile kendini sınayıp kapanır |
@@ -47,7 +48,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 - `.nokta` gibi `translate` ile konumlanan öğelere CSS `scale` verme: konumu da büyütür.
 - Eski `.ors` dosyaları açılmaya devam etmeli.
 
-- Web sürümü: `main`e gönderince Actions `yayin` dalını yazar, Hostinger onu orscad.com'a çeker. `.env` ve `ors-depo` public_html'in bir üstündedir. Şifrelerin çalıştığına `https://orscad.com/api/durum` ile bak, `.env`i açma (hPanel Dosya Yöneticisi onu kendiliğinden açıp şifreleri gösterir). Hesaplar açıktır, siteye hesapla girilir; `.env` içinde `GIRIS_KAPALI=true` kapatır ve o zaman veritabanına hiç dokunulmaz. `/admin` yalnız `.env` içindeki `YONETICI_EPOSTA` adresine açılır, tasarım adı ve içeriği göstermez.
+- Web sürümü: `main`e gönderince Actions `yayin` dalını yazar, Hostinger onu orscad.com'a çeker. `.env` ve `ors-depo` public_html'in bir üstündedir. Şifrelerin çalıştığına `https://orscad.com/api/durum` ile bak, `.env`i açma (hPanel Dosya Yöneticisi onu kendiliğinden açıp şifreleri gösterir). Hesaplar açıktır, siteye hesapla girilir; `.env` içinde `GIRIS_KAPALI=true` kapatır ve o zaman veritabanına hiç dokunulmaz. `/admin` yalnız `.env` içindeki `YONETICI_EPOSTA` adresine açılır, paylaşılmamış tasarımın adını ve içeriğini göstermez.
 - orscad.com ve app.orscad.com aynı public_html klasörünü gösterir. Tanıtım sayfası `tanitim/` içindedir. `arac/yayin.mjs` içindeki `TASINDI` false iken iki adres de programı açar, tanıtım sayfasına /tanitim/ ile bakılır. Google istemcisine `https://app.orscad.com` kaynağı eklenmeden true yapma.
 - Açık tasarımı diske yazarken `depo.yazEger` kullan: başka sekmenin değişikliğini ezmez.
 

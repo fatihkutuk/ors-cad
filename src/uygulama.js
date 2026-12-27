@@ -15,6 +15,7 @@ import { yaziciOku, yaziciSakla, olcuYaz, yaziciPencere } from './yazicilar.js';
 import { enIyiDurus, durusAday } from './cikinti.js';
 import { paletKur } from './palet.js';
 import { galeriKur } from './galeri.js';
+import { toplulukKur } from './topluluk.js';
 import * as depo from './depo.js';
 import { bulutKur } from './bulut.js';
 import { hesapKur } from './hesap.js';
@@ -256,7 +257,7 @@ const alet = aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti: () => cubukCiz()
 const hesap = hesapKur({ durum, async cikmadan() { await galeri.simdi(); try { await bulut.hemen(); } catch { throw new Error('son değişiklik hesabına kaydedilemedi, bağlantını denetle'); } bulut.dur(); }, silindi: id => bulut.unut(id), girildi: () => kilavuz.ilk(), degisti(k) { if (!k) bulut.dur(); else bulut.gecikenler().catch(() => {}); galeri.tazele(); } });
 const bulut = bulutKur({ depo, api: hesap.api, hesap: hesap.kim, tasindi: (...a) => galeri.tasindi(...a), haber(n, m, id, z) { if (n === 'gitti') galeri.bulutKayit(id, z, 'Hesabına kaydedildi'); else if (n === 'silinmis') durum(`${m} hesabından silinmiş. Bu bilgisayardaki hali duruyor, istersen Tasarımlarım'dan yeniden ekle`, 1); else if (n === 'cakisma') durum(`${m} başka bir cihazda da değişmiş. İki hali de duruyor: buradaki "(bu bilgisayar)" adıyla ayrıldı`, 1); else if (n === 'hata') { galeri.bulutKayit(id, null, 'Yalnız burada kayıtlı'); durum(`Hesabına kaydedilemedi: ${m}. Bu bilgisayarda kayıtlı`, 1); } } });
 addEventListener('online', () => { bulut.gecikenler().catch(() => {}); });
-const galeri = galeriKur({ geciciKapat, denetle, S, K, G, durum, yukle, kutuHepsi, tercih, bulut, girisli: hesap.kim });
+const galeri = galeriKur({ geciciKapat, denetle, S, K, G, durum, yukle, kutuHepsi, tercih, bulut, girisli: hesap.kim, topluluk: { acik: hesap.topluluk, ...toplulukKur({ api: hesap.api, durum, tercih, ac: b => galeri.yeni(b) }) } });
 S.dinle(sade => { cubukCiz(); panel.ciz(sade); if (!sade) galeri.sakla(); if (G.ayar.kesit) kesitKonum(); });
 
 // --- tuval etkileşimi
