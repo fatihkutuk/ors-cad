@@ -6,6 +6,7 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'App\\Http\\Controllers\\DurumController' => $baseDir . '/app/Http/Controllers/DurumController.php',
     'App\\Http\\Controllers\\HesapController' => $baseDir . '/app/Http/Controllers/HesapController.php',
     'App\\Http\\Controllers\\TasarimController' => $baseDir . '/app/Http/Controllers/TasarimController.php',
     'App\\Http\\Middleware\\Basliklar' => $baseDir . '/app/Http/Middleware/Basliklar.php',

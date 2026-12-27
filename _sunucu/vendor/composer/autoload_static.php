@@ -459,6 +459,7 @@ class ComposerStaticInit287623c967691780e5b4cf8b785f5ae4
     );
 
     public static $classMap = array (
+        'App\\Http\\Controllers\\DurumController' => __DIR__ . '/../..' . '/app/Http/Controllers/DurumController.php',
         'App\\Http\\Controllers\\HesapController' => __DIR__ . '/../..' . '/app/Http/Controllers/HesapController.php',
         'App\\Http\\Controllers\\TasarimController' => __DIR__ . '/../..' . '/app/Http/Controllers/TasarimController.php',
         'App\\Http\\Middleware\\Basliklar' => __DIR__ . '/../..' . '/app/Http/Middleware/Basliklar.php',
