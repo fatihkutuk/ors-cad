@@ -16,6 +16,7 @@
 <p>Üye olurken senden, Google ile giriş yaptığında Google'dan ve siteyi kullanırken elektronik ortamda, otomatik yolla.</p>
 <h2>Kimlere aktarılır</h2>
 <p>Barındırma hizmeti veren Hostinger'a ve giriş hizmeti veren Google'a, yalnız bu hizmetler için. Bu şirketlerin sunucuları yurt dışında bulunabilir; aktarım Kanun'un 9. maddesine göre yapılır. Verin satılmaz, reklam için paylaşılmaz. Yetkili makamların hukuka uygun talepleri saklıdır.</p>
+<p>Sitenin yöneticisi, hizmeti yürütmek için üye listesini görür: ad, e-posta, kayıt ve son kullanım zamanı, tasarım sayısı ve kapladığı yer. Yönetim sayfası tasarımların adını ve içeriğini göstermez.</p>
 <h2>Ne kadar saklanır</h2>
 <table>
 <tr><th>Veri</th><th>Süre</th></tr>

@@ -1,5 +1,5 @@
 <?php
-// Örs CAD web sürümü: yalnız /api, /gizlilik ve /kvkk buraya gelir. Program dosyaları doğrudan sunulur.
+// Örs CAD web sürümü: yalnız /api, /gizlilik, /kvkk ve /admin buraya gelir. Program dosyaları doğrudan sunulur.
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
