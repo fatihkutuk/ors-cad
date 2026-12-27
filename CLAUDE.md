@@ -13,13 +13,14 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | Dosya | Görevi |
 |---|---|
 | `src/cekirdek.js` | Belge ağacını Manifold katısına çevirir, değişmeyeni önbellekten verir |
-| `src/kitaplik/*`, `src/parcalar.js` | 284 hazır parça; alanlar ve çizim parçanın kendi tanımında |
+| `src/kitaplik/*`, `src/parcalar.js` | 297 hazır parça; alanlar ve çizim parçanın kendi tanımında |
 | `src/islem.js`, `src/topoloji.js` | Üçgen ağından kenar/yüz bulma; yuvarla, pah, çek, kabuk, kes |
 | `src/boyut.js`, `src/agac.js` | Tutamaçla boyutlandırma, grup çözme |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | three.js görünümü, tutamaçlar, fareyle çalışan aletler |
 | `src/yapis.js` | Taşırken yapışma: iki gövdenin bir eksende değeceği yer |
 | `src/montaj.js`, `src/montajgirdi.js`, `src/montajpanel.js` | Montajla: ağdan mil ve delik bulup parçaları birleştirir. Eski yerler `belge.montaj`ta (Baskıya diz). Parça tanımında `tahrik` (motor mili), `oturur` (belli yeri olan parça), `yumusak`, `debi` |
 | `src/hareket.js`, `src/hareketpanel.js` | Birbirine değen dişli, kasnak, mil bulma ve döndürme. Belgeyi değiştirmez, seçim `belge.hareket`te |
+| `src/gears/`, `src/kitaplik/gears.js`, `src/gearpanel.js` | Dişliler. Parça tanımındaki `gear(p)` dişi anlatır; `links` çiftleri, `pair` uyumu, `ops` eş ekleme ve uydurmayı, `train` + `trainbuild` diziyi, `bed` baskı yerini, `commands` MCP komutlarını tutar. DOM yalnız `gearpanel.js`te |
 | `src/vida.js`, `src/vidapanel.js`, `src/kitaplik/vida.js` | Akıllı vida. Düğümde `vid` (grup, sıra, rol) ve `metal: true` (satın alınır, çıktıya girmez) |
 | `src/olcum.js`, `src/olcumpanel.js` | Ölçme ve iki gövde arasındaki en kısa aralık |
 | `src/eskiz.js`, `src/eskizyol.js`, `src/eskizsekil.js` | 2B eskiz; kontur ve boyutlandırma hesabı DOM'suz |
@@ -45,6 +46,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 - Çekirdek kararı `docs/yol-haritasi.md` içinde: tarif tek, motor iki (Manifold canlı, OCCT kesin). Belgeye motor adı yazma. Ölçümler: `arac/cekirdek-deneme`.
 - Önizleme sürerken (`S.onizleme`) ya da alet açıkken (`alet.aktif()`) belge başka yoldan değişmemeli.
 - Canlı izlerken belge kilitlidir (`canli.izliyor()`), her adım `kaydet` ile kilidi bir an kaldırıp yazar. Yeni araç `src/tezgah.js`e eklenince `elle` metni ve `mcp/sunucu.mjs` şeması da eklenir.
+- Yeni dişli türü eklenince `test/gearpairs.test.js` onu eşiyle bir diş adımı döndürür: iç içe geçme sıfır, boşluk küçük kalmalı. Kavradığı kanıtlanmayan tür arayüze girmez.
 - `.nokta` gibi `translate` ile konumlanan öğelere CSS `scale` verme: konumu da büyütür.
 - Eski `.ors` dosyaları açılmaya devam etmeli.
 

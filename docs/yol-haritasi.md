@@ -3,7 +3,7 @@
 Hedef: sıfırdan ileri seviyeye, baştan sona iş gören açık kaynak bir tasarım programı. Önce 3B yazıcı için her şeyi kolayca tasarlamak, sonra oyun ve video için model, karakter ve animasyon, sonra simülasyon. Her aşama gerçekten çalışmadan sonrakine geçilmez.
 
 ## Şu an (0.2.0)
-284 hazır parça, 15 proje, akıllı vida, kendiliğinden montaj, motor ve dişli hareketi, çarpma denetimi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
+297 hazır parça, 15 proje, akıllı vida, kendiliğinden montaj, motor ve dişli hareketi, çarpma denetimi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
 
 ## Eksikler
 Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, kalıcı montaj eklemleri, sürüm geçmişi, STEP.

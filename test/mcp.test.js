@@ -23,6 +23,16 @@ describe('MCP sunucusu', () => {
     const e = await m.iste('tools/call', { name: 'kaydet', arguments: { bicim: 'stl', yol: path.join(klasor, 'a.stl') } }); expect(e.result.isError).toBe(true); expect(e.result.content[0].text).toContain('zaten var'); expect((await m.iste('olmayan')).error.code).toBe(-32601); const h = m.hatada(); m.ham('{bozuk'); expect((await h).error.code).toBe(-32700);
     expect(v(await m.iste('tools/call', { name: 'tasarim_baslat', arguments: { ad: 'B', izleme: 'dogrudan', dosya: path.join(klasor, 'a.ors') } })).parcalar.length).toBe(1);
   });
+  it('gear tools: mate, check, train', async () => {
+    const m = istemci();
+    const call = async (name, args) => v(await m.iste('tools/call', { name, arguments: args }));
+    await m.iste('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
+    await call('tasarim_baslat', { ad: 'G', izleme: 'dogrudan' });
+    await call('parca_ekle', { tur: 'disli', ad: 'A', aciklama: '' });
+    expect((await call('gear_mate', { gear: 'A', ratio: 2, name: 'B', aciklama: '' })).gears).toMatchObject({ added: ['B'], ratio: 2, mesh: true });
+    expect(await call('gear_check', { first: 'A', second: 'B' })).toMatchObject({ mesh: true, distance: 45 });
+    expect((await call('gear_train', { ratio: 10, aciklama: '' })).gears.ratio).toBe(10);
+  }, 20000);
   it('eski belirtim: istemci destekliyorsa soru kullanıcıya gider', async () => { let q; const m = istemci(s => { q = s; return { action: 'accept', content: { izleme: 'dogrudan' } }; }); await m.iste('initialize', { protocolVersion: '2025-11-25', capabilities: { elicitation: {} } }); expect(v(await m.iste('tools/call', { name: 'tasarim_baslat', arguments: { ad: 'A' } })).izleme).toBe('dogrudan'); expect(q.method).toBe('elicitation/create'); expect(q.params.requestedSchema.properties.izleme.enum).toEqual(['canli', 'dogrudan']); });
   it('yalnız adresle soru soran istemciye form gitmez', async () => { let q = 0; const m = istemci(() => { q++; return {}; }); await m.iste('initialize', { protocolVersion: '2025-11-25', capabilities: { elicitation: { url: {} } } }); expect((await m.iste('tools/call', { name: 'tasarim_baslat', arguments: { ad: 'A' } })).result.content[0].text).toContain('henüz başlamadı'); expect(q).toBe(0); });
   it('yeni belirtim: discover, sürüm hatası, soru ve yinelenen istek', async () => {

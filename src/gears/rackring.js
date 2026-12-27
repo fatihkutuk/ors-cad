@@ -1,0 +1,49 @@
+// Helix option and pair description of the rack ("kremayer") and the internal gear ("icdisli").
+import { RAD } from './involute.js';
+
+const spec = (p, kind, z) => ({ kind, z, m: p.mod, alphaDeg: 20, shift: 0, backlash: p.bos, helixDeg: p.helix });
+
+export const rackGear = p => ({ type: 'dogru', ...spec(p, 'rack', Math.round(p.n)), width: p.w });
+export const ringGear = p => ({ type: 'ic', ...spec(p, 'internal', Math.round(p.z)), width: p.h, rimWall: p.et });
+
+function checkHelix(deg) {
+  if (!(Math.abs(deg) <= 45)) throw new Error('Helis açısı en çok 45 derece olabilir');
+}
+
+/** Rack with slanted teeth: a longer rack is sheared along its width, then trimmed to a straight bar */
+export function helicalRack(k, p) {
+  checkHelix(p.helix);
+  const n = Math.round(p.n);
+  if (n < 2 || n > 200) throw new Error('Diş sayısı 2 ile 200 arasında olmalı');
+  const pitch = Math.PI * p.mod;
+  const slope = Math.tan(20 * RAD);
+  const slant = Math.tan(p.helix * RAD);
+  const extra = Math.ceil(p.w / 2 * Math.abs(slant) / pitch) + 1;
+  const half = n * pitch / 2;
+  const root = p.h;
+  const tip = p.h + 2.25 * p.mod;
+  const line = p.h + 1.25 * p.mod;
+  const points = [[-half - extra * pitch, 0], [half + extra * pitch, 0], [half + extra * pitch, root]];
+  for (let i = n + extra - 1; i >= -extra; i--) {
+    const c = -half + (i + 0.5) * pitch;
+    const w = pitch / 4 - p.bos / 2;
+    points.push(
+      [c + w + (line - root) * slope, root],
+      [c + w - (tip - line) * slope, tip],
+      [c - w + (tip - line) * slope, tip],
+      [c - w - (line - root) * slope, root],
+    );
+  }
+  points.push([-half - extra * pitch, root]);
+  const long = k.cop(k.M.extrude(k.cop(new k.C([points])), p.w, 0, 0, 1, true));
+  const lying = k.cop(long.rotate([90, 0, 0]));
+  const sheared = k.cop(lying.transform([1, 0, 0, 0, slant, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]));
+  const bar = k.cop(k.cop(k.M.cube([2 * half, p.w, tip + 1], true)).translate([0, 0, (tip + 1) / 2]));
+  return k.cop(sheared.intersect(bar));
+}
+
+export function twistedRing(k, p, section) {
+  checkHelix(p.helix);
+  const twist = p.h * Math.tan(p.helix * RAD) / (p.mod * Math.round(p.z) / 2) / RAD;
+  return k.cop(k.M.extrude(section, p.h, Math.ceil(Math.abs(twist) / 2) + 1, twist));
+}

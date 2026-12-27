@@ -6,7 +6,7 @@ import { cikintilar } from './cikinti.js';
 import { boyutla, eksenDurumu } from './boyut.js';
 const $ = s => document.querySelector(s), E = (t, o = {}, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; }, yuv = v => Math.round(v * 1000) / 1000 || 0, metin = v => typeof v === 'number' ? String(yuv(v)).replace('.', ',') : String(v);
 const deger = s => /^-?\d+([.,]\d+)?$/.test(s) ? parseFloat(s.replace(',', '.')) : s;
-const BIRIMSIZ = /sayısı|oran|ölçek|adet|sarım|harf aralığı/i, birim = b => b.tam || BIRIMSIZ.test(b.e) ? '' : /açı(sı)?$|burgu/i.test(b.e) ? '°' : 'mm';
+const BIRIMSIZ = /sayısı|oran|ölçek|adet|sarım|harf aralığı|profil kaydırma/i, birim = b => b.tam || BIRIMSIZ.test(b.e) ? '' : /açı(sı)?$|burgu/i.test(b.e) ? '°' : 'mm';
 const KESICI = 'repeating-linear-gradient(45deg,#4f7fb5 0 2px,#dbe7f4 2px 5px)';
 const yuvarlakDisi = (v, r) => { for (let i = 0; i < v.length; i += 3) if (Math.hypot(v[i], v[i + 1]) > r + .01) return true; return false; };
 export function panelKur({ S, K, RENKLER, durum, komut, tercih }) {
