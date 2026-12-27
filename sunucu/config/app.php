@@ -52,7 +52,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'https://orscad.com'),
+    'url' => env('APP_URL', 'https://app.orscad.com'),
 
     /*
     |--------------------------------------------------------------------------

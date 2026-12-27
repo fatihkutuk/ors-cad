@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 // Program app.orscad.com'da, tanıtım sayfası orscad.com'da durur; ikisi aynı klasörden sunulur, hesap ve veritabanı ortaktır.
 // TASINDI false iken orscad.com da programı açar, tanıtım sayfasına /tanitim/ ile bakılır. Google istemcisinde https://app.orscad.com
 // "yetkili JavaScript kaynağı" olmadan true yapma: yeni adreste Google ile giriş çalışmaz.
-const TASINDI = false;
+const TASINDI = true;
 const hedef = process.argv[2] || 'cikti/yayin', s = `${hedef}/_sunucu`;
 if (!existsSync('dist/index.html') || !existsSync('sunucu/vendor/autoload.php')) throw new Error('Önce derle: npm run build ve sunucu içinde composer install --no-dev');
 rmSync(hedef, { recursive: true, force: true }); mkdirSync(`${s}/bootstrap/cache`, { recursive: true });

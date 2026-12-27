@@ -47,7 +47,7 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | ✔ | Hobi kitaplığı: pompa, dron, Arduino ve Raspberry Pi kutuları, robot | Parçalar birbirine uyar, desteksiz basılır |
 | ✔ | Yönetim sayfası: kullanıcı, tasarım sayısı, MB, son kullanım | Yalnız yönetici görür |
 | ✔ | Kart ve giriş çıkış kutuları (bağlantı yerleri kesik), yaylı parçalar ve yuvaları | Takımlar yolu boyunca çarpışmaz |
-| 3 | Tanıtım sitesi orscad.com, program app.orscad.com | Eski adresteki yerel tasarımlar kurtarılır, eski e-posta bağlantıları çalışır |
+| ✔ | Tanıtım sitesi orscad.com, program app.orscad.com | Eski adresteki yerel tasarımlar kurtarılır, eski e-posta bağlantıları çalışır |
 | ✔ | Belge komutlarını arayüzden ayırma, parçalara kalıcı kimlik | Kaydet, aç, kopyala, geri al kimliği bozmaz |
 | ✔ | MCP: canlı izle ya da doğrudan çiz | Arayüzsüz üretilen `.ors` açılır, düzenlenir |
 | ✔ | Topluluk: kullanıcıların tasarımlarını paylaşması | İncelemeden geçen yayınlanır, lisansı seçilir, kaldırılabilir |

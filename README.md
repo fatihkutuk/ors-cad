@@ -1,6 +1,6 @@
 # Örs CAD
 
-Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [orscad.com](https://orscad.com). Kurulum istemez. Siteye ücretsiz hesapla girilir, tasarımların hesabında da saklanır. Hesapsız kullanmak için programı indirip kendi bilgisayarında [çalıştırabilirsin](#çalıştırma).
+Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [app.orscad.com](https://app.orscad.com). Tanıtımı [orscad.com](https://orscad.com) adresinde. Kurulum istemez. Programa ücretsiz hesapla girilir, tasarımların hesabında da saklanır. Hesapsız kullanmak için programı indirip kendi bilgisayarında [çalıştırabilirsin](#çalıştırma).
 
 ## Neler yapabiliyor
 

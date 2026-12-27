@@ -48,8 +48,8 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 - `.nokta` gibi `translate` ile konumlanan öğelere CSS `scale` verme: konumu da büyütür.
 - Eski `.ors` dosyaları açılmaya devam etmeli.
 
-- Web sürümü: `main`e gönderince Actions `yayin` dalını yazar, Hostinger onu orscad.com'a çeker. `.env` ve `ors-depo` public_html'in bir üstündedir. Şifrelerin çalıştığına `https://orscad.com/api/durum` ile bak, `.env`i açma (hPanel Dosya Yöneticisi onu kendiliğinden açıp şifreleri gösterir). Hesaplar açıktır, siteye hesapla girilir; `.env` içinde `GIRIS_KAPALI=true` kapatır ve o zaman veritabanına hiç dokunulmaz. `/admin` yalnız `.env` içindeki `YONETICI_EPOSTA` adresine açılır, paylaşılmamış tasarımın adını ve içeriğini göstermez.
-- orscad.com ve app.orscad.com aynı public_html klasörünü gösterir. Tanıtım sayfası `tanitim/` içindedir. `arac/yayin.mjs` içindeki `TASINDI` false iken iki adres de programı açar, tanıtım sayfasına /tanitim/ ile bakılır. Google istemcisine `https://app.orscad.com` kaynağı eklenmeden true yapma.
+- Web sürümü: `main`e gönderince Actions `yayin` dalını yazar, Hostinger onu public_html'e çeker. `.env` ve `ors-depo` public_html'in bir üstündedir. Şifrelerin çalıştığına `https://orscad.com/api/durum` ile bak, `.env`i açma (hPanel Dosya Yöneticisi onu kendiliğinden açıp şifreleri gösterir). Hesaplar açıktır, siteye hesapla girilir; `.env` içinde `GIRIS_KAPALI=true` kapatır ve o zaman veritabanına hiç dokunulmaz. `/admin` yalnız `.env` içindeki `YONETICI_EPOSTA` adresine açılır, paylaşılmamış tasarımın adını ve içeriğini göstermez.
+- orscad.com ve app.orscad.com aynı public_html klasörünü gösterir. Tanıtım sayfası `tanitim/` içindedir. `arac/yayin.mjs` içindeki `TASINDI` true: orscad.com tanıtımı, app.orscad.com programı açar; false iki adreste de programı açar. Eski adreste kalan tasarımlar `/tanitim/kurtar.html` ile indirilir.
 - Açık tasarımı diske yazarken `depo.yazEger` kullan: başka sekmenin değişikliğini ezmez.
 
 ## Kurallar
