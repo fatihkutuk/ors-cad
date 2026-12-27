@@ -7,7 +7,7 @@ import {
 const CONFIDENCE = ['measured', 'manufacturer', 'typical'];
 
 describe('catalogue', () => {
-  it('en az 40 motor, 40 pervane, 40 batarya', () => {
+  it('en az 40 motor, 40 pervane, 40 pil', () => {
     expect(MOTORS.length).toBeGreaterThanOrEqual(40);
     expect(PROPELLERS.length).toBeGreaterThanOrEqual(40);
     expect(BATTERIES.length).toBeGreaterThanOrEqual(40);
@@ -44,7 +44,7 @@ describe('catalogue', () => {
     }
   });
 
-  it('batarya özgül enerjisi mümkün aralıktadır', () => {
+  it('pil özgül enerjisi mümkün aralıktadır', () => {
     for (const item of BATTERIES) {
       const battery = createBattery(item);
       const specific = battery.energy / battery.mass;

@@ -47,7 +47,7 @@ export const MATERIALS = [
   material('carbon-tube', 'Karbon fiber boru', {
     density: 1550, bendingModulus: 70e9, bendingStrength: 450e6, layerStrength: 40e6, serviceTemperature: 100,
     processes: ['tube'],
-  }, [SOURCES.dragonPlate], 'typical', 'Uzun kollu büyük dronlar için.'),
+  }, [SOURCES.dragonPlate], 'typical', 'Uzun kollu büyük gövdeler için.'),
 ];
 
 export const PROCESSES = [

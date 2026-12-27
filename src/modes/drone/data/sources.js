@@ -34,7 +34,7 @@ export const SOURCES = {
   nasa: source('Russell ve ark., Wind Tunnel and Hover Performance Test Results for Multicopter UAS Vehicles', 'https://rotorcraft.arc.nasa.gov/Publications/files/72-2016-374.pdf', 2016),
   rline: source('Tattu R-Line V3 6S 1300 ürün sayfası', 'https://www.progressiverc.com/tattu-r-line-v3-6s-1300mah-120c.html'),
   gensWiki: source('Gens Ace / Tattu LiPo ölçü ve kütle listesi', 'https://wiki.openelab.io/drone-fpv/gens-ace-lipo-battery-with-t-xt60-plug'),
-  grepow: source('Grepow Tattu Plus 6S batarya tablosu', 'https://grepow.com/article/detail/tattu-plus-6s-smart-lipo-battery-for-drone.html'),
+  grepow: source('Grepow Tattu Plus 6S pil tablosu', 'https://grepow.com/article/detail/tattu-plus-6s-smart-lipo-battery-for-drone.html'),
   betaLava: source('BETAFPV LAVA 1S 450 mAh ürün sayfası', 'https://betafpv.com/products/lava-1s-450mah-75c-battery-4pcs'),
   molicel: source('Molicel INR21700-P42A veri sayfası', 'https://www.rcscomponents.kiev.ua/datasheets/INR21700P42A-V4-80092.pdf'),
   dogcom: source('DOGCOM 6S1P 5000 mAh Li-ion ürün sayfası', 'https://iflight-rc.eu/en-pt/products/dogcom-6s1p-5000mah-li-ion-battery'),

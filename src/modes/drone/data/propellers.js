@@ -146,7 +146,7 @@ export const PROPELLERS = [
   typical('class-31mm-3', '31 mm 3 kanat sınıfı', [1.22, 0.9, 3, 0.36], SOURCES.beta1102),
   typical('class-40mm-3', '40 mm 3 kanat (1635 sınıfı)', [1.6, 1.4, 3, 0.34], SOURCES.beta1102, { mass: 0.4 }),
   propeller('crazyflie-47', 'Crazyflie 47 mm', [1.85, 1.1, 2, 0.38], {
-    points: [[11933, 0.1466, 0.1068], [20047, 0.1581, 0.1039]], sources: [SOURCES.uiuc2], confidence: 'measured', brushed: true, note: 'Fırçalı mikro dron pervanesi.',
+    points: [[11933, 0.1466, 0.1068], [20047, 0.1581, 0.1039]], sources: [SOURCES.uiuc2], confidence: 'measured', brushed: true, note: 'Fırçalı mikro drone pervanesi.',
   }),
   typical('class-2x1.9x3', '2 inç 3 kanat sınıfı (2x1.9)', [2, 1.9, 3, 0.3], SOURCES.uiuc),
   typical('class-2.5x2.5x3', '2,5 inç 3 kanat sınıfı (2.5x2.5)', [2.5, 2.5, 3, 0.28], SOURCES.uiuc),

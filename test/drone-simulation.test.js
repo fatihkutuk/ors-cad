@@ -215,7 +215,7 @@ describe('missions and failures', () => {
     expect(telemetry.warnings.some((item) => item.id === 'motor-failed')).toBe(true);
   });
 
-  it('batarya biterken uyarır; reset başa döndürür', () => {
+  it('pil biterken uyarır; reset başa döndürür', () => {
     const simulator = inAir(20, { stateOfCharge: 0.1 });
     const ids = run(simulator, 2).warnings.map((item) => item.id);
     expect(ids).toContain('battery-low');
