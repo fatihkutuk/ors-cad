@@ -288,4 +288,10 @@ class SunucuTest extends TestCase
         $this->getJson('/api/oturum')->assertOk();
         $this->assertSame(['g-1@ornek.test', 'yeni@ornek.test'], User::orderBy('id')->pluck('eposta')->all());
     }
+
+    public function test_durum_yalniz_evet_hayir_der(): void
+    {
+        config(['ors.giris_acik' => false, 'mail.mailers.smtp.password' => 'gizli-deger', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+        $this->getJson('/api/durum')->assertOk()->assertExactJson(['veritabani' => true, 'posta' => false]);
+    }
 }

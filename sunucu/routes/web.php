@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DurumController;
 use App\Http\Controllers\HesapController;
 use App\Http\Controllers\TasarimController;
 use App\Http\Middleware\GirisAcik;
@@ -9,6 +10,7 @@ Route::view('/gizlilik', 'gizlilik');
 Route::get('/kvkk', fn () => config('ors.giris_acik') ? view('kvkk') : redirect('/gizlilik'));
 
 Route::prefix('api')->group(function () {
+    Route::get('durum', DurumController::class)->middleware('throttle:20,1,durum');
     Route::get('oturum', [HesapController::class, 'oturum'])->middleware('throttle:120,1');
 
     Route::middleware([GirisAcik::class, 'throttle:15,1,hesap'])->group(function () {
