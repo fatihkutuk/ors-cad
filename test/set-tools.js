@@ -42,7 +42,8 @@ export function printProblems(id, values = {}) {
     if (Math.abs(solid.boundingBox().min[2]) > 0.02) problems.push(`${at}: floats over the table`);
     const pieces = solid.decompose();
     const wanted = set.parts[key].pieces || 1;
-    if (pieces.length !== wanted) problems.push(`${at}: ${pieces.length} bodies (${pieces.map(q => q.volume().toFixed(1)).join(', ')})`);
+    if (pieces.length !== wanted)
+      problems.push(`${at}: ${pieces.length} bodies (${pieces.map(q => q.volume().toFixed(1)).join(', ')})`);
     pieces.forEach(q => q.delete());
     const area = overhang(solid);
     if (area > 0) problems.push(`${at}: ${area.toFixed(1)} mm² hangs in the air`);
@@ -85,7 +86,10 @@ export function seatProblems(id, values = {}, limit = 0.4) {
 /** The program's own assembly on the parts as they lie on the table */
 export function assemble(id, values = {}) {
   const nodes = nodesOf(id, values);
-  const result = assembleValue(nodes.map(d => partInput(kernel, d, solidOf(d), {})), { duration: 60000 });
+  const result = assembleValue(
+    nodes.map(d => partInput(kernel, d, solidOf(d), {})),
+    { duration: 60000 },
+  );
   const placed = nodes.map(d => {
     const T = d.id === result.root ? result.rootT : result.steps.find(a => a.id === d.id)?.T;
     return T ? moveNode(d, T, d.position, d.rotation) : d;
@@ -113,7 +117,14 @@ export function runMotion(nodes, { steps, limit = 0.5 } = {}) {
     }
   }
   for (const body of bodies) if (body.erase) body.m.delete();
-  return { system, driver, speeds, moving: bodies.filter(b => b.g).length, range: speeds.spacing, hits: [...worst].map(([key, v]) => `${key}: ${v.volume.toFixed(2)} mm³ at ${v.q.toFixed(3)}`) };
+  return {
+    system,
+    driver,
+    speeds,
+    moving: bodies.filter(b => b.g).length,
+    range: speeds.spacing,
+    hits: [...worst].map(([key, v]) => `${key}: ${v.volume.toFixed(2)} mm³ at ${v.q.toFixed(3)}`),
+  };
 }
 
 /** Default values, then every field alone at its smallest and largest value */

@@ -18,15 +18,31 @@ import { quaternionToEuler } from '../core/tree.js';
 
 export const SET_GROUP = 'Hazır takımlar';
 export const PART_GROUP = 'Takım parçaları';
-export const TOPICS = { fluid: 'Pompa, vana ve su', linkage: 'Mekanizma', robot: 'Robot ve otomasyon', workshop: 'Ev ve atölye' };
-export const COLORS = { base: '#4b86a6', main: '#c9a24b', second: '#7f9f5c', third: '#b5714f', light: '#9aabbb', dark: '#66737f', metal: '#a3abb5', soft: '#d9e2ea' };
+export const TOPICS = {
+  fluid: 'Pompa, vana ve su',
+  linkage: 'Mekanizma',
+  robot: 'Robot ve otomasyon',
+  workshop: 'Ev ve atölye',
+};
+export const COLORS = {
+  base: '#4b86a6',
+  main: '#c9a24b',
+  second: '#7f9f5c',
+  third: '#b5714f',
+  light: '#9aabbb',
+  dark: '#66737f',
+  metal: '#a3abb5',
+  soft: '#d9e2ea',
+};
 
 /** Number field with checked limits */
 export const size = (label, value, min, max, extra = {}) => f(label, value, { min, max, ...extra });
 export const count = (label, value, min, max) => size(label, value, min, max, { whole: true });
 export const choice = (label, value, options) => f(label, value, { options: options });
 
-export const fail = message => { throw new Error(message); };
+export const fail = message => {
+  throw new Error(message);
+};
 
 function checked(fields, input) {
   const p = {};
@@ -34,8 +50,10 @@ function checked(fields, input) {
     let value = input?.[key] ?? field.v;
     if (field.options && /^\d+(\.\d+)?$/.test(String(value))) value = +value;
     if (field.whole) value = Math.round(value);
-    if (field.max !== undefined && value > field.max + 1e-9) fail(`${field.e} en çok ${String(field.max).replace('.', ',')} olmalı`);
-    if (field.min !== undefined && value < field.min - 1e-9) fail(`${field.e} en az ${String(field.min).replace('.', ',')} olmalı`);
+    if (field.max !== undefined && value > field.max + 1e-9)
+      fail(`${field.e} en çok ${String(field.max).replace('.', ',')} olmalı`);
+    if (field.min !== undefined && value < field.min - 1e-9)
+      fail(`${field.e} en az ${String(field.min).replace('.', ',')} olmalı`);
     p[key] = value;
   }
   return p;
@@ -98,7 +116,18 @@ export function defineSet(spec) {
       ...(part.soft ? { soft: true } : {}),
       ...(part.view ? { look: part.view } : {}),
       ...(key === root ? { seats, motionOf } : {}),
-      ...(key === root && spec.flow ? { flowRate: { ml: input => { const r = resolve(input); return spec.flow(r.d, r.p); }, type: partType(spec.id, spec.flowPart), her: true } } : {}),
+      ...(key === root && spec.flow
+        ? {
+            flowRate: {
+              ml: input => {
+                const r = resolve(input);
+                return spec.flow(r.d, r.p);
+              },
+              type: partType(spec.id, spec.flowPart),
+              her: true,
+            },
+          }
+        : {}),
       make(k, input) {
         const r = resolve(input);
         return part.build(k, r.d, r.p);
@@ -133,7 +162,11 @@ export function setNodes(id, newId, extra = {}) {
 export function assembledNodes(id, newId, extra = {}) {
   const seats = SETS[id].seats(extra);
   const round = v => Math.round(v * 1e4) / 1e4 || 0;
-  return setNodes(id, newId, extra).map((node, i) => ({ ...node, position: seats[i].T.t.map(round), rotation: quaternionToEuler(seats[i].T.q).map(round) }));
+  return setNodes(id, newId, extra).map((node, i) => ({
+    ...node,
+    position: seats[i].T.t.map(round),
+    rotation: quaternionToEuler(seats[i].T.q).map(round),
+  }));
 }
 
 /** Gives copied sets their own mark, so that they can be resized apart from the original */
@@ -149,12 +182,14 @@ export function splitKits(nodes, newId) {
 /** Counts equal pieces, so that the third M3 screw of the old set stays the third one of the new set */
 function numbered(list, typeOf) {
   const counts = new Map();
-  return new Map(list.map(item => {
-    const type = typeOf(item);
-    const n = counts.get(type) || 0;
-    counts.set(type, n + 1);
-    return [`${type}#${n}`, item];
-  }));
+  return new Map(
+    list.map(item => {
+      const type = typeOf(item);
+      const n = counts.get(type) || 0;
+      counts.set(type, n + 1);
+      return [`${type}#${n}`, item];
+    }),
+  );
 }
 
 /**
@@ -183,11 +218,12 @@ export function resizeSet(nodes, kit, before, values, newId) {
 
 let counter = 0;
 /** Ready projects for the gallery */
-export const setTemplates = () => Object.values(SETS).map(set => ({
-  name: set.name,
-  not: set.note,
-  set: set.id,
-  topic: set.topic,
-  search: set.search,
-  build: () => setNodes(set.id, () => `m${++counter}`),
-}));
+export const setTemplates = () =>
+  Object.values(SETS).map(set => ({
+    name: set.name,
+    not: set.note,
+    set: set.id,
+    topic: set.topic,
+    search: set.search,
+    build: () => setNodes(set.id, () => `m${++counter}`),
+  }));

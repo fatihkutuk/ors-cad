@@ -14,7 +14,9 @@ describe('front page gearbox', () => {
   beforeAll(async () => {
     const { engine } = await startEngine();
     bodies = gearboxBodies()
-      .filter(body => ['housing', 'sun', 'firstCarrier', 'secondCarrier', 'planetarySet', 'bearing'].includes(body.part))
+      .filter(body =>
+        ['housing', 'sun', 'firstCarrier', 'secondCarrier', 'planetarySet', 'bearing'].includes(body.part),
+      )
       .map(body => ({ ...body, solid: engine.single(body.node, []).m }));
   }, 60000);
 
@@ -26,23 +28,30 @@ describe('front page gearbox', () => {
 
   it('has no colliding parts while it turns', () => {
     const start = gearboxPose(0);
-    for (const motorAngle of [0, .13, .41, .9, 1.7, 3.3, 7.9]) {
+    for (const motorAngle of [0, 0.13, 0.41, 0.9, 1.7, 3.3, 7.9]) {
       const now = gearboxPose(motorAngle);
       const seen = [0, 0];
       const placed = bodies.map(body => {
-        const turn = { sun: now.first.sunAngle, firstCarrier: now.first.carrierAngle, secondCarrier: now.second.carrierAngle }[body.part];
+        const turn = {
+          sun: now.first.sunAngle,
+          firstCarrier: now.first.carrierAngle,
+          secondCarrier: now.second.carrierAngle,
+        }[body.part];
         if (turn !== undefined) return { ...body, solid: body.solid.rotate([0, 0, turn * DEGREES]) };
         if (body.part !== 'planetarySet') return body;
         const index = seen[body.stage]++;
         const from = [start.first, start.second][body.stage].planets[index];
         const to = [now.first, now.second][body.stage].planets[index];
-        const solid = body.solid.translate([-from.x, -from.y, 0]).rotate([0, 0, (to.angle - from.angle) * DEGREES]).translate([to.x, to.y, 0]);
+        const solid = body.solid
+          .translate([-from.x, -from.y, 0])
+          .rotate([0, 0, (to.angle - from.angle) * DEGREES])
+          .translate([to.x, to.y, 0]);
         return { ...body, solid };
       });
       for (let i = 0; i < placed.length; i++) {
         for (let j = i + 1; j < placed.length; j++) {
           const overlap = placed[i].solid.intersect(placed[j].solid).volume();
-          expect(overlap, `${placed[i].node.name} and ${placed[j].node.name} at ${motorAngle}`).toBeLessThan(.01);
+          expect(overlap, `${placed[i].node.name} and ${placed[j].node.name} at ${motorAngle}`).toBeLessThan(0.01);
         }
       }
     }
@@ -51,7 +60,11 @@ describe('front page gearbox', () => {
 
 describe('site model files', () => {
   it('survive packing', () => {
-    const mesh = { name: 'Deneme', positions: new Float32Array([0, 0, 0, 10, 0, 0, 0, 20, 5]), indices: new Uint32Array([0, 1, 2, 2, 1, 0]) };
+    const mesh = {
+      name: 'Deneme',
+      positions: new Float32Array([0, 0, 0, 10, 0, 0, 0, 20, 5]),
+      indices: new Uint32Array([0, 1, 2, 2, 1, 0]),
+    };
     const [result] = unpackModel(gzipSync(packModel([mesh]))).meshes;
     expect(result.name).toBe('Deneme');
     expect([...result.indices]).toEqual([0, 1, 2, 2, 1, 0]);

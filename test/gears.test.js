@@ -33,11 +33,19 @@ describe('involute maths', () => {
 
   it('finds the shift that reaches a wanted centre distance', () => {
     const sum = inv.shiftForDistance(18, 36, 1.5, 20, 41);
-    expect(inv.centreDistance(spur(18, { m: 1.5, shift: sum / 2 }), spur(36, { m: 1.5, shift: sum / 2 }))).toBeCloseTo(41, 6);
+    expect(inv.centreDistance(spur(18, { m: 1.5, shift: sum / 2 }), spur(36, { m: 1.5, shift: sum / 2 }))).toBeCloseTo(
+      41,
+      6,
+    );
   });
 
   it('gives exactly the designed play at the right distance and less when closer', () => {
-    for (const [a, b] of [[spur(20), spur(33)], [ring(50), spur(18)], [rack, spur(20)], [spur(12, { shift: 0.3 }), spur(30, { shift: 0.2 })]]) {
+    for (const [a, b] of [
+      [spur(20), spur(33)],
+      [ring(50), spur(18)],
+      [rack, spur(20)],
+      [spur(12, { shift: 0.3 }), spur(30, { shift: 0.2 })],
+    ]) {
       const d = inv.centreDistance(a, b);
       expect(inv.pairBacklash(a, b, d)).toBeCloseTo(0.2, 2);
       expect(inv.sweepOverlap(a, b, d)).toBeLessThan(0.002);
@@ -77,15 +85,21 @@ describe('involute maths', () => {
   it('moves a Geneva wheel by one step per turn and holds it in between', () => {
     expect(genevaAngle(6, 0)).toBeCloseTo(0, 9);
     const step = genevaAngle(6, Math.PI) - genevaAngle(6, -Math.PI + 1e-6);
-    expect(step).toBeCloseTo(-2 * Math.PI / 6, 6);
+    expect(step).toBeCloseTo((-2 * Math.PI) / 6, 6);
     expect(genevaAngle(6, 1.4)).toBeCloseTo(genevaAngle(6, 2.4), 9);
-    expect(genevaAngle(6, 2 * Math.PI * 5)).toBeCloseTo(-5 * 2 * Math.PI / 6, 9);
+    expect(genevaAngle(6, 2 * Math.PI * 5)).toBeCloseTo((-5 * 2 * Math.PI) / 6, 9);
   });
 });
 
 describe('does this pair mesh?', () => {
-  const says = (a, b) => judge(a, b).reasons.map(r => r.text).join(' | ');
-  const pair = (pa, pb, distance) => [make('gear', { module: 2, z: 20, ...pa }), at(make('gear', { module: 2, z: 30, ...pb }), [distance, 0, 0])];
+  const says = (a, b) =>
+    judge(a, b)
+      .reasons.map(r => r.text)
+      .join(' | ');
+  const pair = (pa, pb, distance) => [
+    make('gear', { module: 2, z: 20, ...pa }),
+    at(make('gear', { module: 2, z: 30, ...pb }), [distance, 0, 0]),
+  ];
 
   it('says yes and gives ratio, distance, contact and play', () => {
     const r = judge(...pair({}, {}, 50));
@@ -115,14 +129,22 @@ describe('does this pair mesh?', () => {
   });
 
   it('checks bevel, worm and crown pairs too', () => {
-    expect(says(make('bevelGear', { z: 20, mate: 20 }), at(make('bevelGear', { z: 30, mate: 30 }), [100, 0, 0]))).toMatch(/koni açıları/);
-    expect(says(make('worm', { starts: 2 }), at(make('wormWheel'), [60, 0, 0]))).toMatch(/1 ağızlı vidaya göre, vida 2 ağızlı/);
+    expect(
+      says(make('bevelGear', { z: 20, mate: 20 }), at(make('bevelGear', { z: 30, mate: 30 }), [100, 0, 0])),
+    ).toMatch(/koni açıları/);
+    expect(says(make('worm', { starts: 2 }), at(make('wormWheel'), [60, 0, 0]))).toMatch(
+      /1 ağızlı vidaya göre, vida 2 ağızlı/,
+    );
     expect(says(make('worm', { hand: 'left' }), at(make('wormWheel'), [60, 0, 0]))).toMatch(/sağ, öteki sol/);
-    expect(says(make('crownGear', { pinion: 14 }), at(make('gear', { z: 18 }), [100, 0, 0]))).toMatch(/14 dişli eşe göre/);
+    expect(says(make('crownGear', { pinion: 14 }), at(make('gear', { z: 18 }), [100, 0, 0]))).toMatch(
+      /14 dişli eşe göre/,
+    );
   });
 
   it('warns about a thin internal pair', () => {
-    expect(says(make('ringGear', { z: 40 }), at(make('gear', { z: 37 }), [2.25, 0, 0]))).toMatch(/diş sayıları çok yakın/);
+    expect(says(make('ringGear', { z: 40 }), at(make('gear', { z: 37 }), [2.25, 0, 0]))).toMatch(
+      /diş sayıları çok yakın/,
+    );
   });
 
   it('one click makes the pair fit: module, helix, place, bevel cone, worm data', () => {
@@ -234,7 +256,11 @@ describe('train designer', () => {
   });
 
   it('keeps the wanted shaft distance', () => {
-    for (const o of [{ ratio: 3, distance: 47 }, { ratio: 12, distance: 40 }, { ratio: 60, distance: 55 }]) {
+    for (const o of [
+      { ratio: 3, distance: 47 },
+      { ratio: 12, distance: 40 },
+      { ratio: 60, distance: 55 },
+    ]) {
       for (const s of designTrain(o)) {
         const last = shaftPositions(s.stages, o.distance).at(-1);
         expect(Math.hypot(...last)).toBeCloseTo(o.distance, 4);

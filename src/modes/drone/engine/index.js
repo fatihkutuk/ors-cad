@@ -7,7 +7,14 @@ export { solvePowertrain, maximumThrust, motorStateAt } from './powertrain.js';
 export { proposeCombinations, suggestFrame, PURPOSES } from './matching.js';
 export { designPropeller, bladeSections } from './propellerDesign.js';
 export { analyseBlade, typicalGeometry } from './bladeElement.js';
-export { createPropeller, rotorForces, rpmForThrust, staticCoefficients, figureOfMerit, noiseIndicators } from './propeller.js';
+export {
+  createPropeller,
+  rotorForces,
+  rpmForThrust,
+  staticCoefficients,
+  figureOfMerit,
+  noiseIndicators,
+} from './propeller.js';
 export { createMotor, estimateMotor } from './motor.js';
 export { createBattery, dischargeAtPower, estimateBatteryMass, CHEMISTRY } from './battery.js';
 export { createEsc } from './esc.js';

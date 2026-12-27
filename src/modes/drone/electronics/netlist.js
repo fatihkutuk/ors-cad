@@ -101,7 +101,7 @@ export class NetlistBuilder {
         netByPad.set(padKey(node.ref, node.pad), net.id);
       }
     }
-    const wires = this.wires.map((wire) => ({ ...wire, net: netByPad.get(padKey(wire.from.ref, wire.from.pad)) }));
+    const wires = this.wires.map(wire => ({ ...wire, net: netByPad.get(padKey(wire.from.ref, wire.from.pad)) }));
     return { components: this.components, nets, wires };
   }
 }
@@ -173,13 +173,13 @@ export function validateNetlist(netlist) {
 }
 
 function checkNet(net, members, report) {
-  const refs = [...new Set(members.map((pad) => pad.ref))];
-  const names = (list) => list.map((pad) => padKey(pad.ref, pad.id)).join(', ');
-  const sources = members.filter((pad) => pad.type === 'powerOut');
-  const grounds = members.filter((pad) => pad.type === 'ground');
-  const loads = members.filter((pad) => pad.type === 'powerIn');
-  const drivers = members.filter((pad) => DRIVERS.includes(pad.type));
-  const shared = members.filter((pad) => pad.type === 'triState' || pad.type === 'openDrain');
+  const refs = [...new Set(members.map(pad => pad.ref))];
+  const names = list => list.map(pad => padKey(pad.ref, pad.id)).join(', ');
+  const sources = members.filter(pad => pad.type === 'powerOut');
+  const grounds = members.filter(pad => pad.type === 'ground');
+  const loads = members.filter(pad => pad.type === 'powerIn');
+  const drivers = members.filter(pad => DRIVERS.includes(pad.type));
+  const shared = members.filter(pad => pad.type === 'triState' || pad.type === 'openDrain');
 
   if (sources.length > 0 && grounds.length > 0) {
     report('short', `${names(sources)} toprakla birleşmiş. Kısa devre olur.`, refs, net.id);
@@ -202,10 +202,15 @@ function checkNet(net, members, report) {
   if (sources.length === 1) {
     checkSupplyRange(net, sources[0], loads, report);
   }
-  const drivenLevel = Math.max(0, ...members.map((pad) => (pad.level && pad.type !== 'input' ? pad.level : 0)));
+  const drivenLevel = Math.max(0, ...members.map(pad => (pad.level && pad.type !== 'input' ? pad.level : 0)));
   for (const pad of members) {
     if (pad.tolerates && drivenLevel > pad.tolerates + SUPPLY_SLACK) {
-      report('level', `${padKey(pad.ref, pad.id)} en çok ${pad.tolerates} V kabul eder, hatta ${drivenLevel} V var.`, [pad.ref], net.id);
+      report(
+        'level',
+        `${padKey(pad.ref, pad.id)} en çok ${pad.tolerates} V kabul eder, hatta ${drivenLevel} V var.`,
+        [pad.ref],
+        net.id,
+      );
     }
   }
 }
@@ -221,10 +226,20 @@ function checkSupplyRange(net, source, loads, report) {
     const { min, max } = load.voltage;
     const key = padKey(load.ref, load.id);
     if (max !== null && max !== undefined && source.voltage.max > max + SUPPLY_SLACK) {
-      report('over-voltage', `${key} en çok ${max} V alır, hatta ${source.voltage.max} V var.`, [load.ref, source.ref], net.id);
+      report(
+        'over-voltage',
+        `${key} en çok ${max} V alır, hatta ${source.voltage.max} V var.`,
+        [load.ref, source.ref],
+        net.id,
+      );
     }
     if (min !== null && min !== undefined && source.voltage.min < min - SUPPLY_SLACK) {
-      report('under-voltage', `${key} en az ${min} V ister, hat ${source.voltage.min} V'a düşebilir.`, [load.ref, source.ref], net.id);
+      report(
+        'under-voltage',
+        `${key} en az ${min} V ister, hat ${source.voltage.min} V'a düşebilir.`,
+        [load.ref, source.ref],
+        net.id,
+      );
     }
   }
 }

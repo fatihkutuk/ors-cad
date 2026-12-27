@@ -12,12 +12,12 @@ const isWide = (width, height) => width > 900 && width > height * 1.1;
 export async function startHero(canvas, { onReady, centered = false } = {}) {
   const model = await loadModel(modelUrl);
   const stage = new Stage(canvas, {
-    orbit: { azimuth: -.98, elevation: .5, minElevation: -.1 },
+    orbit: { azimuth: -0.98, elevation: 0.5, minElevation: -0.1 },
     target: [0, 0, 50],
     radius: 62,
     fieldOfView: 24,
-    offset: (width, height) => !centered && isWide(width, height) ? [.2, .02] : [0, 0],
-    zoom: (width, height) => centered || isWide(width, height) ? 1.04 : 1.1,
+    offset: (width, height) => (!centered && isWide(width, height) ? [0.2, 0.02] : [0, 0]),
+    zoom: (width, height) => (centered || isWide(width, height) ? 1.04 : 1.1),
   });
   const parts = Object.fromEntries(['sun', 'firstCarrier', 'secondCarrier'].map(name => [name, new Group()]));
   stage.model.add(...Object.values(parts));
@@ -37,7 +37,12 @@ export async function startHero(canvas, { onReady, centered = false } = {}) {
       stage.addSolid(mesh, { material: sectionMaterial() });
       continue;
     }
-    const parent = { sun: parts.sun, motorShaft: parts.sun, firstCarrier: parts.firstCarrier, secondCarrier: parts.secondCarrier }[mesh.part];
+    const parent = {
+      sun: parts.sun,
+      motorShaft: parts.sun,
+      firstCarrier: parts.firstCarrier,
+      secondCarrier: parts.secondCarrier,
+    }[mesh.part];
     const metal = ['motorShaft', 'bolt', 'motorScrew', 'bearing'].includes(mesh.part);
     stage.addSolid(mesh, { parent, metal, color: mesh.part === 'motor' ? '#3a444e' : mesh.color });
   }
@@ -49,14 +54,16 @@ export async function startHero(canvas, { onReady, centered = false } = {}) {
     parts.sun.rotation.z = first.sunAngle;
     parts.firstCarrier.rotation.z = first.carrierAngle;
     parts.secondCarrier.rotation.z = second.carrierAngle;
-    [first, second].forEach((gearStage, stageIndex) => gearStage.planets.forEach((planetarySet, i) => {
-      const mesh = planetMeshes[stageIndex * GEARBOX.planetCount + i];
-      mesh.position.set(planetarySet.x, planetarySet.y, GEARBOX.stageHeights[stageIndex]);
-      mesh.rotation.z = planetarySet.angle;
-    }));
+    [first, second].forEach((gearStage, stageIndex) =>
+      gearStage.planets.forEach((planetarySet, i) => {
+        const mesh = planetMeshes[stageIndex * GEARBOX.planetCount + i];
+        mesh.position.set(planetarySet.x, planetarySet.y, GEARBOX.stageHeights[stageIndex]);
+        mesh.rotation.z = planetarySet.angle;
+      }),
+    );
   }
   stage.updaters.push(seconds => {
-    motorAngle += seconds * MOTOR_TURNS_PER_MINUTE / 60 * FULL_TURN;
+    motorAngle += ((seconds * MOTOR_TURNS_PER_MINUTE) / 60) * FULL_TURN;
     pose();
     return false;
   });

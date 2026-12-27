@@ -11,7 +11,9 @@ const CELL_VOLTAGES = {
 
 /** Maps free-form chemistry names to one of the known tables. */
 export function cellVoltages(chemistry = 'LiPo') {
-  const key = String(chemistry).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const key = String(chemistry)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
   if (key.includes('hv')) {
     return CELL_VOLTAGES.LiHV;
   }
@@ -41,7 +43,9 @@ const CONNECTOR_ALIASES = {
 };
 
 export function findConnector(name) {
-  const key = String(name ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const key = String(name ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
   return findPart(CONNECTOR_ALIASES[key] ?? '');
 }
 
@@ -55,7 +59,7 @@ function pick(value, external, problems, slot, required) {
   if (typeof value === 'object') {
     return value;
   }
-  const part = external?.find((item) => item.id === value) ?? findPart(value);
+  const part = external?.find(item => item.id === value) ?? findPart(value);
   if (!part) {
     problems.push({ slot, reason: 'unknown', id: value });
   }

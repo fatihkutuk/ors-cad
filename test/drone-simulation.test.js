@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createDefaultDesign, createSimulator, hoverThrustNeeded, solvePowertrain } from '../src/modes/drone/engine/index.js';
+import {
+  createDefaultDesign,
+  createSimulator,
+  hoverThrustNeeded,
+  solvePowertrain,
+} from '../src/modes/drone/engine/index.js';
 import { createWind } from '../src/modes/drone/engine/wind.js';
 
 const HEX = {
@@ -7,7 +12,14 @@ const HEX = {
   purpose: 'lifting',
   payload: [],
   layout: { type: 'hex-x', wheelbase: 950 },
-  frame: { material: 'carbon-tube', process: 'tube', armProfile: 'tube', armWidth: 25, armWall: 1.5, plateThickness: 2 },
+  frame: {
+    material: 'carbon-tube',
+    process: 'tube',
+    armProfile: 'tube',
+    armWidth: 25,
+    armWall: 1.5,
+    plateThickness: 2,
+  },
   motor: 'tmotor-mn5008-340',
   propeller: 'tmotor-p17x5.8',
   battery: 'tattu-6s-16000',
@@ -68,7 +80,7 @@ describe('numerical quality', () => {
 
   it('adım küçüldükçe sonuç yakınsar: 1 ms adımın hatası 5 cm altında', () => {
     const fine = fly(0.00025);
-    const distance = (point) => Math.hypot(...point.map((value, axis) => value - fine[axis]));
+    const distance = point => Math.hypot(...point.map((value, axis) => value - fine[axis]));
     const coarse = distance(fly(0.002));
     const usual = distance(fly(0.001));
     expect(usual).toBeLessThan(coarse);
@@ -121,8 +133,19 @@ describe('controls', () => {
   });
 
   it('7 düzenin hepsi kendiliğinden ayarlanan kazançlarla havada durur', () => {
-    for (const [type, wheelbase] of [['quad-x', 700], ['quad-plus', 700], ['quad-h', 700], ['hex-x', 950], ['octo-x', 1250], ['x8', 700], ['tri', 850]]) {
-      const simulator = inAir(20, { design: { ...HEX, layout: { type, wheelbase } }, environment: { windSpeed: 3, gustIntensity: 0.5 } });
+    for (const [type, wheelbase] of [
+      ['quad-x', 700],
+      ['quad-plus', 700],
+      ['quad-h', 700],
+      ['hex-x', 950],
+      ['octo-x', 1250],
+      ['x8', 700],
+      ['tri', 850],
+    ]) {
+      const simulator = inAir(20, {
+        design: { ...HEX, layout: { type, wheelbase } },
+        environment: { windSpeed: 3, gustIntensity: 0.5 },
+      });
       const telemetry = run(simulator, 8);
       expect(telemetry.crashed).toBe(false);
       expect(Math.abs(telemetry.position[2] - 20), type).toBeLessThan(1);
@@ -151,7 +174,7 @@ describe('wind and air effects', () => {
       const value = wind.step(0.02, 60, 15);
       value.forEach((item, axis) => samples[axis].push(item));
     }
-    const deviation = samples.map((list) => Math.sqrt(list.reduce((sum, value) => sum + value * value, 0) / list.length));
+    const deviation = samples.map(list => Math.sqrt(list.reduce((sum, value) => sum + value * value, 0) / list.length));
     const vertical = 2 * (0.177 + 0.000823 * (60 / 0.3048)) ** 0.4;
     expect(Math.abs(deviation[0] / 2 - 1)).toBeLessThan(0.12);
     expect(Math.abs(deviation[1] / 2 - 1)).toBeLessThan(0.12);
@@ -167,7 +190,7 @@ describe('wind and air effects', () => {
   });
 
   it('hızlı dik alçalma girdap uyarısı verir, yavaş alçalma vermez', () => {
-    const strongest = (descentSpeed) => {
+    const strongest = descentSpeed => {
       const simulator = inAir(80, { limits: { descentSpeed } });
       let value = 0;
       for (let index = 0; index < 400; index += 1) {
@@ -184,8 +207,11 @@ describe('wind and air effects', () => {
 describe('missions and failures', () => {
   it('kalkar, gider, döner, iner', () => {
     const mission = [
-      { type: 'takeoff', altitude: 5 }, { type: 'goto', position: [15, 8, 7], speed: 5 }, { type: 'hover', seconds: 1 },
-      { type: 'return' }, { type: 'land' },
+      { type: 'takeoff', altitude: 5 },
+      { type: 'goto', position: [15, 8, 7], speed: 5 },
+      { type: 'hover', seconds: 1 },
+      { type: 'return' },
+      { type: 'land' },
     ];
     const simulator = createSimulator(createDefaultDesign(), { mission });
     let farthest = 0;
@@ -212,12 +238,12 @@ describe('missions and failures', () => {
     const telemetry = run(hex, 6);
     expect(telemetry.crashed).toBe(false);
     expect(Math.abs(telemetry.position[2] - 20)).toBeLessThan(3);
-    expect(telemetry.warnings.some((item) => item.id === 'motor-failed')).toBe(true);
+    expect(telemetry.warnings.some(item => item.id === 'motor-failed')).toBe(true);
   });
 
   it('pil biterken uyarır; reset başa döndürür', () => {
     const simulator = inAir(20, { stateOfCharge: 0.1 });
-    const ids = run(simulator, 2).warnings.map((item) => item.id);
+    const ids = run(simulator, 2).warnings.map(item => item.id);
     expect(ids).toContain('battery-low');
     simulator.reset({ stateOfCharge: 1 });
     expect(simulator.telemetry().time).toBe(0);

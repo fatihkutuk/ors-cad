@@ -5,7 +5,11 @@ const same = (a, b) => a === b || (Number.isFinite(+a) && Number.isFinite(+b) &&
 
 /** Overlap a screw may have with the plastic it cuts its thread into, mm³ */
 export function threadAllowance(seat, piece) {
-  if (!seat?.threads || piece.type !== seat.threads && !piece.type.endsWith(seat.threads[0].toUpperCase() + seat.threads.slice(1))) return 0;
+  if (
+    !seat?.threads ||
+    (piece.type !== seat.threads && !piece.type.endsWith(seat.threads[0].toUpperCase() + seat.threads.slice(1)))
+  )
+    return 0;
   return 0.3 * seat.p.m ** 2 * seat.p.len;
 }
 
@@ -38,14 +42,18 @@ export function seatPlan(pieces) {
     const seats = root.seats.slice(1);
     // A locked piece stays, the base comes to it
     let shift = IDENTITY;
-    const locked = root.locked ? null : pieces.find(p => p.locked && !used.has(p.id) && seats.some(s => s.type === p.type && fits(s, p)));
+    const locked = root.locked
+      ? null
+      : pieces.find(p => p.locked && !used.has(p.id) && seats.some(s => s.type === p.type && fits(s, p)));
     if (locked) {
       const seat = seats.find(s => s.type === locked.type && fits(s, locked));
       shift = compose(locked.place, inverse(seat.T), inverse(root.place));
     }
     placed.push({ id: root.id, T: shift });
     for (const seat of seats) {
-      const free = pieces.filter(p => !used.has(p.id) && p.type === seat.type && p.size && (!p.seats || types.has(p.type)));
+      const free = pieces.filter(
+        p => !used.has(p.id) && p.type === seat.type && p.size && (!p.seats || types.has(p.type)),
+      );
       const piece = (locked && free.find(p => p === locked)) || free.find(p => !p.locked && fits(seat, p));
       if (!piece) continue;
       used.add(piece.id);

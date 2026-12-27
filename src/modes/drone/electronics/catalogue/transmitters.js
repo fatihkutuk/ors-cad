@@ -14,7 +14,8 @@ export const TRANSMITTERS = [
     channels: 16,
     usbJoystick: true,
     size: [156.6, 125.3, 65.1],
-    sourceNote: 'Mass without batteries. Folded size; unfolded 156.6 x 154.8 x 73.1. rfPower is from the review: FCC 24 dBm / about 250 mW, EU LBT limited to 100 mW.',
+    sourceNote:
+      'Mass without batteries. Folded size; unfolded 156.6 x 154.8 x 73.1. rfPower is from the review: FCC 24 dBm / about 250 mW, EU LBT limited to 100 mW.',
     sources: [
       {
         title: 'Oscar Liang - RadioMaster Pocket review',
@@ -96,7 +97,8 @@ export const TRANSMITTERS = [
     channels: 16,
     usbJoystick: true,
     size: [170, 159, 108],
-    sourceNote: 'rfPower is from the review; EU LBT version limited to 100 mW. RadioMaster comparison chart says 355 g without battery.',
+    sourceNote:
+      'rfPower is from the review; EU LBT version limited to 100 mW. RadioMaster comparison chart says 355 g without battery.',
     sources: [
       {
         title: 'Oscar Liang - RadioMaster Zorro review',

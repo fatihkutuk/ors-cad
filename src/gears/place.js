@@ -17,13 +17,17 @@ export function zeroDirection(n) {
 
 export function directionAt(n, vars) {
   const x = zeroDirection(n);
-  const a = vars * TAU / 360;
-  return add(x.map(v => v * Math.cos(a)), cross(n, x), Math.sin(a));
+  const a = (vars * TAU) / 360;
+  return add(
+    x.map(v => v * Math.cos(a)),
+    cross(n, x),
+    Math.sin(a),
+  );
 }
 
 export function angleOfDirection(n, u) {
   const x = zeroDirection(n);
-  return Math.atan2(dot(u, cross(n, x)), dot(u, x)) * 360 / TAU;
+  return (Math.atan2(dot(u, cross(n, x)), dot(u, x)) * 360) / TAU;
 }
 
 /** Direction in which b now stands, seen from a: the side on which the teeth touch */
@@ -66,13 +70,25 @@ export function seatFrame(a, b, u, along = 0) {
     case 'outer+outer': {
       return { o: add(add(a.o, a.n, a.a - b.a), u, idealDistance(a, b)), n: a.n, e: facing(b, a.n, back(u)) };
     }
-    case 'outer+inner': return { o: add(add(a.o, a.n, a.a - b.a), u, -idealDistance(a, b)), n: a.n, e: u };
-    case 'inner+outer': return { o: add(add(a.o, a.n, a.a - b.a), u, idealDistance(a, b)), n: a.n, e: facing(b, a.n, u) };
-    case 'outer+straight': return { o: add(level, u, idealDistance(a, b)), n: a.n, e: cross(a.n, back(u)).map(v => v * (b.el ?? 1)) };
-    case 'straight+outer': return { o: add(add(level, a.top, idealDistance(a, b)), a.direction, along), n: a.n, e: facing(b, a.n, back(a.top)) };
+    case 'outer+inner':
+      return { o: add(add(a.o, a.n, a.a - b.a), u, -idealDistance(a, b)), n: a.n, e: u };
+    case 'inner+outer':
+      return { o: add(add(a.o, a.n, a.a - b.a), u, idealDistance(a, b)), n: a.n, e: facing(b, a.n, u) };
+    case 'outer+straight':
+      return { o: add(level, u, idealDistance(a, b)), n: a.n, e: cross(a.n, back(u)).map(v => v * (b.el ?? 1)) };
+    case 'straight+outer':
+      return {
+        o: add(add(level, a.top, idealDistance(a, b)), a.direction, along),
+        n: a.n,
+        e: facing(b, a.n, back(a.top)),
+      };
     case 'bevel+bevel': {
-      const shaft = a.shaftDeg * TAU / 360;
-      const n = add(a.n.map(v => v * Math.cos(shaft)), u, -Math.sin(shaft));
+      const shaft = (a.shaftDeg * TAU) / 360;
+      const n = add(
+        a.n.map(v => v * Math.cos(shaft)),
+        u,
+        -Math.sin(shaft),
+      );
       return { o: add(add(a.o, a.n, a.apex), n, -b.apex), n, e: unit(across(back(a.n), n)) };
     }
     case 'wormWheel+worm': {
@@ -93,8 +109,10 @@ export function seatFrame(a, b, u, along = 0) {
       const radius = (b.inner + b.outer) / 2;
       return { o: add(add(add(add(a.o, a.n, middle(a)), u, a.r), n, -b.pitchZ), a.n, -radius), n, e: a.n };
     }
-    case 'genevaDriver+genevaWheel': return { o: add(add(a.o, u, a.reach), a.n, a.plate + 0.15), n: a.n, e: back(u) };
-    case 'genevaWheel+genevaDriver': return { o: add(add(a.o, u, a.reach), a.n, -b.plate - 0.15), n: a.n, e: back(u) };
+    case 'genevaDriver+genevaWheel':
+      return { o: add(add(a.o, u, a.reach), a.n, a.plate + 0.15), n: a.n, e: back(u) };
+    case 'genevaWheel+genevaDriver':
+      return { o: add(add(a.o, u, a.reach), a.n, -b.plate - 0.15), n: a.n, e: back(u) };
     case 'ratchet+pawl':
     case 'pawl+ratchet': {
       const pawl = a.kind === 'pawl' ? a : b;
@@ -109,9 +127,19 @@ export function seatFrame(a, b, u, along = 0) {
   return null;
 }
 
-export const turn = (v, n, q) => add(add(v.map(x => x * Math.cos(q)), cross(n, v), Math.sin(q)), n, dot(n, v) * (1 - Math.cos(q)));
+export const turn = (v, n, q) =>
+  add(
+    add(
+      v.map(x => x * Math.cos(q)),
+      cross(n, v),
+      Math.sin(q),
+    ),
+    n,
+    dot(n, v) * (1 - Math.cos(q)),
+  );
 
-export const canMesh = (a, b) => !!seatFrame({ ...a, top: a.top || [0, 0, 1], direction: a.direction || [1, 0, 0] }, b, zeroDirection(a.n));
+export const canMesh = (a, b) =>
+  !!seatFrame({ ...a, top: a.top || [0, 0, 1], direction: a.direction || [1, 0, 0] }, b, zeroDirection(a.n));
 
 // ---- moving document nodes
 

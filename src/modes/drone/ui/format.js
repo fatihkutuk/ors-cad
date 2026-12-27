@@ -26,7 +26,11 @@ export function inches(millimetres) {
   return `${number(millimetres / 25.4, 1)}"`;
 }
 
-const TRUST = { measured: 'Ölçülmüş değer', manufacturer: 'Üreticinin değeri', typical: 'Tipik değer, aldığın parçaya bak' };
+const TRUST = {
+  measured: 'Ölçülmüş değer',
+  manufacturer: 'Üreticinin değeri',
+  typical: 'Tipik değer, aldığın parçaya bak',
+};
 
 export function trust(part) {
   return TRUST[part.confidence] ?? TRUST.typical;

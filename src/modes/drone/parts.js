@@ -18,7 +18,8 @@ export function usualConnector(battery) {
 }
 
 function withWiringFields(item) {
-  if (item.kind === 'motor') return { ...item, maxCurrent: item.maxCurrent ?? item.maximumCurrent, maxCells: item.maxCells ?? item.cells[1] };
+  if (item.kind === 'motor')
+    return { ...item, maxCurrent: item.maxCurrent ?? item.maximumCurrent, maxCells: item.maxCells ?? item.cells[1] };
   if (item.kind === 'battery') {
     return { ...item, dischargeC: item.dischargeC ?? item.dischargeRate, connector: usualConnector(item) };
   }
@@ -40,10 +41,16 @@ export const SLOTS = [
   { key: 'receiver', title: 'Alıcı', items: ELECTRONICS_CATALOGUE.receivers, required: true },
   { key: 'video', title: 'Görüntü sistemi', items: ELECTRONICS_CATALOGUE.videoSystems, required: false },
   { key: 'gps', title: 'GPS', items: ELECTRONICS_CATALOGUE.gpsModules, required: false },
-  { key: 'transmitter', title: 'Kumanda', items: ELECTRONICS_CATALOGUE.transmitters, required: false, inElectronics: true },
+  {
+    key: 'transmitter',
+    title: 'Kumanda',
+    items: ELECTRONICS_CATALOGUE.transmitters,
+    required: false,
+    inElectronics: true,
+  },
 ];
 
-const SLOT_BY_KEY = new Map(SLOTS.map((slot) => [slot.key, slot]));
+const SLOT_BY_KEY = new Map(SLOTS.map(slot => [slot.key, slot]));
 
 export function readSlot(design, key) {
   return SLOT_BY_KEY.get(key).inElectronics ? design.electronics?.[key] : design[key];
@@ -59,7 +66,7 @@ export function partOf(design, key) {
   const value = readSlot(design, key);
   if (!value) return null;
   if (typeof value === 'object') return value;
-  return SLOT_BY_KEY.get(key).items.find((item) => item.id === value) ?? null;
+  return SLOT_BY_KEY.get(key).items.find(item => item.id === value) ?? null;
 }
 
 /** The design as the flight engine wants it: electronics as objects with their real mass. */
@@ -68,7 +75,14 @@ export function flightDesign(design) {
   let esc = partOf(design, 'esc');
   if (!esc && flightController?.escBuiltIn) {
     // The board carries the ESC, so its mass is already counted
-    esc = { ...flightController.escBuiltIn, id: 'built-in-esc', kind: 'esc', name: 'Karttaki ESC', mass: 0, channels: 4 };
+    esc = {
+      ...flightController.escBuiltIn,
+      id: 'built-in-esc',
+      kind: 'esc',
+      name: 'Karttaki ESC',
+      mass: 0,
+      channels: 4,
+    };
   }
   return {
     ...design,
@@ -100,7 +114,7 @@ export function wiringOptions(design, performance) {
 
 /** The design as the wiring engine wants it: custom parts as objects with its own field names. */
 export function wiringDesign(design) {
-  const typed = (value) => (value && typeof value === 'object' ? withWiringFields(value) : value);
+  const typed = value => (value && typeof value === 'object' ? withWiringFields(value) : value);
   return { ...design, motor: typed(design.motor), battery: typed(design.battery) };
 }
 
@@ -136,11 +150,24 @@ export function customMotor({ name, size, kv, cells, mass, maximumCurrent }) {
   if (mass) known.mass = NUMBER(mass, 1, 5000);
   if (maximumCurrent) known.maximumCurrent = NUMBER(maximumCurrent, 1, 400);
   if (Object.values(known).includes(null)) return { error: 'Kütle ya da akım sayı değil.' };
-  const base = estimateMotor({ statorDiameter: Number(stator[1]), statorHeight: Number(stator[2]), kv: speed, cells: pack });
+  const base = estimateMotor({
+    statorDiameter: Number(stator[1]),
+    statorHeight: Number(stator[2]),
+    kv: speed,
+    cells: pack,
+  });
   const estimatedFields = ['resistance', 'idleCurrent', 'maximumPower'];
   if (!known.mass) estimatedFields.push('mass');
   if (!known.maximumCurrent) estimatedFields.push('maximumCurrent');
-  const part = { ...base, ...known, id: 'own-motor', kind: 'motor', name: name || base.name, estimatedFields, sources: [] };
+  const part = {
+    ...base,
+    ...known,
+    id: 'own-motor',
+    kind: 'motor',
+    name: name || base.name,
+    estimatedFields,
+    sources: [],
+  };
   return { part };
 }
 
@@ -151,8 +178,19 @@ export function customBattery({ name, mass, cells, capacity, dischargeRate, chem
     capacity: NUMBER(capacity, 50, 200000),
     dischargeRate: NUMBER(dischargeRate, 1, 200),
   };
-  if (Object.values(fields).includes(null)) return { error: 'Kütle, hücre sayısı, kapasite ve C değerini sayı olarak yaz.' };
-  return { part: { ...fields, chemistry, id: 'own-battery', kind: 'battery', name: name || 'Kendi pilim', confidence: 'typical', sources: [] } };
+  if (Object.values(fields).includes(null))
+    return { error: 'Kütle, hücre sayısı, kapasite ve C değerini sayı olarak yaz.' };
+  return {
+    part: {
+      ...fields,
+      chemistry,
+      id: 'own-battery',
+      kind: 'battery',
+      name: name || 'Kendi pilim',
+      confidence: 'typical',
+      sources: [],
+    },
+  };
 }
 
 /** Why a part cannot be used with the rest of the design, or null when it fits. */
@@ -182,7 +220,8 @@ export function misfit(design, key, item) {
   }
   if (key === 'transmitter' || key === 'receiver') {
     const other = partOf(design, key === 'receiver' ? 'transmitter' : 'receiver');
-    if (other && (other.system !== item.system || other.band !== item.band)) return 'Kumanda ile alıcı aynı sistem değil';
+    if (other && (other.system !== item.system || other.band !== item.band))
+      return 'Kumanda ile alıcı aynı sistem değil';
   }
   return null;
 }

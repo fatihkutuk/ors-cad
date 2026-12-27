@@ -70,8 +70,8 @@ export function sticksToControls(sticks, mode = 2) {
 /** The reverse of sticksToControls, for drawing the sticks on screen. */
 export function controlsToSticks(controls, mode = 2) {
   const map = STICK_MODES[mode];
-  const value = (axis) => (axis === 'throttle' ? controls.throttle * 2 - 1 : controls[axis]);
-  const hand = (name) => ({ x: value(map[name].horizontal), y: value(map[name].vertical) });
+  const value = axis => (axis === 'throttle' ? controls.throttle * 2 - 1 : controls[axis]);
+  const hand = name => ({ x: value(map[name].horizontal), y: value(map[name].vertical) });
   return { left: hand('left'), right: hand('right') };
 }
 
@@ -81,13 +81,13 @@ export function controlsToChannels(controls, switches = [], order = 'AETR') {
   if (!names) {
     throw new Error(`Unknown channel order: ${order}`);
   }
-  const main = names.map((name) => {
+  const main = names.map(name => {
     if (name === 'throttle') {
       return Math.round(PULSE_MIN + clamp(controls.throttle, 0, 1) * (PULSE_MAX - PULSE_MIN));
     }
     return Math.round(PULSE_MID + clamp(controls[name], -1, 1) * 500);
   });
-  const extra = switches.map((value) => Math.round(PULSE_MID + clamp(value, -1, 1) * 500));
+  const extra = switches.map(value => Math.round(PULSE_MID + clamp(value, -1, 1) * 500));
   return [...main, ...extra];
 }
 
@@ -241,7 +241,14 @@ const LOW_THROTTLE = 1050;
 const LARGEST_ARM_ANGLE = 25;
 
 /** Reasons that stop the drone from arming, in Turkish. Empty when it may arm. */
-export function armingBlocks({ throttlePulse, tiltDegrees = 0, radioLinked = true, calibrated = true, switchWasOff = true, batteryLow = false }) {
+export function armingBlocks({
+  throttlePulse,
+  tiltDegrees = 0,
+  radioLinked = true,
+  calibrated = true,
+  switchWasOff = true,
+  batteryLow = false,
+}) {
   const reasons = [];
   if (!radioLinked) {
     reasons.push({ id: 'radio', text: 'Kumanda bağlı değil.' });

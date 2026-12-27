@@ -10,7 +10,8 @@ export function readModes(value) {
   const result = {};
   for (const [id, entry] of Object.entries(value)) {
     if (!MODE_ID.test(id) || !entry || typeof entry !== 'object') continue;
-    if (!Number.isInteger(entry.version) || !entry.data || typeof entry.data !== 'object' || Array.isArray(entry.data)) continue;
+    if (!Number.isInteger(entry.version) || !entry.data || typeof entry.data !== 'object' || Array.isArray(entry.data))
+      continue;
     const text = JSON.stringify(entry.data);
     if (text.length > SIZE_LIMIT) throw new Error('Dosyadaki mod verisi çok büyük');
     result[id] = { version: entry.version, data: JSON.parse(text) };

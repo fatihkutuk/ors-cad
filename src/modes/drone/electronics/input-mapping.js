@@ -89,7 +89,7 @@ export const TRANSMITTER_JOYSTICK = {
  * Returns { sticks } for game pads and { controls } for transmitters.
  */
 export function readGamepad(axes, mapping = STANDARD_GAMEPAD) {
-  const read = (axis) => applyDeadband(readAxis(axes, axis), mapping.deadband);
+  const read = axis => applyDeadband(readAxis(axes, axis), mapping.deadband);
   if (mapping.kind === 'channels') {
     return {
       controls: {
@@ -108,7 +108,8 @@ export function readGamepad(axes, mapping = STANDARD_GAMEPAD) {
   };
 }
 
-const TRANSMITTER_NAMES = /radiomaster|edgetx|opentx|frsky|taranis|jumper|betafpv|literadio|tango|flysky|spektrum|hdzero/i;
+const TRANSMITTER_NAMES =
+  /radiomaster|edgetx|opentx|frsky|taranis|jumper|betafpv|literadio|tango|flysky|spektrum|hdzero/i;
 
 /** Picks a mapping from the Gamepad id. */
 export function guessMapping(gamepadId = '') {

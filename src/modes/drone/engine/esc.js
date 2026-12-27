@@ -7,7 +7,8 @@ const SWITCHING_SHARE = 0.11; // loss at half duty, fraction of V * I * d (1 - d
 
 // spec comes from the electronics catalogue. Every field is optional.
 export function createEsc(spec = {}, motorCurrent = 30) {
-  const continuousCurrent = spec.continuousCurrent ?? spec.currentPerMotor ?? spec.current ?? Math.ceil((motorCurrent * 1.25) / 5) * 5;
+  const continuousCurrent =
+    spec.continuousCurrent ?? spec.currentPerMotor ?? spec.current ?? Math.ceil((motorCurrent * 1.25) / 5) * 5;
   const mass = spec.mass ?? 1.2 + 0.28 * continuousCurrent;
   return {
     id: spec.id ?? 'generic',

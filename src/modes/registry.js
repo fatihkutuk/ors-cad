@@ -9,6 +9,6 @@ export const MODES = [
     hint: 'Drone tasarla, uçuşunu dene, parçalarını sipariş et',
     search: 'drone iha multikopter quadcopter fpv motor pervane pil esc uçuş kartı uçur simülasyon',
     version: 1,
-    load: () => import('./drone/ui/index.js').then((module) => module.openDroneMode),
+    load: () => import('./drone/ui/index.js').then(module => module.openDroneMode),
   },
 ];

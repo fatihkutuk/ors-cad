@@ -18,7 +18,17 @@ import { findTrim } from './trim.js';
 
 const SHAPE_TYPE = { rectangle: 'rect', circle: 'circle', slot: 'slot', polygon: 'regular' };
 const DRAW_TOOLS = ['line', 'rectangle', 'circle', 'slot', 'polygon'];
-const TOOL_KEYS = { l: 'line', r: 'rectangle', c: 'circle', k: 'slot', p: 'polygon', v: 'select', t: 'trim', o: 'offset', d: 'dimension' };
+const TOOL_KEYS = {
+  l: 'line',
+  r: 'rectangle',
+  c: 'circle',
+  k: 'slot',
+  p: 'polygon',
+  v: 'select',
+  t: 'trim',
+  o: 'offset',
+  d: 'dimension',
+};
 const DEG = 180 / Math.PI;
 const round3 = v => Math.round(v * 1000) / 1000 || 0;
 
@@ -30,8 +40,8 @@ function bulgeThrough(a, b, c) {
   if (chord < 1e-6) return 0;
   const x = ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / chord - chord / 2;
   const y = (-(c[0] - a[0]) * dy + (c[1] - a[1]) * dx) / chord;
-  if (Math.abs(y) < .15) return 0;
-  const middle = (x * x + y * y - chord * chord / 4) / (2 * y);
+  if (Math.abs(y) < 0.15) return 0;
+  const middle = (x * x + y * y - (chord * chord) / 4) / (2 * y);
   const radius = Math.hypot(chord / 2, middle);
   return -(y > 0 ? middle + radius : middle - radius) / (chord / 2);
 }
@@ -43,7 +53,7 @@ function cornersOf(points) {
     const b = points[(i + 1) % points.length];
     const u = [p[0] - a[0], p[1] - a[1]];
     const v = [b[0] - p[0], b[1] - p[1]];
-    return (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1) < .94;
+    return (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1) < 0.94;
   });
   const x = points.map(p => p[0]);
   const y = points.map(p => p[1]);
@@ -97,25 +107,28 @@ export function setupSketchEditor({ G }) {
 
   const isRelationTool = () => tool in CONSTRAINT_NAMES;
   const showsHandles = () => !draft && (tool === 'select' || DRAW_TOOLS.includes(tool));
-  const selected = () => selectedId === null ? null : sketch.shapeAt(selectedId) || null;
+  const selected = () => (selectedId === null ? null : sketch.shapeAt(selectedId) || null);
   const gridStep = () => +ui.grid.value;
-  const toGrid = v => gridStep() ? Math.round(v / gridStep()) * gridStep() : v;
-  const pixels = v => v * view.width / svg.clientWidth;
+  const toGrid = v => (gridStep() ? Math.round(v / gridStep()) * gridStep() : v);
+  const pixels = v => (v * view.width) / svg.clientWidth;
 
   const panel = createPanel(ui.panel, {
     edit: editShape,
     setHole: isHole => commit(() => sketch.setHole(selectedId, isHole)),
-    duplicate: () => commit(() => {
-      selectedId = sketch.duplicate(selectedId);
-    }),
-    mirror: axis => commit(() => {
-      selectedId = sketch.add(mirror(selected(), axis));
-    }),
+    duplicate: () =>
+      commit(() => {
+        selectedId = sketch.duplicate(selectedId);
+      }),
+    mirror: axis =>
+      commit(() => {
+        selectedId = sketch.add(mirror(selected(), axis));
+      }),
     selectRelation,
-    removeRelation: index => commit(() => {
-      sketch.unrelate(index);
-      selectedRelation = -1;
-    }),
+    removeRelation: index =>
+      commit(() => {
+        sketch.unrelate(index);
+        selectedRelation = -1;
+      }),
     hoverRelation,
   });
   const overlay = createOverlay(ui.overlay, { onLeave: refresh, focusCanvas: () => svg.focus() });
@@ -150,7 +163,8 @@ export function setupSketchEditor({ G }) {
   }
 
   function selectRelation(index) {
-    if (selectedRelation === index && sketch.constraints[index]?.type === 'dimension') return overlay.edit(`dimension:${index}`);
+    if (selectedRelation === index && sketch.constraints[index]?.type === 'dimension')
+      return overlay.edit(`dimension:${index}`);
     selectedRelation = index;
     selectedId = null;
     clearNotice();
@@ -175,7 +189,12 @@ export function setupSketchEditor({ G }) {
   function snap(p, exceptId) {
     guides = [];
     const reach = pixels(11);
-    const own = [...sketch.shapes.flatMap(s => s.id === exceptId ? [] : snapPointsOf(s)), ...facePoints, ...(draft?.n || []), [0, 0]];
+    const own = [
+      ...sketch.shapes.flatMap(s => (s.id === exceptId ? [] : snapPointsOf(s))),
+      ...facePoints,
+      ...(draft?.n || []),
+      [0, 0],
+    ];
     let best = reach;
     let found = null;
     for (const n of [...own, ...neighbours]) {
@@ -188,7 +207,7 @@ export function setupSketchEditor({ G }) {
     if (found) return found;
     const result = [round3(toGrid(p[0])), round3(toGrid(p[1]))];
     for (const axis of [0, 1]) {
-      let nearest = reach * .7;
+      let nearest = reach * 0.7;
       let point = null;
       for (const n of own) {
         const d = Math.abs(n[axis] - p[axis]);
@@ -219,12 +238,17 @@ export function setupSketchEditor({ G }) {
 
   function updateStatus() {
     if (drag || (status.shapes === sketch.shapes && status.constraints === sketch.constraints)) return;
-    status = { shapes: sketch.shapes, constraints: sketch.constraints, freedom: sketch.freedom(), locked: sketch.locked() };
+    status = {
+      shapes: sketch.shapes,
+      constraints: sketch.constraints,
+      freedom: sketch.freedom(),
+      locked: sketch.locked(),
+    };
   }
 
   function render() {
     const box = svg.getBoundingClientRect();
-    view.height = view.width * (box.height / box.width || .7);
+    view.height = view.width * (box.height / box.width || 0.7);
     updateStatus();
     draw.start(view);
     alignCamera();
@@ -263,7 +287,7 @@ export function setupSketchEditor({ G }) {
         anchor: isBottom ? 'translateX(-50%)' : 'translateY(-50%)',
         value: size.read(s),
         activate: () => overlay.edit(key),
-        apply: n => editShape({ ...size.write(n), id: s.id }, q => Math.abs(size.read(q) - n) < .01),
+        apply: n => editShape({ ...size.write(n), id: s.id }, q => Math.abs(size.read(q) - n) < 0.01),
       };
     });
   }
@@ -272,7 +296,8 @@ export function setupSketchEditor({ G }) {
   function renderAnnotations() {
     const px = pixels(1);
     const items = [];
-    const state = index => `${index === selectedRelation ? ' selected' : ''}${conflicts.includes(index) ? ' conflict' : ''}`;
+    const state = index =>
+      `${index === selectedRelation ? ' selected' : ''}${conflicts.includes(index) ? ' conflict' : ''}`;
     sketch.constraints.forEach((c, index) => {
       if (c.type !== 'dimension') return;
       const graphic = dimensionGraphic(sketch.shapes, c, px);
@@ -325,7 +350,11 @@ export function setupSketchEditor({ G }) {
     } else if (draft.kind === 'rectangle') {
       const { a } = draft;
       draw.preview(pathOf([a, [p[0], a[1]], p, [a[0], p[1]]]));
-      draw.label((a[0] + p[0]) / 2, Math.max(a[1], p[1]) + pixels(20), typed || `${formatNumber(Math.abs(p[0] - a[0]))} × ${formatNumber(Math.abs(p[1] - a[1]))}`);
+      draw.label(
+        (a[0] + p[0]) / 2,
+        Math.max(a[1], p[1]) + pixels(20),
+        typed || `${formatNumber(Math.abs(p[0] - a[0]))} × ${formatNumber(Math.abs(p[1] - a[1]))}`,
+      );
     } else if (draft.kind === 'slot') {
       if (!draft.b) {
         draw.preview(pathOf([draft.a, p], true), false);
@@ -338,7 +367,10 @@ export function setupSketchEditor({ G }) {
     } else {
       const r = draft.r ?? distance(p, draft.m);
       if (draft.kind === 'circle') draw.previewCircle(draft.m, r);
-      else draw.preview(pathOf(regularPoint({ ...draft, r, angle: Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG })));
+      else
+        draw.preview(
+          pathOf(regularPoint({ ...draft, r, angle: Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG })),
+        );
       draw.label(draft.m[0], draft.m[1] + r + pixels(20), typed || `Ø ${formatNumber(2 * r)}`);
     }
   }
@@ -372,7 +404,8 @@ export function setupSketchEditor({ G }) {
     const d = offsetAmount();
     if (!d) return;
     try {
-      for (const s of offsetShape(sketch.shapeAt(offsetId), d, { round: ui.round.checked })) draw.preview(shapePathOf(s), false);
+      for (const s of offsetShape(sketch.shapeAt(offsetId), d, { round: ui.round.checked }))
+        draw.preview(shapePathOf(s), false);
       if (notice?.isPreview) notice = null;
     } catch (e) {
       notice = { text: e.message, isError: true, isPreview: true };
@@ -382,7 +415,10 @@ export function setupSketchEditor({ G }) {
 
   function shapePathOf(s) {
     if (s.type !== 'circle') return shapePath(s);
-    const { m: [x, y], r } = s;
+    const {
+      m: [x, y],
+      r,
+    } = s;
     return `M${x - r} ${-y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   }
 
@@ -411,19 +447,35 @@ export function setupSketchEditor({ G }) {
   }
 
   function hintText() {
-    if (draft?.kind === 'line') return draft.arcEnd ? 'Yayın geçeceği noktaya tıkla' : 'Uzunluk yazıp Enter. İlk noktaya tıkla: kapat. Enter: açık bırak. A: yay';
+    if (draft?.kind === 'line')
+      return draft.arcEnd
+        ? 'Yayın geçeceği noktaya tıkla'
+        : 'Uzunluk yazıp Enter. İlk noktaya tıkla: kapat. Enter: açık bırak. A: yay';
     if (draft?.kind === 'rectangle') return 'Ölçü yaz: 40x25 Enter';
     if (draft?.kind === 'slot') return draft.b ? 'Genişliği yaz ya da tıkla' : 'Boyu yaz ya da tıkla';
     if (draft) return 'Çap yaz, Enter';
-    if (tool === 'trim') return sketch.shapes.length ? 'Silinecek parçaya tıkla. Kırmızı görünen yer gider' : 'Önce bir şeyler çiz';
-    if (tool === 'offset') return offsetId === null ? 'Ötelenecek şekle tıkla' : 'Tarafı fareyle seç. Uzaklığı yaz, Enter ya da tıkla';
-    if (tool === 'dimension') return picked.length ? 'İkinci yeri seç ya da boşluğa tıkla: seçtiğin yerin kendi ölçüsü' : 'Kenara, daireye ya da noktaya tıkla';
-    if (isRelationTool()) return picked.length ? `${CONSTRAINT_NAMES[tool]}: ikinci yeri seç` : `${CONSTRAINT_NAMES[tool]}: ${pickHint()}`;
+    if (tool === 'trim')
+      return sketch.shapes.length ? 'Silinecek parçaya tıkla. Kırmızı görünen yer gider' : 'Önce bir şeyler çiz';
+    if (tool === 'offset')
+      return offsetId === null ? 'Ötelenecek şekle tıkla' : 'Tarafı fareyle seç. Uzaklığı yaz, Enter ya da tıkla';
+    if (tool === 'dimension')
+      return picked.length
+        ? 'İkinci yeri seç ya da boşluğa tıkla: seçtiğin yerin kendi ölçüsü'
+        : 'Kenara, daireye ya da noktaya tıkla';
+    if (isRelationTool())
+      return picked.length ? `${CONSTRAINT_NAMES[tool]}: ikinci yeri seç` : `${CONSTRAINT_NAMES[tool]}: ${pickHint()}`;
     if (tool === 'select') {
       if (picked.length) return 'Shift ile seçmeyi sürdür ya da yukarıdan bir ilişki seç';
-      return selected() ? 'Kareler: boyutlandır. Ölçüye tıkla: değer yaz. Yuvarlak nokta: köşeyi taşı, kenarı yay yap' : 'Şekle tıkla. Shift ile kenar ve nokta seçilir';
+      return selected()
+        ? 'Kareler: boyutlandır. Ölçüye tıkla: değer yaz. Yuvarlak nokta: köşeyi taşı, kenarı yay yap'
+        : 'Şekle tıkla. Shift ile kenar ve nokta seçilir';
     }
-    return options.showPath?.(sketch.shapes) || (selected() ? 'Karelerinden boyutlandır ya da yeni şekil çiz' : 'Tıkla ya da basılı tutup sürükle. Sağ tuş: kaydır, tekerlek: yaklaş');
+    return (
+      options.showPath?.(sketch.shapes) ||
+      (selected()
+        ? 'Karelerinden boyutlandır ya da yeni şekil çiz'
+        : 'Tıkla ya da basılı tutup sürükle. Sağ tuş: kaydır, tekerlek: yaklaş')
+    );
   }
   function pickHint() {
     if (tool === 'fixed') return 'yerinde kalacak nokta, kenar ya da daireye tıkla';
@@ -449,7 +501,11 @@ export function setupSketchEditor({ G }) {
     ui.position.textContent = `X ${formatNumber(pointer[0])}  Y ${formatNumber(pointer[1])}`;
     ui.hint.textContent = notice?.text || hintText();
     ui.hint.classList.toggle('error', !!notice?.isError);
-    ui.freedom.textContent = !constraints.length ? '' : status.freedom ? `${status.freedom} yönde serbest` : 'İlişkili şekiller tam belirli';
+    ui.freedom.textContent = !constraints.length
+      ? ''
+      : status.freedom
+        ? `${status.freedom} yönde serbest`
+        : 'İlişkili şekiller tam belirli';
     ui.freedom.classList.toggle('full', !status.freedom);
     panel.update({ shape: selected(), count: shapes.length, constraints, selected: selectedRelation, conflicts });
   }
@@ -494,7 +550,14 @@ export function setupSketchEditor({ G }) {
       const r = draft.r ?? round3(distance(p, draft.m));
       if (!(r > 0)) return;
       if (tool === 'circle') addShape({ type, m: draft.m, r });
-      else addShape({ type, m: draft.m, r, k: draft.k, angle: round3(Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG) });
+      else
+        addShape({
+          type,
+          m: draft.m,
+          r,
+          k: draft.k,
+          angle: round3(Math.atan2(p[1] - draft.m[1], p[0] - draft.m[0]) * DEG),
+        });
     }
   }
 
@@ -531,7 +594,10 @@ export function setupSketchEditor({ G }) {
     } else if (draft.kind === 'rectangle') {
       const height = numbers[1] > 0 ? numbers[1] : numbers[0];
       const { a } = draft;
-      place([round3(a[0] + Math.sign(pointer[0] - a[0] || 1) * numbers[0]), round3(a[1] + Math.sign(pointer[1] - a[1] || 1) * height)]);
+      place([
+        round3(a[0] + Math.sign(pointer[0] - a[0] || 1) * numbers[0]),
+        round3(a[1] + Math.sign(pointer[1] - a[1] || 1) * height),
+      ]);
     } else {
       draft.r = numbers[0] / 2;
       place(pointer);
@@ -552,7 +618,8 @@ export function setupSketchEditor({ G }) {
       selectedRelation = -1;
     });
     const lost = count - sketch.constraints.length;
-    if (before.hole && !before.isOpen && !cut.whole) tally('Boşluğun çizgisi açıldı. Kapanana kadar katıdan çıkarılmaz');
+    if (before.hole && !before.isOpen && !cut.whole)
+      tally('Boşluğun çizgisi açıldı. Kapanana kadar katıdan çıkarılmaz');
     else if (wasRelated && lost > 0) tally(`${lost} ilişki kırpılan kenarla birlikte kalktı`);
     render();
   }
@@ -645,7 +712,12 @@ export function setupSketchEditor({ G }) {
       const bulge = bulgeThrough(shape.n[i], shape.n[(i + 1) % shape.n.length], p);
       shape.n[i] = bulge ? [x, y, round3(bulge)] : [x, y];
       sketch.restart();
-      arrow = sketch.replace(shape, { held: [[shape.id, 'bulge', i], [shape.id, 'point', i]] });
+      arrow = sketch.replace(shape, {
+        held: [
+          [shape.id, 'bulge', i],
+          [shape.id, 'point', i],
+        ],
+      });
     } else {
       const i = +detail;
       const shape = structuredClone(selected());
@@ -678,7 +750,8 @@ export function setupSketchEditor({ G }) {
     if (!pan) {
       sketch.end();
       const stayed = JSON.stringify(original) === JSON.stringify(selected());
-      if (refused || ((moved || handle) && stayed && sketch.isRelated(original.id))) tally('İlişkiler ve ölçüler bu şekli burada tutuyor');
+      if (refused || ((moved || handle) && stayed && sketch.isRelated(original.id)))
+        tally('İlişkiler ve ölçüler bu şekli burada tutuyor');
     }
     refresh();
   }
@@ -756,7 +829,10 @@ export function setupSketchEditor({ G }) {
     lastClient = [e.clientX, e.clientY];
     if (drag?.pan) {
       const scale = view.width / svg.clientWidth;
-      view.center = [drag.center[0] - (e.clientX - drag.pan[0]) * scale, drag.center[1] + (e.clientY - drag.pan[1]) * scale];
+      view.center = [
+        drag.center[0] - (e.clientX - drag.pan[0]) * scale,
+        drag.center[1] + (e.clientY - drag.pan[1]) * scale,
+      ];
       return render();
     }
     const p = toSketch(e);
@@ -783,20 +859,25 @@ export function setupSketchEditor({ G }) {
   });
   svg.addEventListener('pointercancel', endDrag);
   svg.addEventListener('contextmenu', e => e.preventDefault());
-  svg.addEventListener('wheel', e => {
-    e.preventDefault();
-    const p = toSketch(e);
-    const width = Math.min(1500, Math.max(12, view.width * (e.deltaY > 0 ? 1.14 : 1 / 1.14)));
-    const scale = width / view.width;
-    view.center = [p[0] + (view.center[0] - p[0]) * scale, p[1] + (view.center[1] - p[1]) * scale];
-    view.width = width;
-    render();
-  }, { passive: false });
+  svg.addEventListener(
+    'wheel',
+    e => {
+      e.preventDefault();
+      const p = toSketch(e);
+      const width = Math.min(1500, Math.max(12, view.width * (e.deltaY > 0 ? 1.14 : 1 / 1.14)));
+      const scale = width / view.width;
+      view.center = [p[0] + (view.center[0] - p[0]) * scale, p[1] + (view.center[1] - p[1]) * scale];
+      view.width = width;
+      render();
+    },
+    { passive: false },
+  );
 
   function selectTool(next) {
     // With edges already picked, a relation button works at once
     if (next in CONSTRAINT_NAMES && tool === 'select' && canRelate(sketch.shapes, next, picked)) return relate(next);
-    const keepsPicks = next in CONSTRAINT_NAMES && tool === 'select' && nextKinds(sketch.shapes, next, picked).length > 0;
+    const keepsPicks =
+      next in CONSTRAINT_NAMES && tool === 'select' && nextKinds(sketch.shapes, next, picked).length > 0;
     if (!keepsPicks) picked = [];
     tool = next;
     draft = null;
@@ -967,7 +1048,10 @@ export function setupSketchEditor({ G }) {
     const points = [
       ...sketch.shapes.flatMap(s => {
         const box = boxValue(s);
-        return [[box[0], box[1]], [box[2], box[3]]];
+        return [
+          [box[0], box[1]],
+          [box[2], box[3]],
+        ];
       }),
       ...faceOutlines.flat(),
     ];
@@ -986,28 +1070,29 @@ export function setupSketchEditor({ G }) {
 
   // duzlem: { o, x, y, n, tabla }. Without it (mirrored or scaled sketches) the scene is hidden and a plain sheet is shown.
   // Resolves to the sketch, null when cancelled, or { yuzSec: true } when a face should be chosen first.
-  return (source, settings = {}) => new Promise(resolve => {
-    finish = resolve;
-    options = settings;
-    sketch = createSketch(source);
-    faceOutlines = settings.ground || [];
-    facePoints = faceOutlines.flatMap(cornersOf);
-    neighbours = settings.near || [];
-    plane = settings.plane || null;
-    image = null;
-    drag = null;
-    guides = [];
-    turnAngle = null;
-    selectedId = null;
-    overlay.clear();
-    ui.image.textContent = 'Resim altlığı';
-    ui.title.textContent = settings.heading || 'Eskiz';
-    ui.done.textContent = settings.button || 'Katı yap';
-    ui.hole.checked = false;
-    fitView();
-    document.body.classList.add('sketching');
-    dialog.showModal();
-    selectTool(sketch.shapes.length ? 'select' : settings.helper || 'line');
-    svg.focus();
-  });
+  return (source, settings = {}) =>
+    new Promise(resolve => {
+      finish = resolve;
+      options = settings;
+      sketch = createSketch(source);
+      faceOutlines = settings.ground || [];
+      facePoints = faceOutlines.flatMap(cornersOf);
+      neighbours = settings.near || [];
+      plane = settings.plane || null;
+      image = null;
+      drag = null;
+      guides = [];
+      turnAngle = null;
+      selectedId = null;
+      overlay.clear();
+      ui.image.textContent = 'Resim altlığı';
+      ui.title.textContent = settings.heading || 'Eskiz';
+      ui.done.textContent = settings.button || 'Katı yap';
+      ui.hole.checked = false;
+      fitView();
+      document.body.classList.add('sketching');
+      dialog.showModal();
+      selectTool(sketch.shapes.length ? 'select' : settings.helper || 'line');
+      svg.focus();
+    });
 }

@@ -24,7 +24,10 @@ const RIGHT_TYPES = ['powerOut', 'output', 'openDrain', 'triState'];
  * options: { title, subtitle, theme, showPinNumbers, refs }
  * refs: draw only these parts; net names still come from the whole netlist.
  */
-export function drawSchematic(netlist, { title = 'Devre şeması', subtitle = '', theme = 'auto', showPinNumbers = false, refs = null } = {}) {
+export function drawSchematic(
+  netlist,
+  { title = 'Devre şeması', subtitle = '', theme = 'auto', showPinNumbers = false, refs = null } = {},
+) {
   const { netByPad } = indexNetlist(netlist);
   const svg = new SvgWriter(WIDTH);
   svg.text(MARGIN, 34, fitText(title, 24, WIDTH - 2 * MARGIN, true), { size: 24, bold: true });
@@ -33,11 +36,11 @@ export function drawSchematic(netlist, { title = 'Devre şeması', subtitle = ''
     svg.text(MARGIN, 58, fitText(subtitle, LABEL_SIZE, WIDTH - 2 * MARGIN), { size: LABEL_SIZE, fill: 'muted' });
     y = 74;
   }
-  const shown = refs ? netlist.components.filter((component) => refs.includes(component.ref)) : netlist.components;
-  const symbols = shown.map((component) => measureSymbol(component, netByPad, showPinNumbers));
+  const shown = refs ? netlist.components.filter(component => refs.includes(component.ref)) : netlist.components;
+  const symbols = shown.map(component => measureSymbol(component, netByPad, showPinNumbers));
   for (const row of arrangeRows(symbols)) {
     let x = MARGIN;
-    const height = Math.max(...row.map((symbol) => symbol.height));
+    const height = Math.max(...row.map(symbol => symbol.height));
     const free = WIDTH - 2 * MARGIN - row.reduce((sum, symbol) => sum + symbol.width, 0) - GAP * (row.length - 1);
     const extra = Math.min(free / row.length, MAX_STRETCH);
     for (const symbol of row) {
@@ -70,16 +73,16 @@ function measureSymbol(component, netByPad, showPinNumbers) {
     const name = isNumbered ? `${pad.id} ${pad.name}` : pad.name;
     pins.push({ name, net: net?.name ?? '×', kind: net?.kind ?? 'line', type: pad.type });
   }
-  const left = pins.filter((pin) => LEFT_TYPES.includes(pin.type));
-  const right = pins.filter((pin) => RIGHT_TYPES.includes(pin.type));
+  const left = pins.filter(pin => LEFT_TYPES.includes(pin.type));
+  const right = pins.filter(pin => RIGHT_TYPES.includes(pin.type));
   // Pins without a direction fill the shorter side first and stay in their order.
-  const rest = pins.filter((pin) => !left.includes(pin) && !right.includes(pin));
+  const rest = pins.filter(pin => !left.includes(pin) && !right.includes(pin));
   const half = Math.ceil(pins.length / 2);
   const leftShare = Math.min(rest.length, Math.max(0, half - left.length));
   left.push(...rest.slice(0, leftShare));
   right.push(...rest.slice(leftShare));
   balance(left, right);
-  const widest = (list, key, size) => Math.max(0, ...list.map((pin) => textWidth(pin[key], size)));
+  const widest = (list, key, size) => Math.max(0, ...list.map(pin => textWidth(pin[key], size)));
   const leftNet = widest(left, 'net', LABEL_SIZE) + STUB + 6;
   const rightNet = widest(right, 'net', LABEL_SIZE) + STUB + 6;
   const nameWidth = widest(left, 'name', PIN_SIZE) + widest(right, 'name', PIN_SIZE) + 30;
@@ -99,7 +102,7 @@ function measureSymbol(component, netByPad, showPinNumbers) {
 
 // Resistors, capacitors and the like get their usual sign instead of a box.
 function measureGlyph(component, netByPad) {
-  const pins = component.pads.map((pad) => {
+  const pins = component.pads.map(pad => {
     const net = netByPad.get(padKey(component.ref, pad.id));
     return { net: net?.name ?? '×', kind: net?.kind ?? 'line' };
   });
@@ -122,8 +125,18 @@ function drawGlyph(svg, symbol, x, y) {
     const direction = index === 0 ? -1 : 1;
     const start = centre + direction * GLYPH_HALF_WIDTH;
     const end = start + direction * STUB;
-    svg.line([[start, lineY], [end, lineY]], { stroke: pin.kind, width: 3 });
-    svg.text(end + direction * 5, lineY + 5, pin.net, { size: LABEL_SIZE, anchor: index === 0 ? 'end' : 'start', fill: pin.kind });
+    svg.line(
+      [
+        [start, lineY],
+        [end, lineY],
+      ],
+      { stroke: pin.kind, width: 3 },
+    );
+    svg.text(end + direction * 5, lineY + 5, pin.net, {
+      size: LABEL_SIZE,
+      anchor: index === 0 ? 'end' : 'start',
+      fill: pin.kind,
+    });
   });
 }
 
@@ -163,20 +176,44 @@ function drawSymbol(svg, symbol, x, y, width) {
   const { component } = symbol;
   svg.box(component.ref, boxX, y, boxWidth, symbol.height);
   const inner = boxWidth - 12;
-  svg.text(boxX + boxWidth / 2, y + 21, fitText(symbol.title, TITLE_SIZE, inner, true), { size: TITLE_SIZE, anchor: 'middle', bold: true });
+  svg.text(boxX + boxWidth / 2, y + 21, fitText(symbol.title, TITLE_SIZE, inner, true), {
+    size: TITLE_SIZE,
+    anchor: 'middle',
+    bold: true,
+  });
   if (component.subtitle) {
-    svg.text(boxX + boxWidth / 2, y + 38, fitText(component.subtitle, 13, inner), { size: 13, anchor: 'middle', fill: 'muted' });
+    svg.text(boxX + boxWidth / 2, y + 38, fitText(component.subtitle, 13, inner), {
+      size: 13,
+      anchor: 'middle',
+      fill: 'muted',
+    });
   }
   symbol.left.forEach((pin, index) => {
     const pinY = y + HEAD + index * PIN_ROW + 10;
-    svg.line([[boxX - STUB, pinY], [boxX, pinY]], { stroke: pin.kind, width: 3 });
-    svg.text(boxX - STUB - 5, pinY + 5, pin.net, { size: LABEL_SIZE, anchor: 'end', fill: pin.kind === 'line' ? 'muted' : pin.kind });
+    svg.line(
+      [
+        [boxX - STUB, pinY],
+        [boxX, pinY],
+      ],
+      { stroke: pin.kind, width: 3 },
+    );
+    svg.text(boxX - STUB - 5, pinY + 5, pin.net, {
+      size: LABEL_SIZE,
+      anchor: 'end',
+      fill: pin.kind === 'line' ? 'muted' : pin.kind,
+    });
     svg.text(boxX + 7, pinY + 5, pin.name, { size: PIN_SIZE });
   });
   symbol.right.forEach((pin, index) => {
     const pinY = y + HEAD + index * PIN_ROW + 10;
     const edge = boxX + boxWidth;
-    svg.line([[edge, pinY], [edge + STUB, pinY]], { stroke: pin.kind, width: 3 });
+    svg.line(
+      [
+        [edge, pinY],
+        [edge + STUB, pinY],
+      ],
+      { stroke: pin.kind, width: 3 },
+    );
     svg.text(edge + STUB + 5, pinY + 5, pin.net, { size: LABEL_SIZE, fill: pin.kind === 'line' ? 'muted' : pin.kind });
     svg.text(edge - 7, pinY + 5, pin.name, { size: PIN_SIZE, anchor: 'end' });
   });

@@ -40,7 +40,8 @@ export function sectionCoefficients(angle, reynolds, section, constants = SECTIO
 
   let beyondStall = 0;
   if (angle > stallAngle) beyondStall = clamp((angle - stallAngle) / (constants.stallWidth * RAD), 0, 1);
-  if (angle < negativeStallAngle) beyondStall = clamp((negativeStallAngle - angle) / (constants.stallWidth * RAD), 0, 1);
+  if (angle < negativeStallAngle)
+    beyondStall = clamp((negativeStallAngle - angle) / (constants.stallWidth * RAD), 0, 1);
   // Smooth step keeps the solver stable
   const blend = beyondStall * beyondStall * (3 - 2 * beyondStall);
 
@@ -62,18 +63,17 @@ export function nacaOutline(camber, camberPosition, thickness, pointsPerSide = 2
   const lower = [];
   for (let index = 0; index <= pointsPerSide; index += 1) {
     const x = (1 - Math.cos((Math.PI * index) / pointsPerSide)) / 2;
-    const half = 5 * thickness * (
-      0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4
-    );
+    const half =
+      5 * thickness * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
     let line;
     let slope;
     if (x < camberPosition) {
       line = (camber / camberPosition ** 2) * (2 * camberPosition * x - x * x);
-      slope = (2 * camber / camberPosition ** 2) * (camberPosition - x);
+      slope = ((2 * camber) / camberPosition ** 2) * (camberPosition - x);
     } else {
       const rest = (1 - camberPosition) ** 2;
       line = (camber / rest) * (1 - 2 * camberPosition + 2 * camberPosition * x - x * x);
-      slope = (2 * camber / rest) * (camberPosition - x);
+      slope = ((2 * camber) / rest) * (camberPosition - x);
     }
     const tilt = Math.atan(slope);
     upper.push([x - half * Math.sin(tilt), line + half * Math.cos(tilt)]);

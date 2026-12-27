@@ -31,7 +31,7 @@ function byTrustThen(score) {
 /** Finds an ESC for the pack and the motor current. */
 export function recommendEsc({ cells, maxPerMotor, mount = null, motorCount = 4, type = null }) {
   const needed = maxPerMotor * ESC_MARGIN;
-  const usable = ELECTRONICS_CATALOGUE.escs.filter((esc) => {
+  const usable = ELECTRONICS_CATALOGUE.escs.filter(esc => {
     if (!acceptsCells(esc, cells) || esc.continuousCurrent < needed) {
       return false;
     }
@@ -40,9 +40,9 @@ export function recommendEsc({ cells, maxPerMotor, mount = null, motorCount = 4,
     }
     return !(mount && esc.type === '4in1' && !sameMount(esc.mount, mount));
   });
-  const countOf = (esc) => (esc.type === '4in1' ? Math.ceil(motorCount / 4) : motorCount);
+  const countOf = esc => (esc.type === '4in1' ? Math.ceil(motorCount / 4) : motorCount);
   // Prefer one board over loose ESCs, then the lightest set.
-  const score = (esc) => (esc.type === '4in1' ? 0 : 1000) + esc.mass * countOf(esc);
+  const score = esc => (esc.type === '4in1' ? 0 : 1000) + esc.mass * countOf(esc);
   return [...usable].sort(byTrustThen(score))[0] ?? null;
 }
 
@@ -56,7 +56,7 @@ export function recommendFlightController({
   can = false,
   minFiveVoltCurrent = 0,
 }) {
-  const usable = ELECTRONICS_CATALOGUE.flightControllers.filter((board) => {
+  const usable = ELECTRONICS_CATALOGUE.flightControllers.filter(board => {
     const supported = firmware === 'ardupilot' ? board.ardupilotBoard : board.betaflightTarget;
     if (!supported || board.escBuiltIn) {
       return false;
@@ -73,14 +73,14 @@ export function recommendFlightController({
     if (can && !hasCan(board)) {
       return false;
     }
-    const five = board.bec.find((item) => item.voltage >= 4.9 && item.voltage <= 5.5);
+    const five = board.bec.find(item => item.voltage >= 4.9 && item.voltage <= 5.5);
     if (minFiveVoltCurrent && (five?.current ?? 0) < minFiveVoltCurrent) {
       return false;
     }
-    const free = board.uarts.filter((uart) => uart.role !== 'bluetooth' && uart.tx && uart.rx).length;
+    const free = board.uarts.filter(uart => uart.role !== 'bluetooth' && uart.tx && uart.rx).length;
     return board.motorOutputs >= motorCount && free >= uartCount;
   });
-  const score = (board) => (board.logging ? 0 : 50) + (board.directBattery ? 0 : 200) + board.mass;
+  const score = board => (board.logging ? 0 : 50) + (board.directBattery ? 0 : 200) + board.mass;
   return [...usable].sort(byTrustThen(score))[0] ?? null;
 }
 

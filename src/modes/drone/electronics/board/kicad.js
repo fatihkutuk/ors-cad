@@ -53,7 +53,7 @@ export function stableUuid(text) {
 // One ground pad has to drive the net, otherwise KiCad reports an undriven ground.
 function groundDriver(netlist) {
   for (const component of netlist.components) {
-    const pad = component.pads.find((item) => item.type === 'ground');
+    const pad = component.pads.find(item => item.type === 'ground');
     if (component.kind === 'connector' && pad) {
       return padKey(component.ref, pad.id);
     }
@@ -64,7 +64,7 @@ function groundDriver(netlist) {
 function buildSymbol(component, drivenGround) {
   const pads = component.pads;
   const half = Math.ceil(pads.length / 2);
-  const longest = Math.max(...pads.map((pad) => pad.name.length));
+  const longest = Math.max(...pads.map(pad => pad.name.length));
   const halfWidth = Math.ceil((longest * CHARACTER + 2.54) / GRID) * GRID;
   const halfHeight = Math.ceil((half + 1) / 2) * GRID;
   const top = halfHeight - GRID;
@@ -81,7 +81,11 @@ function buildSymbol(component, drivenGround) {
     };
   });
   // Parts share a library symbol only when everything about the pins is equal.
-  const signature = JSON.stringify([component.name, component.footprint, pins.map((pin) => [pin.pad.id, pin.pad.name, pin.type])]);
+  const signature = JSON.stringify([
+    component.name,
+    component.footprint,
+    pins.map(pin => [pin.pad.id, pin.pad.name, pin.type]),
+  ]);
   return { signature, pins, halfWidth, halfHeight, prefix: component.ref.replace(/\d+$/, '') };
 }
 
@@ -98,7 +102,9 @@ function property(name, value, x, y, hidden = false) {
 function librarySymbol(name, component, symbol) {
   const { halfWidth, halfHeight, pins } = symbol;
   const lines = [];
-  lines.push(`(symbol ${quote(`${LIBRARY}:${name}`)} (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)`);
+  lines.push(
+    `(symbol ${quote(`${LIBRARY}:${name}`)} (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)`,
+  );
   lines.push(`  ${property('Reference', symbol.prefix, 0, halfHeight + 1.27)}`);
   lines.push(`  ${property('Value', component.value, 0, -halfHeight - 1.27)}`);
   lines.push(`  ${property('Footprint', component.footprint, 0, 0, true)}`);
@@ -135,7 +141,7 @@ function placeSymbols(items) {
       y += rowHeight;
       rowHeight = 0;
     }
-    const snap = (value) => Math.round(value / GRID) * GRID;
+    const snap = value => Math.round(value / GRID) * GRID;
     item.x = snap(x + width / 2);
     item.y = snap(y + height / 2);
     x += width;
@@ -149,7 +155,7 @@ export function toKicadSchematic(board) {
   const { netByPad } = indexNetlist(netlist);
   const drivenGround = groundDriver(netlist);
   const library = new Map();
-  const items = netlist.components.map((component) => {
+  const items = netlist.components.map(component => {
     const symbol = buildSymbol(component, drivenGround);
     if (!library.has(symbol.signature)) {
       const base = component.name.replace(/[^A-Za-z0-9.+-]/g, '_');
@@ -175,10 +181,12 @@ export function toKicadSchematic(board) {
   out.push('  )');
   out.push('  (lib_symbols');
   for (const { name, component, symbol } of library.values()) {
-    out.push(...librarySymbol(name, component, symbol).map((line) => `    ${line}`));
+    out.push(...librarySymbol(name, component, symbol).map(line => `    ${line}`));
   }
   out.push('  )');
-  out.push(`  (text ${quote(BOARD_WARNING)} (exclude_from_sim no) (at ${number(PAGE_MARGIN)} 25.4 0) (effects (font (size 3.81 3.81)) (justify left)) (uuid ${quote(stableUuid('warning'))}))`);
+  out.push(
+    `  (text ${quote(BOARD_WARNING)} (exclude_from_sim no) (at ${number(PAGE_MARGIN)} 25.4 0) (effects (font (size 3.81 3.81)) (justify left)) (uuid ${quote(stableUuid('warning'))}))`,
+  );
   for (const item of items) {
     writeSymbol(out, item, netByPad, root, config.name);
   }
@@ -221,7 +229,9 @@ function writeSymbol(out, { component, symbol, libraryName, x, y }, netByPad, ro
   for (const pin of symbol.pins) {
     out.push(`    (pin ${quote(pin.pad.id)} (uuid ${quote(stableUuid(`pin:${ref}:${pin.pad.id}`))}))`);
   }
-  out.push(`    (instances (project ${quote(projectName)} (path ${quote(`/${root}`)} (reference ${quote(ref)}) (unit 1))))`);
+  out.push(
+    `    (instances (project ${quote(projectName)} (path ${quote(`/${root}`)} (reference ${quote(ref)}) (unit 1))))`,
+  );
   out.push('  )');
 }
 
@@ -237,7 +247,9 @@ export function toKicadNetlist(board) {
     out.push(`    (comp (ref ${quote(component.ref)})`);
     out.push(`      (value ${quote(component.value)})`);
     out.push(`      (footprint ${quote(component.footprint)})`);
-    out.push(`      (fields (field (name "MPN") ${quote(component.mpn)}) (field (name "Manufacturer") ${quote(component.manufacturer)}))`);
+    out.push(
+      `      (fields (field (name "MPN") ${quote(component.mpn)}) (field (name "Manufacturer") ${quote(component.manufacturer)}))`,
+    );
     out.push(`      (tstamps ${quote(stableUuid(`symbol:${component.ref}`))}))`);
   }
   out.push('  )');
@@ -246,7 +258,9 @@ export function toKicadNetlist(board) {
     out.push(`    (net (code ${quote(index + 1)}) (name ${quote(net.name)})`);
     for (const node of net.nodes) {
       const pad = pads.get(padKey(node.ref, node.pad));
-      out.push(`      (node (ref ${quote(node.ref)}) (pin ${quote(node.pad)}) (pinfunction ${quote(pad.name)}) (pintype ${quote(PIN_TYPES[pad.type])}))`);
+      out.push(
+        `      (node (ref ${quote(node.ref)}) (pin ${quote(node.pad)}) (pinfunction ${quote(pad.name)}) (pintype ${quote(PIN_TYPES[pad.type])}))`,
+      );
     }
     out.push('    )');
   });

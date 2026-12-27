@@ -1,29 +1,44 @@
 import { describe, expect, it } from 'vitest';
 import {
-  analysePerformance, createDefaultDesign, createLayout, hoverThrustNeeded, propellerClearance, resolveDesign, resolveMaterial,
-  solvePowertrain, trimLevelFlight, wheelbaseForPropeller, LAYOUT_TYPES,
+  analysePerformance,
+  createDefaultDesign,
+  createLayout,
+  hoverThrustNeeded,
+  propellerClearance,
+  resolveDesign,
+  resolveMaterial,
+  solvePowertrain,
+  trimLevelFlight,
+  wheelbaseForPropeller,
+  LAYOUT_TYPES,
 } from '../src/modes/drone/engine/index.js';
 import { analyseArm } from '../src/modes/drone/engine/structure.js';
 import { combineBodies } from '../src/modes/drone/engine/massProperties.js';
 import { READY_DRONES, resolveReadyDrone } from './drone-data/drones.js';
 import { rootMeanSquare } from './drone-data/statistics.js';
 
-const RESULTS = READY_DRONES.map((row) => {
+const RESULTS = READY_DRONES.map(row => {
   const design = resolveReadyDrone(row);
   const performance = analysePerformance(design);
   const { hover, bestEndurance } = performance;
-  return { name: row[0], published: row[7], design, performance, minutes: (hover.minutesToEmpty * hover.power) / bestEndurance.power };
+  return {
+    name: row[0],
+    published: row[7],
+    design,
+    performance,
+    minutes: (hover.minutesToEmpty * hover.power) / bestEndurance.power,
+  };
 });
 
 describe('flight time against ready made drones', () => {
   it('6 dron (motor ve pervane sınıf değeri): en uzun uçuş süresi hatası %20 (etkin değer), en çok %40', () => {
-    const errors = RESULTS.map((item) => item.minutes / item.published - 1);
+    const errors = RESULTS.map(item => item.minutes / item.published - 1);
     expect(rootMeanSquare(errors)).toBeLessThan(0.215);
     expect(Math.max(...errors.map(Math.abs))).toBeLessThan(0.42);
   });
 
   it('Phantom 3: 23 dakika yazılı, hesap 23,3 dakika', () => {
-    const phantom = RESULTS.find((item) => item.name === 'Phantom 3');
+    const phantom = RESULTS.find(item => item.name === 'Phantom 3');
     expect(Math.abs(phantom.minutes / 23 - 1)).toBeLessThan(0.05);
   });
 
@@ -85,7 +100,7 @@ describe('performance is consistent', () => {
     lead.payload = [{ name: 'Kurşun', mass: 20000, position: [0, 0, 0] }];
     const result = analysePerformance(resolveDesign(lead));
     expect(result.canHover).toBe(false);
-    expect(result.warnings.some((item) => item.id === 'cannot-hover')).toBe(true);
+    expect(result.warnings.some(item => item.id === 'cannot-hover')).toBe(true);
   });
 
   it('çarpışan pervane, yanlış pil ve kaçık ağırlık hata verir', () => {
@@ -93,7 +108,9 @@ describe('performance is consistent', () => {
     wrong.layout.wheelbase = 150;
     wrong.battery = 'class-lipo-12s-5000';
     wrong.payload = [{ name: 'Yük', mass: 900, position: [120, 0, 0] }];
-    const ids = analysePerformance(resolveDesign(wrong)).warnings.filter((item) => item.level === 'error').map((item) => item.id);
+    const ids = analysePerformance(resolveDesign(wrong))
+      .warnings.filter(item => item.level === 'error')
+      .map(item => item.id);
     expect(ids).toEqual(expect.arrayContaining(['propellers-collide', 'voltage-high', 'balance']));
   });
 
@@ -105,14 +122,15 @@ describe('performance is consistent', () => {
     const esc = { id: 'x', kind: 'esc', name: '4in1 60A', mass: 15, continuousCurrent: 60, channels: 4 };
     const custom = resolveDesign({ ...createDefaultDesign(), esc: 'x' }, { catalogue: [esc] });
     expect(custom.esc.continuousCurrent).toBe(60);
-    expect(custom.bodies.find((body) => body.name === 'ESC').mass).toBeCloseTo(0.015, 9);
+    expect(custom.bodies.find(body => body.name === 'ESC').mass).toBeCloseTo(0.015, 9);
   });
 });
 
 describe('mass and structure against exact formulas', () => {
   it('ağırlık merkezi ve eylemsizlik iki nokta kütlede tamdır', () => {
     const result = combineBodies([
-      { name: 'a', mass: 1, position: [1, 0, 0] }, { name: 'b', mass: 3, position: [-1, 0, 0] },
+      { name: 'a', mass: 1, position: [1, 0, 0] },
+      { name: 'b', mass: 3, position: [-1, 0, 0] },
     ]);
     expect(result.centreOfGravity[0]).toBeCloseTo(-0.5, 12);
     expect(result.inertia[2][2]).toBeCloseTo(3, 12);
@@ -128,7 +146,15 @@ describe('mass and structure against exact formulas', () => {
   it('ucu ağır kolun ilk titreşimi ankastre kiriş formülüne uyar', () => {
     const material = { ...resolveMaterial('carbon-plate'), bendingModulus: 70e9 };
     const frame = { material, armProfile: 'rectangle', armWidth: 0.02, armThickness: 0.004, infill: 1 };
-    const arm = analyseArm({ frame, armLength: 0.2, tipMass: 10, thrust: 200, hoverRpm: 6000, maximumRpm: 12000, blades: 2 });
+    const arm = analyseArm({
+      frame,
+      armLength: 0.2,
+      tipMass: 10,
+      thrust: 200,
+      hoverRpm: 6000,
+      maximumRpm: 12000,
+      blades: 2,
+    });
     const stiffness = (3 * 70e9 * ((0.02 * 0.004 ** 3) / 12)) / 0.2 ** 3;
     expect(arm.verticalFrequency).toBeCloseTo(Math.sqrt(stiffness / 10) / (2 * Math.PI), 2);
     expect(arm.deflection).toBeCloseTo((200 - 98.0665) / stiffness, 8);

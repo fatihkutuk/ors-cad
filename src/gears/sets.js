@@ -2,7 +2,6 @@
 import { add } from './links.js';
 import { seatFrame, motionBetween, moveNode } from './place.js';
 
-
 export const SET_OF = {
   genevaDriver: ['genevaWheel'],
   genevaWheel: ['genevaDriver'],
@@ -34,7 +33,8 @@ function cycloidHome(element, { floor, h, ecc }) {
   const seat = floor + PLAY;
   if (element.kind === 'cycloidHousing') return { o: element.o, n: up, e: element.e };
   if (element.kind === 'cycloidCam') return { o: add(element.o, up, -seat), n: up, e: element.e };
-  if (element.kind === 'cycloidDisc') return { o: add(add(element.o, up, -seat), element.e, -ecc), n: up, e: element.e };
+  if (element.kind === 'cycloidDisc')
+    return { o: add(add(element.o, up, -seat), element.e, -ecc), n: up, e: element.e };
   const n = up.map(v => -v);
   return { o: add(element.o, n, -(floor + h + 0.3 + PLAY + OUTPUT_PLATE)), n, e: element.e };
 }
@@ -71,4 +71,3 @@ export function sharedParams(type, values) {
   const family = type.startsWith('cycloid') ? 'cycloid' : /^geneva/.test(type) ? 'genevaDrive' : 'ratchet';
   return Object.fromEntries(SHARED[family].map(k => [k, values[k]]));
 }
-

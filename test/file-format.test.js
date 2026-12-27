@@ -49,7 +49,11 @@ describe('tercihler', () => {
   });
 
   it('depo kapalıyken hata vermez', () => {
-    vi.stubGlobal('localStorage', { getItem() { throw new Error('blocked'); } });
+    vi.stubGlobal('localStorage', {
+      getItem() {
+        throw new Error('blocked');
+      },
+    });
     expect(preference('theme')).toBeNull();
   });
 });

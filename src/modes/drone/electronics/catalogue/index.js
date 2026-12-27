@@ -28,7 +28,7 @@ export const ELECTRONICS_CATALOGUE = {
 const ALL_PARTS = Object.entries(ELECTRONICS_CATALOGUE)
   .filter(([group]) => group !== 'tools' && group !== 'consumables')
   .flatMap(([, items]) => items);
-const PART_BY_ID = new Map(ALL_PARTS.map((part) => [part.id, part]));
+const PART_BY_ID = new Map(ALL_PARTS.map(part => [part.id, part]));
 
 /** Returns a catalogue part by id, or null. */
 export function findPart(id) {

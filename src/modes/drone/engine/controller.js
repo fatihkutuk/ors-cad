@@ -2,8 +2,17 @@
 // The gains come from the drone itself (motor lag, inertia), so a new design flies without hand tuning.
 
 import {
-  clamp, cross, eulerFromQuaternion, GRAVITY, matrixVector, normalize, quaternionConjugate,
-  quaternionFromEuler, quaternionMultiply, RAD, rotate,
+  clamp,
+  cross,
+  eulerFromQuaternion,
+  GRAVITY,
+  matrixVector,
+  normalize,
+  quaternionConjugate,
+  quaternionFromEuler,
+  quaternionMultiply,
+  RAD,
+  rotate,
 } from './math.js';
 
 export const FLIGHT_MODES = ['acro', 'angle', 'altitude', 'position'];
@@ -134,7 +143,7 @@ export function createController(vehicle, options = {}) {
     if (target || (Math.abs(sticks.roll) < 0.05 && Math.abs(sticks.pitch) < 0.05)) {
       if (!target && memory.holdPosition === null) {
         const stop = 0.5 / gains.position;
-        memory.holdPosition = [0, 1].map((axis) => estimate.position[axis] + estimate.velocity[axis] * stop * 0.5);
+        memory.holdPosition = [0, 1].map(axis => estimate.position[axis] + estimate.velocity[axis] * stop * 0.5);
       }
       const goal = target ? target.position : memory.holdPosition;
       const x = gains.position * (goal[0] - estimate.position[0]);
@@ -179,7 +188,10 @@ export function createController(vehicle, options = {}) {
       const side = Math.hypot(acceleration[0], acceleration[1]);
       const allowed = vertical * Math.tan(limits.tilt * RAD);
       const factor = side > allowed ? allowed / side : 1;
-      wantedAttitude = attitudeToward(normalize([acceleration[0] * factor, acceleration[1] * factor, vertical]), heading);
+      wantedAttitude = attitudeToward(
+        normalize([acceleration[0] * factor, acceleration[1] * factor, vertical]),
+        heading,
+      );
       thrust = (vehicle.mass * vertical) / Math.max(upNow, 0.5);
     } else {
       wantedAttitude = quaternionFromEuler(sticks.roll * limits.tilt * RAD, sticks.pitch * limits.tilt * RAD, heading);

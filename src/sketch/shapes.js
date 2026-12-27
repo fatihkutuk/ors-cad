@@ -32,13 +32,14 @@ export function pointCount(s) {
 export const isNumeric = s => s.r === undefined || (typeof s.r === 'number' && Number.isFinite(s.r));
 
 export function nextShapeId(shapes) {
-  return shapes.reduce((max, s) => typeof s.id === 'number' ? Math.max(max, s.id) : max, 0) + 1;
+  return shapes.reduce((max, s) => (typeof s.id === 'number' ? Math.max(max, s.id) : max), 0) + 1;
 }
 
 // Outline of a shape as connected pieces. edgeRefs / pointRefs give the reference index of each piece and of its start point (null: none).
 export function outline(shape) {
   const s = normalizeShape(shape);
-  if (s.type === 'circle') return { closed: true, circle: true, pieces: [makeCircle(s.m, s.r)], edgeRefs: [0], pointRefs: [null] };
+  if (s.type === 'circle')
+    return { closed: true, circle: true, pieces: [makeCircle(s.m, s.r)], edgeRefs: [0], pointRefs: [null] };
   let points;
   let edgeRefs = null;
   let pointRefs = null;
@@ -46,26 +47,45 @@ export function outline(shape) {
     points = s.n;
   } else if (s.type === 'regular') {
     points = Array.from({ length: s.k }, (_, i) => {
-      const angle = (s.angle || 0) * DEG + i / s.k * 2 * Math.PI;
+      const angle = (s.angle || 0) * DEG + (i / s.k) * 2 * Math.PI;
       return [s.m[0] + s.r * Math.cos(angle), s.m[1] + s.r * Math.sin(angle)];
     });
     pointRefs = points.map((_, i) => i + 1);
   } else if (s.type === 'slot') {
     const u = sub(s.b, s.a);
     const l = length(u) || 1;
-    const n = [u[1] / l * s.r, -u[0] / l * s.r];
-    points = [[s.a[0] + n[0], s.a[1] + n[1]], [s.b[0] + n[0], s.b[1] + n[1], 1], [s.b[0] - n[0], s.b[1] - n[1]], [s.a[0] - n[0], s.a[1] - n[1], 1]];
+    const n = [(u[1] / l) * s.r, (-u[0] / l) * s.r];
+    points = [
+      [s.a[0] + n[0], s.a[1] + n[1]],
+      [s.b[0] + n[0], s.b[1] + n[1], 1],
+      [s.b[0] - n[0], s.b[1] - n[1]],
+      [s.a[0] - n[0], s.a[1] - n[1], 1],
+    ];
     pointRefs = points.map(() => null);
   } else {
     const [x0, y0, x1, y1] = [...s.a, ...s.b];
     const r = Math.min(s.yr || 0, (x1 - x0) / 2, (y1 - y0) / 2);
-    if (r > .01) {
+    if (r > 0.01) {
       const k = Math.tan(22.5 * DEG);
-      points = [[x0 + r, y0], [x1 - r, y0, k], [x1, y0 + r], [x1, y1 - r, k], [x1 - r, y1], [x0 + r, y1, k], [x0, y1 - r], [x0, y0 + r, k]];
-      edgeRefs = points.map((_, i) => i % 2 ? null : i / 2);
+      points = [
+        [x0 + r, y0],
+        [x1 - r, y0, k],
+        [x1, y0 + r],
+        [x1, y1 - r, k],
+        [x1 - r, y1],
+        [x0 + r, y1, k],
+        [x0, y1 - r],
+        [x0, y0 + r, k],
+      ];
+      edgeRefs = points.map((_, i) => (i % 2 ? null : i / 2));
       pointRefs = points.map(() => null);
     } else {
-      points = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+      points = [
+        [x0, y0],
+        [x1, y0],
+        [x1, y1],
+        [x0, y1],
+      ];
     }
   }
   const count = points.length - (s.isOpen ? 1 : 0);

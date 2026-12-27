@@ -31,7 +31,9 @@ export function createView(canvas, { onPick }) {
   let dirty = true;
   let frame = 0;
   let highlighted = null;
-  controls.addEventListener('change', () => { dirty = true; });
+  controls.addEventListener('change', () => {
+    dirty = true;
+  });
 
   function paintTheme() {
     const style = getComputedStyle(canvas);
@@ -81,7 +83,7 @@ export function createView(canvas, { onPick }) {
   /** group: 'motor', 'propeller', 'battery', 'frame', 'electronics', 'payload' or null. */
   function highlight(group) {
     highlighted = group;
-    model?.group.traverse((child) => {
+    model?.group.traverse(child => {
       if (!child.material?.emissive) return;
       const active = group !== null && child.userData.part?.group === group;
       child.material.emissive.set(active ? SELECTED : '#000000');
@@ -93,13 +95,15 @@ export function createView(canvas, { onPick }) {
   const pointer = new THREE.Vector2();
   const ray = new THREE.Raycaster();
   let pressed = null;
-  canvas.addEventListener('pointerdown', (event) => { pressed = [event.clientX, event.clientY]; });
-  canvas.addEventListener('pointerup', (event) => {
+  canvas.addEventListener('pointerdown', event => {
+    pressed = [event.clientX, event.clientY];
+  });
+  canvas.addEventListener('pointerup', event => {
     if (!pressed || Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 5 || !model) return;
     const box = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     ray.setFromCamera(pointer, camera);
-    const [hit] = ray.intersectObject(model.group, true).filter((item) => item.object.name !== 'blur');
+    const [hit] = ray.intersectObject(model.group, true).filter(item => item.object.name !== 'blur');
     if (hit) onPick(hit.object.userData.part);
   });
 
@@ -126,10 +130,15 @@ export function createView(canvas, { onPick }) {
       const scale = Math.max(width / canvas.width, height / canvas.height);
       const picture = Object.assign(document.createElement('canvas'), { width, height });
       const part = [width / scale, height / scale];
-      picture.getContext('2d').drawImage(canvas, (canvas.width - part[0]) / 2, (canvas.height - part[1]) / 2, ...part, 0, 0, width, height);
+      picture
+        .getContext('2d')
+        .drawImage(canvas, (canvas.width - part[0]) / 2, (canvas.height - part[1]) / 2, ...part, 0, 0, width, height);
       return picture.toDataURL('image/webp', 0.8);
     },
-    reset: () => { aim(span); dirty = true; },
+    reset: () => {
+      aim(span);
+      dirty = true;
+    },
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();

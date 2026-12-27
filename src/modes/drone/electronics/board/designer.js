@@ -59,7 +59,7 @@ const PIN_ERRORS = {
 };
 
 function pinErrorText(id) {
-  const key = Object.keys(PIN_ERRORS).find((prefix) => id.startsWith(prefix));
+  const key = Object.keys(PIN_ERRORS).find(prefix => id.startsWith(prefix));
   return key ? PIN_ERRORS[key] : `${id} için uygun bacak kalmadı. Seçtiğin bacakları değiştir.`;
 }
 
@@ -121,7 +121,17 @@ export function designBoard(choices = {}) {
   };
 }
 
-const PREFIX_KINDS = { R: 'resistor', C: 'capacitor', L: 'inductor', D: 'diode', Y: 'crystal', Q: 'transistor', SW: 'button', J: 'connector', U: 'ic' };
+const PREFIX_KINDS = {
+  R: 'resistor',
+  C: 'capacitor',
+  L: 'inductor',
+  D: 'diode',
+  Y: 'crystal',
+  Q: 'transistor',
+  SW: 'button',
+  J: 'connector',
+  U: 'ic',
+};
 
 class Circuit {
   constructor(config, mcu, assignment) {
@@ -170,7 +180,13 @@ class Circuit {
       manufacturer: item.manufacturer,
       footprint: item.footprint,
       purpose: item.purpose,
-      pads: pads.map((pad) => ({ type: 'passive', required: true, ...pad, id: String(pad.id), name: pad.name ?? String(pad.id) })),
+      pads: pads.map(pad => ({
+        type: 'passive',
+        required: true,
+        ...pad,
+        id: String(pad.id),
+        name: pad.name ?? String(pad.id),
+      })),
     };
     for (const pad of component.pads) {
       if (pad.type === 'noConnect') {
@@ -214,7 +230,11 @@ class Circuit {
 
   header(purpose, name, pads) {
     const item = { name, ...headerPart(pads.length), purpose };
-    return this.part('J', item, pads.map((pad, index) => ({ id: index + 1, ...pad })));
+    return this.part(
+      'J',
+      item,
+      pads.map((pad, index) => ({ id: index + 1, ...pad })),
+    );
   }
 
   crystal(frequency, input, output) {
@@ -391,7 +411,7 @@ class Circuit {
 
   addController() {
     const signalByPin = new Map(Object.entries(this.pins).map(([signal, entry]) => [entry.pin, signal]));
-    const pads = Object.keys(this.mcu.pins).map((pin) => this.controllerPad(pin, signalByPin.get(pin)));
+    const pads = Object.keys(this.mcu.pins).map(pin => this.controllerPad(pin, signalByPin.get(pin)));
     if (this.mcu.family === 'stm32') {
       this.addStm32(pads);
     } else {
@@ -414,11 +434,11 @@ class Circuit {
   addStm32(pads) {
     const { supply, coreCapacitor, crystal } = this.mcu;
     const power = { type: 'powerIn', voltage: { min: 3, max: 3.6 } };
-    supply.vdd.forEach((id) => pads.push({ id, name: 'VDD', net: '+3V3', ...power }));
-    supply.ground.forEach((id) => pads.push({ id, name: 'VSS', net: 'GND', type: 'ground' }));
-    supply.analogSupply.forEach((id) => pads.push({ id, name: 'VDDA', net: 'VDDA', ...power }));
-    supply.analogGround.forEach((id) => pads.push({ id, name: 'VSSA', net: 'GND', type: 'ground' }));
-    supply.backup.forEach((id) => pads.push({ id, name: 'VBAT', net: '+3V3', ...power }));
+    supply.vdd.forEach(id => pads.push({ id, name: 'VDD', net: '+3V3', ...power }));
+    supply.ground.forEach(id => pads.push({ id, name: 'VSS', net: 'GND', type: 'ground' }));
+    supply.analogSupply.forEach(id => pads.push({ id, name: 'VDDA', net: 'VDDA', ...power }));
+    supply.analogGround.forEach(id => pads.push({ id, name: 'VSSA', net: 'GND', type: 'ground' }));
+    supply.backup.forEach(id => pads.push({ id, name: 'VBAT', net: '+3V3', ...power }));
     supply.core.forEach((id, index) => pads.push({ id, name: `VCAP${index + 1}`, net: `VCAP${index + 1}` }));
     pads.push({ id: supply.reset, name: 'NRST', net: 'NRST' });
     pads.push({ id: supply.boot, name: 'BOOT0', net: 'BOOT0', type: 'input' });
@@ -437,7 +457,7 @@ class Circuit {
     this.capacitor('100nF', 'NRST', 'Açılış sıfırlaması');
     this.resistor('10k', 'BOOT0', 'GND', 'Normal açılış');
     this.button('BOOT0', '+3V3');
-    this.mcu.bootLowPins.forEach((pin) => this.resistor('10k', `${pin}_BOOT1`, 'GND', 'Normal açılış'));
+    this.mcu.bootLowPins.forEach(pin => this.resistor('10k', `${pin}_BOOT1`, 'GND', 'Normal açılış'));
     this.crystal(crystal.frequency, 'HSE_IN', 'HSE_OUT');
     this.joinUsbLine('USB_CON_DP', 'USB_DP');
     this.joinUsbLine('USB_CON_DM', 'USB_DM');
@@ -476,8 +496,8 @@ class Circuit {
   addRp2350(pads) {
     const io = { type: 'powerIn', voltage: { min: 3, max: 3.6 } };
     const core = { type: 'powerIn', voltage: { min: 1.05, max: 1.15 } };
-    [1, 11, 20, 30, 38, 45].forEach((id) => pads.push({ id, name: 'IOVDD', net: '+3V3', ...io }));
-    [6, 23, 39].forEach((id) => pads.push({ id, name: 'DVDD', net: '+1V1', ...core }));
+    [1, 11, 20, 30, 38, 45].forEach(id => pads.push({ id, name: 'IOVDD', net: '+3V3', ...io }));
+    [6, 23, 39].forEach(id => pads.push({ id, name: 'DVDD', net: '+1V1', ...core }));
     pads.push(
       { id: 21, name: 'XIN', net: 'XIN' },
       { id: 22, name: 'XOUT', net: 'XOUT' },
@@ -515,7 +535,10 @@ class Circuit {
     this.capacitor('4.7uF', '+1V1', 'Çekirdek beslemesi');
     this.capacitor('100nF', '+1V1', 'Çekirdek beslemesi');
     this.capacitor('100nF', '+1V1', 'Çekirdek beslemesi');
-    this.resistor('33', '+3V3', 'VREG_AVDD', 'Dönüştürücü süzgeci', { type: 'powerOut', voltage: { min: 3.2, max: 3.37 } });
+    this.resistor('33', '+3V3', 'VREG_AVDD', 'Dönüştürücü süzgeci', {
+      type: 'powerOut',
+      voltage: { min: 3.2, max: 3.37 },
+    });
     this.capacitor('4.7uF', 'VREG_AVDD', 'Dönüştürücü süzgeci');
     this.crystal(this.mcu.crystal.frequency, 'XIN', 'XTAL');
     this.resistor('1k', 'XOUT', 'XTAL', 'Kristali korur');
@@ -570,9 +593,9 @@ class Circuit {
       { id: pins.cs, name: 'CS', net: 'GYRO_CS', type: 'input', tolerates: 3.6 },
       { id: pins.sck, name: 'SCLK', net: 'GYRO_SCK', type: 'input', tolerates: 3.6 },
       { id: pins.mosi, name: 'SDI', net: 'GYRO_MOSI', type: 'input', tolerates: 3.6 },
-      ...pins.ground.map((id) => ({ id, name: 'GND', net: 'GND', type: 'ground' })),
-      ...pins.open.map((id) => ({ id, name: 'NC', type: 'noConnect' })),
-      ...pins.high.map((id) => ({ id, name: 'AUX', net: '+3V3G' })),
+      ...pins.ground.map(id => ({ id, name: 'GND', net: 'GND', type: 'ground' })),
+      ...pins.open.map(id => ({ id, name: 'NC', type: 'noConnect' })),
+      ...pins.high.map(id => ({ id, name: 'AUX', net: '+3V3G' })),
     ];
     if (pins.clkin) {
       pads.push({ id: pins.clkin, name: 'FSYNC', net: 'GND', type: 'ground' });
@@ -767,8 +790,8 @@ class Circuit {
 /** Names of the serial ports the board uses, in order. */
 export function usedUarts(pins) {
   return Object.keys(pins)
-    .filter((signal) => /^UART\d+_TX$/.test(signal))
-    .map((signal) => signal.replace('_TX', ''))
+    .filter(signal => /^UART\d+_TX$/.test(signal))
+    .map(signal => signal.replace('_TX', ''))
     .sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)));
 }
 

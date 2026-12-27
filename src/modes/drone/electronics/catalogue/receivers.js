@@ -39,7 +39,8 @@ export const RECEIVERS = [
     telemetryPower: 100,
     antenna: '2x external, antenna diversity',
     size: [22, 13, 4],
-    sourceNote: 'Mass includes both antennas. Page states a single 5 V working voltage. Telemetry power is the maximum.',
+    sourceNote:
+      'Mass includes both antennas. Page states a single 5 V working voltage. Telemetry power is the maximum.',
     sources: [
       {
         title: 'RadioMaster RP3 V2 product page',
@@ -63,7 +64,8 @@ export const RECEIVERS = [
     telemetryPower: 100,
     antenna: '2x 65 mm T antenna, U.FL, true diversity',
     size: [23.7, 16.3, 4],
-    sourceNote: 'Telemetry stated as 20 dBm (converted). Manual contradicts itself on mass: 1.4 g "with 2 antennas" in the table, 4 g including 2 antennas in the drawing; 1.4 g is probably the bare board.',
+    sourceNote:
+      'Telemetry stated as 20 dBm (converted). Manual contradicts itself on mass: 1.4 g "with 2 antennas" in the table, 4 g including 2 antennas in the drawing; 1.4 g is probably the bare board.',
     sources: [
       {
         title: 'RP4TD Receiver User Manual (PDF)',
@@ -87,7 +89,8 @@ export const RECEIVERS = [
     telemetryPower: 100,
     antenna: '1x external, IPEX-1 (2.4 GHz, sub-GHz or dual-band antenna option)',
     size: [20, 13, 3],
-    sourceNote: 'Mass without antenna. LR1121 runs on one band at a time, not Gemini. The page calls the low band "Sub-G 900 MHz".',
+    sourceNote:
+      'Mass without antenna. LR1121 runs on one band at a time, not Gemini. The page calls the low band "Sub-G 900 MHz".',
     sources: [
       {
         title: 'RadioMaster XR1 product page',
@@ -184,7 +187,8 @@ export const RECEIVERS = [
     telemetryPower: 200,
     antenna: '2x external, IPEX MHF1, antenna diversity',
     size: [21, 15, null],
-    sourceNote: 'Mass includes 2 antennas. Current is the upper figure while binding (70-75 mA); Wi-Fi mode 90-95 mA; linked current not stated. Telemetry stated as 22.5-23 dBm (upper value converted). Height not stated.',
+    sourceNote:
+      'Mass includes 2 antennas. Current is the upper figure while binding (70-75 mA); Wi-Fi mode 90-95 mA; linked current not stated. Telemetry stated as 22.5-23 dBm (upper value converted). Height not stated.',
     sources: [{ title: 'MATEKSYS ExpressLRS 2.4GHz Receiver', url: 'https://www.mateksys.com/?p=9179' }],
     confidence: 'manufacturer',
   },
@@ -203,7 +207,8 @@ export const RECEIVERS = [
     telemetryPower: 50,
     antenna: '1x external, IPEX1',
     size: [12, 12, 3],
-    sourceNote: 'Mass without antenna. Telemetry stated as "<17 dBm", so 50 mW is an upper limit. Current stated as ~100 mA.',
+    sourceNote:
+      'Mass without antenna. Telemetry stated as "<17 dBm", so 50 mW is an upper limit. Current stated as ~100 mA.',
     sources: [
       {
         title: 'Happymodel ExpressLRS ES900RX',
@@ -228,7 +233,8 @@ export const RECEIVERS = [
     telemetryPower: 500,
     antenna: '2x 915/868 MHz T antenna, IPEX1, antenna diversity',
     size: [24, 14.2, null],
-    sourceNote: 'Mass includes antennas. Telemetry adjustable 100-500 mW. Listed regulatory domain is FCC915. Height not stated.',
+    sourceNote:
+      'Mass includes antennas. Telemetry adjustable 100-500 mW. Listed regulatory domain is FCC915. Height not stated.',
     sources: [
       {
         title: 'RadioMaster Bandit BR3 product page',
@@ -301,7 +307,8 @@ export const RECEIVERS = [
     telemetryPower: null,
     antenna: '2x external, IPEX',
     size: [16, 11, 5.4],
-    sourceNote: 'Current at 5 V. Page lists SBUS/CPPM output; F.Port appears only in the ACCESS firmware manual. Inversion is the usual SBUS convention, and the band is that of ACCST; neither is stated on the page.',
+    sourceNote:
+      'Current at 5 V. Page lists SBUS/CPPM output; F.Port appears only in the ACCESS firmware manual. Inversion is the usual SBUS convention, and the band is that of ACCST; neither is stated on the page.',
     sources: [{ title: 'FrSky R-XSR product page', url: 'https://www.frsky-rc.com/product/r-xsr/' }],
     confidence: 'manufacturer',
   },
@@ -320,7 +327,8 @@ export const RECEIVERS = [
     telemetryPower: null,
     antenna: 'Single antenna',
     size: [20, 14, 5.3],
-    sourceNote: 'One-way receiver, no telemetry. Current is from a retailer, everything else from the FlySky manual. Also outputs S.BUS and PPM.',
+    sourceNote:
+      'One-way receiver, no telemetry. Current is from a retailer, everything else from the FlySky manual. Also outputs S.BUS and PPM.',
     sources: [
       {
         title: 'FlySky FS-A8S manual (PDF, copy hosted by Evelta)',

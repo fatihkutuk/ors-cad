@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  atmosphereAt, createBattery, createEsc, createMotor, createPropeller, dischargeAtPower, MOTORS, PROPELLERS, rotorForces,
+  atmosphereAt,
+  createBattery,
+  createEsc,
+  createMotor,
+  createPropeller,
+  dischargeAtPower,
+  MOTORS,
+  PROPELLERS,
+  rotorForces,
 } from '../src/modes/drone/engine/index.js';
 import { motorElectricalState, motorTemperature } from '../src/modes/drone/engine/motor.js';
 import { escState } from '../src/modes/drone/engine/esc.js';
@@ -13,7 +21,7 @@ const RPM = Math.PI / 30;
 
 // generic: forget the resistance read back from the load table and use the general trend
 function motorOf(id, generic) {
-  const spec = { ...MOTORS.find((item) => item.id === id) };
+  const spec = { ...MOTORS.find(item => item.id === id) };
   if (generic) delete spec.effectiveResistance;
   return createMotor(spec);
 }
@@ -24,7 +32,11 @@ describe('motor model against T-Motor load tables', () => {
     const current = [];
     for (const [id, , volt, ampere, rpm, torque] of FULL_THROTTLE_ROWS) {
       const motor = motorOf(id, true);
-      const omega = bisect((value) => volt - motorElectricalState(motor, value, torque).voltage, 0, volt * motor.kvRadian);
+      const omega = bisect(
+        value => volt - motorElectricalState(motor, value, torque).voltage,
+        0,
+        volt * motor.kvRadian,
+      );
       speed.push(omega / RPM / rpm - 1);
       current.push(motorElectricalState(motor, omega, torque).current / ampere - 1);
     }
@@ -39,12 +51,12 @@ describe('motor model against T-Motor load tables', () => {
     for (const index of CROSS_ROWS) {
       const [id, propellerId, volt, ampere, , , gram] = FULL_THROTTLE_ROWS[index];
       const motor = motorOf(id, false);
-      const propeller = createPropeller(PROPELLERS.find((item) => item.id === propellerId));
-      const stateAt = (rpm) => {
+      const propeller = createPropeller(PROPELLERS.find(item => item.id === propellerId));
+      const stateAt = rpm => {
         const forces = rotorForces(propeller, { rpm, air });
         return { forces, electrical: motorElectricalState(motor, rpm * RPM, forces.torque) };
       };
-      const rpm = bisect((value) => volt - stateAt(value).electrical.voltage, 10, volt * motor.kv);
+      const rpm = bisect(value => volt - stateAt(value).electrical.voltage, 10, volt * motor.kv);
       const { forces, electrical } = stateAt(rpm);
       thrust.push(forces.thrust / 0.00980665 / gram - 1);
       current.push(electrical.current / ampere - 1);

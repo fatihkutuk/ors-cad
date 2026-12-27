@@ -26,7 +26,7 @@ export const BUZZERS = [
 
 // WS2812 LEDs draw up to 60 mA each at full white.
 export const LED_CURRENT = 60;
-export const LEDS = [4, 8, 16].map((count) => ({
+export const LEDS = [4, 8, 16].map(count => ({
   id: `ws2812-${count}`,
   kind: 'leds',
   name: `WS2812 LED şerit, ${count} LED`,

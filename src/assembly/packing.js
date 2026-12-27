@@ -4,7 +4,11 @@ const GAP = 3;
 
 /** Boxes with min and max → [x, y, z] shift of every piece, centred on the table, or null when they do not fit */
 export function packBoxes(boxes, width = 216, depth = 216, gap = GAP) {
-  const items = boxes.map((box, index) => ({ index, w: box.max[0] - box.min[0] + gap, d: box.max[1] - box.min[1] + gap }));
+  const items = boxes.map((box, index) => ({
+    index,
+    w: box.max[0] - box.min[0] + gap,
+    d: box.max[1] - box.min[1] + gap,
+  }));
   const orders = [
     (a, b) => b.d - a.d || b.w - a.w,
     (a, b) => b.w * b.d - a.w * a.d,
@@ -22,7 +26,9 @@ export function packBoxes(boxes, width = 216, depth = 216, gap = GAP) {
   const shifts = [];
   for (const q of best.places) {
     const { min } = boxes[q.index];
-    shifts[q.index] = [q.x - right / 2 - min[0], q.y - top / 2 - min[1], -min[2]].map(v => Math.round(v * 100) / 100 || 0);
+    shifts[q.index] = [q.x - right / 2 - min[0], q.y - top / 2 - min[1], -min[2]].map(
+      v => Math.round(v * 100) / 100 || 0,
+    );
   }
   return shifts;
 }
@@ -54,7 +60,9 @@ function pack(items, width, depth) {
       if (y + item.d > depth + 1e-6) break;
       for (const x of [...xs].sort((a, b) => a - b)) {
         if (x + item.w > width + 1e-6) break;
-        const free = places.every(q => x + item.w <= q.x + 1e-6 || q.x + q.w <= x + 1e-6 || y + item.d <= q.y + 1e-6 || q.y + q.d <= y + 1e-6);
+        const free = places.every(
+          q => x + item.w <= q.x + 1e-6 || q.x + q.w <= x + 1e-6 || y + item.d <= q.y + 1e-6 || q.y + q.d <= y + 1e-6,
+        );
         if (free) {
           spot = { ...item, x, y };
           break;

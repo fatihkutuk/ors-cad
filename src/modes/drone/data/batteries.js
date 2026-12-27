@@ -4,7 +4,18 @@
 import { estimateBatteryMass } from '../engine/battery.js';
 import { SOURCES } from './sources.js';
 
-function battery(id, name, chemistry, cells, capacity, dischargeRate, mass, sources, confidence = 'manufacturer', extra = {}) {
+function battery(
+  id,
+  name,
+  chemistry,
+  cells,
+  capacity,
+  dischargeRate,
+  mass,
+  sources,
+  confidence = 'manufacturer',
+  extra = {},
+) {
   return { id, kind: 'battery', name, mass, chemistry, cells, capacity, dischargeRate, sources, confidence, ...extra };
 }
 
@@ -36,7 +47,14 @@ function cellPack(series, parallel, cell) {
   };
 }
 
-const P42A = { id: 'molicel-p42a', name: 'Molicel P42A', capacity: 4200, maximumCurrent: 45, resistance: 0.016, confidence: 'manufacturer' };
+const P42A = {
+  id: 'molicel-p42a',
+  name: 'Molicel P42A',
+  capacity: 4200,
+  maximumCurrent: 45,
+  resistance: 0.016,
+  confidence: 'manufacturer',
+};
 
 export const BATTERIES = [
   // 1S-2S whoops
@@ -100,7 +118,18 @@ export const BATTERIES = [
   cellPack(6, 1, P42A),
   cellPack(6, 2, P42A),
   cellPack(6, 3, P42A),
-  battery('dogcom-6s1p-5000', 'DOGCOM 6S1P 5000 mAh Li-ion', 'liion', 6, 5000, 9, 445, [SOURCES.dogcom], 'manufacturer', { parallel: 1, resistance: 0.13 }),
+  battery(
+    'dogcom-6s1p-5000',
+    'DOGCOM 6S1P 5000 mAh Li-ion',
+    'liion',
+    6,
+    5000,
+    9,
+    445,
+    [SOURCES.dogcom],
+    'manufacturer',
+    { parallel: 1, resistance: 0.13 },
+  ),
   cellPack(12, 2, P42A),
   cellPack(12, 4, P42A),
 ];

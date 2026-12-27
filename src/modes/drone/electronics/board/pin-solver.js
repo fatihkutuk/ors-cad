@@ -26,14 +26,14 @@ function orderDemands(demands, uartsFirst) {
   if (!uartsFirst) {
     return demands;
   }
-  const isUart = (demand) => demand.id.startsWith('UART_SLOT');
-  const isUsb = (demand) => demand.id === 'USB';
+  const isUart = demand => demand.id.startsWith('UART_SLOT');
+  const isUsb = demand => demand.id === 'USB';
   const first = [...demands.filter(isUsb), ...demands.filter(isUart)];
-  return [...first, ...demands.filter((demand) => !first.includes(demand))];
+  return [...first, ...demands.filter(demand => !first.includes(demand))];
 }
 
 function solve(demands) {
-  const empty = demands.find((demand) => demand.candidates.length === 0);
+  const empty = demands.find(demand => demand.candidates.length === 0);
   if (empty) {
     return { error: empty.id };
   }
@@ -81,7 +81,7 @@ function place(demands, index, state) {
 }
 
 function fits(candidate, state) {
-  if (candidate.pinList.some((pin) => state.pins.has(pin))) {
+  if (candidate.pinList.some(pin => state.pins.has(pin))) {
     return false;
   }
   return candidate.resources.every(({ name, use }) => {
@@ -92,7 +92,7 @@ function fits(candidate, state) {
 }
 
 function take(candidate, state) {
-  candidate.pinList.forEach((pin) => state.pins.add(pin));
+  candidate.pinList.forEach(pin => state.pins.add(pin));
   for (const { name, use } of candidate.resources) {
     const current = state.resources.get(name);
     state.resources.set(name, { use, count: (current?.count ?? 0) + 1 });
@@ -100,7 +100,7 @@ function take(candidate, state) {
 }
 
 function release(candidate, state) {
-  candidate.pinList.forEach((pin) => state.pins.delete(pin));
+  candidate.pinList.forEach(pin => state.pins.delete(pin));
   for (const { name } of candidate.resources) {
     const current = state.resources.get(name);
     if (current.count === 1) {
@@ -113,7 +113,7 @@ function release(candidate, state) {
 
 function buildDemands(mcu, request) {
   const fixed = request.fixed ?? {};
-  const usable = (pin) => !mcu.reserved.includes(pin);
+  const usable = pin => !mcu.reserved.includes(pin);
   const allowed = (signal, pin) => usable(pin) && (!fixed[signal] || fixed[signal] === pin);
   const demands = [];
   const add = (id, candidates, extra = {}) => {
@@ -161,7 +161,7 @@ function buildDemands(mcu, request) {
 
 function addMotors({ mcu, allowed, single }, request, add) {
   let previous = null;
-  const hasFixed = Object.keys(request.fixed ?? {}).some((signal) => /^MOTOR/.test(signal));
+  const hasFixed = Object.keys(request.fixed ?? {}).some(signal => /^MOTOR/.test(signal));
   for (let number = 1; number <= request.motors; number += 1) {
     const signal = `MOTOR${number}`;
     const candidates = timerCandidates(mcu, signal, allowed, single, 'motor');
@@ -192,7 +192,9 @@ function timerCandidates(mcu, signal, allowed, single, use) {
         continue;
       }
       for (const stream of mcu.timerDma[name] ?? []) {
-        result.push(single(signal, pin, name, [timer, { name, use: null }, { name: `DMA${stream}`, use: null }], { dma: stream }));
+        result.push(
+          single(signal, pin, name, [timer, { name, use: null }, { name: `DMA${stream}`, use: null }], { dma: stream }),
+        );
       }
     }
   }
@@ -206,9 +208,9 @@ function busCandidates({ mcu, allowed }, prefix, instances, lines) {
     for (const line of lines) {
       const signal = `${prefix}_${line}`;
       const functionName = `${bus}_${line}`;
-      const pins = pinsWith(mcu, functionName).filter((pin) => allowed(signal, pin));
-      partial = partial.flatMap((base) =>
-        pins.map((pin) => ({
+      const pins = pinsWith(mcu, functionName).filter(pin => allowed(signal, pin));
+      partial = partial.flatMap(base =>
+        pins.map(pin => ({
           signals: { ...base.signals, [signal]: { pin, function: functionName } },
           pinList: [...base.pinList, pin],
         })),
@@ -227,8 +229,8 @@ function addUarts(context, request, add) {
   for (let slot = 1; slot <= request.uarts; slot += 1) {
     const candidates = [];
     for (const uart of mcu.uarts) {
-      const tx = pinsWith(mcu, `${uart}_TX`).filter((pin) => allowed(`${uart}_TX`, pin));
-      const rx = pinsWith(mcu, `${uart}_RX`).filter((pin) => allowed(`${uart}_RX`, pin));
+      const tx = pinsWith(mcu, `${uart}_TX`).filter(pin => allowed(`${uart}_TX`, pin));
+      const rx = pinsWith(mcu, `${uart}_RX`).filter(pin => allowed(`${uart}_RX`, pin));
       for (const txPin of tx) {
         for (const rxPin of rx) {
           candidates.push({
@@ -255,7 +257,7 @@ function addAnalogue({ mcu, allowed, single }, request, add) {
   for (const signal of signals) {
     const candidates = [];
     for (const pin of Object.keys(mcu.pins)) {
-      const channel = pinFunctions(mcu, pin).find((name) => name.startsWith('ADC_'));
+      const channel = pinFunctions(mcu, pin).find(name => name.startsWith('ADC_'));
       if (channel && allowed(signal, pin)) {
         candidates.push(single(signal, pin, channel, [{ name: channel, use: null }]));
       }
@@ -278,6 +280,9 @@ function addPlainPins({ mcu, allowed, single }, request, add) {
   // Pins with few other uses go first, so that the useful ones stay free for later changes.
   const order = Object.keys(mcu.pins).sort((a, b) => pinFunctions(mcu, a).length - pinFunctions(mcu, b).length);
   for (const signal of signals) {
-    add(signal, order.filter((pin) => allowed(signal, pin)).map((pin) => single(signal, pin, 'GPIO')));
+    add(
+      signal,
+      order.filter(pin => allowed(signal, pin)).map(pin => single(signal, pin, 'GPIO')),
+    );
   }
 }

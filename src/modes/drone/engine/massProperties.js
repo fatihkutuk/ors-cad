@@ -15,8 +15,8 @@ function boxInertia(mass, size) {
 function rodInertia(mass, from, to) {
   const direction = subtract(to, from);
   const squared = direction[0] ** 2 + direction[1] ** 2 + direction[2] ** 2;
-  return [0, 1, 2].map((row) => {
-    return [0, 1, 2].map((column) => {
+  return [0, 1, 2].map(row => {
+    return [0, 1, 2].map(column => {
       const identity = row === column ? squared : 0;
       return (mass / 12) * (identity - direction[row] * direction[column]);
     });
@@ -40,12 +40,14 @@ export function combineBodies(bodies) {
     weighted = add(weighted, scale(centre, body.mass));
   }
   const centreOfGravity = mass > 0 ? scale(weighted, 1 / mass) : [0, 0, 0];
-  let inertia = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  let inertia = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
   for (const body of bodies) {
     const centre = body.from ? scale(add(body.from, body.to), 0.5) : body.position;
-    const own = body.from
-      ? rodInertia(body.mass, body.from, body.to)
-      : boxInertia(body.mass, body.size ?? [0, 0, 0]);
+    const own = body.from ? rodInertia(body.mass, body.from, body.to) : boxInertia(body.mass, body.size ?? [0, 0, 0]);
     const moved = shiftInertia(own, body.mass, subtract(centre, centreOfGravity));
     inertia = inertia.map((row, i) => row.map((value, j) => value + moved[i][j]));
   }

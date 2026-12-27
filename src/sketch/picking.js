@@ -17,9 +17,11 @@ export function pickRef(shapes, p, reach, kinds, exclude = []) {
   for (const s of shapes) {
     if (!isNumeric(s)) continue;
     if (kinds.includes('point')) {
-      for (let i = 0; i < pointCount(s); i++) points.push([[s.id, 'point', i], distance(readRef(shapes, [s.id, 'point', i]), p)]);
+      for (let i = 0; i < pointCount(s); i++)
+        points.push([[s.id, 'point', i], distance(readRef(shapes, [s.id, 'point', i]), p)]);
       if (s.type === 'polygon') {
-        for (let i = 0; i < edgeCount(s); i++) if (s.n[i][2]) points.push([[s.id, 'center', i], distance(readRef(shapes, [s.id, 'center', i]), p)]);
+        for (let i = 0; i < edgeCount(s); i++)
+          if (s.n[i][2]) points.push([[s.id, 'center', i], distance(readRef(shapes, [s.id, 'center', i]), p)]);
       }
     }
     const line = outline(s);
@@ -28,7 +30,10 @@ export function pickRef(shapes, p, reach, kinds, exclude = []) {
     });
   }
   const origin = [[['origin'], Math.hypot(...p)]];
-  const axes = [[['xAxis'], Math.abs(p[1])], [['yAxis'], Math.abs(p[0])]];
+  const axes = [
+    [['xAxis'], Math.abs(p[1])],
+    [['yAxis'], Math.abs(p[0])],
+  ];
   return nearest([...points, ...origin]) || nearest(edges) || nearest(axes);
 }
 

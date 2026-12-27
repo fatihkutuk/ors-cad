@@ -1,25 +1,227 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Örs CAD</title><script>try{document.documentElement.dataset.theme=(localStorage.getItem('ors-tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'koyu':''))==='koyu'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script><meta name="description" content="Tarayıcıda çalışan, açık kaynak 3B tasarım programı"><link rel="icon" href="./ors.svg"><link rel="apple-touch-icon" href="./ors-180.png"><link rel="stylesheet" href="/src/styles/main.css"></head><body>
-<header><div class="headerLeft"><a class="brand" href="#" id="main" aria-label="Örs, tasarımlarım"><img src="./ors.svg" alt=""></a><input id="documentName" aria-label="Tasarım adı" value="Adsız tasarım" maxlength="80"><span id="saveState" role="status"></span></div>
-<button id="searchOpen" data-s="search" aria-haspopup="dialog">Araç, parça ya da yardım ara<kbd>Ctrl K</kbd></button>
-<div class="headerRight"><div id="modes" role="group" aria-label="Özel tasarım ekranları"></div><div class="dropdown"><button id="printCheckOpen" class="badge" aria-haspopup="true" hidden></button><div id="printCheckPopover" class="popover" hidden><h2>Baskı kontrolü</h2><div id="printCheck"></div></div></div><button id="designs" data-s="folder">Tasarımlarım</button><button id="importButton" data-s="importFile">İçe al</button><div class="dropdown"><button id="exportOpen" class="main" data-s="outward" aria-haspopup="true">Dışa aktar</button><div id="exportMenu" class="menu" hidden></div></div><div class="dropdown"><button id="accountOpen" aria-haspopup="true" hidden></button><div id="accountMenu" class="menu" hidden></div></div></div></header>
-<nav id="toolbar" aria-label="Araçlar"><div id="fixedTools" class="mesh"></div><div id="contextTools" class="mesh"></div><span class="backlash"></span><button id="allToolsOpen" data-s="gridLines" aria-haspopup="true">Tüm araçlar</button></nav>
-<main><section id="scene"><canvas id="canvas" tabindex="0" aria-label="3B çalışma alanı"></canvas><div id="handles"></div><div id="selectBox" hidden></div>
-<div id="viewControls"><div id="viewCube" aria-label="Görünüm küpü" title="Sürükle: sahneyi çevir. Yüzüne tıkla: o yönden bak"><div class="inside"><b data-g="front">ÖN</b><b data-g="rear">ARKA</b><b data-g="right">SAĞ</b><b data-g="left">SOL</b><b data-g="top">ÜST</b><b data-g="bottom">ALT</b></div></div><button data-c="home" title="Ana görünüm"></button><button data-c="fitInto" title="Seçime yaklaş (F)"></button><button data-c="plus" title="Yaklaş"></button><button data-c="minus" title="Uzaklaş"></button></div>
-<div id="sectionBar" hidden>Kesit <input id="section2d" type="range" min="0" max="100" value="50" aria-label="Kesit konumu"></div>
-<section id="properties" class="board" aria-label="Seçili parça" hidden></section><section id="tool" class="board" aria-label="Açık araç" hidden></section><section id="screwPanel" class="board" aria-label="Akıllı vida" hidden></section><section id="measurePanel" class="board" aria-label="Ölç" hidden></section><section id="motionPanel" class="board" aria-label="Hareket" hidden></section><section id="assemblyPanel" class="board" aria-label="Montajla" hidden></section><section id="live" aria-label="Canlı çizim" aria-live="polite" hidden></section><div id="allToolsDialog" class="popover" hidden></div>
-<div id="suggestion" hidden></div>
-<div id="welcome"><span>Listeden bir parça ya da Eskiz sürükle.</span><button id="projectsOpen">Hazır tasarımlar</button><button id="openFromFile">Dosya aç</button></div></section>
-<aside id="sidebar"><div class="helpTab" role="tablist"><button role="tab" data-y="add" aria-selected="true">Parça ekle</button><button role="tab" data-y="list" aria-selected="false">Tasarım <span id="partCount"></span></button></div>
-<div id="leftPane"><label class="groupSelect"><select id="groupSelect" aria-label="Parça türü"></select></label><div id="palette"></div></div>
-<div id="rightPane" hidden><section><ul id="tree"></ul></section><details id="variablesSection"><summary>Değişkenler</summary><div id="variable"></div><button id="addVariable" class="small">Değişken ekle</button></details></div></aside></main>
-<footer id="bottom"><div id="status" role="status"></div><span class="backlash"></span><button id="plateOpen" data-s="printer" aria-haspopup="dialog" title="Yazıcı ve tabla ölçüsü"><span></span><small></small></button><label>Yakalama <select id="stepSelect"><option value="0">Kapalı</option><option value="0.1">0,1 mm</option><option value="0.2">0,2 mm</option><option value="0.5">0,5 mm</option><option value="1" selected>1 mm</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label><button id="themeOpen"></button><button id="helpOpen" data-s="help">Yardım</button></footer>
-<div id="contextMenu" class="menu" hidden></div><input type="file" id="file" accept=".ors,.json,.stl,.obj,.3mf,.svg" multiple hidden>
-<dialog id="gallery"><div class="dialogHeader"><h1>Örs</h1><div class="tab" role="tablist"><button data-t="mine" class="isOpen">Tasarımlarım</button><button data-t="ready">Hazır projeler</button><button data-t="community" hidden>Topluluk</button></div><span class="backlash"></span><button id="newDesign" class="main" data-s="plus">Yeni tasarım</button><button data-close data-s="close" aria-label="Kapat"></button></div><div id="galleryBody"></div></dialog>
-<dialog id="shareDialog" class="tiny" aria-labelledby="paylasAd"><div class="dialogHeader"><h1 id="shareName"></h1><span class="backlash"></span><button data-close data-s="close" aria-label="Kapat"></button></div><div id="shareBody"></div></dialog>
-<dialog id="accountDialog" class="tiny" aria-labelledby="hesapAd"><div class="dialogHeader"><h1 id="accountName"></h1><span class="backlash"></span><button data-close data-s="close" aria-label="Kapat"></button></div><div id="accountBody"></div></dialog>
-<dialog id="printerPicker" aria-labelledby="yaziciAd"><div class="dialogHeader"><h1 id="printerName">Yazıcın</h1><input id="searchPrinter" type="search" placeholder="Marka, model ya da ölçü ara" aria-label="Yazıcı ara"><button data-close data-s="close" aria-label="Kapat"></button></div><div id="printerBody"></div><form id="printerCustom"><b>Özel ölçü</b><label>En <input type="text" inputmode="decimal" size="4"></label><label>Boy <input type="text" inputmode="decimal" size="4"></label><label>Yükseklik <input type="text" inputmode="decimal" size="4"></label><label><input type="checkbox" id="printerRound"> Yuvarlak</label><button type="submit">Kullan</button><p id="printerError" class="accountError" role="status"></p></form></dialog>
-<dialog id="arrayDialog" class="tiny"><div class="dialogHeader"><h1>Diz</h1><div class="tab"><button data-t="order" class="isOpen">Sıra</button><button data-t="gridLines">Izgara</button><button data-t="circle">Daire</button><button data-t="path">Yol</button></div></div><div id="arrayBody"></div><div class="dialogFooter"><button id="arrayCancel">Vazgeç</button><button id="arrayDone" class="main">Uygula</button></div></dialog>
-<dialog id="helpDialog" aria-label="Kullanım kılavuzu"><div class="dialogHeader"><h1>Kullanım kılavuzu</h1><input id="helpSearch" type="search" placeholder="Kılavuzda ara" aria-label="Kılavuzda ara"><span class="backlash"></span><button id="introOpen">Tanıtımı göster</button><button data-close data-s="close" aria-label="Kapat"></button></div><div class="middleColumn"><nav id="helpList" aria-label="Konular"></nav><article id="helpBody" tabindex="0"></article></div></dialog>
-<dialog id="searchDialog" aria-label="Ara"><div class="searchTop"><i data-s="search"></i><input id="search" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="araL" aria-label="Araç, parça ya da yardım ara" placeholder="Ne yapmak istiyorsun?"><button data-close data-s="close" aria-label="Kapat"></button></div><ul id="searchList" role="listbox"></ul><p id="searchHint">Ölçüyü de yazabilirsin: 5 mm yuvarla, 40x30x20 kutu, 8 mm yuvarlak delik</p></dialog>
-<div id="tanitim" role="dialog" aria-label="Kısa tanıtım" hidden></div><div id="description" role="tooltip" hidden></div>
-<script type="module" src="/src/app/main.js"></script></body></html>
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Örs CAD</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          (localStorage.getItem('ors-tema') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'koyu' : '')) ===
+          'koyu'
+            ? 'dark'
+            : 'light';
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
+    <meta name="description" content="Tarayıcıda çalışan, açık kaynak 3B tasarım programı" />
+    <link rel="icon" href="./ors.svg" />
+    <link rel="apple-touch-icon" href="./ors-180.png" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <header>
+      <div class="headerLeft">
+        <a class="brand" href="#" id="main" aria-label="Örs, tasarımlarım"><img src="./ors.svg" alt="" /></a
+        ><input id="documentName" aria-label="Tasarım adı" value="Adsız tasarım" maxlength="80" /><span
+          id="saveState"
+          role="status"
+        ></span>
+      </div>
+      <button id="searchOpen" data-s="search" aria-haspopup="dialog">
+        Araç, parça ya da yardım ara<kbd>Ctrl K</kbd>
+      </button>
+      <div class="headerRight">
+        <div id="modes" role="group" aria-label="Özel tasarım ekranları"></div>
+        <div class="dropdown">
+          <button id="printCheckOpen" class="badge" aria-haspopup="true" hidden></button>
+          <div id="printCheckPopover" class="popover" hidden>
+            <h2>Baskı kontrolü</h2>
+            <div id="printCheck"></div>
+          </div>
+        </div>
+        <button id="designs" data-s="folder">Tasarımlarım</button
+        ><button id="importButton" data-s="importFile">İçe al</button>
+        <div class="dropdown">
+          <button id="exportOpen" class="main" data-s="outward" aria-haspopup="true">Dışa aktar</button>
+          <div id="exportMenu" class="menu" hidden></div>
+        </div>
+        <div class="dropdown">
+          <button id="accountOpen" aria-haspopup="true" hidden></button>
+          <div id="accountMenu" class="menu" hidden></div>
+        </div>
+      </div>
+    </header>
+    <nav id="toolbar" aria-label="Araçlar">
+      <div id="fixedTools" class="mesh"></div>
+      <div id="contextTools" class="mesh"></div>
+      <span class="backlash"></span
+      ><button id="allToolsOpen" data-s="gridLines" aria-haspopup="true">Tüm araçlar</button>
+    </nav>
+    <main>
+      <section id="scene">
+        <canvas id="canvas" tabindex="0" aria-label="3B çalışma alanı"></canvas>
+        <div id="handles"></div>
+        <div id="selectBox" hidden></div>
+        <div id="viewControls">
+          <div id="viewCube" aria-label="Görünüm küpü" title="Sürükle: sahneyi çevir. Yüzüne tıkla: o yönden bak">
+            <div class="inside">
+              <b data-g="front">ÖN</b><b data-g="rear">ARKA</b><b data-g="right">SAĞ</b><b data-g="left">SOL</b
+              ><b data-g="top">ÜST</b><b data-g="bottom">ALT</b>
+            </div>
+          </div>
+          <button data-c="home" title="Ana görünüm"></button><button data-c="fitInto" title="Seçime yaklaş (F)"></button
+          ><button data-c="plus" title="Yaklaş"></button><button data-c="minus" title="Uzaklaş"></button>
+        </div>
+        <div id="sectionBar" hidden>
+          Kesit <input id="section2d" type="range" min="0" max="100" value="50" aria-label="Kesit konumu" />
+        </div>
+        <section id="properties" class="board" aria-label="Seçili parça" hidden></section>
+        <section id="tool" class="board" aria-label="Açık araç" hidden></section>
+        <section id="screwPanel" class="board" aria-label="Akıllı vida" hidden></section>
+        <section id="measurePanel" class="board" aria-label="Ölç" hidden></section>
+        <section id="motionPanel" class="board" aria-label="Hareket" hidden></section>
+        <section id="assemblyPanel" class="board" aria-label="Montajla" hidden></section>
+        <section id="live" aria-label="Canlı çizim" aria-live="polite" hidden></section>
+        <div id="allToolsDialog" class="popover" hidden></div>
+        <div id="suggestion" hidden></div>
+        <div id="welcome">
+          <span>Listeden bir parça ya da Eskiz sürükle.</span><button id="projectsOpen">Hazır tasarımlar</button
+          ><button id="openFromFile">Dosya aç</button>
+        </div>
+      </section>
+      <aside id="sidebar">
+        <div class="helpTab" role="tablist">
+          <button role="tab" data-y="add" aria-selected="true">Parça ekle</button
+          ><button role="tab" data-y="list" aria-selected="false">Tasarım <span id="partCount"></span></button>
+        </div>
+        <div id="leftPane">
+          <label class="groupSelect"><select id="groupSelect" aria-label="Parça türü"></select></label>
+          <div id="palette"></div>
+        </div>
+        <div id="rightPane" hidden>
+          <section><ul id="tree"></ul></section>
+          <details id="variablesSection">
+            <summary>Değişkenler</summary>
+            <div id="variable"></div>
+            <button id="addVariable" class="small">Değişken ekle</button>
+          </details>
+        </div>
+      </aside>
+    </main>
+    <footer id="bottom">
+      <div id="status" role="status"></div>
+      <span class="backlash"></span
+      ><button id="plateOpen" data-s="printer" aria-haspopup="dialog" title="Yazıcı ve tabla ölçüsü">
+        <span></span><small></small></button
+      ><label
+        >Yakalama
+        <select id="stepSelect">
+          <option value="0">Kapalı</option>
+          <option value="0.1">0,1 mm</option>
+          <option value="0.2">0,2 mm</option>
+          <option value="0.5">0,5 mm</option>
+          <option value="1" selected>1 mm</option>
+          <option value="2">2 mm</option>
+          <option value="5">5 mm</option>
+          <option value="10">10 mm</option>
+        </select></label
+      ><button id="themeOpen"></button><button id="helpOpen" data-s="help">Yardım</button>
+    </footer>
+    <div id="contextMenu" class="menu" hidden></div>
+    <input type="file" id="file" accept=".ors,.json,.stl,.obj,.3mf,.svg" multiple hidden />
+    <dialog id="gallery">
+      <div class="dialogHeader">
+        <h1>Örs</h1>
+        <div class="tab" role="tablist">
+          <button data-t="mine" class="isOpen">Tasarımlarım</button><button data-t="ready">Hazır projeler</button
+          ><button data-t="community" hidden>Topluluk</button>
+        </div>
+        <span class="backlash"></span><button id="newDesign" class="main" data-s="plus">Yeni tasarım</button
+        ><button data-close data-s="close" aria-label="Kapat"></button>
+      </div>
+      <div id="galleryBody"></div>
+    </dialog>
+    <dialog id="shareDialog" class="tiny" aria-labelledby="paylasAd">
+      <div class="dialogHeader">
+        <h1 id="shareName"></h1>
+        <span class="backlash"></span><button data-close data-s="close" aria-label="Kapat"></button>
+      </div>
+      <div id="shareBody"></div>
+    </dialog>
+    <dialog id="accountDialog" class="tiny" aria-labelledby="hesapAd">
+      <div class="dialogHeader">
+        <h1 id="accountName"></h1>
+        <span class="backlash"></span><button data-close data-s="close" aria-label="Kapat"></button>
+      </div>
+      <div id="accountBody"></div>
+    </dialog>
+    <dialog id="printerPicker" aria-labelledby="yaziciAd">
+      <div class="dialogHeader">
+        <h1 id="printerName">Yazıcın</h1>
+        <input
+          id="searchPrinter"
+          type="search"
+          placeholder="Marka, model ya da ölçü ara"
+          aria-label="Yazıcı ara"
+        /><button data-close data-s="close" aria-label="Kapat"></button>
+      </div>
+      <div id="printerBody"></div>
+      <form id="printerCustom">
+        <b>Özel ölçü</b><label>En <input type="text" inputmode="decimal" size="4" /></label
+        ><label>Boy <input type="text" inputmode="decimal" size="4" /></label
+        ><label>Yükseklik <input type="text" inputmode="decimal" size="4" /></label
+        ><label><input type="checkbox" id="printerRound" /> Yuvarlak</label><button type="submit">Kullan</button>
+        <p id="printerError" class="accountError" role="status"></p>
+      </form>
+    </dialog>
+    <dialog id="arrayDialog" class="tiny">
+      <div class="dialogHeader">
+        <h1>Diz</h1>
+        <div class="tab">
+          <button data-t="order" class="isOpen">Sıra</button><button data-t="gridLines">Izgara</button
+          ><button data-t="circle">Daire</button><button data-t="path">Yol</button>
+        </div>
+      </div>
+      <div id="arrayBody"></div>
+      <div class="dialogFooter">
+        <button id="arrayCancel">Vazgeç</button><button id="arrayDone" class="main">Uygula</button>
+      </div>
+    </dialog>
+    <dialog id="helpDialog" aria-label="Kullanım kılavuzu">
+      <div class="dialogHeader">
+        <h1>Kullanım kılavuzu</h1>
+        <input id="helpSearch" type="search" placeholder="Kılavuzda ara" aria-label="Kılavuzda ara" /><span
+          class="backlash"
+        ></span
+        ><button id="introOpen">Tanıtımı göster</button><button data-close data-s="close" aria-label="Kapat"></button>
+      </div>
+      <div class="middleColumn">
+        <nav id="helpList" aria-label="Konular"></nav>
+        <article id="helpBody" tabindex="0"></article>
+      </div>
+    </dialog>
+    <dialog id="searchDialog" aria-label="Ara">
+      <div class="searchTop">
+        <i data-s="search"></i
+        ><input
+          id="search"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="araL"
+          aria-label="Araç, parça ya da yardım ara"
+          placeholder="Ne yapmak istiyorsun?"
+        /><button data-close data-s="close" aria-label="Kapat"></button>
+      </div>
+      <ul id="searchList" role="listbox"></ul>
+      <p id="searchHint">Ölçüyü de yazabilirsin: 5 mm yuvarla, 40x30x20 kutu, 8 mm yuvarlak delik</p>
+    </dialog>
+    <div id="tanitim" role="dialog" aria-label="Kısa tanıtım" hidden></div>
+    <div id="description" role="tooltip" hidden></div>
+    <script type="module" src="/src/app/main.js"></script>
+  </body>
+</html>

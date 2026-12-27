@@ -37,19 +37,19 @@ function bearingCenter(model) {
 
 /** Scroll share to openness: closed, opens, stays open, closes. */
 export function opennessAt(progress) {
-  return smooth((progress - .1) / .36) * (1 - smooth((progress - .72) / .24));
+  return smooth((progress - 0.1) / 0.36) * (1 - smooth((progress - 0.72) / 0.24));
 }
 
 export async function startPump(canvas, { onReady } = {}) {
   const model = await loadModel(modelUrl);
   const stage = new Stage(canvas, {
-    orbit: { azimuth: -1.1, elevation: .42, minElevation: -.5 },
+    orbit: { azimuth: -1.1, elevation: 0.42, minElevation: -0.5 },
     radius: 110,
     fieldOfView: 22,
     // A narrow view keeps its right edge for the part names
-    offset: () => WIDE_LAYOUT.matches ? [0, .02] : [-.12, 0],
+    offset: () => (WIDE_LAYOUT.matches ? [0, 0.02] : [-0.12, 0]),
   });
-  stage.scene.environmentIntensity = .7;
+  stage.scene.environmentIntensity = 0.7;
   const axis = new Group(); // the pump axis: lies across a wide screen, stands on a narrow one
   stage.model.add(axis);
   const parts = PARTS.map(part => {
@@ -59,7 +59,12 @@ export async function startPump(canvas, { onReady } = {}) {
     axis.add(group);
     for (const mesh of model.meshes.filter(item => part.match.test(item.name))) {
       const isMotorBody = part.number === 1 && !mesh.turns;
-      stage.addSolid(mesh, { parent: mesh.turns ? spinner : group, metal: mesh.bought && !isMotorBody && part.number !== 3, color: isMotorBody ? '#56626e' : mesh.color, edgeOpacity: .6 });
+      stage.addSolid(mesh, {
+        parent: mesh.turns ? spinner : group,
+        metal: mesh.bought && !isMotorBody && part.number !== 3,
+        color: isMotorBody ? '#56626e' : mesh.color,
+        edgeOpacity: 0.6,
+      });
     }
     return { ...part, group, spinner, turning: part.number === 5 ? bearingCenter(model) : null };
   });
@@ -81,14 +86,14 @@ export async function startPump(canvas, { onReady } = {}) {
     }
     // The camera steps back as the row of parts grows.
     const halfLength = 38 + openness * 112;
-    const half = Math.tan(stage.camera.fov * Math.PI / 360);
-    const across = wide ? halfLength * .9 + PART_RADIUS * .5 : PART_RADIUS;
-    const upright = wide ? PART_RADIUS : halfLength * .92 + PART_RADIUS * .4;
-    const share = wide ? { across: .8, upright: .5 } : { across: .66, upright: .84 };
+    const half = Math.tan((stage.camera.fov * Math.PI) / 360);
+    const across = wide ? halfLength * 0.9 + PART_RADIUS * 0.5 : PART_RADIUS;
+    const upright = wide ? PART_RADIUS : halfLength * 0.92 + PART_RADIUS * 0.4;
+    const share = wide ? { across: 0.8, upright: 0.5 } : { across: 0.66, upright: 0.84 };
     stage.distance = Math.max(upright / share.upright, across / share.across / stage.camera.aspect) / half;
   }
   stage.updaters.push((playSeconds, seconds) => {
-    angle += playSeconds * MOTOR_TURNS_PER_MINUTE / 60 * FULL_TURN;
+    angle += ((playSeconds * MOTOR_TURNS_PER_MINUTE) / 60) * FULL_TURN;
     openness += (wanted - openness) * (1 - Math.exp(-10 * seconds));
     pose();
     return Math.abs(wanted - openness) > 1e-3;
@@ -96,10 +101,10 @@ export async function startPump(canvas, { onReady } = {}) {
   stage.afterRender.push(() => {
     axis.updateMatrixWorld();
     const wide = WIDE_LAYOUT.matches;
-    const opacity = smooth((openness - .55) / .35);
+    const opacity = smooth((openness - 0.55) / 0.35);
     for (const { part, view } of callouts) {
       const anchor = new Vector3(...part.anchor);
-      if (!wide) anchor.set(part.anchor[1] * .9, 0, part.anchor[2]);
+      if (!wide) anchor.set(part.anchor[1] * 0.9, 0, part.anchor[2]);
       anchor.applyMatrix4(part.group.matrixWorld);
       const [x, y] = stage.project(anchor);
       view.update({
@@ -108,7 +113,7 @@ export async function startPump(canvas, { onReady } = {}) {
         opacity,
         place: () => {
           if (!wide) return { balloon: [stage.width - 32, y], text: [stage.width - 18, y + 26], align: 'end' };
-          const top = Math.min(y - 40, stage.height * .26);
+          const top = Math.min(y - 40, stage.height * 0.26);
           return { balloon: [x, top], text: [x, top - 28], align: 'middle' };
         },
       });

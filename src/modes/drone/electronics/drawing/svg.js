@@ -131,7 +131,7 @@ function variables(palette) {
 }
 
 function kebab(name) {
-  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  return name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
 }
 
 export function color(name) {

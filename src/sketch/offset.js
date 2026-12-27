@@ -1,7 +1,20 @@
 // Offsetting: a parallel copy of a shape at distance d. Closed shapes grow for d > 0; open lines move to the right of their direction.
 // Lines and arcs stay lines and arcs. The raw parallel curve is split where it crosses itself and every part that comes
 // closer than |d| to the original is thrown away, so narrow places vanish or split into several shapes correctly.
-import { closestOn, cross, directionAt, distance, dot, intersect, makePiece, pieceLength, pointAt, reversePiece, round6, slicePiece } from './geometry.js';
+import {
+  closestOn,
+  cross,
+  directionAt,
+  distance,
+  dot,
+  intersect,
+  makePiece,
+  pieceLength,
+  pointAt,
+  reversePiece,
+  round6,
+  slicePiece,
+} from './geometry.js';
 import { normalizeShape, outline } from './shapes.js';
 import { piecesToPoints } from './trim.js';
 
@@ -15,7 +28,7 @@ function signedArea(pieces) {
   let area = 0;
   for (const e of pieces) {
     area += cross(e.a, e.b) / 2;
-    if (e.center) area += e.radius ** 2 * (e.sweep - Math.sin(e.sweep)) / 2;
+    if (e.center) area += (e.radius ** 2 * (e.sweep - Math.sin(e.sweep))) / 2;
   }
   return area;
 }
@@ -27,15 +40,16 @@ function isInside(polygon, p) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const [a, b] = [polygon[i], polygon[j]];
-    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
   }
   return inside;
 }
 
-const samplePieces = pieces => pieces.flatMap(e => {
-  const steps = e.center ? Math.max(4, Math.ceil(Math.abs(e.sweep) / .03)) : 1;
-  return Array.from({ length: steps }, (_, i) => pointAt(e, i / steps));
-});
+const samplePieces = pieces =>
+  pieces.flatMap(e => {
+    const steps = e.center ? Math.max(4, Math.ceil(Math.abs(e.sweep) / 0.03)) : 1;
+    return Array.from({ length: steps }, (_, i) => pointAt(e, i / steps));
+  });
 
 // Parallel curve before clean-up
 function rawOffset(pieces, closed, d, round) {
@@ -64,10 +78,10 @@ function rawOffset(pieces, closed, d, round) {
     const n2 = rightOf(v);
     const c = 1 + dot(n1, n2);
     if (round || c < 2 / MITER_LIMIT ** 2) {
-      out.push(makePiece(m.b, next.a, Math.tan(Math.abs(turn) * Math.sign(d) / 4)));
+      out.push(makePiece(m.b, next.a, Math.tan((Math.abs(turn) * Math.sign(d)) / 4)));
       return;
     }
-    const kind = [corner[0] + (n1[0] + n2[0]) * d / c, corner[1] + (n1[1] + n2[1]) * d / c];
+    const kind = [corner[0] + ((n1[0] + n2[0]) * d) / c, corner[1] + ((n1[1] + n2[1]) * d) / c];
     out.push(makePiece(m.b, kind), makePiece(kind, next.a));
   });
   return out.filter(e => pieceLength(e) > 1e-7);
@@ -77,9 +91,14 @@ function rawOffset(pieces, closed, d, round) {
 function mergePieces(pieces, closed) {
   const list = [...pieces];
   const tryMerge = (e, f) => {
-    if (!e.center && !f.center) return Math.abs(cross(directionAt(e, 0), directionAt(f, 0))) < 1e-7 && dot(directionAt(e, 0), directionAt(f, 0)) > 0 ? makePiece(e.a, f.b) : null;
+    if (!e.center && !f.center)
+      return Math.abs(cross(directionAt(e, 0), directionAt(f, 0))) < 1e-7 &&
+        dot(directionAt(e, 0), directionAt(f, 0)) > 0
+        ? makePiece(e.a, f.b)
+        : null;
     if (!e.center || !f.center || Math.sign(e.sweep) !== Math.sign(f.sweep)) return null;
-    if (distance(e.center, f.center) > 1e-5 || Math.abs(e.radius - f.radius) > 1e-5 || Math.abs(e.sweep + f.sweep) > 6) return null;
+    if (distance(e.center, f.center) > 1e-5 || Math.abs(e.radius - f.radius) > 1e-5 || Math.abs(e.sweep + f.sweep) > 6)
+      return null;
     return makePiece(e.a, f.b, Math.tan((e.sweep + f.sweep) / 4));
   };
   for (let i = 0; i < list.length - (closed ? 0 : 1) && list.length > 1;) {
@@ -110,7 +129,7 @@ function offsetOutline(pieces, closed, d, round) {
     for (let k = 1; k < cuts.length; k++) {
       if ((cuts[k] - cuts[k - 1]) * size < 1e-6) continue;
       const part = slicePiece(e, cuts[k - 1], cuts[k]);
-      const probe = pointAt(part, .5);
+      const probe = pointAt(part, 0.5);
       if (distanceTo(pieces, probe) < Math.abs(d) - 1e-5) continue;
       if (closed && isInside(polygon, probe) !== d < 0) continue;
       parts.push(part);
@@ -143,13 +162,15 @@ function offsetOutline(pieces, closed, d, round) {
 
 // True when pieces meet anywhere other than at their shared corners
 function crossesItself(pieces, closed) {
-  return pieces.some((e, i) => pieces.some((f, j) => {
-    if (j <= i) return false;
-    const corners = [];
-    if (j === i + 1) corners.push(e.b);
-    if (closed && i === 0 && j === pieces.length - 1) corners.push(e.a);
-    return intersect(e, f).some(([, , p]) => !corners.some(c => distance(c, p) < JOIN));
-  }));
+  return pieces.some((e, i) =>
+    pieces.some((f, j) => {
+      if (j <= i) return false;
+      const corners = [];
+      if (j === i + 1) corners.push(e.b);
+      if (closed && i === 0 && j === pieces.length - 1) corners.push(e.a);
+      return intersect(e, f).some(([, , p]) => !corners.some(c => distance(c, p) < JOIN));
+    }),
+  );
 }
 
 // Returns the offset shapes (without ids). Throws when nothing is left.
@@ -159,7 +180,7 @@ export function offsetShape(inputShape, d, { round = false } = {}) {
   const none = () => new Error('Bu kadar içeri ötelenemez, şekil yok oluyor');
   if (!d) throw new Error('Mesafe sıfır olamaz');
   if (s.type === 'circle' || s.type === 'slot') {
-    if (s.r + d <= .01) throw none();
+    if (s.r + d <= 0.01) throw none();
     const { id, ...rest } = structuredClone(s);
     return [{ ...rest, r: round6(s.r + d) }];
   }
@@ -167,12 +188,12 @@ export function offsetShape(inputShape, d, { round = false } = {}) {
     const corner = s.yr ? Math.max(0, s.yr + d) : round && d > 0 ? d : 0;
     const a = [round6(s.a[0] - d), round6(s.a[1] - d)];
     const b = [round6(s.b[0] + d), round6(s.b[1] + d)];
-    if (b[0] - a[0] <= .01 || b[1] - a[1] <= .01) throw none();
+    if (b[0] - a[0] <= 0.01 || b[1] - a[1] <= 0.01) throw none();
     return [{ type: 'rect', a, b, ...(corner ? { yr: round6(corner) } : {}), ...flags }];
   }
   if (s.type === 'regular' && !(round && d > 0)) {
     const r = s.r + d / Math.cos(Math.PI / s.k);
-    if (r <= .01) throw none();
+    if (r <= 0.01) throw none();
     const { id, ...rest } = structuredClone(s);
     return [{ ...rest, r: round6(r) }];
   }
@@ -182,13 +203,18 @@ export function offsetShape(inputShape, d, { round = false } = {}) {
   if (crossesItself(pieces, line.closed)) throw new Error('Kendini kesen çizgi ötelenemez. Önce kırp');
   const chains = offsetOutline(pieces, line.closed, d, round);
   if (!chains.length) throw none();
-  return chains.map(c => ({ type: 'polygon', n: piecesToPoints(c.pieces, c.ring), ...(c.ring ? {} : { isOpen: true }), ...flags }));
+  return chains.map(c => ({
+    type: 'polygon',
+    n: piecesToPoints(c.pieces, c.ring),
+    ...(c.ring ? {} : { isOpen: true }),
+    ...flags,
+  }));
 }
 
 // Signed distance for a mouse position: the side the pointer is on decides the direction
 export function offsetDistance(shape, p) {
   const line = outline(shape);
-  const near = line.pieces.map(e => ({ e, ...closestOn(e, p) })).reduce((a, b) => b.distance < a.distance ? b : a);
+  const near = line.pieces.map(e => ({ e, ...closestOn(e, p) })).reduce((a, b) => (b.distance < a.distance ? b : a));
   if (line.closed) return near.distance * (isInside(samplePieces(line.pieces), p) ? -1 : 1);
   const u = directionAt(near.e, near.t);
   return near.distance * (cross(u, [p[0] - near.point[0], p[1] - near.point[1]]) < 0 ? 1 : -1);

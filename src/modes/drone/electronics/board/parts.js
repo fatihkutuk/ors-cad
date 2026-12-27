@@ -38,22 +38,61 @@ export const CAPACITORS_SMD = {
 };
 
 export const SEMICONDUCTORS = {
-  schottky: { name: 'PMEG3010EJ', mpn: 'PMEG3010EJ,115', manufacturer: 'Nexperia', footprint: 'Diode_SMD:D_SOD-323F', drop: 0.45 },
+  schottky: {
+    name: 'PMEG3010EJ',
+    mpn: 'PMEG3010EJ,115',
+    manufacturer: 'Nexperia',
+    footprint: 'Diode_SMD:D_SOD-323F',
+    drop: 0.45,
+  },
   tvs: { name: 'SMBJ26A', mpn: 'SMBJ26A', manufacturer: 'Littelfuse', footprint: 'Diode_SMD:D_SMB' },
   mosfet: { name: 'BSS138', mpn: 'BSS138', manufacturer: 'onsemi', footprint: 'Package_TO_SOT_SMD:SOT-23' },
   led: { name: 'LED yeşil', mpn: 'LTST-C190GKT', manufacturer: 'Lite-On', footprint: 'LED_SMD:LED_0603_1608Metric' },
 };
 
 export const MAGNETICS = {
-  buck: { name: '8.2uH', mpn: 'XAL6060-822MEC', manufacturer: 'Coilcraft', footprint: 'Inductor_SMD:L_Coilcraft_XAL6060-XXX' },
-  core: { name: '3.3uH', mpn: 'AOTA-B201610S3R3-101-T', manufacturer: 'Abracon', footprint: 'Inductor_SMD:L_0806_2016Metric' },
-  bead: { name: '600R@100MHz', mpn: 'BLM18AG601SN1D', manufacturer: 'Murata', footprint: 'Inductor_SMD:L_0603_1608Metric' },
+  buck: {
+    name: '8.2uH',
+    mpn: 'XAL6060-822MEC',
+    manufacturer: 'Coilcraft',
+    footprint: 'Inductor_SMD:L_Coilcraft_XAL6060-XXX',
+  },
+  core: {
+    name: '3.3uH',
+    mpn: 'AOTA-B201610S3R3-101-T',
+    manufacturer: 'Abracon',
+    footprint: 'Inductor_SMD:L_0806_2016Metric',
+  },
+  bead: {
+    name: '600R@100MHz',
+    mpn: 'BLM18AG601SN1D',
+    manufacturer: 'Murata',
+    footprint: 'Inductor_SMD:L_0603_1608Metric',
+  },
 };
 
 export const CRYSTALS = {
-  8: { name: '8MHz', mpn: 'ABM3B-8.000MHZ-10-1-U-T', manufacturer: 'Abracon', footprint: 'Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm', load: '12pF' },
-  12: { name: '12MHz', mpn: 'ABM8-272-T3', manufacturer: 'Abracon', footprint: 'Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', load: '15pF' },
-  27: { name: '27MHz', mpn: 'ABM8-27.000MHZ-B2-T', manufacturer: 'Abracon', footprint: 'Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', load: '27pF' },
+  8: {
+    name: '8MHz',
+    mpn: 'ABM3B-8.000MHZ-10-1-U-T',
+    manufacturer: 'Abracon',
+    footprint: 'Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm',
+    load: '12pF',
+  },
+  12: {
+    name: '12MHz',
+    mpn: 'ABM8-272-T3',
+    manufacturer: 'Abracon',
+    footprint: 'Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm',
+    load: '15pF',
+  },
+  27: {
+    name: '27MHz',
+    mpn: 'ABM8-27.000MHZ-B2-T',
+    manufacturer: 'Abracon',
+    footprint: 'Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm',
+    load: '27pF',
+  },
 };
 
 /** Connectors by contact count: JST SH, 1 mm pitch, the usual one on flight controllers. */
@@ -76,10 +115,27 @@ export const IMUS = {
     manufacturer: 'TDK InvenSense',
     footprint: 'Package_LGA:Bosch_LGA-14_3x2.5mm_P0.5mm',
     description: 'Düşük gürültülü. Betaflight ve ArduPilot tanır.',
-    pins: { miso: 1, int: 4, vddio: 5, ground: [6, 7], vdd: 8, clkin: 9, cs: 12, sck: 13, mosi: 14, open: [2, 3, 10, 11], high: [] },
+    pins: {
+      miso: 1,
+      int: 4,
+      vddio: 5,
+      ground: [6, 7],
+      vdd: 8,
+      clkin: 9,
+      cs: 12,
+      sck: 13,
+      mosi: 14,
+      open: [2, 3, 10, 11],
+      high: [],
+    },
     betaflight: 'ICM42688P',
     current: 1,
-    sources: [{ title: 'TDK ICM-42688-P product page', url: 'https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/' }],
+    sources: [
+      {
+        title: 'TDK ICM-42688-P product page',
+        url: 'https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/',
+      },
+    ],
   },
   BMI270: {
     id: 'BMI270',
@@ -88,9 +144,23 @@ export const IMUS = {
     manufacturer: 'Bosch Sensortec',
     footprint: 'Package_LGA:Bosch_LGA-14_3x2.5mm_P0.5mm',
     description: 'Yaygın ve ucuz. Titreşime dayanıklı.',
-    pins: { miso: 1, int: 4, vddio: 5, ground: [6, 7], vdd: 8, clkin: null, cs: 12, sck: 13, mosi: 14, open: [9, 10, 11], high: [2, 3] },
+    pins: {
+      miso: 1,
+      int: 4,
+      vddio: 5,
+      ground: [6, 7],
+      vdd: 8,
+      clkin: null,
+      cs: 12,
+      sck: 13,
+      mosi: 14,
+      open: [9, 10, 11],
+      high: [2, 3],
+    },
     betaflight: 'BMI270',
     current: 1,
-    sources: [{ title: 'Bosch BMI270 data sheet', url: 'https://www.bosch-sensortec.com/products/motion-sensors/imus/bmi270/' }],
+    sources: [
+      { title: 'Bosch BMI270 data sheet', url: 'https://www.bosch-sensortec.com/products/motion-sensors/imus/bmi270/' },
+    ],
   },
 };

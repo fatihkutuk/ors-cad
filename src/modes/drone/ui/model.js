@@ -27,7 +27,14 @@ function plateGeometry(part, holes) {
   const shape = roundedShape(length, width, part.corner);
   for (const hole of holes) {
     const path = new THREE.Path();
-    path.absarc(hole.position[0] - part.position[0], hole.position[1] - part.position[1], hole.radius, 0, Math.PI * 2, true);
+    path.absarc(
+      hole.position[0] - part.position[0],
+      hole.position[1] - part.position[1],
+      hole.radius,
+      0,
+      Math.PI * 2,
+      true,
+    );
     shape.holes.push(path);
   }
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 8 });
@@ -58,10 +65,19 @@ function propellerObject(part, propeller, spec) {
     group.add(new THREE.Mesh(geometry, material));
   }
   const hub = hubSize(propeller);
-  const middle = new THREE.Mesh(new THREE.CylinderGeometry(hub.radius, hub.radius, hub.height, 28).rotateX(Math.PI / 2), material);
+  const middle = new THREE.Mesh(
+    new THREE.CylinderGeometry(hub.radius, hub.radius, hub.height, 28).rotateX(Math.PI / 2),
+    material,
+  );
   group.add(middle);
   // Seen when the propeller turns too fast for the eye
-  const blurMaterial = new THREE.MeshBasicMaterial({ color: part.color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
+  const blurMaterial = new THREE.MeshBasicMaterial({
+    color: part.color,
+    transparent: true,
+    opacity: 0.16,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
   const blur = new THREE.Mesh(new THREE.CircleGeometry(part.radius, 48), blurMaterial);
   blur.visible = false;
   blur.name = 'blur';
@@ -83,20 +99,27 @@ export function buildModel(airframe, resolved, propellerSpec) {
       object = propellerObject(part, resolved.propeller, propellerSpec);
       propellers.push({ index: part.rotor, spin: part.spin, object, blur: object.getObjectByName('blur') });
     } else {
-      const holes = airframe.filter((other) => other.hole && other.of === part.id);
+      const holes = airframe.filter(other => other.hole && other.of === part.id);
       const metal = METAL_GROUPS.has(part.group);
-      const material = new THREE.MeshStandardMaterial({ color: part.color, roughness: metal ? 0.35 : 0.65, metalness: metal ? 0.35 : 0 });
+      const material = new THREE.MeshStandardMaterial({
+        color: part.color,
+        roughness: metal ? 0.35 : 0.65,
+        metalness: metal ? 0.35 : 0,
+      });
       object = new THREE.Mesh(geometryOf(part, holes), material);
       object.castShadow = true;
       object.receiveShadow = true;
     }
     object.position.set(...part.position);
     object.rotation.z = (part.turn * Math.PI) / 180;
-    object.traverse((child) => { child.userData.part = part; child.castShadow = child.name !== 'blur'; });
+    object.traverse(child => {
+      child.userData.part = part;
+      child.castShadow = child.name !== 'blur';
+    });
     group.add(object);
   }
   function dispose() {
-    group.traverse((child) => {
+    group.traverse(child => {
       child.geometry?.dispose();
       child.material?.dispose();
     });

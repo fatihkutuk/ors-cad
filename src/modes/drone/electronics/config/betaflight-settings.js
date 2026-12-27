@@ -5,7 +5,18 @@ const ON_OFF = ['OFF', 'ON'];
 const PORT = /^(NONE|VCP|UART\d{1,2}|LPUART1|SOFT[12])$/;
 
 const COMMON = {
-  motor_pwm_protocol: ['PWM', 'ONESHOT125', 'ONESHOT42', 'MULTISHOT', 'BRUSHED', 'DSHOT150', 'DSHOT300', 'DSHOT600', 'PROSHOT1000', 'DISABLED'],
+  motor_pwm_protocol: [
+    'PWM',
+    'ONESHOT125',
+    'ONESHOT42',
+    'MULTISHOT',
+    'BRUSHED',
+    'DSHOT150',
+    'DSHOT300',
+    'DSHOT600',
+    'PROSHOT1000',
+    'DISABLED',
+  ],
   dshot_bidir: ON_OFF,
   motor_poles: [4, 255],
   motor_kv: [1, 40000],
@@ -52,7 +63,7 @@ const PORT_SETTINGS = {
 };
 
 export const BETAFLIGHT_VERSIONS = {
-  '2026.12': { label: 'Betaflight 2026.12', settings: { ...COMMON, ...PORT_SETTINGS } },
+  2026.12: { label: 'Betaflight 2026.12', settings: { ...COMMON, ...PORT_SETTINGS } },
   4.5: { label: 'Betaflight 4.5', settings: COMMON },
 };
 
@@ -89,7 +100,7 @@ export function validateBetaflightDump(text, version = '2026.12') {
       continue;
     }
     const isSerial = version === '4.5' && SERIAL_PATTERN.test(line);
-    if (!isSerial && !COMMAND_PATTERNS.some((pattern) => pattern.test(line))) {
+    if (!isSerial && !COMMAND_PATTERNS.some(pattern => pattern.test(line))) {
       problems.push({ line, reason: 'unknown command' });
     }
   }

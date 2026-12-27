@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
-  analyseBlade, atmosphereAt, createPropeller, designPropeller, PROPELLERS, resolveDesign, createDefaultDesign,
-  rotorForces, rpmForThrust, STANDARD_AIR, staticCoefficients,
+  analyseBlade,
+  atmosphereAt,
+  createPropeller,
+  designPropeller,
+  PROPELLERS,
+  resolveDesign,
+  createDefaultDesign,
+  rotorForces,
+  rpmForThrust,
+  STANDARD_AIR,
+  staticCoefficients,
 } from '../src/modes/drone/engine/index.js';
 import { FORWARD_RUNS, GEOMETRY_RUNS, LOW_SPEED_POINTS } from './drone-data/uiuc.js';
 import { rootMeanSquare } from './drone-data/statistics.js';
 
 const air = STANDARD_AIR;
-const byId = (id) => createPropeller(PROPELLERS.find((item) => item.id === id));
+const byId = id => createPropeller(PROPELLERS.find(item => item.id === id));
 
 function coefficients(propeller, rpm, speed = 0) {
   const n = rpm / 60;
@@ -36,7 +45,10 @@ describe('blade element theory against UIUC tests', () => {
   const powerErrors = [];
   for (const run of GEOMETRY_RUNS) {
     const geometry = {
-      diameter: run.inches * 0.0254, blades: run.blades, stations: run.stations, section: { camber: 0.05, thickness: 0.1 },
+      diameter: run.inches * 0.0254,
+      blades: run.blades,
+      stations: run.stations,
+      section: { camber: 0.05, thickness: 0.1 },
     };
     const result = analyseBlade(geometry, { rpm: run.rpm, air });
     thrustErrors.push(result.thrustCoefficient / run.ct - 1);
@@ -104,7 +116,7 @@ describe('rotor model behaviour', () => {
   });
 
   it('yandan esen rüzgârda aynı itki için daha az güç gerekir', () => {
-    const power = (edgeSpeed) => {
+    const power = edgeSpeed => {
       const rpm = rpmForThrust(propeller, 4, { air, edgeSpeed });
       return rotorForces(propeller, { rpm, air, edgeSpeed }).power;
     };
@@ -140,7 +152,7 @@ describe('propeller design', () => {
   });
 
   it('burulma uca doğru azalır, kesitler kapalı ve sonludur', () => {
-    const at = (r) => result.geometry.stations.find((station) => station.r === r);
+    const at = r => result.geometry.stations.find(station => station.r === r);
     expect(at(0.3).twist).toBeGreaterThan(at(0.6).twist);
     expect(at(0.6).twist).toBeGreaterThan(at(0.9).twist);
     for (const section of result.sections) {

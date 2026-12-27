@@ -23,7 +23,10 @@ export function buildPump(engine, newBench, meshOf) {
       continue;
     }
     const pieces = solid.decompose().sort((a, b) => b.volume() - a.volume());
-    meshes.push({ ...info, ...meshOf(pieces[0]) }, { ...info, name: `${node.name} mili`, turns: true, ...meshOf(pieces[1]) });
+    meshes.push(
+      { ...info, ...meshOf(pieces[0]) },
+      { ...info, name: `${node.name} mili`, turns: true, ...meshOf(pieces[1]) },
+    );
   }
   return { meshes, extra: { order: assembly.order, speeds: motion.speeds } };
 }

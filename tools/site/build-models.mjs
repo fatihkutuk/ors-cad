@@ -51,7 +51,9 @@ function compact(positions, indices) {
 function buildGearbox() {
   const meshes = [];
   const cutBox = new wasm.Manifold.cube([60, 60, 200]).translate([0, -60, 0]);
-  const onCut = corners => corners.every(c => Math.abs(c[0]) < 1e-4 && c[1] < 1e-4) || corners.every(c => Math.abs(c[1]) < 1e-4 && c[0] > -1e-4);
+  const onCut = corners =>
+    corners.every(c => Math.abs(c[0]) < 1e-4 && c[1] < 1e-4) ||
+    corners.every(c => Math.abs(c[1]) < 1e-4 && c[0] > -1e-4);
   const seenPlanet = new Set();
   for (const body of gearboxBodies()) {
     const color = body.node.color;
@@ -59,7 +61,11 @@ function buildGearbox() {
       // All planets are the same gear: store it once, on its own axis. The page places it.
       if (seenPlanet.has('planetarySet')) continue;
       seenPlanet.add('planetarySet');
-      meshes.push({ part: 'planetarySet', color, ...meshOf(engine.single({ ...body.node, position: [0, 0, 0], rotation: [0, 0, 0] }, []).m) });
+      meshes.push({
+        part: 'planetarySet',
+        color,
+        ...meshOf(engine.single({ ...body.node, position: [0, 0, 0], rotation: [0, 0, 0] }, []).m),
+      });
       continue;
     }
     if (body.part === 'bolt' && body.angle === 315) continue; // stands in the opened quarter

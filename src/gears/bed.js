@@ -51,7 +51,7 @@ export function settle(K, before, nodes, id, vars = {}) {
   let right = 0;
   for (const d of nodesValue) {
     const place = assembly[d.id];
-    right = Math.max(right, boxOf(d)?.max[0] ?? 0, place ? boxOf({ ...d, ...place })?.max[0] ?? 0 : 0);
+    right = Math.max(right, boxOf(d)?.max[0] ?? 0, place ? (boxOf({ ...d, ...place })?.max[0] ?? 0) : 0);
   }
   for (const d of nodesValue) {
     const was = old.get(d.id);
@@ -65,7 +65,10 @@ export function settle(K, before, nodes, id, vars = {}) {
       continue;
     }
     const flat = boxOf({ ...d, position: [0, 0, 0], rotation: [0, 0, 0] });
-    assembly[d.id] = { position: [right + GAP - flat.min[0], -(flat.min[1] + flat.max[1]) / 2, -flat.min[2]].map(round), rotation: [0, 0, 0] };
+    assembly[d.id] = {
+      position: [right + GAP - flat.min[0], -(flat.min[1] + flat.max[1]) / 2, -flat.min[2]].map(round),
+      rotation: [0, 0, 0],
+    };
     right += GAP + flat.max[0] - flat.min[0];
   }
   return { nodes: nodesValue, assembly: Object.keys(assembly).length ? assembly : undefined };

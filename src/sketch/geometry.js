@@ -17,16 +17,16 @@ export function arcInfo(a, b, bulge) {
   const center = [(a[0] + b[0]) / 2 - dy * q, (a[1] + b[1]) / 2 + dx * q];
   return {
     center,
-    radius: Math.hypot(dx, dy) * (1 + bulge * bulge) / (4 * Math.abs(bulge)),
+    radius: (Math.hypot(dx, dy) * (1 + bulge * bulge)) / (4 * Math.abs(bulge)),
     start: Math.atan2(a[1] - center[1], a[0] - center[0]),
     sweep: 4 * Math.atan(bulge),
   };
 }
 
-export const makePiece = (a, b, bulge) => bulge ? { a, b, bulge, ...arcInfo(a, b, bulge) } : { a, b };
+export const makePiece = (a, b, bulge) => (bulge ? { a, b, bulge, ...arcInfo(a, b, bulge) } : { a, b });
 export const makeCircle = (center, radius) => ({ center, radius, start: 0, sweep: TURN });
 export const reversePiece = e => makePiece(e.b, e.a, e.bulge ? -e.bulge : 0);
-export const pieceLength = e => e.center ? Math.abs(e.sweep) * e.radius : distance(e.a, e.b);
+export const pieceLength = e => (e.center ? Math.abs(e.sweep) * e.radius : distance(e.a, e.b));
 
 // Point at parameter t (0 = start, 1 = end)
 export function pointAt(e, t) {
@@ -70,7 +70,7 @@ export function directionAt(e, t) {
 }
 
 export function slicePiece(e, t0, t1) {
-  return makePiece(pointAt(e, t0), pointAt(e, t1), e.center ? Math.tan(e.sweep * (t1 - t0) / 4) : 0);
+  return makePiece(pointAt(e, t0), pointAt(e, t1), e.center ? Math.tan((e.sweep * (t1 - t0)) / 4) : 0);
 }
 
 // Intersections as [t on e, t on f, point]. Touching ends count; overlapping pieces only report their ends.
@@ -82,11 +82,14 @@ export function intersect(e, f, tolerance = 1e-5) {
     if (u.distance > tolerance || v.distance > tolerance) return;
     if (!found.some(q => distance(q[2], p) < tolerance * 4)) found.push([u.t, v.t, p]);
   };
-  for (const [x, y] of [[e, f], [f, e]]) {
+  for (const [x, y] of [
+    [e, f],
+    [f, e],
+  ]) {
     if (x.a) for (const p of [x.a, x.b]) if (closestOn(y, p).distance < tolerance) add(p);
   }
   // A grazing contact gives one point, not two false ones
-  const roots = h2 => h2 > 1e-10 ? [Math.sqrt(h2), -Math.sqrt(h2)] : [0];
+  const roots = h2 => (h2 > 1e-10 ? [Math.sqrt(h2), -Math.sqrt(h2)] : [0]);
   if (!e.center && !f.center) {
     const u = sub(e.b, e.a);
     const v = sub(f.b, f.a);

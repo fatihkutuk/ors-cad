@@ -7,7 +7,7 @@ export const wrap = angle => {
 };
 
 /** Smooth 0..1 step without jerk at the ends (cycloidal law) */
-export const cycloidal = u => u <= 0 ? 0 : u >= 1 ? 1 : u - Math.sin(TAU * u) / TAU;
+export const cycloidal = u => (u <= 0 ? 0 : u >= 1 ? 1 : u - Math.sin(TAU * u) / TAU);
 
 /** Dwell - rise - dwell - fall lift law. Shares are fractions of a turn. */
 export function camLift(angle, lift, { rise = 0.3, high = 0.15, fall = 0.3 } = {}) {
@@ -24,7 +24,7 @@ export function camLift(angle, lift, { rise = 0.3, high = 0.15, fall = 0.3 } = {
  */
 export function camOutline(lift, base, roller, steps = 240) {
   const pitch = i => {
-    const turn = i / steps * TAU;
+    const turn = (i / steps) * TAU;
     const r = base + roller + lift(turn);
     const a = Math.PI / 2 - turn;
     return [r * Math.cos(a), r * Math.sin(a)];
@@ -37,7 +37,7 @@ export function camOutline(lift, base, roller, steps = 240) {
     const ty = after[1] - before[1];
     const length = Math.hypot(tx, ty);
     // The pitch curve runs clockwise, so its right hand side points to the cam centre
-    return [p[0] + roller * ty / length, p[1] - roller * tx / length];
+    return [p[0] + (roller * ty) / length, p[1] - (roller * tx) / length];
   });
 }
 
@@ -61,7 +61,7 @@ export function genevaAngle(angle, slots) {
 }
 
 /** Travel of a nut on a screw */
-export const screwTravel = (angle, lead) => angle / TAU * lead;
+export const screwTravel = (angle, lead) => (angle / TAU) * lead;
 
 /** Turn of a pinion that moves a rack by `travel` */
 export const rackAngle = (travel, pitchRadius) => travel / pitchRadius;
@@ -76,7 +76,7 @@ export function universalAngle(angle, bend) {
  * Returns { arm, wheel }: the wheel follows the arm forward and stays on the way back.
  */
 export function ratchetStep(turns, teeth, pick = 1) {
-  const pitch = TAU / teeth * pick;
+  const pitch = (TAU / teeth) * pick;
   const whole = Math.floor(turns);
   const phase = turns - whole;
   const forward = phase < 0.5;

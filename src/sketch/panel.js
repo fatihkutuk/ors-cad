@@ -10,7 +10,12 @@ const make = (tag, properties = {}, ...children) => {
 };
 
 export const parseNumber = text => parseFloat(text.replace(',', '.'));
-export const relationValue = c => c.type === 'dimension' ? (c.measure === 'diameter' ? 'Ø ' : c.measure === 'radius' ? 'R ' : '') + formatNumber(c.value) + (c.measure === 'angle' ? '°' : '') : '';
+export const relationValue = c =>
+  c.type === 'dimension'
+    ? (c.measure === 'diameter' ? 'Ø ' : c.measure === 'radius' ? 'R ' : '') +
+      formatNumber(c.value) +
+      (c.measure === 'angle' ? '°' : '')
+    : '';
 
 // actions: { edit(shape, verify), setHole, duplicate, mirror, selectRelation, removeRelation, hoverRelation }
 export function createPanel(root, actions) {
@@ -29,7 +34,7 @@ export function createPanel(root, actions) {
         input.value = formatNumber(value);
         return;
       }
-      actions.edit(write(n), result => Math.abs(read(result) - n) < .01 || name === 'Kenar');
+      actions.edit(write(n), result => Math.abs(read(result) - n) < 0.01 || name === 'Kenar');
     };
     return make('label', { className: 'fields' }, make('span', { textContent: name }), input);
   }
@@ -42,7 +47,15 @@ export function createPanel(root, actions) {
       rows.push(make('label', { className: 'fields' }, make('span', { textContent: 'Boşluk' }), hole));
     }
     const command = (text, run) => make('button', { className: 'small', textContent: text, onclick: run });
-    rows.push(make('div', { className: 'sketch-actions' }, command('Çoğalt', actions.duplicate), command('Yatay aynala', () => actions.mirror(0)), command('Dikey aynala', () => actions.mirror(1))));
+    rows.push(
+      make(
+        'div',
+        { className: 'sketch-actions' },
+        command('Çoğalt', actions.duplicate),
+        command('Yatay aynala', () => actions.mirror(0)),
+        command('Dikey aynala', () => actions.mirror(1)),
+      ),
+    );
     return rows;
   }
 
@@ -53,8 +66,18 @@ export function createPanel(root, actions) {
     row.dataset.relation = index;
     row.onpointerenter = () => actions.hoverRelation(index);
     row.onpointerleave = () => actions.hoverRelation(-1);
-    const open = make('button', { onclick: () => actions.selectRelation(index) }, CONSTRAINT_NAMES[c.type], make('output', { textContent: relationValue(c) }));
-    const remove = make('button', { textContent: '×', title: 'İlişkiyi kaldır', ariaLabel: `${CONSTRAINT_NAMES[c.type]} ilişkisini kaldır`, onclick: () => actions.removeRelation(index) });
+    const open = make(
+      'button',
+      { onclick: () => actions.selectRelation(index) },
+      CONSTRAINT_NAMES[c.type],
+      make('output', { textContent: relationValue(c) }),
+    );
+    const remove = make('button', {
+      textContent: '×',
+      title: 'İlişkiyi kaldır',
+      ariaLabel: `${CONSTRAINT_NAMES[c.type]} ilişkisini kaldır`,
+      onclick: () => actions.removeRelation(index),
+    });
     row.append(open, remove);
     return row;
   }
@@ -67,8 +90,20 @@ export function createPanel(root, actions) {
     signature = next;
     const parts = [];
     if (shape) parts.push(...shapeSection(shape));
-    else parts.push(make('p', { className: 'clearance', textContent: count ? 'Ölçüsünü yazmak için "Seç" ile bir şekle tıkla.' : 'Çizdiğin şekillerin ölçüsü burada görünür.' }));
-    if (constraints.length) parts.push(make('h2', { textContent: `İlişkiler (${constraints.length})` }), ...constraints.map((c, i) => relationRow(c, i, { selected, conflicts })));
+    else
+      parts.push(
+        make('p', {
+          className: 'clearance',
+          textContent: count
+            ? 'Ölçüsünü yazmak için "Seç" ile bir şekle tıkla.'
+            : 'Çizdiğin şekillerin ölçüsü burada görünür.',
+        }),
+      );
+    if (constraints.length)
+      parts.push(
+        make('h2', { textContent: `İlişkiler (${constraints.length})` }),
+        ...constraints.map((c, i) => relationRow(c, i, { selected, conflicts })),
+      );
     root.replaceChildren(...parts);
   }
 
@@ -78,7 +113,8 @@ export function createPanel(root, actions) {
       signature = '';
     },
     markHover(index) {
-      for (const row of root.querySelectorAll('.sketch-relation')) row.classList.toggle('hover', +row.dataset.relation === index);
+      for (const row of root.querySelectorAll('.sketch-relation'))
+        row.classList.toggle('hover', +row.dataset.relation === index);
     },
   };
 }

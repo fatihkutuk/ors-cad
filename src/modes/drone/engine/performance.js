@@ -43,7 +43,9 @@ export function trimLevelFlight(design, speed, stateOfCharge = AVERAGE_CHARGE) {
   let tilt = 0;
   let thrust = hoverThrustNeeded(design);
   let state = null;
-  const hoverInduced = Math.sqrt(thrust / (2 * design.air.density * design.layout.rotors.length * design.propeller.diskArea));
+  const hoverInduced = Math.sqrt(
+    thrust / (2 * design.air.density * design.layout.rotors.length * design.propeller.diskArea),
+  );
   let wake = 0;
   for (let step = 0; step < 14; step += 1) {
     const axialSpeed = speed * Math.sin(tilt) + wake;
@@ -100,7 +102,7 @@ function speedCurve(design, topSpeed, reserve) {
 
 function maximumClimb(design) {
   const weight = design.mass * GRAVITY;
-  const canClimb = (speed) => {
+  const canClimb = speed => {
     const drag = 0.5 * design.air.density * speed ** 2 * design.dragAreas.top;
     const available = maximumThrust(design, { axialSpeed: speed }).thrust * (1 - design.download);
     return available >= weight + drag;
@@ -111,7 +113,7 @@ function maximumClimb(design) {
 function serviceCeiling(design) {
   const standard = atmosphereAt(design.environment.altitude);
   const offset = design.environment.temperature - standard.temperature;
-  const canHover = (altitude) => {
+  const canHover = altitude => {
     const air = atmosphereAt(altitude, atmosphereAt(altitude).temperature + offset);
     const top = maximumThrust({ ...design, air });
     return top.thrust * (1 - design.download) >= CEILING_THRUST_RATIO * design.mass * GRAVITY;
@@ -150,12 +152,12 @@ export function analysePerformance(design, options = {}) {
   const hover = solvePowertrain(design, hoverThrustNeeded(design), { stateOfCharge: AVERAGE_CHARGE });
   if (hover === null || !hover.feasible) return emptyResult(design, top);
 
-  const holds = (speed) => {
+  const holds = speed => {
     const trim = trimLevelFlight(design, speed, 0.8);
     return trim !== null && trim.feasible;
   };
   const maximumSpeed = largestPassing(holds, 0, 90, 14) ?? 0;
-  const holdsWind = (speed) => {
+  const holdsWind = speed => {
     const trim = trimLevelFlight(design, speed, 0.5);
     return trim !== null && trim.throttle <= CONTROL_THROTTLE && trim.tilt <= WIND_TILT_LIMIT;
   };
@@ -168,7 +170,11 @@ export function analysePerformance(design, options = {}) {
   const hoverTime = flightTime(design, hover.power, reserve);
   const fullTime = flightTime(design, hover.power, 0);
   const mixed = mixedFlight(design, hover, curve, top);
-  const limits = motorLimits(design.motor, { current: top.motorCurrent, power: top.motorPower, temperature: hover.motorTemperature });
+  const limits = motorLimits(design.motor, {
+    current: top.motorCurrent,
+    power: top.motorPower,
+    temperature: hover.motorTemperature,
+  });
   const structure = analyseStructure(design, hover, top);
   const payloadMargin = (top.thrust * (1 - design.download)) / (COMFORT_THRUST_RATIO * GRAVITY) - design.mass;
 
@@ -209,7 +215,16 @@ export function analysePerformance(design, options = {}) {
 }
 
 // Share of time at full power for each kind of flying. The rest is cruise at half of the top speed.
-const FULL_POWER_SHARE = { racing: 0.35, freestyle: 0.18, whoop: 0.15, cinematic: 0.03, longrange: 0.02, camera: 0.02, mapping: 0.02, lifting: 0.02 };
+const FULL_POWER_SHARE = {
+  racing: 0.35,
+  freestyle: 0.18,
+  whoop: 0.15,
+  cinematic: 0.03,
+  longrange: 0.02,
+  camera: 0.02,
+  mapping: 0.02,
+  lifting: 0.02,
+};
 
 function mixedFlight(design, hover, curve, top) {
   const share = FULL_POWER_SHARE[design.purpose] ?? 0.05;

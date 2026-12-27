@@ -24,7 +24,7 @@ export function inverseInv(v) {
   return a;
 }
 
-export const pitchRadius = s => s.m * s.z / 2;
+export const pitchRadius = s => (s.m * s.z) / 2;
 export const baseRadius = s => pitchRadius(s) * Math.cos(s.alphaDeg * RAD);
 export const addendumOf = s => s.addendum ?? 1;
 export const dedendumOf = s => s.dedendum ?? 1.25;
@@ -32,12 +32,16 @@ export const dedendumOf = s => s.dedendum ?? 1.25;
 /** Tip radius. For an internal gear this is the smaller radius, where its teeth end */
 export function tipRadius(s) {
   const x = s.shift || 0;
-  return s.kind === 'internal' ? pitchRadius(s) - (addendumOf(s) - x) * s.m : pitchRadius(s) + (addendumOf(s) + x) * s.m;
+  return s.kind === 'internal'
+    ? pitchRadius(s) - (addendumOf(s) - x) * s.m
+    : pitchRadius(s) + (addendumOf(s) + x) * s.m;
 }
 
 export function rootRadius(s) {
   const x = s.shift || 0;
-  return s.kind === 'internal' ? pitchRadius(s) + (dedendumOf(s) + x) * s.m : Math.max(pitchRadius(s) - (dedendumOf(s) - x) * s.m, 0.2);
+  return s.kind === 'internal'
+    ? pitchRadius(s) + (dedendumOf(s) + x) * s.m
+    : Math.max(pitchRadius(s) - (dedendumOf(s) - x) * s.m, 0.2);
 }
 
 /** Half angle of an involute tooth at radius r. sign is +1 for backlash that thins it, -1 for one that widens it (gap of an internal gear) */
@@ -46,7 +50,13 @@ function involuteHalf(s, r, sign) {
   const rb = baseRadius(s);
   const alpha = s.alphaDeg * RAD;
   const at = r <= rb ? 0 : Math.acos(rb / r);
-  return Math.PI / (2 * s.z) + 2 * (s.shift || 0) * Math.tan(alpha) / s.z - sign * (s.backlash || 0) / (2 * rp) + inv(alpha) - inv(at);
+  return (
+    Math.PI / (2 * s.z) +
+    (2 * (s.shift || 0) * Math.tan(alpha)) / s.z -
+    (sign * (s.backlash || 0)) / (2 * rp) +
+    inv(alpha) -
+    inv(at)
+  );
 }
 
 /** Largest value of f on [lo, hi]: coarse scan, then golden section around the best sample */
@@ -55,14 +65,14 @@ export function maximize(f, lo, hi, n = 48) {
   let best = 0;
   let value = -Infinity;
   for (let i = 0; i <= n; i++) {
-    const v = f(lo + (hi - lo) * i / n);
+    const v = f(lo + ((hi - lo) * i) / n);
     if (v > value) {
       value = v;
       best = i;
     }
   }
-  let a = lo + (hi - lo) * Math.max(0, best - 1) / n;
-  let b = lo + (hi - lo) * Math.min(n, best + 1) / n;
+  let a = lo + ((hi - lo) * Math.max(0, best - 1)) / n;
+  let b = lo + ((hi - lo) * Math.min(n, best + 1)) / n;
   const g = (Math.sqrt(5) - 1) / 2;
   for (let i = 0; i < 26; i++) {
     const c = b - g * (b - a);
@@ -77,7 +87,7 @@ export function maximize(f, lo, hi, n = 48) {
 function cutterGapHalf(s, r) {
   const rp = pitchRadius(s);
   const slope = Math.tan(s.alphaDeg * RAD);
-  const gap = Math.PI * s.m / 2 - 2 * (s.shift || 0) * s.m * slope + (s.backlash || 0);
+  const gap = (Math.PI * s.m) / 2 - 2 * (s.shift || 0) * s.m * slope + (s.backlash || 0);
   const crest = rootRadius(s);
   const reach = Math.acos(Math.min(1, crest / r));
   // A gear point at angle b from the line of centres is at depth r·cos(b), x = r·sin(b); the cutter has moved rp·turn
@@ -88,12 +98,12 @@ function cutterGapHalf(s, r) {
 export function toothHalf(s, r) {
   if (s.kind === 'internal') return Math.PI / s.z - involuteHalf(s, r, -1);
   const plain = involuteHalf(s, r, 1);
-  if (!s.generated) return Math.min(plain, Math.PI / s.z * 0.96);
+  if (!s.generated) return Math.min(plain, (Math.PI / s.z) * 0.96);
   return Math.min(plain, Math.PI / s.z - cutterGapHalf(s, r));
 }
 
 /** Half width of a rack tooth at height h above its pitch line (h runs from -dedendum·m to +addendum·m) */
-export const rackHalf = (s, h) => Math.PI * s.m / 4 - (s.backlash || 0) / 2 - h * Math.tan(s.alphaDeg * RAD);
+export const rackHalf = (s, h) => (Math.PI * s.m) / 4 - (s.backlash || 0) / 2 - h * Math.tan(s.alphaDeg * RAD);
 
 /** Outline of an external gear, counter-clockwise */
 export function gearOutline(s, steps = 14) {
@@ -102,14 +112,14 @@ export function gearOutline(s, steps = 14) {
   const rb = baseRadius(s);
   const start = s.generated ? rf : Math.max(rb, rf);
   const flank = [];
-  if (start > rf + 1e-6) flank.push([rf, Math.min(toothHalf(s, start), Math.PI / s.z * 0.96)]);
+  if (start > rf + 1e-6) flank.push([rf, Math.min(toothHalf(s, start), (Math.PI / s.z) * 0.96)]);
   for (let i = 0; i <= steps; i++) {
-    const r = start + (ra - start) * i / steps;
+    const r = start + ((ra - start) * i) / steps;
     flank.push([r, Math.max(0.0005, toothHalf(s, r))]);
   }
   const points = [];
   for (let i = 0; i < s.z; i++) {
-    const centre = i / s.z * TAU;
+    const centre = (i / s.z) * TAU;
     for (const [r, a] of flank) points.push([r * Math.cos(centre - a), r * Math.sin(centre - a)]);
     for (const [r, a] of [...flank].reverse()) points.push([r * Math.cos(centre + a), r * Math.sin(centre + a)]);
   }
@@ -117,11 +127,11 @@ export function gearOutline(s, steps = 14) {
 }
 
 /** Smallest tooth count that a standard cutter does not undercut */
-export const undercutLimit = (alphaDeg, addendum = 1) => 2 * addendum / Math.sin(alphaDeg * RAD) ** 2;
+export const undercutLimit = (alphaDeg, addendum = 1) => (2 * addendum) / Math.sin(alphaDeg * RAD) ** 2;
 
 /** Smallest profile shift that keeps the flanks whole. Negative: there is room to spare */
 export function minShift(z, alphaDeg) {
-  return 1 - z * Math.sin(alphaDeg * RAD) ** 2 / 2;
+  return 1 - (z * Math.sin(alphaDeg * RAD) ** 2) / 2;
 }
 
 /** Shift that is worth using on a small gear: enough against undercut, never so much that the tip gets pointed */
@@ -151,25 +161,28 @@ export function centreDistance(a, b) {
     teeth = ring.z - pinion.z;
     shift = (ring.shift || 0) - (pinion.shift || 0);
   }
-  const standard = a.m * teeth / 2;
+  const standard = (a.m * teeth) / 2;
   if (Math.abs(shift) < 1e-9 || teeth <= 0) return standard;
-  const v = inv(alpha) + 2 * shift / teeth * Math.tan(alpha);
+  const v = inv(alpha) + ((2 * shift) / teeth) * Math.tan(alpha);
   if (v <= 0) return standard + shift * a.m;
-  return standard * Math.cos(alpha) / Math.cos(inverseInv(v));
+  return (standard * Math.cos(alpha)) / Math.cos(inverseInv(v));
 }
 
 /** Sum of the shifts (difference for an internal pair) that makes the pair run at the given centre distance */
 export function shiftForDistance(z1, z2, m, alphaDeg, distance) {
   const alpha = alphaDeg * RAD;
-  const c = m * (z1 + z2) / 2 * Math.cos(alpha) / distance;
+  const c = (((m * (z1 + z2)) / 2) * Math.cos(alpha)) / distance;
   if (c >= 1) return NaN;
-  return (inv(Math.acos(c)) - inv(alpha)) * (z1 + z2) / (2 * Math.tan(alpha));
+  return ((inv(Math.acos(c)) - inv(alpha)) * (z1 + z2)) / (2 * Math.tan(alpha));
 }
 
 /** Working pressure angle at the given centre distance, NaN when the base circles are too close */
 export function workingAngle(a, b, distance) {
   if (a.kind === 'rack' || b.kind === 'rack') return a.alphaDeg * RAD;
-  const c = Math.abs(a.kind === 'internal' || b.kind === 'internal' ? baseRadius(a) - baseRadius(b) : baseRadius(a) + baseRadius(b)) / distance;
+  const c =
+    Math.abs(
+      a.kind === 'internal' || b.kind === 'internal' ? baseRadius(a) - baseRadius(b) : baseRadius(a) + baseRadius(b),
+    ) / distance;
   return c > 1 ? NaN : Math.acos(c);
 }
 
@@ -178,13 +191,15 @@ export function pairBacklash(a, b, distance) {
   if (a.kind === 'rack' || b.kind === 'rack') {
     const [rack, g] = a.kind === 'rack' ? [a, b] : [b, a];
     const h = distance - pitchRadius(g); // where the pitch circle touches, measured from the rack pitch line
-    return Math.PI * g.m - 2 * pitchRadius(g) * toothHalf({ ...g, generated: false }, pitchRadius(g)) - 2 * rackHalf(rack, h);
+    return (
+      Math.PI * g.m - 2 * pitchRadius(g) * toothHalf({ ...g, generated: false }, pitchRadius(g)) - 2 * rackHalf(rack, h)
+    );
   }
   const aw = workingAngle(a, b, distance);
   if (Number.isNaN(aw)) return NaN;
   const ra = baseRadius(a) / Math.cos(aw);
   const rb = baseRadius(b) / Math.cos(aw);
-  const pitch = TAU * ra / a.z;
+  const pitch = (TAU * ra) / a.z;
   const plain = s => toothHalf({ ...s, generated: false }, baseRadius(s) / Math.cos(aw));
   return pitch - 2 * ra * plain(a) - 2 * rb * plain(b);
 }
@@ -238,7 +253,10 @@ function depthInside(s, r, angle) {
   if (s.kind === 'internal') {
     if (r <= tipRadius(s)) return 0;
     if (r >= rootRadius(s)) return r - rootRadius(s) + 1e-9;
-    return Math.min(r - tipRadius(s), Math.max(0, (toothHalf(s, r) - Math.abs(wrap(angle - Math.PI / s.z, TAU / s.z))) * r));
+    return Math.min(
+      r - tipRadius(s),
+      Math.max(0, (toothHalf(s, r) - Math.abs(wrap(angle - Math.PI / s.z, TAU / s.z))) * r),
+    );
   }
   if (r >= tipRadius(s)) return 0;
   if (r <= rootRadius(s)) return rootRadius(s) - r + 1e-9;
@@ -257,7 +275,7 @@ function flankSamples(s, n = 14) {
   const hi = Math.max(tipRadius(s), rootRadius(s));
   const list = [];
   for (let i = 0; i <= n; i++) {
-    const r = lo + (hi - lo) * i / n;
+    const r = lo + ((hi - lo) * i) / n;
     const half = Math.max(0, toothHalf(s, r));
     list.push([r, half], [r, -half]);
   }
@@ -277,12 +295,19 @@ function sweepOverlap2(o, g, distance, phases) {
   const near = o.kind === 'internal' ? g.z : Math.min(g.z, 9); // with few teeth of difference an internal pair can clash far from the contact
   if (o.kind === 'rack') {
     for (let k = 0; k < phases; k++) {
-      const turn = (k / phases - 0.5) * TAU / g.z;
+      const turn = ((k / phases - 0.5) * TAU) / g.z;
       for (let t = -Math.floor(near / 2); t <= Math.floor(near / 2); t++) {
         for (const [r, half] of samplesG) {
           // gear above the rack, tooth t points down when turn + t·pitch is 0
-          const angle = turn + t * TAU / g.z + half;
-          worst = Math.max(worst, depthInsideRack(o, r * Math.sin(angle) - turn * pitchRadius(g) + Math.PI * g.m / 2, distance - r * Math.cos(angle)));
+          const angle = turn + (t * TAU) / g.z + half;
+          worst = Math.max(
+            worst,
+            depthInsideRack(
+              o,
+              r * Math.sin(angle) - turn * pitchRadius(g) + (Math.PI * g.m) / 2,
+              distance - r * Math.cos(angle),
+            ),
+          );
         }
       }
     }
@@ -291,20 +316,20 @@ function sweepOverlap2(o, g, distance, phases) {
   const internal = o.kind === 'internal';
   const samplesO = flankSamples(o);
   for (let k = 0; k < phases; k++) {
-    const turnG = (k / phases - 0.5) * TAU / g.z;
-    const turnO = (internal ? 1 : -1) * turnG * g.z / o.z;
+    const turnG = ((k / phases - 0.5) * TAU) / g.z;
+    const turnO = ((internal ? 1 : -1) * turnG * g.z) / o.z;
     // the contact lies on the +x side of o; g has a tooth there, o a gap
     const baseG = internal ? 0 : Math.PI;
     for (let t = -Math.floor(near / 2); t <= Math.floor(near / 2); t++) {
       for (const [r, half] of samplesG) {
-        const angle = baseG + turnG + t * TAU / g.z + half;
+        const angle = baseG + turnG + (t * TAU) / g.z + half;
         const x = distance + r * Math.cos(angle);
         const y = r * Math.sin(angle);
         const own = Math.atan2(y, x) - turnO;
         worst = Math.max(worst, depthInside(o, Math.hypot(x, y), internal ? own : own - Math.PI / o.z));
       }
       for (const [r, half] of samplesO) {
-        const angle = turnO + (t + 0.5) * TAU / o.z + half;
+        const angle = turnO + ((t + 0.5) * TAU) / o.z + half;
         const x = r * Math.cos(angle) - distance;
         const y = r * Math.sin(angle);
         worst = Math.max(worst, depthInside(g, Math.hypot(x, y), Math.atan2(y, x) - baseG - turnG));

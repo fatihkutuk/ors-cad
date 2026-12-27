@@ -3,14 +3,7 @@ import { buildMotorLayout } from './layout.js';
 import { NetlistBuilder } from './netlist.js';
 import { POWER_MODULES } from './catalogue/power-parts.js';
 import { assignPorts } from './ports.js';
-import {
-  chooseCapacitor,
-  chooseRegulator,
-  chooseWire,
-  estimateCurrents,
-  fuseAdvice,
-  inRange,
-} from './power.js';
+import { chooseCapacitor, chooseRegulator, chooseWire, estimateCurrents, fuseAdvice, inRange } from './power.js';
 import { packVoltage, resolveDesign } from './resolve.js';
 
 const LOGIC_LEVEL = 3.3;
@@ -49,7 +42,7 @@ const TAIL_SERVO = {
 
 /** True when the board exposes a CAN bus. */
 export function hasCan(flightController) {
-  return (flightController?.connectors ?? []).some((name) => /\bCAN\b/i.test(name));
+  return (flightController?.connectors ?? []).some(name => /\bCAN\b/i.test(name));
 }
 
 /**
@@ -155,8 +148,9 @@ function needsPowerModule(parts) {
 function addPowerModule(context) {
   const { builder, parts, currents, supply } = context;
   const cells = parts.battery.cells;
-  const usable = POWER_MODULES.filter((item) => cells >= item.minCells && cells <= item.maxCells);
-  const module = usable.find((item) => item.burstCurrent >= currents.maxTotal) ?? usable[usable.length - 1] ?? POWER_MODULES[0];
+  const usable = POWER_MODULES.filter(item => cells >= item.minCells && cells <= item.maxCells);
+  const module =
+    usable.find(item => item.burstCurrent >= currents.maxTotal) ?? usable[usable.length - 1] ?? POWER_MODULES[0];
   context.powerModule = module;
   const pack = packVoltage(parts.battery);
   const input = { min: module.minCells * LOWEST_CELL, max: module.maxCells * HIGHEST_CELL };
@@ -257,7 +251,7 @@ function addMotor(context, motor) {
     subtitle: `${motor.label}, ${motor.direction}`,
     item: parts.motor,
     motor,
-    pads: PHASES.map((phase) => ({ id: phase, name: phase, type: 'passive', required: true })),
+    pads: PHASES.map(phase => ({ id: phase, name: phase, type: 'passive', required: true })),
   });
 }
 
@@ -304,7 +298,15 @@ function addBoardEscs(context, esc, builtIn) {
     if (esc.telemetry) {
       pads.push({ id: 'TLM', name: 'TLM', type: 'triState', level: LOGIC_LEVEL });
     }
-    builder.add({ ref, kind: 'esc', title: count > 1 ? `ESC ${board + 1}` : 'ESC', subtitle: esc.name, item: esc, builtIn, pads });
+    builder.add({
+      ref,
+      kind: 'esc',
+      title: count > 1 ? `ESC ${board + 1}` : 'ESC',
+      subtitle: esc.name,
+      item: esc,
+      builtIn,
+      pads,
+    });
     context.escRefs.push(ref);
     builder.connect(supply.plus, [ref, 'VBAT'], supply.lead);
     builder.connect(supply.minus, [ref, 'GND'], supply.lead);
@@ -357,14 +359,21 @@ function addSingleEscs(context) {
     const escPads = [
       { id: 'VBAT', name: 'PİL+', type: 'powerIn', voltage: escSupply(parts.esc), required: true },
       { id: 'GND', name: 'PİL−', type: 'ground', required: true },
-      ...PHASES.map((phase) => ({ id: phase, name: phase, type: 'passive', required: true })),
+      ...PHASES.map(phase => ({ id: phase, name: phase, type: 'passive', required: true })),
       { id: 'S', name: 'SİNYAL', type: 'input', tolerates: FIVE_VOLT_TOLERANT, required: true },
       { id: 'SGND', name: 'GND', type: 'ground', required: true },
     ];
     if (parts.esc.telemetry) {
       escPads.push({ id: 'TLM', name: 'TLM', type: 'triState', level: LOGIC_LEVEL });
     }
-    builder.add({ ref, kind: 'esc', title: `ESC ${motor.number}`, subtitle: parts.esc.name, item: parts.esc, pads: escPads });
+    builder.add({
+      ref,
+      kind: 'esc',
+      title: `ESC ${motor.number}`,
+      subtitle: parts.esc.name,
+      item: parts.esc,
+      pads: escPads,
+    });
     context.escRefs.push(ref);
     builder.connect(['PDB1', 'VBAT'], ['PDB1', `P${motor.number}+`], { internal: true });
     builder.connect(['PDB1', 'GND'], ['PDB1', `P${motor.number}-`], { internal: true });
@@ -384,7 +393,7 @@ function addSingleEscs(context) {
 // ---------- flight controller ----------
 
 function fiveVoltBecs(board) {
-  return board.bec.filter((item) => item.voltage >= 4.9 && item.voltage <= 5.5 && item.current);
+  return board.bec.filter(item => item.voltage >= 4.9 && item.voltage <= 5.5 && item.current);
 }
 
 function railName(voltage) {
@@ -397,7 +406,10 @@ function addFlightController(context) {
   const pads = [{ id: 'GND', name: 'GND', type: 'ground', required: true }];
   const five = fiveVoltBecs(board);
   if (board.directBattery) {
-    const range = { min: board.minCells ? board.minCells * LOWEST_CELL : null, max: board.maxCells ? board.maxCells * HIGHEST_CELL : null };
+    const range = {
+      min: board.minCells ? board.minCells * LOWEST_CELL : null,
+      max: board.maxCells ? board.maxCells * HIGHEST_CELL : null,
+    };
     pads.push({ id: 'VBAT', name: 'VBAT', type: 'powerIn', voltage: range, required: true });
   }
   if (five.length) {
@@ -422,7 +434,12 @@ function addFlightController(context) {
       pads.push({ id: `TX${number}`, name: `TX${number}`, type: 'output', level: LOGIC_LEVEL });
     }
     if (uart.rx) {
-      pads.push({ id: `RX${number}`, name: `RX${number}`, type: 'input', tolerates: board.ioTolerant ?? FIVE_VOLT_TOLERANT });
+      pads.push({
+        id: `RX${number}`,
+        name: `RX${number}`,
+        type: 'input',
+        tolerates: board.ioTolerant ?? FIVE_VOLT_TOLERANT,
+      });
     }
   }
   pads.push({ id: 'CURR', name: 'CUR', type: 'input', tolerates: LOGIC_LEVEL });
@@ -514,7 +531,13 @@ function addRegulator(context, range, current, purpose) {
     subtitle: regulator.name,
     item: regulator,
     pads: [
-      { id: 'IN+', name: 'GİR+', type: 'powerIn', voltage: { min: regulator.voltageMin, max: regulator.voltageMax }, required: true },
+      {
+        id: 'IN+',
+        name: 'GİR+',
+        type: 'powerIn',
+        voltage: { min: regulator.voltageMin, max: regulator.voltageMax },
+        required: true,
+      },
       { id: 'GND', name: 'GND', type: 'ground', required: true },
       { id: 'OUT', name: `${output}V`, type: 'powerOut', voltage: { min: output, max: output }, required: true },
     ],
@@ -576,7 +599,7 @@ function serialNeeds(parts, context) {
   if (parts.video?.control === 'SmartAudio' || parts.video?.control === 'Tramp') {
     needs.push({ id: 'videoControl', rx: false, tx: true, optional: true });
   }
-  if (context.escRefs.some((ref) => context.builder.has(ref, 'TLM'))) {
+  if (context.escRefs.some(ref => context.builder.has(ref, 'TLM'))) {
     needs.push({ id: 'escTelemetry', rx: true, tx: false, optional: true });
   }
   return needs;
@@ -609,7 +632,9 @@ function addSerialDevices(context) {
 function choosePower(context, range, current, user, preferHigh = false) {
   const { rails, parts, batteryTap } = context;
   const usable = Object.entries(rails).filter(([, rail]) => inRange(rail.voltage, range));
-  usable.sort(([, first], [, second]) => (preferHigh ? second.voltage - first.voltage : first.voltage - second.voltage));
+  usable.sort(([, first], [, second]) =>
+    preferHigh ? second.voltage - first.voltage : first.voltage - second.voltage,
+  );
   const roomy = usable.find(([, rail]) => rail.load + current <= rail.limit);
   if (roomy) {
     useRail(context, roomy[0], user, current);
@@ -664,7 +689,15 @@ function addReceiver(context, uart) {
   builder.add({ ref: 'RX1', kind: 'receiver', title: 'Alıcı', subtitle: receiver.name, item: receiver, pads });
   const current = receiver.current ? receiver.current / 1000 : DEFAULT_RECEIVER_LOAD;
   const lengthMm = 70;
-  connectPower(context, 'RX1', 'V+', choosePower(context, supplyRange(receiver), current, 'Alıcı'), current, 'receiver', lengthMm);
+  connectPower(
+    context,
+    'RX1',
+    'V+',
+    choosePower(context, supplyRange(receiver), current, 'Alıcı'),
+    current,
+    'receiver',
+    lengthMm,
+  );
   if (!uart) {
     return;
   }
@@ -703,7 +736,14 @@ function addGps(context, uart) {
     pads.push({ id: 'CANH', name: 'CAN-H', type: 'bidirectional', required: true });
     pads.push({ id: 'CANL', name: 'CAN-L', type: 'bidirectional', required: true });
   }
-  builder.add({ ref: 'GPS1', kind: 'gps', title: gps.compass ? 'GPS ve pusula' : 'GPS', subtitle: gps.name, item: gps, pads });
+  builder.add({
+    ref: 'GPS1',
+    kind: 'gps',
+    title: gps.compass ? 'GPS ve pusula' : 'GPS',
+    subtitle: gps.name,
+    item: gps,
+    pads,
+  });
   const current = gps.current ? gps.current / 1000 : DEFAULT_GPS_LOAD;
   const lengthMm = 120;
   connectPower(context, 'GPS1', 'V+', choosePower(context, supplyRange(gps), current, 'GPS'), current, 'gps', lengthMm);
@@ -753,16 +793,28 @@ function addVideo(context) {
     pads.push({ id: 'RX', name: 'RX', type: 'input', tolerates: LOGIC_LEVEL, required: true });
   }
   if (usesControl) {
-    pads.push({ id: 'CTL', name: video.control === 'SmartAudio' ? 'SA' : 'TRAMP', type: 'bidirectional', level: LOGIC_LEVEL });
+    pads.push({
+      id: 'CTL',
+      name: video.control === 'SmartAudio' ? 'SA' : 'TRAMP',
+      type: 'bidirectional',
+      level: LOGIC_LEVEL,
+    });
   }
   if (!video.digital) {
     pads.push({ id: 'VIN', name: 'VİDEO', type: 'input', required: true });
   }
-  builder.add({ ref: 'VTX1', kind: 'video', title: video.digital ? 'Dijital video' : 'Video vericisi', subtitle: video.name, item: video, pads });
+  builder.add({
+    ref: 'VTX1',
+    kind: 'video',
+    title: video.digital ? 'Dijital video' : 'Video vericisi',
+    subtitle: video.name,
+    item: video,
+    pads,
+  });
   // The low end of the range gives the highest current, so size the rail with it.
   const railVoltages = Object.values(context.rails)
-    .filter((rail) => inRange(rail.voltage, range))
-    .map((rail) => rail.voltage);
+    .filter(rail => inRange(rail.voltage, range))
+    .map(rail => rail.voltage);
   const designVoltage = Math.max(...railVoltages, range.min);
   const current = Math.round(videoCurrent(video, designVoltage) * 100) / 100;
   const supply = choosePower(context, range, current, 'Video', true);
@@ -797,7 +849,15 @@ function addCamera(context, signal) {
     ],
   });
   const current = camera.currentAt?.current ?? DEFAULT_CAMERA_LOAD;
-  connectPower(context, 'CAM1', 'V+', choosePower(context, supplyRange(camera), current, 'Kamera'), current, 'video', 80);
+  connectPower(
+    context,
+    'CAM1',
+    'V+',
+    choosePower(context, supplyRange(camera), current, 'Kamera'),
+    current,
+    'video',
+    80,
+  );
   if (builder.has('FC', 'CAM')) {
     builder.connect(['CAM1', 'VOUT'], ['FC', 'CAM'], signal);
     builder.connect(['FC', 'VTX'], ['VTX1', 'VIN'], signal);
@@ -852,7 +912,12 @@ function addLeds(context) {
   });
   const current = parts.leds.current / 1000;
   connectPower(context, 'LED1', 'V+', choosePower(context, range, current, 'LED şerit'), current, 'accessories', 150);
-  builder.connect(['FC', 'LED'], ['LED1', 'DIN'], { gauge: SIGNAL_GAUGE, lengthMm: 150, current: 0, step: 'accessories' });
+  builder.connect(['FC', 'LED'], ['LED1', 'DIN'], {
+    gauge: SIGNAL_GAUGE,
+    lengthMm: 150,
+    current: 0,
+    step: 'accessories',
+  });
 }
 
 function addTailServo(context) {
@@ -873,9 +938,22 @@ function addTailServo(context) {
       { id: 'SIG', name: 'SİNYAL', type: 'input', tolerates: FIVE_VOLT_TOLERANT, required: true },
     ],
   });
-  connectPower(context, 'SV1', 'V+', choosePower(context, range, SERVO_LOAD, 'Kuyruk servosu'), SERVO_LOAD, 'accessories', 200);
+  connectPower(
+    context,
+    'SV1',
+    'V+',
+    choosePower(context, range, SERVO_LOAD, 'Kuyruk servosu'),
+    SERVO_LOAD,
+    'accessories',
+    200,
+  );
   if (builder.has('FC', output)) {
-    builder.connect(['FC', output], ['SV1', 'SIG'], { gauge: SIGNAL_GAUGE, lengthMm: 200, current: 0, step: 'accessories' });
+    builder.connect(['FC', output], ['SV1', 'SIG'], {
+      gauge: SIGNAL_GAUGE,
+      lengthMm: 200,
+      current: 0,
+      step: 'accessories',
+    });
   }
 }
 

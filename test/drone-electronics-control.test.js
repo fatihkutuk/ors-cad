@@ -108,7 +108,7 @@ describe('arming and failsafe', () => {
   it('arms only after the switch was seen off', () => {
     let state = stepArming(createArmingState(), { armSwitch: true, ...calm });
     expect(state.armed).toBe(false);
-    expect(state.blocks.map((block) => block.id)).toEqual(['switch']);
+    expect(state.blocks.map(block => block.id)).toEqual(['switch']);
     state = stepArming(state, { armSwitch: false, ...calm });
     state = stepArming(state, { armSwitch: true, ...calm });
     expect(state.armed).toBe(true);
@@ -119,7 +119,7 @@ describe('arming and failsafe', () => {
   it('refuses with a raised throttle and needs the switch again', () => {
     const ready = stepArming(createArmingState(), { armSwitch: false, ...calm });
     const refused = stepArming(ready, { armSwitch: true, throttlePulse: 1400 });
-    expect(refused.blocks.map((block) => block.id)).toEqual(['throttle']);
+    expect(refused.blocks.map(block => block.id)).toEqual(['throttle']);
     expect(stepArming(refused, { armSwitch: true, ...calm }).armed).toBe(false);
   });
 
@@ -147,8 +147,16 @@ describe('arming and failsafe', () => {
   it('follows each failsafe procedure', () => {
     expect(run(DEFAULT_FAILSAFE, 3).commands).toEqual(['hold', 'neutral', 'disarm']);
     expect(run({ ...DEFAULT_FAILSAFE, procedure: 'AUTO-LAND' }, 3).commands).toEqual(['hold', 'neutral', 'land']);
-    expect(run({ ...DEFAULT_FAILSAFE, procedure: 'GPS-RESCUE' }, 3, { satellites: 12 }).commands).toEqual(['hold', 'neutral', 'rescue']);
-    expect(run({ ...DEFAULT_FAILSAFE, procedure: 'GPS-RESCUE' }, 3, { satellites: 4 }).commands).toEqual(['hold', 'neutral', 'disarm']);
+    expect(run({ ...DEFAULT_FAILSAFE, procedure: 'GPS-RESCUE' }, 3, { satellites: 12 }).commands).toEqual([
+      'hold',
+      'neutral',
+      'rescue',
+    ]);
+    expect(run({ ...DEFAULT_FAILSAFE, procedure: 'GPS-RESCUE' }, 3, { satellites: 4 }).commands).toEqual([
+      'hold',
+      'neutral',
+      'disarm',
+    ]);
   });
 
   it('does not restart the motors when the radio comes back', () => {

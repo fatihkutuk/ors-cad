@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueCounts, chooseMotorProtocol, ELECTRONICS_CATALOGUE, findPart } from '../src/modes/drone/electronics/index.js';
+import {
+  catalogueCounts,
+  chooseMotorProtocol,
+  ELECTRONICS_CATALOGUE,
+  findPart,
+} from '../src/modes/drone/electronics/index.js';
 
 const all = Object.values(ELECTRONICS_CATALOGUE).flat();
-const real = all.filter((item) => item.sources);
+const real = all.filter(item => item.sources);
 
 describe('drone electronics catalogue', () => {
   it('has enough parts of every kind', () => {
@@ -15,7 +20,7 @@ describe('drone electronics catalogue', () => {
   });
 
   it('gives every part its own id', () => {
-    const ids = all.map((item) => item.id);
+    const ids = all.map(item => item.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const item of real) {
       expect(findPart(item.id)).toBe(item);
@@ -53,7 +58,7 @@ describe('drone electronics catalogue', () => {
       }
     }
     for (const board of ELECTRONICS_CATALOGUE.flightControllers) {
-      const ids = board.uarts.map((uart) => uart.id);
+      const ids = board.uarts.map(uart => uart.id);
       expect(new Set(ids).size, board.id).toBe(ids.length);
       expect(board.motorOutputs, board.id).toBeGreaterThanOrEqual(4);
       const pins = board.motorPins ?? [];

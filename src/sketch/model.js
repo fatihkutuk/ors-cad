@@ -1,7 +1,17 @@
 // The sketch being edited: shapes, constraints and undo history. DOM-free.
 // Every edit goes through here, so relations are always re-solved before a change becomes visible.
 import { makeLine, rotateShape } from './shapeMath.js';
-import { addConstraint, freedom, lockedShapes, pruneConstraints, refKind, remapConstraints, setDimension, solve, withoutShape } from './constraints.js';
+import {
+  addConstraint,
+  freedom,
+  lockedShapes,
+  pruneConstraints,
+  refKind,
+  remapConstraints,
+  setDimension,
+  solve,
+  withoutShape,
+} from './constraints.js';
 import { round6 } from './geometry.js';
 import { offsetShape } from './offset.js';
 import { nextShapeId, normalizeShape } from './shapes.js';
@@ -36,7 +46,7 @@ export function translate(shape, dx, dy) {
 export function mirror(shape, axis) {
   const copy = structuredClone(shape);
   for (const p of pointsOf(copy)) p[axis] = -p[axis] || 0;
-  if (copy.n) copy.n = copy.n.map(p => p[2] ? [p[0], p[1], -p[2]] : p);
+  if (copy.n) copy.n = copy.n.map(p => (p[2] ? [p[0], p[1], -p[2]] : p));
   if (copy.k) copy.angle = axis ? -(copy.angle || 0) : 180 - (copy.angle || 0);
   return normalizeShape(copy);
 }
@@ -82,7 +92,7 @@ export function createSketch(source) {
 
   // Puts a changed shape in place and lets the others follow. Returns false (and changes nothing) when the relations do not allow it.
   function replace(shape, { held = [[shape.id]], constraints = state.constraints } = {}) {
-    const list = state.shapes.map(s => s.id === shape.id ? normalizeShape(shape) : s);
+    const list = state.shapes.map(s => (s.id === shape.id ? normalizeShape(shape) : s));
     const kept = pruneConstraints(list, constraints);
     const result = solve(list, kept, { held });
     if (!result.ok) return false;
@@ -198,7 +208,10 @@ export function createSketch(source) {
       let { constraints } = state;
       // Without its fourth side a rectangle is only a line: real relations keep its sides level from now on
       if (shape.type === 'rect') {
-        const level = [0, 1, 2, 3].map(i => ({ type: i % 2 ? 'vertical' : 'horizontal', refs: [[shape.id, 'edge', i]] }));
+        const level = [0, 1, 2, 3].map(i => ({
+          type: i % 2 ? 'vertical' : 'horizontal',
+          refs: [[shape.id, 'edge', i]],
+        }));
         constraints = [...constraints, ...level];
       }
       const cutState = trim(state.shapes, constraints, cut);

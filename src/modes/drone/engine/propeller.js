@@ -23,7 +23,7 @@ const EDGEWISE_PROFILE_GROWTH = 4.65; // profile power grows with 1 + K mu^2 (Le
 const MAXIMUM_TIP_MACH = 0.7;
 
 function reynoldsAt75(propeller, rpm, air) {
-  const tipSpeed = (rpm * PI / 30) * (propeller.diameter / 2);
+  const tipSpeed = ((rpm * PI) / 30) * (propeller.diameter / 2);
   const chord = propeller.chordRatio * (propeller.diameter / 2);
   return (air.density * 0.75 * tipSpeed * chord) / air.viscosity;
 }
@@ -177,7 +177,7 @@ function solveInflow(propeller, factor, climb, advance) {
 function residualPowerShare(propeller, climb) {
   const thrust = propeller.aero.ct0 * TO_ROTOR_THRUST;
   const power = propeller.aero.cp0 * TO_ROTOR_POWER;
-  const hoverShare = Math.max(1 - (thrust ** 1.5 / Math.SQRT2) / power, 0.03);
+  const hoverShare = Math.max(1 - thrust ** 1.5 / Math.SQRT2 / power, 0.03);
   const cruiseShare = Math.min(hoverShare, 0.1 + 0.25 * hoverShare);
   const progress = clamp((PI * climb) / propeller.aero.j0 / 0.6, 0, 1);
   return hoverShare + (cruiseShare - hoverShare) * progress;
@@ -187,7 +187,10 @@ function residualPowerShare(propeller, climb) {
 //   axialSpeed   air speed through the disk from above, positive in climb (m/s)
 //   edgeSpeed    air speed in the disk plane (m/s)
 //   inducedSpeed optional, given by the flight simulator which integrates it itself
-export function rotorForces(propeller, { rpm, air = STANDARD_AIR, axialSpeed = 0, edgeSpeed = 0, inducedSpeed = null }) {
+export function rotorForces(
+  propeller,
+  { rpm, air = STANDARD_AIR, axialSpeed = 0, edgeSpeed = 0, inducedSpeed = null },
+) {
   const omega = (rpm * PI) / 30;
   const tipSpeed = omega * propeller.radius;
   if (tipSpeed < 0.5) {
@@ -196,9 +199,10 @@ export function rotorForces(propeller, { rpm, air = STANDARD_AIR, axialSpeed = 0
   const factors = reynoldsFactors(propeller, rpm, air);
   const climb = clamp(axialSpeed / tipSpeed, -0.6, 0.8);
   const advance = clamp(edgeSpeed / tipSpeed, 0, 0.8);
-  const induced = inducedSpeed === null
-    ? solveInflow(propeller, factors.thrust, climb, advance)
-    : clamp(inducedSpeed / tipSpeed, -0.5, 0.6);
+  const induced =
+    inducedSpeed === null
+      ? solveInflow(propeller, factors.thrust, climb, advance)
+      : clamp(inducedSpeed / tipSpeed, -0.5, 0.6);
   const thrust = thrustFromInflow(propeller, factors.thrust, climb, induced, advance);
 
   const hoverPower = propeller.aero.cp0 * TO_ROTOR_POWER * factors.power;
@@ -229,7 +233,7 @@ export function rotorForces(propeller, { rpm, air = STANDARD_AIR, axialSpeed = 0
 export function rpmForThrust(propeller, thrust, conditions = {}) {
   const air = conditions.air ?? STANDARD_AIR;
   const limit = ((0.95 * air.soundSpeed) / propeller.radius) * (30 / PI);
-  const thrustAt = (rpm) => rotorForces(propeller, { ...conditions, air, rpm }).thrust;
+  const thrustAt = rpm => rotorForces(propeller, { ...conditions, air, rpm }).thrust;
   if (thrustAt(limit) < thrust) return null;
   let low = 0;
   let high = limit;
@@ -242,7 +246,7 @@ export function rpmForThrust(propeller, thrust, conditions = {}) {
 }
 
 export function tipMach(propeller, rpm, air = STANDARD_AIR) {
-  return ((rpm * PI) / 30) * propeller.radius / air.soundSpeed;
+  return (((rpm * PI) / 30) * propeller.radius) / air.soundSpeed;
 }
 
 export function figureOfMerit(propeller, rpm, air = STANDARD_AIR) {

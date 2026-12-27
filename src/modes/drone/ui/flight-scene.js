@@ -4,7 +4,14 @@ import * as THREE from 'three';
 import { buildModel, turnPropeller } from './model.js';
 
 const FIELD = 400;
-export const GATES = [[12, 0, 2.5, 0], [24, 8, 3, 45], [26, 22, 4, 90], [14, 32, 3, 150], [0, 26, 5, 200], [2, 13, 3, 300]];
+export const GATES = [
+  [12, 0, 2.5, 0],
+  [24, 8, 3, 45],
+  [26, 22, 4, 90],
+  [14, 32, 3, 150],
+  [0, 26, 5, 200],
+  [2, 13, 3, 300],
+];
 export const GATE_RADIUS = 1.6;
 
 function repeatable(size, draw) {
@@ -42,19 +49,30 @@ function buildWorld(scene) {
   });
   grass.repeat.set(FIELD / 5, FIELD / 5); // one square is 5 m
   grass.anisotropy = 8;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(FIELD, FIELD), new THREE.MeshStandardMaterial({ map: grass, roughness: 1 }));
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(FIELD, FIELD),
+    new THREE.MeshStandardMaterial({ map: grass, roughness: 1 }),
+  );
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const pad = new THREE.Mesh(new THREE.CircleGeometry(0.9, 48), new THREE.MeshStandardMaterial({ color: '#c8501e', roughness: 1 }));
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.72, 48), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }));
+  const pad = new THREE.Mesh(
+    new THREE.CircleGeometry(0.9, 48),
+    new THREE.MeshStandardMaterial({ color: '#c8501e', roughness: 1 }),
+  );
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.62, 0.72, 48),
+    new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }),
+  );
   pad.position.z = 0.006;
   ring.position.z = 0.012;
   pad.receiveShadow = true;
   scene.add(pad, ring);
 
   const trunk = new THREE.MeshStandardMaterial({ color: '#6d5642', roughness: 1 });
-  const leaves = ['#4d6f45', '#5b7d4d', '#456443'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }));
+  const leaves = ['#4d6f45', '#5b7d4d', '#456443'].map(
+    color => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }),
+  );
   for (let index = 0; index < 70; index += 1) {
     const angle = next() * Math.PI * 2;
     const distance = 48 + next() * 110;
@@ -76,7 +94,10 @@ function buildWorld(scene) {
     gate.position.set(x, y, z);
     gate.rotation.z = (heading * Math.PI) / 180;
     gate.castShadow = true;
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, z - GATE_RADIUS, 8).rotateX(Math.PI / 2), material);
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, z - GATE_RADIUS, 8).rotateX(Math.PI / 2),
+      material,
+    );
     post.position.set(x, y, (z - GATE_RADIUS) / 2);
     scene.add(gate, post);
     return gate;
@@ -86,7 +107,10 @@ function buildWorld(scene) {
   const sock = new THREE.Group();
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 4, 8).rotateX(Math.PI / 2), trunk);
   mast.position.z = 2;
-  const cloth = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.5, 16, 1, true).rotateZ(-Math.PI / 2).translate(0.75, 0, 0), new THREE.MeshStandardMaterial({ color: '#c8501e', side: THREE.DoubleSide }));
+  const cloth = new THREE.Mesh(
+    new THREE.ConeGeometry(0.28, 1.5, 16, 1, true).rotateZ(-Math.PI / 2).translate(0.75, 0, 0),
+    new THREE.MeshStandardMaterial({ color: '#c8501e', side: THREE.DoubleSide }),
+  );
   cloth.position.z = 3.8;
   sock.add(mast, cloth);
   sock.position.set(4, -5, 0);
@@ -111,7 +135,10 @@ export function createFlightScene(canvas) {
   const { gates, cloth } = buildWorld(scene);
 
   const trailLength = 400;
-  const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 }));
+  const trail = new THREE.Line(
+    new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 }),
+  );
   trail.frustumCulled = false;
   scene.add(trail);
   let trailPoints = [];
@@ -130,7 +157,7 @@ export function createFlightScene(canvas) {
     model = buildModel(airframe, resolved, spec);
     model.group.scale.setScalar(0.001);
     scene.add(model.group);
-    size = (resolved.layout.wheelbase / 1000) + resolved.propeller.diameter;
+    size = resolved.layout.wheelbase / 1000 + resolved.propeller.diameter;
     const reach = size * 1.6;
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 60 });
     sun.shadow.camera.updateProjectionMatrix();
@@ -147,11 +174,15 @@ export function createFlightScene(canvas) {
     if (mode === 'pilot') {
       camera.position.set(-5, -5, 1.7);
       target.copy(position);
-      camera.fov = Math.max(8, Math.min(50, 1600 * size / Math.max(camera.position.distanceTo(position) * 9, 1)));
+      camera.fov = Math.max(8, Math.min(50, (1600 * size) / Math.max(camera.position.distanceTo(position) * 9, 1)));
     } else {
       const flat = Math.hypot(forward.x, forward.y) || 1;
       const distance = Math.max(0.9, size * 3.4);
-      chase.set(position.x - (forward.x / flat) * distance, position.y - (forward.y / flat) * distance, position.z + distance * 0.42);
+      chase.set(
+        position.x - (forward.x / flat) * distance,
+        position.y - (forward.y / flat) * distance,
+        position.z + distance * 0.42,
+      );
       camera.position.lerp(chase, 1 - Math.exp(-dt * 5));
       camera.position.z = Math.max(camera.position.z, 0.12);
       target.copy(position);
@@ -167,8 +198,12 @@ export function createFlightScene(canvas) {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
     },
-    clearTrail() { trailPoints = []; },
-    jumpCamera() { camera.position.set(position.x - size * 4, position.y, position.z + size * 1.6); },
+    clearTrail() {
+      trailPoints = [];
+    },
+    jumpCamera() {
+      camera.position.set(position.x - size * 4, position.y, position.z + size * 1.6);
+    },
     /** telemetry of the simulator, camera: 'chase' | 'pilot' | 'fpv'. */
     draw(telemetry, cameraMode, dt, ground) {
       position.fromArray(telemetry.position);
@@ -178,7 +213,7 @@ export function createFlightScene(canvas) {
       model.group.position.z += ground;
       model.group.quaternion.copy(quaternion);
       model.group.visible = true;
-      model.propellers.forEach((propeller) => {
+      model.propellers.forEach(propeller => {
         const { rpm } = telemetry.rotors[propeller.index];
         angles[propeller.index] = (angles[propeller.index] ?? 0) + Math.min(rpm / 60, 7.3) * Math.PI * 2 * dt;
         turnPropeller(propeller, angles[propeller.index], rpm);
@@ -202,7 +237,7 @@ export function createFlightScene(canvas) {
     },
     dispose() {
       model?.dispose();
-      scene.traverse((child) => {
+      scene.traverse(child => {
         child.geometry?.dispose();
         child.material?.map?.dispose();
         child.material?.dispose?.();
@@ -214,5 +249,6 @@ export function createFlightScene(canvas) {
 
 const SUN_OFFSET = new THREE.Vector3(-9, -12, 22);
 // Camera axes (x right, y up, looking along -z) to body axes (x forward, y left, z up)
-const FPV_TURN = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(
-  new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)));
+const FPV_TURN = new THREE.Quaternion().setFromRotationMatrix(
+  new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)),
+);

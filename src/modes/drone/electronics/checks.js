@@ -116,7 +116,7 @@ function missingParts({ parts }) {
 }
 
 function activeEsc(wiring) {
-  return wiring.components.find((component) => component.kind === 'esc')?.item ?? null;
+  return wiring.components.find(component => component.kind === 'esc')?.item ?? null;
 }
 
 function escVoltage(wiring) {
@@ -136,7 +136,9 @@ function escVoltage(wiring) {
     mount: wiring.parts.flightController.mount,
     motorCount: wiring.layout.motors.length,
   });
-  const effect = tooHigh ? 'Fazla gerilim ESC’yi ilk takışta yakar.' : 'ESC düşük gerilimde açılmaz ya da uçarken kapanır.';
+  const effect = tooHigh
+    ? 'Fazla gerilim ESC’yi ilk takışta yakar.'
+    : 'ESC düşük gerilimde açılmaz ya da uçarken kapanır.';
   return [
     {
       id: 'esc-voltage',
@@ -234,7 +236,7 @@ function escCurrent(wiring) {
       title: severe ? 'ESC motoru taşımaz' : 'ESC sınırda',
       message: `Motor tam gazda ${amps(maxPerMotor)} çeker. ESC sürekli ${amps(esc.continuousCurrent)}, kısa süre ${amps(burst)} verir.`,
       fix: fixWithPart(replacement, 'esc', `Sürekli akımı en az ${amps(maxPerMotor * 1.1)} olan bir ESC seç.`),
-      refs: wiring.components.filter((component) => component.kind === 'esc').map((component) => component.ref),
+      refs: wiring.components.filter(component => component.kind === 'esc').map(component => component.ref),
     },
   ];
 }
@@ -243,7 +245,7 @@ function batteryDischarge({ currents, parts }) {
   if (!currents?.batteryLimit || currents.maxTotal <= currents.batteryLimit) {
     return [];
   }
-  const neededC = Math.ceil((currents.maxTotal / (parts.battery.capacity / 1000)) / 5) * 5;
+  const neededC = Math.ceil(currents.maxTotal / (parts.battery.capacity / 1000) / 5) * 5;
   return [
     {
       id: 'battery-discharge',
@@ -273,10 +275,10 @@ function connectorCurrent({ currents, parts, complete }) {
   if (currents.hoverTotal <= connector.continuousCurrent && peak <= connector.burstCurrent) {
     return [];
   }
-  const batteryPlugs = ELECTRONICS_CATALOGUE.connectors.filter((item) => BATTERY_PLUGS.includes(item.id));
+  const batteryPlugs = ELECTRONICS_CATALOGUE.connectors.filter(item => BATTERY_PLUGS.includes(item.id));
   const larger =
-    batteryPlugs.find((item) => item.continuousCurrent >= currents.hoverTotal && item.burstCurrent >= peak) ??
-    batteryPlugs.find((item) => item.burstCurrent > connector.burstCurrent);
+    batteryPlugs.find(item => item.continuousCurrent >= currents.hoverTotal && item.burstCurrent >= peak) ??
+    batteryPlugs.find(item => item.burstCurrent > connector.burstCurrent);
   const tooHot = currents.hoverTotal > connector.continuousCurrent;
   const farOver = peak > connector.burstCurrent * 2;
   let severity = 'info';
@@ -286,7 +288,10 @@ function connectorCurrent({ currents, parts, complete }) {
     severity = 'warning';
   }
   const advice = larger
-    ? { text: `${larger.name} kullan ya da tam gazı birkaç saniyede kes.`, change: { path: 'electronics.batteryConnector', value: larger.id } }
+    ? {
+        text: `${larger.name} kullan ya da tam gazı birkaç saniyede kes.`,
+        change: { path: 'electronics.batteryConnector', value: larger.id },
+      }
     : { text: 'Tam gazı birkaç saniyede kes; inince fişin sıcaklığına bak.' };
   return [
     {
@@ -302,7 +307,7 @@ function connectorCurrent({ currents, parts, complete }) {
 }
 
 function wireOf(gauge) {
-  return ELECTRONICS_CATALOGUE.wires.find((wire) => wire.gauge === gauge);
+  return ELECTRONICS_CATALOGUE.wires.find(wire => wire.gauge === gauge);
 }
 
 function wireFinding(id, title, wire, continuous, burst, refs, hotSeverity) {
@@ -311,7 +316,7 @@ function wireFinding(id, title, wire, continuous, burst, refs, hotSeverity) {
     return [];
   }
   const thicker = ELECTRONICS_CATALOGUE.wires
-    .filter((item) => item.continuousCurrent >= continuous && item.burstCurrent >= burst)
+    .filter(item => item.continuousCurrent >= continuous && item.burstCurrent >= burst)
     .sort((first, second) => second.gauge - first.gauge)[0];
   const text = thicker ? `${thicker.gauge} AWG silikon kablo kullan.` : 'Akımı iki ayrı kabloya böl.';
   return [
@@ -327,7 +332,7 @@ function wireFinding(id, title, wire, continuous, burst, refs, hotSeverity) {
 }
 
 function mainWireCurrent(wiring) {
-  const wire = wiring.wires.find((item) => item.from.ref === 'BAT');
+  const wire = wiring.wires.find(item => item.from.ref === 'BAT');
   if (!wire) {
     return [];
   }
@@ -357,7 +362,7 @@ function mainWireCurrent(wiring) {
 }
 
 function phaseWireCurrent(wiring) {
-  const wire = wiring.wires.find((item) => item.step === 'motors');
+  const wire = wiring.wires.find(item => item.step === 'motors');
   if (!wire) {
     return [];
   }
@@ -379,7 +384,7 @@ function railLoad(wiring) {
     if (rail.load <= rail.limit) {
       continue;
     }
-    const users = rail.users.map((item) => `${item.user} ${amps(item.current)}`).join(', ');
+    const users = rail.users.map(item => `${item.user} ${amps(item.current)}`).join(', ');
     const extra = chooseRegulator(wiring.parts.battery, { min: rail.voltage, max: rail.voltage }, rail.load);
     const text = extra
       ? `En çok çeken parçayı ayrı regülatörden besle: ${extra.regulator.name}.`
@@ -399,7 +404,7 @@ function railLoad(wiring) {
 
 function missingUarts(wiring) {
   const { missing } = wiring.ports;
-  return missing.map((need) => {
+  return missing.map(need => {
     const optional = need === 'escTelemetry' || need === 'videoControl';
     if (optional) {
       const text =
@@ -465,10 +470,10 @@ const VOLTAGE_RULES = ['over-voltage', 'under-voltage'];
 function supplyMismatch(wiring) {
   const handledRefs = ['ESC1', 'FC', 'C1'];
   return validateNetlist(wiring)
-    .filter((problem) => VOLTAGE_RULES.includes(problem.rule))
-    .filter((problem) => !handledRefs.includes(problem.refs[0]) && !problem.refs[0].startsWith('ESC'))
-    .map((problem) => {
-      const part = wiring.components.find((component) => component.ref === problem.refs[0]);
+    .filter(problem => VOLTAGE_RULES.includes(problem.rule))
+    .filter(problem => !handledRefs.includes(problem.refs[0]) && !problem.refs[0].startsWith('ESC'))
+    .map(problem => {
+      const part = wiring.components.find(component => component.ref === problem.refs[0]);
       return {
         id: 'supply-voltage',
         severity: 'error',
@@ -483,8 +488,8 @@ function supplyMismatch(wiring) {
 
 function logicLevel(wiring) {
   return validateNetlist(wiring)
-    .filter((problem) => problem.rule === 'level')
-    .map((problem) => ({
+    .filter(problem => problem.rule === 'level')
+    .map(problem => ({
       id: 'logic-level',
       severity: 'error',
       title: 'Sinyal gerilimi uyuşmuyor',
@@ -505,10 +510,10 @@ function frameMounts(frame) {
     return [];
   }
   const list = Array.isArray(raw) ? raw : [raw];
-  if (list.length === 2 && list.every((value) => typeof value === 'number') && list[0] === list[1]) {
+  if (list.length === 2 && list.every(value => typeof value === 'number') && list[0] === list[1]) {
     return [list];
   }
-  return list.map((item) => (Array.isArray(item) ? item : [item, item]));
+  return list.map(item => (Array.isArray(item) ? item : [item, item]));
 }
 
 function stackMount(wiring) {
@@ -529,18 +534,25 @@ function stackMount(wiring) {
       severity: 'warning',
       title: 'Kart delikleri uyuşmuyor',
       message: `Uçuş kartının delik aralığı ${mountText(board.mount)}, ESC’nin ${mountText(esc.mount)}. Üst üste takılamazlar.`,
-      fix: fixWithPart(replacement, 'flightController', `${mountText(esc.mount)} delikli bir kart seç ya da ara plaka bas.`),
+      fix: fixWithPart(
+        replacement,
+        'flightController',
+        `${mountText(esc.mount)} delikli bir kart seç ya da ara plaka bas.`,
+      ),
       refs: ['FC', 'ESC1'],
     });
   }
   const available = frameMounts(wiring.parts.design.frame);
-  if (available.length && board.mount && !available.some((mount) => sameMount(mount, board.mount))) {
+  if (available.length && board.mount && !available.some(mount => sameMount(mount, board.mount))) {
     findings.push({
       id: 'frame-mount',
       severity: 'warning',
       title: 'Kart gövdeye oturmuyor',
       message: `Kart ${mountText(board.mount)} ister, gövdede ${available.map(mountText).join(', ')} delik var.`,
-      fix: { text: `Gövdeye ${mountText(board.mount)} delik ekle.`, change: { path: 'frame.stackMounts', value: [...available, board.mount] } },
+      fix: {
+        text: `Gövdeye ${mountText(board.mount)} delik ekle.`,
+        change: { path: 'frame.stackMounts', value: [...available, board.mount] },
+      },
       refs: ['FC'],
     });
   }
@@ -574,7 +586,7 @@ function propClearance(wiring) {
         text: `Motorlar arası çapraz ölçüyü en az ${wantedWheelbase} mm yap ya da küçük pervane seç.`,
         change: { path: 'layout.wheelbase', value: wantedWheelbase },
       },
-      refs: wiring.layout.motors.map((motor) => `M${motor.number}`),
+      refs: wiring.layout.motors.map(motor => `M${motor.number}`),
     },
   ];
 }
@@ -588,7 +600,7 @@ const COMMON_DSHOT = ['DShot300', 'DShot600'];
 
 function offeredProtocols(esc) {
   const listed = esc?.protocols ?? [];
-  const analogueOnly = listed.length > 0 && !listed.some((name) => name.startsWith('DShot'));
+  const analogueOnly = listed.length > 0 && !listed.some(name => name.startsWith('DShot'));
   const readsDshot = DSHOT_FIRMWARES.includes(esc?.firmware) && !analogueOnly;
   if (readsDshot || listed.includes('DShot')) {
     return [...new Set([...listed, ...COMMON_DSHOT])];
@@ -601,11 +613,11 @@ export function chooseMotorProtocol(esc, flightController) {
   const offered = offeredProtocols(esc);
   const slowBoard = /F405|F411/.test(flightController?.mcu ?? '');
   const order = slowBoard ? ['DShot300', 'DShot600', 'DShot150'] : DIGITAL_PROTOCOLS;
-  const digital = order.find((name) => offered.includes(name));
+  const digital = order.find(name => offered.includes(name));
   if (digital) {
     return digital;
   }
-  const analogue = ['OneShot125', 'PWM'].find((name) => offered.includes(name));
+  const analogue = ['OneShot125', 'PWM'].find(name => offered.includes(name));
   return analogue ?? (offered.length ? offered[0] : 'PWM');
 }
 
@@ -636,7 +648,9 @@ function escProtocol(wiring) {
         severity: 'info',
         title: 'ESC sayısal sinyal desteklemiyor',
         message: `ESC ${best} ile çalışır. Uçmadan önce gaz ayarı (kalibrasyon) gerekir.`,
-        fix: { text: 'ESC kalibrasyonunu yap ya da DShot destekleyen bir ESC seç. Kalibrasyonda pervane takılı olmasın.' },
+        fix: {
+          text: 'ESC kalibrasyonunu yap ya da DShot destekleyen bir ESC seç. Kalibrasyonda pervane takılı olmasın.',
+        },
         refs: ['ESC1'],
       },
     ];
@@ -646,7 +660,7 @@ function escProtocol(wiring) {
 
 function radioFamily(system) {
   const name = String(system).toUpperCase();
-  return ['ELRS', 'CROSSFIRE', 'TRACER', 'FLYSKY', 'SPEKTRUM', 'FRSKY'].find((family) => name.includes(family)) ?? name;
+  return ['ELRS', 'CROSSFIRE', 'TRACER', 'FLYSKY', 'SPEKTRUM', 'FRSKY'].find(family => name.includes(family)) ?? name;
 }
 
 function radioMatch({ parts }) {
@@ -660,7 +674,7 @@ function radioMatch({ parts }) {
     return [];
   }
   const replacement = ELECTRONICS_CATALOGUE.receivers.find(
-    (item) => radioFamily(item.system) === radioFamily(transmitter.system) && item.band.includes(transmitter.band),
+    item => radioFamily(item.system) === radioFamily(transmitter.system) && item.band.includes(transmitter.band),
   );
   return [
     {
@@ -689,7 +703,10 @@ function sbusInverter({ parts, ports, complete }) {
       severity: 'warning',
       title: 'SBUS sinyali ters gelir',
       message: `${parts.receiver.name} ters SBUS verir. F4 işlemci bunu kendi çeviremez, ${uart.id} çalışmayabilir.`,
-      fix: { text: 'Karttaki “SBUS” yazılı ucu kullan ya da CRSF (ELRS) alıcı seç.', change: { path: 'receiver', value: 'radiomaster-rp1-v2' } },
+      fix: {
+        text: 'Karttaki “SBUS” yazılı ucu kullan ya da CRSF (ELRS) alıcı seç.',
+        change: { path: 'receiver', value: 'radiomaster-rp1-v2' },
+      },
       refs: ['RX1', 'FC'],
     },
   ];
@@ -704,7 +721,8 @@ function polarityRisk(wiring) {
       id: 'polarity',
       severity: 'info',
       title: 'Artı ve eksiyi ters bağlama',
-      message: 'Kartların çoğunda ters bağlantı koruması yoktur. Bir anlık ters bağlantı ESC’yi, kartı ve kondansatörü yakar.',
+      message:
+        'Kartların çoğunda ters bağlantı koruması yoktur. Bir anlık ters bağlantı ESC’yi, kartı ve kondansatörü yakar.',
       fix: { text: 'Kırmızı artı, siyah eksi. Pili takmadan önce multimetreyle iki kez ölç.' },
       refs: ['BAT', 'J1', 'ESC1', 'C1'],
       nets: ['VBAT', 'GND'],
@@ -729,7 +747,10 @@ function firmwareSupport({ parts }) {
         severity: 'error',
         title: 'Kendi kartının yazılımı yok',
         message: `${board.name} senin tasarımın. Hiçbir uçuş yazılımı onu hazır tanımaz; kart da henüz denenmedi.`,
-        fix: { text: 'İlk dronunda hazır bir kart seç. Öneri: SpeedyBee F405 V4.', change: { path: 'flightController', value: 'speedybee-f405-v4' } },
+        fix: {
+          text: 'İlk dronunda hazır bir kart seç. Öneri: SpeedyBee F405 V4.',
+          change: { path: 'flightController', value: 'speedybee-f405-v4' },
+        },
         refs: ['FC'],
       },
     ];
@@ -738,7 +759,10 @@ function firmwareSupport({ parts }) {
   const other = wantsArdupilot ? 'betaflight' : 'ardupilot';
   const otherSupported = wantsArdupilot ? board.betaflightTarget : board.ardupilotBoard;
   const fix = otherSupported
-    ? { text: `${wantsArdupilot ? 'Betaflight' : 'ArduPilot'} kullan.`, change: { path: 'electronics.firmware', value: other } }
+    ? {
+        text: `${wantsArdupilot ? 'Betaflight' : 'ArduPilot'} kullan.`,
+        change: { path: 'electronics.firmware', value: other },
+      }
     : { text: `${name} destekleyen bir kart seç.` };
   return [
     {
@@ -756,8 +780,8 @@ function currentSensor(wiring) {
   if (!wiring.complete || wiring.powerModule) {
     return [];
   }
-  const escBoards = wiring.components.filter((component) => component.kind === 'esc');
-  if (!wiring.nets.some((net) => net.name === 'CURRENT')) {
+  const escBoards = wiring.components.filter(component => component.kind === 'esc');
+  if (!wiring.nets.some(net => net.name === 'CURRENT')) {
     return [
       {
         id: 'no-current-sensor',
@@ -777,7 +801,7 @@ function currentSensor(wiring) {
         title: 'Akımın yalnız bir bölümü ölçülüyor',
         message: 'İki ESC kartından yalnız birincisi ölçer. İki sensör çıkışı birbirine bağlanamaz.',
         fix: { text: 'Yazılımda akım ölçeği buna göre ayarlandı. İlk uçuştan sonra şarj aletindeki mAh ile düzelt.' },
-        refs: escBoards.map((component) => component.ref),
+        refs: escBoards.map(component => component.ref),
         nets: ['CURRENT'],
       },
     ];
@@ -798,7 +822,10 @@ function canBus({ parts, complete }) {
       severity: 'error',
       title: 'GPS için CAN hattı yok',
       message: `${parts.gps.name} yalnız CAN ile çalışır. Kart ya da yazılım bunu desteklemiyor.`,
-      fix: { text: 'UART ile çalışan bir GPS seç. Öneri: Matek M10-5883.', change: { path: 'gps', value: 'matek-m10-5883' } },
+      fix: {
+        text: 'UART ile çalışan bir GPS seç. Öneri: Matek M10-5883.',
+        change: { path: 'gps', value: 'matek-m10-5883' },
+      },
       refs: ['GPS1', 'FC'],
     },
   ];
@@ -816,7 +843,10 @@ function capacitorVoltage(wiring) {
         severity: 'warning',
         title: 'Kondansatör yok',
         message: 'Motorlar fren yaparken pil hattında ani gerilim oluşur. ESC ve video bundan bozulabilir.',
-        fix: { text: 'ESC’nin pil uçlarına düşük ESR kondansatör lehimle.', change: { path: 'electronics.capacitor', value: undefined } },
+        fix: {
+          text: 'ESC’nin pil uçlarına düşük ESR kondansatör lehimle.',
+          change: { path: 'electronics.capacitor', value: undefined },
+        },
         refs: ['ESC1'],
       },
     ];
@@ -830,7 +860,10 @@ function capacitorVoltage(wiring) {
       severity: 'error',
       title: 'Kondansatörün gerilimi düşük',
       message: `Dolu pil ${volts(pack.max)}, kondansatör ${wiring.capacitor.voltage} V. Ani yükselmede patlar.`,
-      fix: { text: `En az ${Math.ceil(pack.max * 1.25)} V kondansatör seç.`, change: { path: 'electronics.capacitor', value: undefined } },
+      fix: {
+        text: `En az ${Math.ceil(pack.max * 1.25)} V kondansatör seç.`,
+        change: { path: 'electronics.capacitor', value: undefined },
+      },
       refs: ['C1'],
       nets: ['VBAT'],
     },
@@ -838,7 +871,9 @@ function capacitorVoltage(wiring) {
 }
 
 function videoSupply(wiring) {
-  const problem = validateNetlist(wiring).find((item) => item.rule === 'unconnected' && item.message.startsWith('VTX1.V+'));
+  const problem = validateNetlist(wiring).find(
+    item => item.rule === 'unconnected' && item.message.startsWith('VTX1.V+'),
+  );
   if (!problem) {
     return [];
   }
@@ -848,7 +883,10 @@ function videoSupply(wiring) {
       severity: 'error',
       title: 'Video vericisine uygun besleme yok',
       message: 'Ne pil ne kartın çıkışları bu vericinin gerilim aralığında.',
-      fix: { text: 'Pilinin gerilimiyle çalışan bir video vericisi seç ya da videoyu çıkar.', change: { path: 'video', value: null } },
+      fix: {
+        text: 'Pilinin gerilimiyle çalışan bir video vericisi seç ya da videoyu çıkar.',
+        change: { path: 'video', value: null },
+      },
       refs: ['VTX1'],
     },
   ];
@@ -877,10 +915,10 @@ function restOfNetlist(wiring) {
   const explained = [...VOLTAGE_RULES, 'level'];
   const { missing } = wiring.ports;
   const noPort = { receiver: 'RX1', gps: 'GPS1', digitalVideo: 'VTX1' };
-  const quietRefs = missing.map((need) => noPort[need]).filter(Boolean);
+  const quietRefs = missing.map(need => noPort[need]).filter(Boolean);
   return validateNetlist(wiring)
-    .filter((problem) => !explained.includes(problem.rule))
-    .filter((problem) => {
+    .filter(problem => !explained.includes(problem.rule))
+    .filter(problem => {
       if (problem.rule !== 'unconnected') {
         return true;
       }
@@ -890,7 +928,7 @@ function restOfNetlist(wiring) {
       const isCan = problem.message.includes('.CAN');
       return !quietRefs.includes(ref) && !isOutputGap && !isVideoSupply && !isCan;
     })
-    .map((problem) => ({
+    .map(problem => ({
       id: `netlist-${problem.rule}`,
       severity: 'error',
       title: 'Bağlantı hatası',
@@ -900,4 +938,3 @@ function restOfNetlist(wiring) {
       nets: problem.net ? [problem.net] : [],
     }));
 }
-

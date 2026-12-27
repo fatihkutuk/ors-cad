@@ -1,0 +1,14 @@
+# Generated or not JavaScript
+dist
+dist-web
+node_modules
+public
+examples
+sunucu
+cikti
+package-lock.json
+src/assets
+src/parts/mechanism-layouts.js
+**/*.md
+**/*.json
+**/*.yml

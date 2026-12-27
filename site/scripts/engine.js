@@ -12,7 +12,9 @@ export async function startEngine() {
     /** Computes ready parts of the program. nodes: [{ id, kind, sizes }] */
     build(nodes) {
       const started = performance.now();
-      const { result } = engine.build(nodes.map(({ id, kind, sizes }) => ({ id, type: kind, p: sizes, position: [0, 0, 0], rotation: [0, 0, 0] })));
+      const { result } = engine.build(
+        nodes.map(({ id, kind, sizes }) => ({ id, type: kind, p: sizes, position: [0, 0, 0], rotation: [0, 0, 0] })),
+      );
       const solids = result.map(result => {
         if (result.fail) throw new Error(result.fail);
         const { v, u } = engine.mesh(result.m);

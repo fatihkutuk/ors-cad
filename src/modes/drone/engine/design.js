@@ -24,13 +24,13 @@ const DEFAULT_ENVIRONMENT = {
   windDirection: 0,
 };
 
-const OWN_ITEMS = new Map([...MOTORS, ...PROPELLERS, ...BATTERIES].map((item) => [item.id, item]));
+const OWN_ITEMS = new Map([...MOTORS, ...PROPELLERS, ...BATTERIES].map(item => [item.id, item]));
 
 // catalogue: extra items from the electronics part of the mode (ESC, flight controller, ...).
 function findItem(reference, catalogue) {
   if (reference === undefined || reference === null || reference === '') return null;
   if (typeof reference === 'object') return reference;
-  return catalogue.find((item) => item.id === reference) ?? OWN_ITEMS.get(reference) ?? null;
+  return catalogue.find(item => item.id === reference) ?? OWN_ITEMS.get(reference) ?? null;
 }
 
 function requireItem(reference, catalogue, label) {
@@ -116,7 +116,7 @@ function collectBodies(design, parts, items) {
   const push = (name, mass, position, size) => bodies.push({ name, mass, position, size });
 
   for (let arm = 0; arm < layout.armCount; arm += 1) {
-    const rotor = layout.rotors.find((item) => item.arm === arm);
+    const rotor = layout.rotors.find(item => item.arm === arm);
     const share = (layout.armRadius - frame.armLength) / layout.armRadius;
     const end = [rotor.position[0], rotor.position[1], 0];
     const start = [end[0] * share, end[1] * share, 0];
@@ -131,7 +131,7 @@ function collectBodies(design, parts, items) {
   }
   const packHeight = frame.packHeight;
   const batteryPosition = design.batteryPosition
-    ? design.batteryPosition.map((value) => value / 1000)
+    ? design.batteryPosition.map(value => value / 1000)
     : [0, 0, 0.025 + packHeight / 2];
   push('Pil', battery.mass, batteryPosition, [packHeight * 2, packHeight, packHeight]);
 
@@ -139,15 +139,31 @@ function collectBodies(design, parts, items) {
   const escMass = items.esc ? esc.mass * escCopies : esc.mass * layout.rotors.length * 0.6;
   push('ESC', escMass, [0, 0, 0.008], [0.04, 0.04, 0.008]);
   const small = battery.energy < 6;
-  push('Uçuş kontrol kartı', electronicsMass(items.flightController, small ? 2 : 8), [0, 0, 0.016], [0.036, 0.036, 0.008]);
-  push('Alıcı', electronicsMass(items.receiver, small ? 0.5 : 2), [-frame.bodyLength * 0.35, 0, 0.016], [0.02, 0.012, 0.004]);
-  if (items.video) push('Görüntü vericisi', electronicsMass(items.video, 25), [frame.bodyLength * 0.25, 0, 0.018], [0.03, 0.03, 0.015]);
+  push(
+    'Uçuş kontrol kartı',
+    electronicsMass(items.flightController, small ? 2 : 8),
+    [0, 0, 0.016],
+    [0.036, 0.036, 0.008],
+  );
+  push(
+    'Alıcı',
+    electronicsMass(items.receiver, small ? 0.5 : 2),
+    [-frame.bodyLength * 0.35, 0, 0.016],
+    [0.02, 0.012, 0.004],
+  );
+  if (items.video)
+    push(
+      'Görüntü vericisi',
+      electronicsMass(items.video, 25),
+      [frame.bodyLength * 0.25, 0, 0.018],
+      [0.03, 0.03, 0.015],
+    );
   if (items.gps) push('GPS', electronicsMass(items.gps, 9), [-frame.bodyLength * 0.45, 0, 0.03], [0.02, 0.02, 0.008]);
   const wiring = 0.0005 + 0.05 * (motor.mass * layout.rotors.length + escMass) + 0.02 * battery.mass;
   push('Kablo ve bağlantı', wiring, [0, 0, 0.01], [frame.bodyLength, frame.bodyWidth, 0.01]);
 
   for (const payload of design.payload ?? []) {
-    const position = (payload.position ?? [0, 0, -20]).map((value) => value / 1000);
+    const position = (payload.position ?? [0, 0, -20]).map(value => value / 1000);
     const side = Math.cbrt(payload.mass / 1e6);
     push(payload.name ?? 'Yük', payload.mass / 1000, position, [side, side, side]);
   }
@@ -179,7 +195,10 @@ export function resolveDesign(design, options = {}) {
   const parts = { layout, frame, motor, propeller, battery, esc, motorDiameter, motorHeight: 0.65 * motorDiameter };
   const bodies = collectBodies(design, parts, items);
   const massProperties = combineBodies(bodies);
-  const payloadDragArea = (design.payload ?? []).reduce((sum, item) => sum + (item.dragArea ?? defaultPayloadDrag(item)), 0);
+  const payloadDragArea = (design.payload ?? []).reduce(
+    (sum, item) => sum + (item.dragArea ?? defaultPayloadDrag(item)),
+    0,
+  );
   const areas = dragAreas({ ...parts, payloadDragArea });
   const download = downloadFraction({ frame, propellerRadius: propeller.radius, motorDiameter });
   return {

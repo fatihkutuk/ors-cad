@@ -13,7 +13,16 @@ export function createProject() {
   return {
     version: PROJECT_VERSION,
     step: 'purpose',
-    wishes: { purpose: 'learning', payload: 0, flightTime: null, maximumSize: null, maximumMass: null, windSpeed: 5, altitude: 0, temperature: 20 },
+    wishes: {
+      purpose: 'learning',
+      payload: 0,
+      flightTime: null,
+      maximumSize: null,
+      maximumMass: null,
+      windSpeed: 5,
+      altitude: 0,
+      temperature: 20,
+    },
     design: null,
     done: {},
   };
@@ -59,11 +68,15 @@ export function strengthenArms(design) {
   let next = design;
   for (let attempt = 0; attempt < 12; attempt += 1) {
     const { performance } = calculate(next);
-    if (!performance.warnings.some((warning) => warning.id === 'arm-weak')) return next;
+    if (!performance.warnings.some(warning => warning.id === 'arm-weak')) return next;
     const { frame } = next;
-    next = frame.armProfile === 'tube'
-      ? { ...next, frame: { ...frame, armWidth: frame.armWidth + 2 } }
-      : { ...next, frame: { ...frame, armThickness: (frame.armThickness ?? 5) + 0.5, armWidth: (frame.armWidth ?? 12) + 0.5 } };
+    next =
+      frame.armProfile === 'tube'
+        ? { ...next, frame: { ...frame, armWidth: frame.armWidth + 2 } }
+        : {
+            ...next,
+            frame: { ...frame, armThickness: (frame.armThickness ?? 5) + 0.5, armWidth: (frame.armWidth ?? 12) + 0.5 },
+          };
   }
   return next;
 }
@@ -99,16 +112,22 @@ export function createStore(data, save) {
 
   refresh();
   return {
-    get project() { return project; },
-    get design() { return project.design; },
-    get results() { return results; },
+    get project() {
+      return project;
+    },
+    get design() {
+      return project.design;
+    },
+    get results() {
+      return results;
+    },
     get wiring() {
       if (!wiring && project.design) wiring = calculateWiring(project.design, results.performance);
       return wiring;
     },
     update,
-    setDesign: (design) => update({ design }),
-    setWishes: (wishes) => update({ wishes: { ...project.wishes, ...wishes } }),
+    setDesign: design => update({ design }),
+    setWishes: wishes => update({ wishes: { ...project.wishes, ...wishes } }),
     /** Moving between steps is saved, but it is not something to undo. */
     goTo(step) {
       project = { ...project, step };

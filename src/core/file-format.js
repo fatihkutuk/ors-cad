@@ -31,9 +31,11 @@ function translate(value, keys, values, reading, insideFields = false) {
     const name = reading ? newKey : key;
     if (typeof v === 'string') {
       const isChoice = insideFields ? choiceFields.has(name) : valueKeys.has(name);
-      result[newKey] = isChoice ? values.get(v) ?? v : v;
+      result[newKey] = isChoice ? (values.get(v) ?? v) : v;
     } else if (idMaps.has(name) && isObject(v) && !Array.isArray(v)) {
-      result[newKey] = Object.fromEntries(Object.entries(v).map(([id, q]) => [id, translate(q, keys, values, reading)]));
+      result[newKey] = Object.fromEntries(
+        Object.entries(v).map(([id, q]) => [id, translate(q, keys, values, reading)]),
+      );
     } else {
       result[newKey] = translate(v, keys, values, reading, name === 'p');
     }

@@ -57,11 +57,22 @@ export const MCUS = {
     bootLowPins: ['PB2'],
     timerDma: F4_TIMER_DMA,
     adcDma: ['2-0', '2-4'],
-    supply: { vdd: [19, 32, 48, 64], ground: [18, 63], analogSupply: [13], analogGround: [12], backup: [1], core: [31, 47], reset: 7, boot: 60 },
+    supply: {
+      vdd: [19, 32, 48, 64],
+      ground: [18, 63],
+      analogSupply: [13],
+      analogGround: [12],
+      backup: [1],
+      core: [31, 47],
+      reset: 7,
+      boot: 60,
+    },
     coreCapacitor: '2.2uF',
     current33: 120,
     ioTolerant: 5,
-    sources: [{ title: 'ST DS8626 STM32F405xx data sheet', url: 'https://www.st.com/resource/en/datasheet/stm32f405rg.pdf' }],
+    sources: [
+      { title: 'ST DS8626 STM32F405xx data sheet', url: 'https://www.st.com/resource/en/datasheet/stm32f405rg.pdf' },
+    ],
   },
   STM32F722: {
     ...ST_COMMON,
@@ -77,11 +88,22 @@ export const MCUS = {
     bootLowPins: [],
     timerDma: F4_TIMER_DMA,
     adcDma: ['2-0', '2-4'],
-    supply: { vdd: [19, 32, 48, 64], ground: [18, 31, 47, 63], analogSupply: [13], analogGround: [12], backup: [1], core: [30], reset: 7, boot: 60 },
+    supply: {
+      vdd: [19, 32, 48, 64],
+      ground: [18, 31, 47, 63],
+      analogSupply: [13],
+      analogGround: [12],
+      backup: [1],
+      core: [30],
+      reset: 7,
+      boot: 60,
+    },
     coreCapacitor: '4.7uF',
     current33: 180,
     ioTolerant: 5,
-    sources: [{ title: 'ST DS11853 STM32F722xx data sheet', url: 'https://www.st.com/resource/en/datasheet/stm32f722re.pdf' }],
+    sources: [
+      { title: 'ST DS11853 STM32F722xx data sheet', url: 'https://www.st.com/resource/en/datasheet/stm32f722re.pdf' },
+    ],
   },
   STM32H743: {
     ...ST_COMMON,
@@ -98,11 +120,22 @@ export const MCUS = {
     // The H7 request multiplexer can route any timer to any stream.
     timerDma: null,
     adcDma: [],
-    supply: { vdd: [11, 27, 50, 75, 100], ground: [10, 26, 49, 74, 99], analogSupply: [20, 21], analogGround: [19], backup: [6], core: [48, 73], reset: 14, boot: 94 },
+    supply: {
+      vdd: [11, 27, 50, 75, 100],
+      ground: [10, 26, 49, 74, 99],
+      analogSupply: [20, 21],
+      analogGround: [19],
+      backup: [6],
+      core: [48, 73],
+      reset: 14,
+      boot: 94,
+    },
     coreCapacitor: '2.2uF',
     current33: 350,
     ioTolerant: 5,
-    sources: [{ title: 'ST DS12110 STM32H743xI data sheet', url: 'https://www.st.com/resource/en/datasheet/stm32h743vi.pdf' }],
+    sources: [
+      { title: 'ST DS12110 STM32H743xI data sheet', url: 'https://www.st.com/resource/en/datasheet/stm32h743vi.pdf' },
+    ],
   },
   RP2350: {
     id: 'RP2350',
@@ -128,7 +161,10 @@ export const MCUS = {
     ioTolerant: 5,
     sources: [
       { title: 'RP2350 data sheet', url: 'https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf' },
-      { title: 'Hardware design with RP2350', url: 'https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf' },
+      {
+        title: 'Hardware design with RP2350',
+        url: 'https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf',
+      },
     ],
   },
 };
@@ -145,5 +181,5 @@ export function pinNumber(mcu, pinName) {
 
 /** Every pin that offers a function. */
 export function pinsWith(mcu, functionName) {
-  return Object.keys(mcu.pins).filter((pin) => pinFunctions(mcu, pin).includes(functionName));
+  return Object.keys(mcu.pins).filter(pin => pinFunctions(mcu, pin).includes(functionName));
 }

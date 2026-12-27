@@ -20,8 +20,7 @@ const LOADS_5 = { AT7456E: 0.1 };
 export const DEFAULT_EXTERNAL_CURRENT = 0.8;
 
 export function powerBudget(board, { externalCurrent = DEFAULT_EXTERNAL_CURRENT } = {}) {
-  const sum = (table) =>
-    board.netlist.components.reduce((total, component) => total + (table[component.name] ?? 0), 0);
+  const sum = table => board.netlist.components.reduce((total, component) => total + (table[component.name] ?? 0), 0);
   const logic = board.mcu.current33 / 1000 + sum(LOADS_33);
   const gyro = 0.002;
   const total5 = logic + gyro + sum(LOADS_5) + externalCurrent;
@@ -65,63 +64,128 @@ function checkPins({ mcu, pins }, report) {
   for (const [signal, entry] of Object.entries(pins)) {
     const { pin, function: name, dma } = entry;
     if (usedPins.has(pin)) {
-      report('pin-twice', 'error', 'Bacak iki işte', `${pin} hem ${usedPins.get(pin)} hem ${signal} için kullanılmış.`, 'Birini başka bacağa al.');
+      report(
+        'pin-twice',
+        'error',
+        'Bacak iki işte',
+        `${pin} hem ${usedPins.get(pin)} hem ${signal} için kullanılmış.`,
+        'Birini başka bacağa al.',
+      );
     }
     usedPins.set(pin, signal);
     const isPlain = name === 'GPIO';
     if (!mcu.pins[pin] || (!isPlain && !pinFunctions(mcu, pin).includes(name))) {
-      report('pin-function', 'error', 'Bacak bu işi yapamaz', `${mcu.name} işlemcisinde ${pin} bacağı ${name} işini yapamaz (${signal}).`, 'Bu işi yapan bir bacak seç.');
+      report(
+        'pin-function',
+        'error',
+        'Bacak bu işi yapamaz',
+        `${mcu.name} işlemcisinde ${pin} bacağı ${name} işini yapamaz (${signal}).`,
+        'Bu işi yapan bir bacak seç.',
+      );
       continue;
     }
     if (mcu.reserved.includes(pin)) {
-      report('pin-reserved', 'error', 'Bacak ayrılmış', `${pin} bacağı ${signal} için uygun değil.`, 'Başka bacak seç.');
+      report(
+        'pin-reserved',
+        'error',
+        'Bacak ayrılmış',
+        `${pin} bacağı ${signal} için uygun değil.`,
+        'Başka bacak seç.',
+      );
     }
     const needsTimer = /^MOTOR|^LED_STRIP$/.test(signal);
     if (!needsTimer || mcu.usesPio) {
       continue;
     }
     if (!name.startsWith('TIM')) {
-      report('motor-timer', 'error', 'Zamanlayıcı yok', `${signal} için ${pin} bacağında zamanlayıcı çıkışı yok.`, 'Zamanlayıcısı olan bacak seç.');
+      report(
+        'motor-timer',
+        'error',
+        'Zamanlayıcı yok',
+        `${signal} için ${pin} bacağında zamanlayıcı çıkışı yok.`,
+        'Zamanlayıcısı olan bacak seç.',
+      );
       continue;
     }
     if (channels.has(name)) {
-      report('timer-channel', 'error', 'Zamanlayıcı kanalı iki işte', `${name} hem ${channels.get(name)} hem ${signal} için kullanılmış.`, 'Birini başka kanala al.');
+      report(
+        'timer-channel',
+        'error',
+        'Zamanlayıcı kanalı iki işte',
+        `${name} hem ${channels.get(name)} hem ${signal} için kullanılmış.`,
+        'Birini başka kanala al.',
+      );
     }
     channels.set(name, signal);
     const timer = name.split('_')[0];
     const use = signal === 'LED_STRIP' ? 'led' : 'motor';
     if (timers.has(timer) && timers.get(timer) !== use) {
-      report('timer-shared', 'error', 'Zamanlayıcı paylaşılıyor', `${timer} hem motor hem LED sürüyor. İkisinin hızı farklıdır.`, 'LED’i başka zamanlayıcıya al.');
+      report(
+        'timer-shared',
+        'error',
+        'Zamanlayıcı paylaşılıyor',
+        `${timer} hem motor hem LED sürüyor. İkisinin hızı farklıdır.`,
+        'LED’i başka zamanlayıcıya al.',
+      );
     }
     timers.set(timer, use);
     if (!mcu.timerDma) {
       continue;
     }
     if (!(mcu.timerDma[name] ?? []).includes(dma)) {
-      report('dma-invalid', 'error', 'DMA yolu yanlış', `${name} için ${dma ?? 'boş'} DMA yolu yok. DShot bu yol olmadan çalışmaz.`, 'Listedeki bir DMA yolunu seç.');
+      report(
+        'dma-invalid',
+        'error',
+        'DMA yolu yanlış',
+        `${name} için ${dma ?? 'boş'} DMA yolu yok. DShot bu yol olmadan çalışmaz.`,
+        'Listedeki bir DMA yolunu seç.',
+      );
     } else if (streams.has(dma)) {
-      report('dma-shared', 'error', 'DMA yolu çakışıyor', `DMA ${dma} hem ${streams.get(dma)} hem ${signal} için kullanılmış.`, 'Motorlardan birini başka bacağa al.');
+      report(
+        'dma-shared',
+        'error',
+        'DMA yolu çakışıyor',
+        `DMA ${dma} hem ${streams.get(dma)} hem ${signal} için kullanılmış.`,
+        'Motorlardan birini başka bacağa al.',
+      );
     }
     streams.set(dma, signal);
   }
 }
 
 function checkBuses({ pins }, report) {
-  const groups = { GYRO: ['SCK', 'MISO', 'MOSI'], STORAGE: ['SCK', 'MISO', 'MOSI'], OSD: ['SCK', 'MISO', 'MOSI'], I2C: ['SCL', 'SDA'] };
+  const groups = {
+    GYRO: ['SCK', 'MISO', 'MOSI'],
+    STORAGE: ['SCK', 'MISO', 'MOSI'],
+    OSD: ['SCK', 'MISO', 'MOSI'],
+    I2C: ['SCL', 'SDA'],
+  };
   const owners = new Map();
   for (const [group, lines] of Object.entries(groups)) {
-    const entries = lines.map((line) => pins[`${group}_${line}`]);
-    if (entries.every((entry) => !entry)) {
+    const entries = lines.map(line => pins[`${group}_${line}`]);
+    if (entries.every(entry => !entry)) {
       continue;
     }
-    const names = new Set(entries.map((entry) => entry?.function.split('_')[0]));
+    const names = new Set(entries.map(entry => entry?.function.split('_')[0]));
     if (names.size !== 1 || names.has(undefined)) {
-      report('bus-split', 'error', 'Veri yolu bölünmüş', `${group} hatları aynı veri yolunda değil.`, 'Hatların hepsini tek SPI ya da I²C yolundan seç.');
+      report(
+        'bus-split',
+        'error',
+        'Veri yolu bölünmüş',
+        `${group} hatları aynı veri yolunda değil.`,
+        'Hatların hepsini tek SPI ya da I²C yolundan seç.',
+      );
       continue;
     }
     const [bus] = names;
     if (owners.has(bus)) {
-      report('bus-shared', 'error', 'Veri yolu iki işte', `${bus} hem ${owners.get(bus)} hem ${group} için kullanılmış.`, 'Birini başka yola al.');
+      report(
+        'bus-shared',
+        'error',
+        'Veri yolu iki işte',
+        `${bus} hem ${owners.get(bus)} hem ${group} için kullanılmış.`,
+        'Birini başka yola al.',
+      );
     }
     owners.set(bus, group);
   }
@@ -129,11 +193,11 @@ function checkBuses({ pins }, report) {
 
 function capacitorsOn(board, netId) {
   const { netByPad } = indexNetlist(board.netlist);
-  return board.netlist.components.filter((component) => {
+  return board.netlist.components.filter(component => {
     if (component.kind !== 'capacitor') {
       return false;
     }
-    const nets = component.pads.map((pad) => netByPad.get(padKey(component.ref, pad.id))?.id);
+    const nets = component.pads.map(pad => netByPad.get(padKey(component.ref, pad.id))?.id);
     return nets.includes(netId) && nets.includes('GND');
   });
 }
@@ -145,7 +209,7 @@ function checkDecoupling(board, report) {
     if (component.kind !== 'ic') {
       continue;
     }
-    const supplies = component.pads.filter((pad) => pad.type === 'powerIn');
+    const supplies = component.pads.filter(pad => pad.type === 'powerIn');
     const isController = component.name === board.mcu.name;
     const nets = new Map();
     for (const pad of supplies) {
@@ -165,26 +229,40 @@ function checkDecoupling(board, report) {
   for (const [net, { count, refs }] of needed) {
     const found = capacitorsOn(board, net).length;
     if (found < count) {
-      report('decoupling', 'error', 'Kapasitör eksik', `${net} hattında ${count} kapasitör gerekir, ${found} tane var. Eksik olursa işlemci kendiliğinden kapanıp açılabilir.`, `${net} ile GND arasına 100 nF ekle.`, refs);
+      report(
+        'decoupling',
+        'error',
+        'Kapasitör eksik',
+        `${net} hattında ${count} kapasitör gerekir, ${found} tane var. Eksik olursa işlemci kendiliğinden kapanıp açılabilir.`,
+        `${net} ile GND arasına 100 nF ekle.`,
+        refs,
+      );
     }
   }
 }
 
 function checkCapacitorVoltage(board, report) {
   const { pads } = indexNetlist(board.netlist);
-  const ratings = new Map(Object.values(CAPACITORS_SMD).map((item) => [item.mpn, item.volts]));
+  const ratings = new Map(Object.values(CAPACITORS_SMD).map(item => [item.mpn, item.volts]));
   for (const net of board.netlist.nets) {
-    const highest = Math.max(0, ...net.nodes.map((node) => pads.get(padKey(node.ref, node.pad))?.voltage?.max ?? 0));
-    const isSupply = net.nodes.some((node) => pads.get(padKey(node.ref, node.pad))?.type === 'powerOut');
+    const highest = Math.max(0, ...net.nodes.map(node => pads.get(padKey(node.ref, node.pad))?.voltage?.max ?? 0));
+    const isSupply = net.nodes.some(node => pads.get(padKey(node.ref, node.pad))?.type === 'powerOut');
     if (!isSupply) {
       continue;
     }
-    const source = net.nodes.map((node) => pads.get(padKey(node.ref, node.pad))).find((pad) => pad.type === 'powerOut');
+    const source = net.nodes.map(node => pads.get(padKey(node.ref, node.pad))).find(pad => pad.type === 'powerOut');
     const volts = source.voltage?.max ?? highest;
     for (const capacitor of capacitorsOn(board, net.id)) {
       const rating = ratings.get(capacitor.mpn);
       if (rating && volts > rating * CAPACITOR_DERATING) {
-        report('capacitor-voltage', 'error', 'Kapasitör voltajı düşük', `${capacitor.ref} ${rating} V’luk, hatta ${volts.toFixed(1)} V var.`, 'Voltajı daha yüksek kapasitör seç.', [capacitor.ref]);
+        report(
+          'capacitor-voltage',
+          'error',
+          'Kapasitör voltajı düşük',
+          `${capacitor.ref} ${rating} V’luk, hatta ${volts.toFixed(1)} V var.`,
+          'Voltajı daha yüksek kapasitör seç.',
+          [capacitor.ref],
+        );
       }
     }
   }
@@ -192,11 +270,11 @@ function checkCapacitorVoltage(board, report) {
 
 function hasPart(board, kind, firstNet, secondNet) {
   const { netByPad } = indexNetlist(board.netlist);
-  return board.netlist.components.some((component) => {
+  return board.netlist.components.some(component => {
     if (component.kind !== kind) {
       return false;
     }
-    const nets = component.pads.map((pad) => netByPad.get(padKey(component.ref, pad.id))?.name);
+    const nets = component.pads.map(pad => netByPad.get(padKey(component.ref, pad.id))?.name);
     return nets.includes(firstNet) && nets.includes(secondNet);
   });
 }
@@ -204,41 +282,95 @@ function hasPart(board, kind, firstNet, secondNet) {
 function checkStart(board, report) {
   const isStm32 = board.mcu.family === 'stm32';
   if (isStm32 && !hasPart(board, 'resistor', 'BOOT0', 'GND')) {
-    report('boot', 'error', 'BOOT0 boşta', 'BOOT0 ucu dirençle toprağa bağlı değil. Kart bazen açılmaz.', 'BOOT0 ile GND arasına 10 kΩ ekle.');
+    report(
+      'boot',
+      'error',
+      'BOOT0 boşta',
+      'BOOT0 ucu dirençle toprağa bağlı değil. Kart bazen açılmaz.',
+      'BOOT0 ile GND arasına 10 kΩ ekle.',
+    );
   }
   if (isStm32 && !hasPart(board, 'capacitor', 'NRST', 'GND')) {
-    report('reset', 'error', 'Sıfırlama kapasitörü yok', 'NRST ucunda kapasitör yok. Parazit kartı havada sıfırlayabilir.', 'NRST ile GND arasına 100 nF ekle.');
+    report(
+      'reset',
+      'error',
+      'Sıfırlama kapasitörü yok',
+      'NRST ucunda kapasitör yok. Parazit kartı havada sıfırlayabilir.',
+      'NRST ile GND arasına 100 nF ekle.',
+    );
   }
   if (!isStm32 && !hasPart(board, 'resistor', '+3V3', 'RUN')) {
-    report('reset', 'error', 'RUN ucu boşta', 'RUN ucunda direnç yok. Parazit kartı havada sıfırlayabilir.', 'RUN ile 3,3 V arasına 10 kΩ ekle.');
+    report(
+      'reset',
+      'error',
+      'RUN ucu boşta',
+      'RUN ucunda direnç yok. Parazit kartı havada sıfırlayabilir.',
+      'RUN ile 3,3 V arasına 10 kΩ ekle.',
+    );
   }
   for (const line of ['I2C_SCL', 'I2C_SDA']) {
     if (!hasPart(board, 'resistor', '+3V3', line)) {
-      report('i2c-pullup', 'error', 'I²C direnci yok', `${line} hattında çekme direnci yok. Barometre ve pusula görünmez.`, `${line} ile 3,3 V arasına 2,2 kΩ ekle.`);
+      report(
+        'i2c-pullup',
+        'error',
+        'I²C direnci yok',
+        `${line} hattında çekme direnci yok. Barometre ve pusula görünmez.`,
+        `${line} ile 3,3 V arasına 2,2 kΩ ekle.`,
+      );
     }
   }
 }
 
 function checkPower(board, options, report) {
   const budget = powerBudget(board, options);
-  const amps = (value) => `${value.toFixed(2).replace('.', ',')} A`;
+  const amps = value => `${value.toFixed(2).replace('.', ',')} A`;
   if (budget.logic.current > budget.logic.limit * 0.8) {
-    report('rail-33', 'error', '3,3 V yetmiyor', `3,3 V hattı ${amps(budget.logic.current)} ister, besleme ${amps(budget.logic.limit)} verir.`, 'Daha güçlü besleme seç.');
+    report(
+      'rail-33',
+      'error',
+      '3,3 V yetmiyor',
+      `3,3 V hattı ${amps(budget.logic.current)} ister, besleme ${amps(budget.logic.limit)} verir.`,
+      'Daha güçlü besleme seç.',
+    );
   }
   if (budget.supply5.current > budget.supply5.limit * 0.8) {
-    report('rail-5', 'error', '5 V yetmiyor', `5 V hattı ${amps(budget.supply5.current)} ister, besleme ${amps(budget.supply5.limit)} verir.`, 'Video vericisi gibi büyük yükleri ayrı beslemeye al.');
+    report(
+      'rail-5',
+      'error',
+      '5 V yetmiyor',
+      `5 V hattı ${amps(budget.supply5.current)} ister, besleme ${amps(budget.supply5.limit)} verir.`,
+      'Video vericisi gibi büyük yükleri ayrı beslemeye al.',
+    );
   }
   if (budget.inputCurrent > HEADER_CONTACT_CURRENT) {
-    report('input-contact', 'warning', 'Fiş akımı yüksek', `ESC fişindeki pil ucundan ${amps(budget.inputCurrent)} geçer, bir uç ${amps(HEADER_CONTACT_CURRENT)} taşır.`, 'Pil için ayrı lehim ucu ekle.');
+    report(
+      'input-contact',
+      'warning',
+      'Fiş akımı yüksek',
+      `ESC fişindeki pil ucundan ${amps(budget.inputCurrent)} geçer, bir uç ${amps(HEADER_CONTACT_CURRENT)} taşır.`,
+      'Pil için ayrı lehim ucu ekle.',
+    );
   }
   if (budget.regulatorRise > LARGEST_HEAT_RISE) {
-    report('regulator-heat', 'error', '3,3 V beslemesi ısınır', `Besleme ortamdan ${Math.round(budget.regulatorRise)} °C fazla ısınır.`, 'Daha büyük kılıf ya da anahtarlamalı besleme kullan.');
+    report(
+      'regulator-heat',
+      'error',
+      '3,3 V beslemesi ısınır',
+      `Besleme ortamdan ${Math.round(budget.regulatorRise)} °C fazla ısınır.`,
+      'Daha büyük kılıf ya da anahtarlamalı besleme kullan.',
+    );
   }
 }
 
 function checkFit({ config, mcu }, report) {
   if (config.mount === 20 && mcu.package === 'LQFP-100') {
-    report('board-size', 'warning', 'Kart sıkışık olur', '100 bacaklı işlemci 20 × 20 mm delik aralığına zor sığar.', '30,5 mm delik aralığı seç.');
+    report(
+      'board-size',
+      'warning',
+      'Kart sıkışık olur',
+      '100 bacaklı işlemci 20 × 20 mm delik aralığına zor sığar.',
+      '30,5 mm delik aralığı seç.',
+    );
   }
 }
 

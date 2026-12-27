@@ -53,5 +53,11 @@ export function createMission(steps) {
     return { finished: false, target: { ...target, heading }, index, landing };
   }
 
-  return { update, get index() { return index; }, length: steps.length };
+  return {
+    update,
+    get index() {
+      return index;
+    },
+    length: steps.length,
+  };
 }

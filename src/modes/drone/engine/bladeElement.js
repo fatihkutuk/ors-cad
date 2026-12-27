@@ -46,7 +46,7 @@ function solveAnnulus(context) {
   const tipSpeed = context.omega * context.radius;
   let low = -0.3 * tipSpeed;
   let high = 0.6 * tipSpeed;
-  const mismatch = (induced) => {
+  const mismatch = induced => {
     const loads = annulusLoads(induced, context);
     return loads.thrustPerLength - loads.momentum;
   };
@@ -64,8 +64,8 @@ export function analyseBlade(geometry, { rpm, speed = 0, air, constants = SECTIO
   const radius = geometry.diameter / 2;
   const omega = (rpm * Math.PI) / 30;
   const hub = geometry.hub ?? Math.max(geometry.stations[0].r, 0.1);
-  const chordTable = geometry.stations.map((station) => [station.r, station.chord]);
-  const twistTable = geometry.stations.map((station) => [station.r, station.twist]);
+  const chordTable = geometry.stations.map(station => [station.r, station.chord]);
+  const twistTable = geometry.stations.map(station => [station.r, station.twist]);
   const width = (1 - hub) / STATION_COUNT;
   let thrust = 0;
   let torque = 0;
@@ -100,7 +100,13 @@ export function analyseBlade(geometry, { rpm, speed = 0, air, constants = SECTIO
 // Chord and twist of an ordinary propeller when only diameter and pitch are known.
 // Shape is the mean of the UIUC geometry files of nine moulded propellers.
 const TYPICAL_CHORD = [
-  [0.15, 0.68], [0.3, 0.94], [0.45, 1.1], [0.6, 1.1], [0.75, 0.94], [0.9, 0.62], [1, 0.25],
+  [0.15, 0.68],
+  [0.3, 0.94],
+  [0.45, 1.1],
+  [0.6, 1.1],
+  [0.75, 0.94],
+  [0.9, 0.62],
+  [1, 0.25],
 ];
 
 export function typicalGeometry({ diameter, pitch, blades = 2, chordRatio = 0.2, camber = 0.05, thickness = 0.1 }) {

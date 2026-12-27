@@ -1,7 +1,22 @@
 // One live 3D view: renderer, light, camera, orbit, and a loop that only runs while the view is on screen.
 import {
-  Color, DirectionalLight, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
-  PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, ShadowMaterial, PlaneGeometry, Vector3, WebGLRenderer, NeutralToneMapping,
+  Color,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshStandardMaterial,
+  PCFShadowMap,
+  PerspectiveCamera,
+  PMREMGenerator,
+  Scene,
+  ShadowMaterial,
+  PlaneGeometry,
+  Vector3,
+  WebGLRenderer,
+  NeutralToneMapping,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildSolid } from './solid-geometry.js';
@@ -22,8 +37,8 @@ export class Stage {
     this.renderer.shadowMap.type = PCFShadowMap;
     this.scene = new Scene();
     const environment = new PMREMGenerator(this.renderer);
-    this.scene.environment = environment.fromScene(new RoomEnvironment(), .04).texture;
-    this.scene.environmentIntensity = .55;
+    this.scene.environment = environment.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.55;
     environment.dispose();
     this.camera = new PerspectiveCamera(options.fieldOfView ?? 26, 1, 1, 4000);
     this.camera.up.set(0, 0, 1);
@@ -45,21 +60,31 @@ export class Stage {
     this.scene.add(new HemisphereLight('#ffffff', '#aab4bd', 1.1));
     const sun = new DirectionalLight('#fff4e6', 2.3);
     const reach = this.radius * 1.5;
-    sun.position.set(this.target.x - reach * .45, this.target.y - reach * 1.45, this.target.z + reach * 1.75);
+    sun.position.set(this.target.x - reach * 0.45, this.target.y - reach * 1.45, this.target.z + reach * 1.75);
     sun.target.position.copy(this.target);
     sun.castShadow = true;
     sun.shadow.mapSize.setScalar(SMALL_SCREEN.matches ? 1024 : 2048);
-    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 5 });
-    sun.shadow.normalBias = .25;
-    sun.shadow.bias = -.0004;
+    Object.assign(sun.shadow.camera, {
+      left: -reach,
+      right: reach,
+      top: reach,
+      bottom: -reach,
+      near: 1,
+      far: reach * 5,
+    });
+    sun.shadow.normalBias = 0.25;
+    sun.shadow.bias = -0.0004;
     sun.shadow.radius = 5;
     this.scene.add(sun, sun.target);
     this.sun = sun;
   }
 
   /** Invisible ground that only shows the shadow. */
-  addGround(height, opacity = .13) {
-    const ground = new Mesh(new PlaneGeometry(this.radius * 12, this.radius * 12), new ShadowMaterial({ color: '#1b2a38', opacity }));
+  addGround(height, opacity = 0.13) {
+    const ground = new Mesh(
+      new PlaneGeometry(this.radius * 12, this.radius * 12),
+      new ShadowMaterial({ color: '#1b2a38', opacity }),
+    );
     ground.position.z = height;
     ground.receiveShadow = true;
     this.scene.add(ground);
@@ -67,14 +92,28 @@ export class Stage {
   }
 
   /** Adds an engine mesh with its edge lines. */
-  addSolid(mesh, { parent = this.model, color = mesh.color, metal = false, edgeOpacity = .5, edgeColor = '#10171e', material } = {}) {
+  addSolid(
+    mesh,
+    { parent = this.model, color = mesh.color, metal = false, edgeOpacity = 0.5, edgeColor = '#10171e', material } = {},
+  ) {
     const { surface, edges } = buildSolid(mesh);
-    const body = new Mesh(surface, material ?? new MeshStandardMaterial({
-      color: new Color(color), roughness: metal ? .34 : .58, metalness: metal ? .85 : .04, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-    }));
+    const body = new Mesh(
+      surface,
+      material ??
+        new MeshStandardMaterial({
+          color: new Color(color),
+          roughness: metal ? 0.34 : 0.58,
+          metalness: metal ? 0.85 : 0.04,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        }),
+    );
     body.castShadow = true;
     body.receiveShadow = true;
-    body.add(new LineSegments(edges, new LineBasicMaterial({ color: edgeColor, transparent: true, opacity: edgeOpacity })));
+    body.add(
+      new LineSegments(edges, new LineBasicMaterial({ color: edgeColor, transparent: true, opacity: edgeOpacity })),
+    );
     parent.add(body);
     return body;
   }
@@ -109,7 +148,7 @@ export class Stage {
   /** Distance at which the model's bounding sphere fits the free part of the view. */
   fitDistance() {
     const zoom = this.options.zoom?.(this.width, this.height) ?? 1;
-    const half = Math.tan(this.camera.fov * Math.PI / 360);
+    const half = Math.tan((this.camera.fov * Math.PI) / 360);
     const narrow = Math.min(1, this.camera.aspect);
     this.distance = this.radius / Math.sin(Math.atan(half * narrow)) / zoom;
     this.camera.updateProjectionMatrix();
@@ -133,7 +172,7 @@ export class Stage {
   tick(time) {
     this.frame = 0;
     if (!this.visible || document.hidden) return;
-    const seconds = this.lastTime === undefined ? 1 / 60 : Math.min(.1, (time - this.lastTime) / 1000);
+    const seconds = this.lastTime === undefined ? 1 / 60 : Math.min(0.1, (time - this.lastTime) / 1000);
     const turning = this.orbit.update(this.lastTime === undefined && !this.playing ? 1 / 60 : seconds);
     let moving = turning || this.orbit.dragging;
     for (const update of this.updaters) moving = update(this.playing ? seconds : 0, seconds) || moving;
@@ -153,7 +192,7 @@ export class Stage {
   /** Screen position of a point, in CSS pixels of the canvas. */
   project(point) {
     const projected = point.clone().project(this.camera);
-    return [(projected.x + 1) / 2 * this.width, (1 - projected.y) / 2 * this.height];
+    return [((projected.x + 1) / 2) * this.width, ((1 - projected.y) / 2) * this.height];
   }
 }
 

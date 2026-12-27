@@ -31,7 +31,10 @@ export function findTrim(shapes, p, reach) {
     });
   });
   if (target.circle) {
-    const sorted = cuts.map(t => t % 1).sort((a, b) => a - b).filter((t, i, l) => !i || (t - l[i - 1]) * size > TOUCH);
+    const sorted = cuts
+      .map(t => t % 1)
+      .sort((a, b) => a - b)
+      .filter((t, i, l) => !i || (t - l[i - 1]) * size > TOUCH);
     // A circle needs two crossings to be split; otherwise it goes completely
     if (sorted.length < 2) return { index: best.index, edge: 0, from: 0, to: 1, whole: true, piece: e };
     let after = sorted.findIndex(t => t > best.t);
@@ -49,7 +52,7 @@ export function findTrim(shapes, p, reach) {
 
 // Points of an open or closed shape from connected pieces
 export function piecesToPoints(pieces, closed) {
-  const points = pieces.map(e => e.bulge ? [...e.a.map(round6), Math.round(e.bulge * 1e9) / 1e9] : e.a.map(round6));
+  const points = pieces.map(e => (e.bulge ? [...e.a.map(round6), Math.round(e.bulge * 1e9) / 1e9] : e.a.map(round6)));
   if (!closed) points.push(pieces.at(-1).b.map(round6));
   return points;
 }
@@ -62,10 +65,23 @@ export function trim(inputShapes, constraints, cut) {
   const flags = shape.hole ? { hole: true } : {};
   const chains = [];
   const whole = i => ({ piece: line.pieces[i], edge: line.edgeRefs[i], point: line.pointRefs[i], partial: false });
-  const part = (i, t0, t1) => ({ piece: slicePiece(line.pieces[i], t0, t1), edge: line.edgeRefs[i], point: t0 ? null : line.pointRefs[i], partial: true });
+  const part = (i, t0, t1) => ({
+    piece: slicePiece(line.pieces[i], t0, t1),
+    edge: line.edgeRefs[i],
+    point: t0 ? null : line.pointRefs[i],
+    partial: true,
+  });
   const n = line.pieces.length;
   if (line.circle) {
-    if (!cut.whole) chains.push([{ piece: slicePiece({ ...line.pieces[0], a: null }, cut.to, cut.from + 1), edge: 0, point: null, partial: true }]);
+    if (!cut.whole)
+      chains.push([
+        {
+          piece: slicePiece({ ...line.pieces[0], a: null }, cut.to, cut.from + 1),
+          edge: 0,
+          point: null,
+          partial: true,
+        },
+      ]);
   } else {
     const before = cut.from > 0 ? [part(cut.edge, 0, cut.from)] : [];
     const after = cut.to < 1 ? [part(cut.edge, cut.to, 1)] : [];
@@ -80,27 +96,38 @@ export function trim(inputShapes, constraints, cut) {
   let nextId = nextShapeId(shapes);
   const moved = new Map();
   const secondHalves = new Map();
-  const made = chains.filter(c => c.length).map((chain, c) => {
-    const id = c ? nextId++ : shape.id;
-    chain.forEach((item, i) => {
-      if (item.edge != null) {
-        const entry = { ref: [id, 'edge', i], partial: item.partial, line: !item.piece.center };
-        const name = key([shape.id, 'edge', item.edge]);
-        if (moved.has(name)) secondHalves.set(name, entry);
-        else moved.set(name, entry);
-        if (item.piece.center) moved.set(key([shape.id, 'center', item.edge]), { ref: [id, 'center', i] });
+  const made = chains
+    .filter(c => c.length)
+    .map((chain, c) => {
+      const id = c ? nextId++ : shape.id;
+      chain.forEach((item, i) => {
+        if (item.edge != null) {
+          const entry = { ref: [id, 'edge', i], partial: item.partial, line: !item.piece.center };
+          const name = key([shape.id, 'edge', item.edge]);
+          if (moved.has(name)) secondHalves.set(name, entry);
+          else moved.set(name, entry);
+          if (item.piece.center) moved.set(key([shape.id, 'center', item.edge]), { ref: [id, 'center', i] });
+        }
+        if (item.point != null) moved.set(key([shape.id, 'point', item.point]), { ref: [id, 'point', i] });
+      });
+      const last = chain.at(-1);
+      if (!last.partial || cut.from === 0) {
+        const index = line.pieces.findIndex(e => e.a && distance(e.a, last.piece.b) < TOUCH);
+        const point = index >= 0 ? line.pointRefs[index] : line.closed ? null : line.pointRefs[n];
+        const name = key([shape.id, 'point', point]);
+        if (point != null && !moved.has(name)) moved.set(name, { ref: [id, 'point', chain.length] });
       }
-      if (item.point != null) moved.set(key([shape.id, 'point', item.point]), { ref: [id, 'point', i] });
+      return {
+        type: 'polygon',
+        n: piecesToPoints(
+          chain.map(q => q.piece),
+          false,
+        ),
+        isOpen: true,
+        ...flags,
+        ...(id == null ? {} : { id }),
+      };
     });
-    const last = chain.at(-1);
-    if (!last.partial || cut.from === 0) {
-      const index = line.pieces.findIndex(e => e.a && distance(e.a, last.piece.b) < TOUCH);
-      const point = index >= 0 ? line.pointRefs[index] : line.closed ? null : line.pointRefs[n];
-      const name = key([shape.id, 'point', point]);
-      if (point != null && !moved.has(name)) moved.set(name, { ref: [id, 'point', chain.length] });
-    }
-    return { type: 'polygon', n: piecesToPoints(chain.map(q => q.piece), false), isOpen: true, ...flags, ...(id == null ? {} : { id }) };
-  });
   // The centre points of circles and slots live on as the centre of their arcs
   if (shape.type === 'circle') alias(moved, [shape.id, 'point', 0], [shape.id, 'center', 0]);
   if (shape.type === 'slot') {
@@ -108,17 +135,19 @@ export function trim(inputShapes, constraints, cut) {
     alias(moved, [shape.id, 'point', 1], [shape.id, 'center', 1]);
   }
   const list = [...shapes.slice(0, cut.index), ...made, ...shapes.slice(cut.index + 1)];
-  const kept = remapConstraints(constraints, r => r[0] === shape.id ? moved.get(key(r)) || null : { ref: r });
+  const kept = remapConstraints(constraints, r => (r[0] === shape.id ? moved.get(key(r)) || null : { ref: r }));
   // An edge cut in two: both halves keep its direction
   for (const c of constraints) {
     if (!KEEPS_DIRECTION.includes(c.type)) continue;
     const index = c.refs.findIndex(r => secondHalves.has(key(r)));
     if (index < 0) continue;
     const half = secondHalves.get(key(c.refs[index]));
-    kept.push(...remapConstraints([c], r => {
-      if (r === c.refs[index]) return half;
-      return r[0] === shape.id ? moved.get(key(r)) || null : { ref: r };
-    }));
+    kept.push(
+      ...remapConstraints([c], r => {
+        if (r === c.refs[index]) return half;
+        return r[0] === shape.id ? moved.get(key(r)) || null : { ref: r };
+      }),
+    );
   }
   const ends = cut.whole ? [] : [cut.piece.a, cut.piece.b];
   return joinEnds(list, kept, ends);
@@ -149,7 +178,9 @@ export function joinEnds(inputShapes, constraints, points) {
       const last = a.n.length - 1;
       const { isOpen, ...rest } = a;
       shapes[first.index] = { ...rest, n: a.n.slice(0, -1) };
-      list = remapConstraints(list, r => r[0] === a.id && r[1] === 'point' && r[2] === last ? { ref: [a.id, 'point', 0] } : { ref: r });
+      list = remapConstraints(list, r =>
+        r[0] === a.id && r[1] === 'point' && r[2] === last ? { ref: [a.id, 'point', 0] } : { ref: r },
+      );
       continue;
     }
     // first runs into the joint, second runs away from it
@@ -157,7 +188,7 @@ export function joinEnds(inputShapes, constraints, points) {
     const flipSecond = !second.start;
     const piecesA = outline(a).pieces;
     const piecesB = outline(b).pieces;
-    const turned = (pieces, flip) => flip ? pieces.map(reversePiece).reverse() : pieces;
+    const turned = (pieces, flip) => (flip ? pieces.map(reversePiece).reverse() : pieces);
     const na = piecesA.length;
     const nb = piecesB.length;
     const id = a.id ?? b.id;
@@ -170,8 +201,14 @@ export function joinEnds(inputShapes, constraints, points) {
       if (b.id != null && r[0] === b.id) return place(r, nb, flipSecond, na);
       return { ref: r };
     });
-    const joined = { type: 'polygon', n: piecesToPoints([...turned(piecesA, flipFirst), ...turned(piecesB, flipSecond)], false), isOpen: true, ...(a.hole && b.hole ? { hole: true } : {}), ...(id == null ? {} : { id }) };
-    shapes = shapes.map((s, i) => i === first.index ? joined : s).filter((_, i) => i !== second.index);
+    const joined = {
+      type: 'polygon',
+      n: piecesToPoints([...turned(piecesA, flipFirst), ...turned(piecesB, flipSecond)], false),
+      isOpen: true,
+      ...(a.hole && b.hole ? { hole: true } : {}),
+      ...(id == null ? {} : { id }),
+    };
+    shapes = shapes.map((s, i) => (i === first.index ? joined : s)).filter((_, i) => i !== second.index);
   }
   return { shapes, constraints: refreshSides(shapes, list) };
 }

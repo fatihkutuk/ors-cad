@@ -1,5 +1,6 @@
 // The sketch window: its HTML and the icons of its tools.
-const icon = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const icon = path =>
+  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 
 // Glyphs are drawn inside a 24×24 box; relation marks on the drawing use the same ones
 export const GLYPHS = {
@@ -20,7 +21,8 @@ export const GLYPHS = {
   redo: 'M15 5l5 5-5 5M20 10H10a5 5 0 000 10h3',
 };
 
-const button = (attribute, id, label, title) => `<button data-${attribute}="${id}" title="${title}">${GLYPHS[id] ? icon(GLYPHS[id]) : ''}<span>${label}</span></button>`;
+const button = (attribute, id, label, title) =>
+  `<button data-${attribute}="${id}" title="${title}">${GLYPHS[id] ? icon(GLYPHS[id]) : ''}<span>${label}</span></button>`;
 
 export const RELATION_TOOLS = [
   ['dimension', 'Ölçü', 'Çizimi süren ölçü: bir kenar ya da iki yer seç (D)'],

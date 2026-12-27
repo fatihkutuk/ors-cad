@@ -95,22 +95,25 @@ function readSexpr(text) {
 }
 
 const isList = (item, name) => Array.isArray(item) && item[0]?.text === name;
-const all = (list, name) => list.filter((item) => isList(item, name));
+const all = (list, name) => list.filter(item => isList(item, name));
 const one = (list, name) => {
   const found = all(list, name);
   expect(found, name).toHaveLength(1);
   return found[0];
 };
-const numbers = (list) => list.slice(1).map((item) => Number(item.text));
-const plain = (item) => (item instanceof Atom ? item.text : item);
-const propertyOf = (list, name) => all(list, 'property').find((item) => item[1] === name)?.[2];
+const numbers = list => list.slice(1).map(item => Number(item.text));
+const plain = item => (item instanceof Atom ? item.text : item);
+const propertyOf = (list, name) => all(list, 'property').find(item => item[1] === name)?.[2];
 
 /** Rebuilds the nets from the geometry of the schematic: a label joins the pin it sits on. */
 function netsFromSchematic(sheet) {
   const library = new Map();
   for (const symbol of all(one(sheet, 'lib_symbols'), 'symbol')) {
-    const pins = all(symbol, 'symbol').flatMap((unit) => all(unit, 'pin'));
-    library.set(symbol[1], pins.map((pin) => ({ number: one(pin, 'number')[1], at: numbers(one(pin, 'at')) })));
+    const pins = all(symbol, 'symbol').flatMap(unit => all(unit, 'pin'));
+    library.set(
+      symbol[1],
+      pins.map(pin => ({ number: one(pin, 'number')[1], at: numbers(one(pin, 'at')) })),
+    );
   }
   const key = (x, y) => `${x.toFixed(3)},${y.toFixed(3)}`;
   const labels = new Map();
@@ -119,7 +122,7 @@ function netsFromSchematic(sheet) {
     expect(labels.has(key(x, y))).toBe(false);
     labels.set(key(x, y), label[1]);
   }
-  const empty = new Set(all(sheet, 'no_connect').map((item) => key(...numbers(one(item, 'at')))));
+  const empty = new Set(all(sheet, 'no_connect').map(item => key(...numbers(one(item, 'at')))));
   const nets = new Map();
   const places = new Set();
   for (const symbol of all(sheet, 'symbol')) {
@@ -137,7 +140,7 @@ function netsFromSchematic(sheet) {
       nets.set(name, [...(nets.get(name) ?? []), `${ref}.${pin.number}`]);
     }
   }
-  expect([...labels.keys()].every((place) => places.has(place))).toBe(true);
+  expect([...labels.keys()].every(place => places.has(place))).toBe(true);
   return nets;
 }
 
@@ -146,7 +149,7 @@ function sortedNets(nets) {
 }
 
 function expectedNets(board) {
-  return sortedNets(board.netlist.nets.map((net) => [net.name, net.nodes.map((node) => `${node.ref}.${node.pad}`)]));
+  return sortedNets(board.netlist.nets.map(net => [net.name, net.nodes.map(node => `${node.ref}.${node.pad}`)]));
 }
 
 // ---------- tests ----------
@@ -159,7 +162,7 @@ describe('flight controller designer', () => {
       expect(board.warning).toBe(BOARD_WARNING);
       expect(validateNetlist(board.netlist)).toEqual([]);
       expect(checkBoard(board)).toEqual([]);
-      const used = Object.values(board.pins).map((entry) => entry.pin);
+      const used = Object.values(board.pins).map(entry => entry.pin);
       expect(new Set(used).size).toBe(used.length);
     });
 
@@ -170,18 +173,18 @@ describe('flight controller designer', () => {
       expect(sheet[0].text).toBe('kicad_sch');
       expect(sortedNets(netsFromSchematic(sheet))).toEqual(expectedNets(board));
       expect(all(sheet, 'symbol')).toHaveLength(board.netlist.components.length);
-      const ids = [...text.matchAll(/\(uuid "([^"]+)"\)/g)].map((match) => match[1]);
+      const ids = [...text.matchAll(/\(uuid "([^"]+)"\)/g)].map(match => match[1]);
       expect(new Set(ids).size).toBe(ids.length);
-      ids.forEach((id) => expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/));
+      ids.forEach(id => expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/));
       expect(text).toContain(BOARD_WARNING);
     });
 
     it(`${name}: the KiCad netlist holds the same circuit`, () => {
       const board = designBoard(choices);
       const root = readSexpr(toKicadNetlist(board));
-      const nets = all(one(root, 'nets'), 'net').map((net) => [
+      const nets = all(one(root, 'nets'), 'net').map(net => [
         one(net, 'name')[1],
-        all(net, 'node').map((node) => `${one(node, 'ref')[1]}.${plain(one(node, 'pin')[1])}`),
+        all(net, 'node').map(node => `${one(node, 'ref')[1]}.${plain(one(node, 'pin')[1])}`),
       ]);
       expect(sortedNets(nets)).toEqual(expectedNets(board));
       expect(all(one(root, 'components'), 'comp')).toHaveLength(board.netlist.components.length);
@@ -245,7 +248,7 @@ describe('flight controller designer', () => {
     const wiring = buildWiring(change({ flightController: item }));
     expect(wiring.complete).toBe(true);
     expect(validateNetlist(wiring)).toEqual([]);
-    const firmware = checkWiring(wiring).find((finding) => finding.id === 'firmware-support');
+    const firmware = checkWiring(wiring).find(finding => finding.id === 'firmware-support');
     expect(firmware.severity).toBe('error');
     expect(firmware.fix.change.path).toBe('flightController');
     const header = toBetaflightPins(board);
@@ -258,52 +261,60 @@ describe('flight controller designer', () => {
 
 const F405 = () => {
   const board = designBoard({});
-  return { ...board, pins: structuredClone(board.pins), netlist: structuredClone(board.netlist), config: { ...board.config } };
+  return {
+    ...board,
+    pins: structuredClone(board.pins),
+    netlist: structuredClone(board.netlist),
+    config: { ...board.config },
+  };
 };
 const removeParts = (board, matches) => {
-  const gone = new Set(board.netlist.components.filter(matches).map((component) => component.ref));
+  const gone = new Set(board.netlist.components.filter(matches).map(component => component.ref));
   expect(gone.size).toBeGreaterThan(0);
-  board.netlist.components = board.netlist.components.filter((component) => !gone.has(component.ref));
-  board.netlist.nets.forEach((net) => {
-    net.nodes = net.nodes.filter((node) => !gone.has(node.ref));
+  board.netlist.components = board.netlist.components.filter(component => !gone.has(component.ref));
+  board.netlist.nets.forEach(net => {
+    net.nodes = net.nodes.filter(node => !gone.has(node.ref));
   });
 };
-const onNet = (board, component, name) => board.netlist.nets.find((net) => net.name === name).nodes.some((node) => node.ref === component.ref);
+const onNet = (board, component, name) =>
+  board.netlist.nets.find(net => net.name === name).nodes.some(node => node.ref === component.ref);
 
 const BREAKS = {
-  'pin-twice': (board) => (board.pins.MOTOR2 = { ...board.pins.MOTOR1 }),
-  'pin-function': (board) => (board.pins.MOTOR1.function = 'TIM99_CH1'),
-  'pin-reserved': (board) => (board.pins.BUZZER = { pin: board.mcu.reserved[0], function: 'GPIO' }),
-  'motor-timer': (board) => (board.pins.MOTOR1.function = 'GPIO'),
-  'timer-channel': (board) => (board.pins.MOTOR2 = { ...board.pins.MOTOR1 }),
-  'timer-shared': (board) => (board.pins.LED_STRIP = { ...board.pins.MOTOR1 }),
-  'dma-invalid': (board) => (board.pins.MOTOR1.dma = 'nowhere'),
-  'dma-shared': (board) => (board.pins.MOTOR2 = { ...board.pins.MOTOR1 }),
-  'bus-split': (board) => (board.pins.GYRO_SCK = { ...board.pins.STORAGE_SCK }),
-  'bus-shared': (board) => {
+  'pin-twice': board => (board.pins.MOTOR2 = { ...board.pins.MOTOR1 }),
+  'pin-function': board => (board.pins.MOTOR1.function = 'TIM99_CH1'),
+  'pin-reserved': board => (board.pins.BUZZER = { pin: board.mcu.reserved[0], function: 'GPIO' }),
+  'motor-timer': board => (board.pins.MOTOR1.function = 'GPIO'),
+  'timer-channel': board => (board.pins.MOTOR2 = { ...board.pins.MOTOR1 }),
+  'timer-shared': board => (board.pins.LED_STRIP = { ...board.pins.MOTOR1 }),
+  'dma-invalid': board => (board.pins.MOTOR1.dma = 'nowhere'),
+  'dma-shared': board => (board.pins.MOTOR2 = { ...board.pins.MOTOR1 }),
+  'bus-split': board => (board.pins.GYRO_SCK = { ...board.pins.STORAGE_SCK }),
+  'bus-shared': board => {
     for (const line of ['SCK', 'MISO', 'MOSI']) {
       board.pins[`GYRO_${line}`] = { ...board.pins[`STORAGE_${line}`] };
     }
   },
-  decoupling: (board) => removeParts(board, (part) => part.kind === 'capacitor' && onNet(board, part, '+3V3')),
-  boot: (board) => removeParts(board, (part) => part.kind === 'resistor' && onNet(board, part, 'BOOT0')),
-  reset: (board) => removeParts(board, (part) => part.kind === 'capacitor' && onNet(board, part, 'NRST')),
-  'i2c-pullup': (board) => removeParts(board, (part) => part.kind === 'resistor' && onNet(board, part, 'I2C_SDA')),
-  'capacitor-voltage': (board) => {
-    const low = board.netlist.components.find((part) => part.kind === 'capacitor' && onNet(board, part, '+3V3') && onNet(board, part, 'GND'));
-    const pack = board.netlist.nets.find((net) => net.name === 'VBAT');
-    const old = board.netlist.nets.find((net) => net.name === '+3V3');
-    const node = old.nodes.find((item) => item.ref === low.ref);
-    old.nodes = old.nodes.filter((item) => item !== node);
+  decoupling: board => removeParts(board, part => part.kind === 'capacitor' && onNet(board, part, '+3V3')),
+  boot: board => removeParts(board, part => part.kind === 'resistor' && onNet(board, part, 'BOOT0')),
+  reset: board => removeParts(board, part => part.kind === 'capacitor' && onNet(board, part, 'NRST')),
+  'i2c-pullup': board => removeParts(board, part => part.kind === 'resistor' && onNet(board, part, 'I2C_SDA')),
+  'capacitor-voltage': board => {
+    const low = board.netlist.components.find(
+      part => part.kind === 'capacitor' && onNet(board, part, '+3V3') && onNet(board, part, 'GND'),
+    );
+    const pack = board.netlist.nets.find(net => net.name === 'VBAT');
+    const old = board.netlist.nets.find(net => net.name === '+3V3');
+    const node = old.nodes.find(item => item.ref === low.ref);
+    old.nodes = old.nodes.filter(item => item !== node);
     pack.nodes.push(node);
   },
-  'netlist-short': (board) => {
-    const ground = board.netlist.nets.find((net) => net.name === 'GND');
-    const supply = board.netlist.nets.find((net) => net.name === '+3V3');
+  'netlist-short': board => {
+    const ground = board.netlist.nets.find(net => net.name === 'GND');
+    const supply = board.netlist.nets.find(net => net.name === '+3V3');
     supply.nodes.push(...ground.nodes.splice(0, 3), ...ground.nodes.splice(0));
   },
-  'rail-33': (board) => (board.mcu = { ...board.mcu, current33: 900 }),
-  'regulator-heat': (board) => (board.mcu = { ...board.mcu, current33: 700 }),
+  'rail-33': board => (board.mcu = { ...board.mcu, current33: 900 }),
+  'regulator-heat': board => (board.mcu = { ...board.mcu, current33: 700 }),
 };
 
 describe('board rules', () => {
@@ -315,7 +326,7 @@ describe('board rules', () => {
     it(`find ${rule}`, () => {
       const board = F405();
       breakIt(board);
-      const found = checkBoard(board).filter((finding) => finding.id === rule);
+      const found = checkBoard(board).filter(finding => finding.id === rule);
       expect(found.length).toBeGreaterThan(0);
       expect(found[0].message.length).toBeGreaterThan(10);
       expect(found[0].fix.length).toBeGreaterThan(5);
@@ -323,7 +334,7 @@ describe('board rules', () => {
   }
 
   it('find too much load on the 5 V rail and the input contact', () => {
-    const ids = checkBoard(F405(), { externalCurrent: 2.6 }).map((finding) => finding.id);
+    const ids = checkBoard(F405(), { externalCurrent: 2.6 }).map(finding => finding.id);
     expect(ids).toContain('rail-5');
     expect(ids).toContain('input-contact');
     expect(powerBudget(F405()).supply5.current).toBeLessThan(2.4);
@@ -331,6 +342,6 @@ describe('board rules', () => {
 
   it('warn about a large processor on a small board', () => {
     const small = designBoard({ mcu: 'STM32H743', mount: 20 });
-    expect(checkBoard(small).map((finding) => finding.id)).toEqual(['board-size']);
+    expect(checkBoard(small).map(finding => finding.id)).toEqual(['board-size']);
   });
 });

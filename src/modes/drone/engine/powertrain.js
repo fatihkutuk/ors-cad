@@ -50,8 +50,13 @@ export function solvePowertrain(design, totalThrust, flight = {}) {
   let states = [];
   let power = 0;
   for (let step = 0; step < 6; step += 1) {
-    states = [...kinds.values()].map((kind) => {
-      return { ...motorStateAt(design, kind.rpm, kind.forces.torque, busVoltage), count: kind.count, drag: kind.forces.drag, inducedSpeed: kind.forces.inducedSpeed };
+    states = [...kinds.values()].map(kind => {
+      return {
+        ...motorStateAt(design, kind.rpm, kind.forces.torque, busVoltage),
+        count: kind.count,
+        drag: kind.forces.drag,
+        inducedSpeed: kind.forces.inducedSpeed,
+      };
     });
     power = states.reduce((sum, state) => sum + state.count * state.electricalPower, design.avionicsPower);
     const loaded = voltageUnderPower(design.battery, stateOfCharge, power, temperature);
@@ -88,17 +93,22 @@ export function maximumThrust(design, flight = {}) {
   const count = design.layout.rotors.length;
   const open = openCircuitVoltage(design.battery, stateOfCharge);
   const resistance = resistanceAtTemperature(design.battery, Math.max(design.environment.temperature, 25));
-  const evaluate = (rpm) => {
+  const evaluate = rpm => {
     const forces = rotorForces(design.propeller, { ...conditions, rpm });
     const electrical = motorElectricalState(design.motor, (rpm * Math.PI) / 30, forces.torque);
     const busVoltage = open - count * Math.max(electrical.current, 0) * resistance;
     return { forces, electrical, busVoltage };
   };
   const highest = open * design.motor.kv;
-  const rpm = bisect((value) => {
-    const state = evaluate(value);
-    return state.busVoltage - state.electrical.voltage;
-  }, 10, highest, 36);
+  const rpm = bisect(
+    value => {
+      const state = evaluate(value);
+      return state.busVoltage - state.electrical.voltage;
+    },
+    10,
+    highest,
+    36,
+  );
   const { forces, electrical, busVoltage } = evaluate(rpm);
   const factors = design.layout.rotors.reduce((sum, rotor) => sum + rotor.thrustFactor, 0);
   const airTemperature = design.environment.temperature;

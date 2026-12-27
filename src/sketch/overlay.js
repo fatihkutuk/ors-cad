@@ -42,7 +42,10 @@ export function createOverlay(root, { onLeave, focusCanvas }) {
     const e = elements.get(key);
     const item = items.get(key);
     if (!e || !item?.apply || e.querySelector('input')) return;
-    const input = Object.assign(document.createElement('input'), { value: formatNumber(item.value), inputMode: 'decimal' });
+    const input = Object.assign(document.createElement('input'), {
+      value: formatNumber(item.value),
+      inputMode: 'decimal',
+    });
     e.replaceChildren(input);
     e.dataset.content = '';
     input.focus();

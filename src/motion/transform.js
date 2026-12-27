@@ -12,7 +12,7 @@ export const move = (x = 0, y = 0, z = 0) => ({ q: [0, 0, 0, 1], t: [x, y, z] })
 export function spin(axis, angle) {
   const length = Math.hypot(...axis) || 1;
   const s = Math.sin(angle / 2);
-  return { q: [...axis.map(v => v / length * s), Math.cos(angle / 2)], t: [0, 0, 0] };
+  return { q: [...axis.map(v => (v / length) * s), Math.cos(angle / 2)], t: [0, 0, 0] };
 }
 
 export const spinX = degrees => spin([1, 0, 0], degrees * DEGREE);
@@ -60,14 +60,15 @@ export function multiply(a, b) {
 export function stretchMatrix(T) {
   const m = toMatrix(T);
   if (!T.stretch) return m;
-  return m.map((v, i) => i < 12 ? v * T.stretch[Math.floor(i / 4)] : v);
+  return m.map((v, i) => (i < 12 ? v * T.stretch[Math.floor(i / 4)] : v));
 }
 
 /** Planar pose [x, y, angle] lifted to height z */
 export const planar = ([x, y, angle], z = 0) => ({ q: [0, 0, Math.sin(angle / 2), Math.cos(angle / 2)], t: [x, y, z] });
 
 /** Rotation about a line through `point` */
-export const spinAbout = (point, axis, angle) => compose(move(...point), spin(axis, angle), move(...point.map(v => -v)));
+export const spinAbout = (point, axis, angle) =>
+  compose(move(...point), spin(axis, angle), move(...point.map(v => -v)));
 
 /** Turns +z to the given direction by the shortest way */
 export function pointZ(direction) {
@@ -79,7 +80,10 @@ export function pointZ(direction) {
 }
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = v => { const length = Math.hypot(...v); return v.map(c => c / length); };
+const unit = v => {
+  const length = Math.hypot(...v);
+  return v.map(c => c / length);
+};
 
 /** Placement whose own z axis points along `z` and whose y axis points as close as possible to `y` */
 export function frame(origin, z, y) {
@@ -87,7 +91,10 @@ export function frame(origin, z, y) {
   const axis = unit(z);
   const side = unit(cross(y, axis)); // wanted x axis
   const now = applyDirection(first, [1, 0, 0]);
-  const angle = Math.atan2(cross(now, side).reduce((sum, v, i) => sum + v * axis[i], 0), now.reduce((sum, v, i) => sum + v * side[i], 0));
+  const angle = Math.atan2(
+    cross(now, side).reduce((sum, v, i) => sum + v * axis[i], 0),
+    now.reduce((sum, v, i) => sum + v * side[i], 0),
+  );
   return compose(move(...origin), spin(axis, angle), first);
 }
 

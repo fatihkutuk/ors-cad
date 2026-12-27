@@ -6,11 +6,19 @@ import { RAD, TAU, maximize } from './involute.js';
 export function bevelSpec({ z, mate, m, alphaDeg, shaftDeg, backlash = 0 }) {
   const shaft = shaftDeg * RAD;
   const delta = Math.atan2(Math.sin(shaft), mate / z + Math.cos(shaft));
-  const cone = m * z / (2 * Math.sin(delta));
+  const cone = (m * z) / (2 * Math.sin(delta));
   return {
-    kind: 'bevel', z, mate, m, alphaDeg, shaftDeg, backlash, delta, cone,
+    kind: 'bevel',
+    z,
+    mate,
+    m,
+    alphaDeg,
+    shaftDeg,
+    backlash,
+    delta,
+    cone,
     tipAngle: delta + Math.atan(m / cone),
-    root: delta - Math.atan(1.25 * m / cone),
+    root: delta - Math.atan((1.25 * m) / cone),
     base: Math.asin(Math.sin(delta) * Math.cos(alphaDeg * RAD)),
   };
 }
@@ -35,13 +43,17 @@ function sweptGapHalf(s, mate, t) {
   const cosLimit = (Math.cos(reach) - Math.cos(t) * Math.cos(shaft)) / (Math.sin(t) * Math.sin(shaft));
   if (cosLimit >= 1) return 0;
   const limit = Math.acos(Math.max(-1, cosLimit));
-  return maximize(b => {
-    const cosMate = Math.cos(t) * Math.cos(shaft) + Math.sin(t) * Math.cos(b) * Math.sin(shaft);
-    const side = Math.sin(t) * Math.sin(b);
-    const inward = Math.cos(t) * Math.sin(shaft) - Math.sin(t) * Math.cos(b) * Math.cos(shaft);
-    const onMate = Math.atan2(side, inward) - flankHalf(mate, Math.acos(Math.min(1, cosMate)));
-    return b - onMate * mate.z / s.z;
-  }, 0, Math.min(limit, Math.PI / 2));
+  return maximize(
+    b => {
+      const cosMate = Math.cos(t) * Math.cos(shaft) + Math.sin(t) * Math.cos(b) * Math.sin(shaft);
+      const side = Math.sin(t) * Math.sin(b);
+      const inward = Math.cos(t) * Math.sin(shaft) - Math.sin(t) * Math.cos(b) * Math.cos(shaft);
+      const onMate = Math.atan2(side, inward) - flankHalf(mate, Math.acos(Math.min(1, cosMate)));
+      return b - (onMate * mate.z) / s.z;
+    },
+    0,
+    Math.min(limit, Math.PI / 2),
+  );
 }
 
 /** Half azimuth of the tooth material at polar angle t */
@@ -54,12 +66,12 @@ export function bevelOutline(s, steps = 14) {
   const mate = mateSpec(s);
   const flank = [];
   for (let i = 0; i <= steps; i++) {
-    const t = s.root + (s.tipAngle - s.root) * i / steps;
+    const t = s.root + ((s.tipAngle - s.root) * i) / steps;
     flank.push([Math.tan(t), Math.max(0.0004, bevelHalf(s, t, mate))]);
   }
   const points = [];
   for (let i = 0; i < s.z; i++) {
-    const c = i / s.z * TAU;
+    const c = (i / s.z) * TAU;
     for (const [r, a] of flank) points.push([r * Math.cos(c - a), r * Math.sin(c - a)]);
     for (const [r, a] of [...flank].reverse()) points.push([r * Math.cos(c + a), r * Math.sin(c + a)]);
   }
@@ -71,10 +83,10 @@ export function bevelContactRatio(s) {
   const mate = mateSpec(s);
   const alpha = s.alphaDeg * RAD;
   const part = g => {
-    const r = g.m * g.z / (2 * Math.cos(g.delta));
+    const r = (g.m * g.z) / (2 * Math.cos(g.delta));
     const line = Math.sqrt((r + g.m) ** 2 - (r * Math.cos(alpha)) ** 2) - r * Math.sin(alpha);
     const other = g === s ? mate : s;
-    return Math.min(line, other.m * other.z / (2 * Math.cos(other.delta)) * Math.sin(alpha));
+    return Math.min(line, ((other.m * other.z) / (2 * Math.cos(other.delta))) * Math.sin(alpha));
   };
   return (part(s) + part(mate)) / (Math.PI * s.m * Math.cos(alpha));
 }

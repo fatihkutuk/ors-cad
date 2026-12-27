@@ -9,7 +9,8 @@ const LIFTED = 'Takım birleşik duruyor. Baskı dosyası almadan önce montajla
 
 const positive = (v, name) => {
   if (v === undefined || v === null) return undefined;
-  if (!(typeof v === 'number' && Number.isFinite(v) && v > 0)) throw new Error(`${name} sıfırdan büyük bir sayı olmalı`);
+  if (!(typeof v === 'number' && Number.isFinite(v) && v > 0))
+    throw new Error(`${name} sıfırdan büyük bir sayı olmalı`);
   return v;
 };
 
@@ -55,108 +56,156 @@ export function gearCommands(host) {
     if (settled.assembly) doc.assembly = settled.assembly;
   }
 
-  const gear_mate = g => host.change(() => {
-    let { node, element } = gearOf(g.gear);
-    const doc = host.doc();
-    const vars = host.vars();
-    const part = ops.findNode(node, element.node);
-    const kinds = ops.mateKinds(element, part);
-    if (!kinds.length) throw new Error(`${node.name} için eş eklenemiyor`);
-    if (g.kind && !kinds.some(([k]) => k === g.kind)) throw new Error(`${node.name} için kind: ${kinds.map(([k, t]) => `${k} (${t})`).join(', ')}`);
-    const kind = g.kind || kinds[0][0];
-    const teeth = positive(g.teeth, 'teeth');
-    const ratio = positive(g.ratio, 'ratio');
-    if (kind === 'bevel' && (teeth || ratio)) {
-      node = ops.patchParams(node, element.node, { mate: Math.round(teeth || ratio * element.z) });
-      K.single(node, doc.vars);
-      element = ops.elementsOf(node, vars).find(e => e.node === element.node);
-    }
-    const counted = ops.hasTeethChoice(kind, element);
-    const wanted = teeth || (ratio && ops.teethForRatio(ratio, element)) || (kind === 'wormWheel' ? 30 : element.z);
-    const options = { kind, along: g.along || 0, rackTeeth: g.rack_teeth };
-    if (counted) options.teeth = wanted;
-    if (g.bore !== undefined) options.bore = g.bore;
-    const partners = ops.linksOf(doc.nodes, vars)
-      .filter(l => l.kind !== 'shaft' && l.da && l.db && (l.a === node.id || l.b === node.id))
-      .map(l => (l.a === node.id ? l.db : l.da));
-    const obstacles = doc.nodes.filter(d => d.id !== node.id && !d.hidden).map(d => {
-      const { min, max } = K.single(d, doc.vars).m.boundingBox();
-      return { o: min.map((v, i) => (v + max[i]) / 2), r: Math.max(max[0] - min[0], max[1] - min[1]) / 2 };
+  const gear_mate = g =>
+    host.change(() => {
+      let { node, element } = gearOf(g.gear);
+      const doc = host.doc();
+      const vars = host.vars();
+      const part = ops.findNode(node, element.node);
+      const kinds = ops.mateKinds(element, part);
+      if (!kinds.length) throw new Error(`${node.name} için eş eklenemiyor`);
+      if (g.kind && !kinds.some(([k]) => k === g.kind))
+        throw new Error(`${node.name} için kind: ${kinds.map(([k, t]) => `${k} (${t})`).join(', ')}`);
+      const kind = g.kind || kinds[0][0];
+      const teeth = positive(g.teeth, 'teeth');
+      const ratio = positive(g.ratio, 'ratio');
+      if (kind === 'bevel' && (teeth || ratio)) {
+        node = ops.patchParams(node, element.node, { mate: Math.round(teeth || ratio * element.z) });
+        K.single(node, doc.vars);
+        element = ops.elementsOf(node, vars).find(e => e.node === element.node);
+      }
+      const counted = ops.hasTeethChoice(kind, element);
+      const wanted = teeth || (ratio && ops.teethForRatio(ratio, element)) || (kind === 'wormWheel' ? 30 : element.z);
+      const options = { kind, along: g.along || 0, rackTeeth: g.rack_teeth };
+      if (counted) options.teeth = wanted;
+      if (g.bore !== undefined) options.bore = g.bore;
+      const partners = ops
+        .linksOf(doc.nodes, vars)
+        .filter(l => l.kind !== 'shaft' && l.da && l.db && (l.a === node.id || l.b === node.id))
+        .map(l => (l.a === node.id ? l.db : l.da));
+      const obstacles = doc.nodes
+        .filter(d => d.id !== node.id && !d.hidden)
+        .map(d => {
+          const { min, max } = K.single(d, doc.vars).m.boundingBox();
+          return { o: min.map((v, i) => (v + max[i]) / 2), r: Math.max(max[0] - min[0], max[1] - min[1]) / 2 };
+        });
+      options.angle = g.angle ?? ops.roomyDirection(element, partners, options.teeth || element.z, obstacles);
+      const taken = [...doc.nodes];
+      const mates = ops.addMate(
+        node,
+        element,
+        options,
+        (type, p) => {
+          const d = host.makeNode(taken, type, p, g.name);
+          taken.push(d);
+          return d;
+        },
+        vars,
+      );
+      const nodes = [...doc.nodes.map(d => (d.id === node.id ? node : d)), ...mates];
+      const settled = settle(K, doc, nodes, node.id, vars);
+      write(settled);
+      const report =
+        mates.length === 1 &&
+        ops.judge(
+          settled.nodes.find(d => d.id === node.id),
+          settled.nodes.find(d => d.id === mates[0].id),
+          vars,
+        );
+      return {
+        ids: [...mates.map(d => d.id), node.id],
+        gears: { added: mates.map(d => d.name), ...(report ? describePair(report) : {}) },
+        warning: settled.assembly ? [LIFTED] : [],
+      };
     });
-    options.angle = g.angle ?? ops.roomyDirection(element, partners, options.teeth || element.z, obstacles);
-    const taken = [...doc.nodes];
-    const mates = ops.addMate(node, element, options, (type, p) => {
-      const d = host.makeNode(taken, type, p, g.name);
-      taken.push(d);
-      return d;
-    }, vars);
-    const nodes = [...doc.nodes.map(d => (d.id === node.id ? node : d)), ...mates];
-    const settled = settle(K, doc, nodes, node.id, vars);
-    write(settled);
-    const report = mates.length === 1 && ops.judge(settled.nodes.find(d => d.id === node.id), settled.nodes.find(d => d.id === mates[0].id), vars);
-    return {
-      ids: [...mates.map(d => d.id), node.id],
-      gears: { added: mates.map(d => d.name), ...(report ? describePair(report) : {}) },
-      warning: settled.assembly ? [LIFTED] : [],
-    };
-  });
 
-  const gear_fit = g => host.change(() => {
-    const a = gearOf(g.first).node;
-    const b = gearOf(g.second).node;
-    if (a.id === b.id) throw new Error('İki ayrı dişli ver');
-    if (b.locked) throw new Error(`${b.name} kilitli`);
-    const doc = host.doc();
-    const vars = host.vars();
-    const r = ops.fitPair(a, b, vars);
-    if (a.locked && Object.keys(r.changed.a).length) throw new Error(`${a.name} kilitli, ölçüsü değişemez`);
-    const settled = settle(K, doc, doc.nodes.map(d => (d.id === a.id ? r.a : d.id === b.id ? r.b : d)), a.id, vars);
-    write(settled);
-    const report = ops.judge(settled.nodes.find(d => d.id === a.id), settled.nodes.find(d => d.id === b.id), vars);
-    return { ids: [b.id, a.id], gears: describePair(report), warning: settled.assembly ? [LIFTED] : [] };
-  });
+  const gear_fit = g =>
+    host.change(() => {
+      const a = gearOf(g.first).node;
+      const b = gearOf(g.second).node;
+      if (a.id === b.id) throw new Error('İki ayrı dişli ver');
+      if (b.locked) throw new Error(`${b.name} kilitli`);
+      const doc = host.doc();
+      const vars = host.vars();
+      const r = ops.fitPair(a, b, vars);
+      if (a.locked && Object.keys(r.changed.a).length) throw new Error(`${a.name} kilitli, ölçüsü değişemez`);
+      const settled = settle(
+        K,
+        doc,
+        doc.nodes.map(d => (d.id === a.id ? r.a : d.id === b.id ? r.b : d)),
+        a.id,
+        vars,
+      );
+      write(settled);
+      const report = ops.judge(
+        settled.nodes.find(d => d.id === a.id),
+        settled.nodes.find(d => d.id === b.id),
+        vars,
+      );
+      return { ids: [b.id, a.id], gears: describePair(report), warning: settled.assembly ? [LIFTED] : [] };
+    });
 
-  const gear_train = g => host.change(() => {
-    const doc = host.doc();
-    const input = positive(g.input_rpm, 'input_rpm');
-    const output = positive(g.output_rpm, 'output_rpm');
-    const ratio = positive(g.ratio, 'ratio') || (input && output && input / output);
-    if (!ratio) throw new Error('ratio ya da input_rpm ile output_rpm ver');
-    const wish = { ratio, module: positive(g.module, 'module') || 1.5, distance: positive(g.distance, 'distance') || null, stages: g.stages || 3, maxTeeth: g.max_teeth || 60, worm: g.worm !== false };
-    const list = designTrain({ ...wish, minTeeth: Math.min(14, wish.maxTeeth - 1) });
-    const choice = g.choice || 1;
-    const solution = list[choice - 1];
-    if (!solution) throw new Error(`choice 1 ile ${list.length} arasında olmalı`);
-    const taken = [...doc.nodes];
-    const keep = d => {
-      taken.push(d);
-      return d;
-    };
-    const sizes = {};
-    for (const key of ['height', 'bore']) if (g[key] !== undefined) sizes[key] = g[key];
-    const x = host.freeX();
-    const first = solution.stages[0];
-    const reach = first.m * ((solution.kind === 'worm' ? first.z2 : first.z1) / 2 + 2);
-    const origin = [x === null ? (solution.kind === 'worm' ? 0 : -Math.round(solution.distance / 2)) : Math.round(x + reach + 10), 0, 0];
-    const built = buildTrain(solution, { ...sizes, distance: wish.distance, origin, centreBed: x === null }, {
-      make: (type, p, name) => keep(host.makeNode(taken, type, p, name)),
-      makeGroup: (children, name) => keep(host.makeGroup(taken, children, name)),
-    }, host.vars());
-    doc.nodes.push(...built.nodes);
-    doc.assembly = { ...doc.assembly, ...built.bed };
-    return {
-      ids: built.nodes.map(d => d.id),
-      gears: {
-        built: describeTrain(solution),
-        ratio: short(solution.ratio),
-        error_percent: short(solution.error),
-        distance: short(solution.distance),
-        motor: built.nodes.find(d => d.id === built.motor).name,
-        choices: list.map((s, i) => `${i + 1}: ${describeTrain(s)}, oran ${short(s.ratio)}, sapma %${short(s.error)}, eksen aralığı ${short(s.distance)} mm`),
-      },
-      warning: [LIFTED],
-    };
-  });
+  const gear_train = g =>
+    host.change(() => {
+      const doc = host.doc();
+      const input = positive(g.input_rpm, 'input_rpm');
+      const output = positive(g.output_rpm, 'output_rpm');
+      const ratio = positive(g.ratio, 'ratio') || (input && output && input / output);
+      if (!ratio) throw new Error('ratio ya da input_rpm ile output_rpm ver');
+      const wish = {
+        ratio,
+        module: positive(g.module, 'module') || 1.5,
+        distance: positive(g.distance, 'distance') || null,
+        stages: g.stages || 3,
+        maxTeeth: g.max_teeth || 60,
+        worm: g.worm !== false,
+      };
+      const list = designTrain({ ...wish, minTeeth: Math.min(14, wish.maxTeeth - 1) });
+      const choice = g.choice || 1;
+      const solution = list[choice - 1];
+      if (!solution) throw new Error(`choice 1 ile ${list.length} arasında olmalı`);
+      const taken = [...doc.nodes];
+      const keep = d => {
+        taken.push(d);
+        return d;
+      };
+      const sizes = {};
+      for (const key of ['height', 'bore']) if (g[key] !== undefined) sizes[key] = g[key];
+      const x = host.freeX();
+      const first = solution.stages[0];
+      const reach = first.m * ((solution.kind === 'worm' ? first.z2 : first.z1) / 2 + 2);
+      const origin = [
+        x === null ? (solution.kind === 'worm' ? 0 : -Math.round(solution.distance / 2)) : Math.round(x + reach + 10),
+        0,
+        0,
+      ];
+      const built = buildTrain(
+        solution,
+        { ...sizes, distance: wish.distance, origin, centreBed: x === null },
+        {
+          make: (type, p, name) => keep(host.makeNode(taken, type, p, name)),
+          makeGroup: (children, name) => keep(host.makeGroup(taken, children, name)),
+        },
+        host.vars(),
+      );
+      doc.nodes.push(...built.nodes);
+      doc.assembly = { ...doc.assembly, ...built.bed };
+      return {
+        ids: built.nodes.map(d => d.id),
+        gears: {
+          built: describeTrain(solution),
+          ratio: short(solution.ratio),
+          error_percent: short(solution.error),
+          distance: short(solution.distance),
+          motor: built.nodes.find(d => d.id === built.motor).name,
+          choices: list.map(
+            (s, i) =>
+              `${i + 1}: ${describeTrain(s)}, oran ${short(s.ratio)}, sapma %${short(s.error)}, eksen aralığı ${short(s.distance)} mm`,
+          ),
+        },
+        warning: [LIFTED],
+      };
+    });
 
   /** Reads only */
   function gearCheck(first, second) {
@@ -169,7 +218,10 @@ export function gearCommands(host) {
   function misfits(before, id) {
     try {
       const doc = host.doc();
-      return ops.brokenLinks(before, doc.nodes, id, host.vars()).map(l => doc.nodes.find(d => d.id === (l.a === id ? l.b : l.a))?.name).filter(Boolean);
+      return ops
+        .brokenLinks(before, doc.nodes, id, host.vars())
+        .map(l => doc.nodes.find(d => d.id === (l.a === id ? l.b : l.a))?.name)
+        .filter(Boolean);
     } catch {
       return [];
     }
@@ -182,5 +234,8 @@ export function gearCommands(host) {
 export const GEAR_HELP = {
   gear_mate: { helper: 'gear', caption: 'Dişliye tıkla, **Dişli** (G) aracında eşini ve oranını seç, **Ekle**.' },
   gear_fit: { helper: 'gear', caption: '**Dişli** (G) aracını aç, iki dişliye tıkla, **Yerine oturt**.' },
-  gear_train: { helper: 'gear', caption: '**Dişli** (G) › **Dişli dizisi**: oranı yaz, listeden bir çözüm seç, **Kur**.' },
+  gear_train: {
+    helper: 'gear',
+    caption: '**Dişli** (G) › **Dişli dizisi**: oranı yaz, listeden bir çözüm seç, **Kur**.',
+  },
 };

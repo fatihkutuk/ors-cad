@@ -1,8 +1,8 @@
 // Turns an engine mesh into what a CAD view needs: flat faces stay flat, round faces look round, sharp edges get a line.
 import { BufferAttribute, BufferGeometry } from 'three';
 
-const SMOOTH_LIMIT = Math.cos(32 * Math.PI / 180);
-const EDGE_LIMIT = Math.cos(27 * Math.PI / 180);
+const SMOOTH_LIMIT = Math.cos((32 * Math.PI) / 180);
+const EDGE_LIMIT = Math.cos((27 * Math.PI) / 180);
 
 function faceNormals(positions, indices) {
   const faceCount = indices.length / 3;
@@ -40,7 +40,8 @@ function facesAroundVertices(vertexCount, indices) {
   return { start, faces };
 }
 
-const dot = (normals, a, b) => normals[a * 3] * normals[b * 3] + normals[a * 3 + 1] * normals[b * 3 + 1] + normals[a * 3 + 2] * normals[b * 3 + 2];
+const dot = (normals, a, b) =>
+  normals[a * 3] * normals[b * 3] + normals[a * 3 + 1] * normals[b * 3 + 1] + normals[a * 3 + 2] * normals[b * 3 + 2];
 
 function featureEdges(positions, indices, normals) {
   const vertexCount = positions.length / 3;

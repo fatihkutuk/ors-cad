@@ -8,9 +8,24 @@ const CCW = 'CCW';
 // [angle, level, direction] in Betaflight motor order. Outputs always follow this order,
 // so the same wiring works for both firmwares.
 const BETAFLIGHT_ORDER = {
-  'quad-x': [[135, 'top', CW], [45, 'top', CCW], [225, 'top', CCW], [315, 'top', CW]],
-  'quad-h': [[135, 'top', CW], [45, 'top', CCW], [225, 'top', CCW], [315, 'top', CW]],
-  'quad-plus': [[180, 'top', CW], [90, 'top', CCW], [270, 'top', CCW], [0, 'top', CW]],
+  'quad-x': [
+    [135, 'top', CW],
+    [45, 'top', CCW],
+    [225, 'top', CCW],
+    [315, 'top', CW],
+  ],
+  'quad-h': [
+    [135, 'top', CW],
+    [45, 'top', CCW],
+    [225, 'top', CCW],
+    [315, 'top', CW],
+  ],
+  'quad-plus': [
+    [180, 'top', CW],
+    [90, 'top', CCW],
+    [270, 'top', CCW],
+    [0, 'top', CW],
+  ],
   'hex-x': [
     [150, 'top', CCW],
     [30, 'top', CCW],
@@ -39,14 +54,33 @@ const BETAFLIGHT_ORDER = {
     [225, 'bottom', CW],
     [315, 'bottom', CCW],
   ],
-  tri: [[180, 'top', CCW], [60, 'top', CCW], [300, 'top', CCW]],
+  tri: [
+    [180, 'top', CCW],
+    [60, 'top', CCW],
+    [300, 'top', CCW],
+  ],
 };
 
 // ArduPilot motor number, angle, level and direction.
 const ARDUPILOT_MOTORS = {
-  'quad-x': [[1, 135, 'top', CW], [2, 45, 'top', CCW], [3, 225, 'top', CCW], [4, 315, 'top', CW]],
-  'quad-h': [[1, 45, 'top', CW], [2, 225, 'top', CW], [3, 315, 'top', CCW], [4, 135, 'top', CCW]],
-  'quad-plus': [[1, 90, 'top', CCW], [2, 270, 'top', CCW], [3, 0, 'top', CW], [4, 180, 'top', CW]],
+  'quad-x': [
+    [1, 135, 'top', CW],
+    [2, 45, 'top', CCW],
+    [3, 225, 'top', CCW],
+    [4, 315, 'top', CW],
+  ],
+  'quad-h': [
+    [1, 45, 'top', CW],
+    [2, 225, 'top', CW],
+    [3, 315, 'top', CCW],
+    [4, 135, 'top', CCW],
+  ],
+  'quad-plus': [
+    [1, 90, 'top', CCW],
+    [2, 270, 'top', CCW],
+    [3, 0, 'top', CW],
+    [4, 180, 'top', CW],
+  ],
   'hex-x': [
     [1, 90, 'top', CW],
     [2, 270, 'top', CCW],
@@ -75,7 +109,11 @@ const ARDUPILOT_MOTORS = {
     [7, 135, 'bottom', CCW],
     [8, 225, 'bottom', CW],
   ],
-  tri: [[1, 60, 'top', CCW], [2, 300, 'top', CCW], [4, 180, 'top', CCW]],
+  tri: [
+    [1, 60, 'top', CCW],
+    [2, 300, 'top', CCW],
+    [4, 180, 'top', CCW],
+  ],
 };
 
 const FRAMES = {
@@ -138,7 +176,7 @@ export function buildMotorLayout(layout, { firmware = 'betaflight', propsOut = f
     let firmwareNumber = index + 1;
     let spin = direction;
     if (firmware === 'ardupilot') {
-      const match = ARDUPILOT_MOTORS[layout.type].find((motor) => motor[1] === angle && motor[2] === level);
+      const match = ARDUPILOT_MOTORS[layout.type].find(motor => motor[1] === angle && motor[2] === level);
       firmwareNumber = match[0];
       spin = match[3];
     }

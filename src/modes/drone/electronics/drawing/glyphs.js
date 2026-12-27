@@ -17,10 +17,34 @@ function inductor(svg, x, y) {
 }
 
 function capacitor(svg, x, y) {
-  svg.line([[x - HALF, y], [x - 4, y]], { stroke: 'ink' });
-  svg.line([[x - 4, y - 11], [x - 4, y + 11]], { stroke: 'ink', width: 3 });
-  svg.line([[x + 4, y - 11], [x + 4, y + 11]], { stroke: 'ink', width: 3 });
-  svg.line([[x + 4, y], [x + HALF, y]], { stroke: 'ink' });
+  svg.line(
+    [
+      [x - HALF, y],
+      [x - 4, y],
+    ],
+    { stroke: 'ink' },
+  );
+  svg.line(
+    [
+      [x - 4, y - 11],
+      [x - 4, y + 11],
+    ],
+    { stroke: 'ink', width: 3 },
+  );
+  svg.line(
+    [
+      [x + 4, y - 11],
+      [x + 4, y + 11],
+    ],
+    { stroke: 'ink', width: 3 },
+  );
+  svg.line(
+    [
+      [x + 4, y],
+      [x + HALF, y],
+    ],
+    { stroke: 'ink' },
+  );
 }
 
 function resistor(svg, x, y) {
@@ -29,18 +53,62 @@ function resistor(svg, x, y) {
 
 // Pin 1 is the cathode, so the bar is on the left.
 function diode(svg, x, y) {
-  svg.line([[x - HALF, y], [x - 9, y]], { stroke: 'ink' });
-  svg.line([[x - 9, y - 10], [x - 9, y + 10]], { stroke: 'ink', width: 3 });
-  svg.line([[x - 9, y], [x + 9, y - 10], [x + 9, y + 10], [x - 9, y]], { stroke: 'ink' });
-  svg.line([[x + 9, y], [x + HALF, y]], { stroke: 'ink' });
+  svg.line(
+    [
+      [x - HALF, y],
+      [x - 9, y],
+    ],
+    { stroke: 'ink' },
+  );
+  svg.line(
+    [
+      [x - 9, y - 10],
+      [x - 9, y + 10],
+    ],
+    { stroke: 'ink', width: 3 },
+  );
+  svg.line(
+    [
+      [x - 9, y],
+      [x + 9, y - 10],
+      [x + 9, y + 10],
+      [x - 9, y],
+    ],
+    { stroke: 'ink' },
+  );
+  svg.line(
+    [
+      [x + 9, y],
+      [x + HALF, y],
+    ],
+    { stroke: 'ink' },
+  );
 }
 
 function button(svg, x, y) {
-  svg.line([[x - HALF, y], [x - 11, y]], { stroke: 'ink' });
-  svg.line([[x + 11, y], [x + HALF, y]], { stroke: 'ink' });
+  svg.line(
+    [
+      [x - HALF, y],
+      [x - 11, y],
+    ],
+    { stroke: 'ink' },
+  );
+  svg.line(
+    [
+      [x + 11, y],
+      [x + HALF, y],
+    ],
+    { stroke: 'ink' },
+  );
   svg.dot(x - 11, y, 3, 'ink');
   svg.dot(x + 11, y, 3, 'ink');
-  svg.line([[x - 14, y - 9], [x + 14, y - 9]], { stroke: 'ink' });
+  svg.line(
+    [
+      [x - 14, y - 9],
+      [x + 14, y - 9],
+    ],
+    { stroke: 'ink' },
+  );
 }
 
 export const GLYPHS = { inductor, capacitor, resistor, diode, button };

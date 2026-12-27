@@ -17,11 +17,25 @@ import { purposeStep } from './steps/purpose.js';
 import { wiringStep } from './steps/wiring.js';
 
 const STEPS = [
-  ['purpose', 'Amaç', purposeStep], ['parts', 'Parçalar', partsStep], ['frame', 'Gövde', frameStep], ['propeller', 'Pervane', propellerStep],
-  ['performance', 'Hesap', performanceStep], ['wiring', 'Kablo', wiringStep], ['fly', 'Uçur', flyStep], ['build', 'Yap', buildStep],
+  ['purpose', 'Amaç', purposeStep],
+  ['parts', 'Parçalar', partsStep],
+  ['frame', 'Gövde', frameStep],
+  ['propeller', 'Pervane', propellerStep],
+  ['performance', 'Hesap', performanceStep],
+  ['wiring', 'Kablo', wiringStep],
+  ['fly', 'Uçur', flyStep],
+  ['build', 'Yap', buildStep],
 ];
 const SLOT_OF_GROUP = { motor: 'motor', propeller: 'propeller', battery: 'battery' };
-const SLOT_OF_PART = { esc: 'esc', 'flight-controller': 'flightController', receiver: 'receiver', camera: 'video', lens: 'video', antenna: 'video', gps: 'gps' };
+const SLOT_OF_PART = {
+  esc: 'esc',
+  'flight-controller': 'flightController',
+  receiver: 'receiver',
+  camera: 'video',
+  lens: 'video',
+  antenna: 'video',
+  gps: 'gps',
+};
 
 /**
  * host: { data, save(data), theme(): 'light' | 'dark', addToCad({ name, solids }), suggestName(name), leave() }.
@@ -29,7 +43,7 @@ const SLOT_OF_PART = { esc: 'esc', 'flight-controller': 'flightController', rece
  */
 export function openDroneMode(host) {
   const store = createStore(host.data, host.save);
-  const canvas = element('canvas', { attributes: { 'aria-label': 'Drone\'un 3B görünümü' } });
+  const canvas = element('canvas', { attributes: { 'aria-label': "Drone'un 3B görünümü" } });
   const stats = element('div', { className: 'drone-stats' });
   const warnings = element('div', { className: 'drone-warnings' });
   const overlay = element('div', { className: 'drone-overlay', hidden: true });
@@ -38,17 +52,35 @@ export function openDroneMode(host) {
   const steps = element('nav', { className: 'drone-nav', attributes: { 'aria-label': 'Drone adımları' } });
   const undo = button('Geri al', () => store.undo(), { title: 'Ctrl Z' });
   const redo = button('Yinele', () => store.redo(), { title: 'Ctrl Y' });
-  const header = element('header', { className: 'drone-header' },
-    button('← Tasarıma dön', () => host.leave(), { id: 'droneLeave' }), element('strong', { textContent: 'Drone tasarımcısı' }), steps, undo, redo);
+  const header = element(
+    'header',
+    { className: 'drone-header' },
+    button('← Tasarıma dön', () => host.leave(), { id: 'droneLeave' }),
+    element('strong', { textContent: 'Drone tasarımcısı' }),
+    steps,
+    undo,
+    redo,
+  );
   const message = element('div', { className: 'drone-toast', attributes: { role: 'status' } });
   let messageTimer = 0;
   function toast(text, isError = false) {
     message.textContent = text;
     message.classList.toggle('is-error', isError);
     clearTimeout(messageTimer);
-    messageTimer = setTimeout(() => { message.textContent = ''; }, isError ? 9000 : 4500);
+    messageTimer = setTimeout(
+      () => {
+        message.textContent = '';
+      },
+      isError ? 9000 : 4500,
+    );
   }
-  const root = element('div', { id: 'droneMode', attributes: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Drone tasarımcısı' } }, header, element('div', { className: 'drone-body' }, panel, stage), message);
+  const root = element(
+    'div',
+    { id: 'droneMode', attributes: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Drone tasarımcısı' } },
+    header,
+    element('div', { className: 'drone-body' }, panel, stage),
+    message,
+  );
   document.body.append(root);
 
   let active = null;
@@ -63,19 +95,40 @@ export function openDroneMode(host) {
     },
   });
   const context = {
-    store, view, host, toast, open: null,
-    get theme() { return host.theme(); },
+    store,
+    view,
+    host,
+    toast,
+    open: null,
+    get theme() {
+      return host.theme();
+    },
     render: () => render(),
     /** Flight settings are kept, but changing them must not restart the flight. */
-    keepFlight(flight) { store.project.flight = flight; host.save(store.project); },
+    keepFlight(flight) {
+      store.project.flight = flight;
+      host.save(store.project);
+    },
   };
 
   function drawSteps() {
     const { step, design } = store.project;
-    steps.replaceChildren(...STEPS.map(([id, title], index) => button(`${index + 1}. ${title}`, () => {
-      context.open = null;
-      store.goTo(id);
-    }, { disabled: !design && id !== 'purpose', attributes: { 'aria-current': String(id === step) }, dataset: { step: id } })));
+    steps.replaceChildren(
+      ...STEPS.map(([id, title], index) =>
+        button(
+          `${index + 1}. ${title}`,
+          () => {
+            context.open = null;
+            store.goTo(id);
+          },
+          {
+            disabled: !design && id !== 'purpose',
+            attributes: { 'aria-current': String(id === step) },
+            dataset: { step: id },
+          },
+        ),
+      ),
+    );
   }
 
   function drawStats() {
@@ -95,9 +148,17 @@ export function openDroneMode(host) {
       ['Menzil', `${number(performance.bestRange?.range, 1)} km`],
       ['Kaldıracağı ek yük', mass(Math.max(0, performance.payloadMargin * 1000))],
     ];
-    stats.replaceChildren(...values.map(([name, value]) => element('span', {}, element('b', { textContent: value }), name)));
-    const sorted = [...performance.warnings].sort((first, second) => LEVELS.indexOf(first.level) - LEVELS.indexOf(second.level));
-    warnings.replaceChildren(...sorted.slice(0, 4).map((warning) => element('p', { className: `is-${warning.level}`, textContent: warning.text })));
+    stats.replaceChildren(
+      ...values.map(([name, value]) => element('span', {}, element('b', { textContent: value }), name)),
+    );
+    const sorted = [...performance.warnings].sort(
+      (first, second) => LEVELS.indexOf(first.level) - LEVELS.indexOf(second.level),
+    );
+    warnings.replaceChildren(
+      ...sorted
+        .slice(0, 4)
+        .map(warning => element('p', { className: `is-${warning.level}`, textContent: warning.text })),
+    );
   }
 
   function render() {
@@ -111,7 +172,9 @@ export function openDroneMode(host) {
       const made = make(context);
       active = made instanceof Node ? { panel: made } : made;
     } catch (error) {
-      active = { panel: element('p', { className: 'drone-note is-error', textContent: `Bu adım açılamadı: ${error.message}` }) };
+      active = {
+        panel: element('p', { className: 'drone-note is-error', textContent: `Bu adım açılamadı: ${error.message}` }),
+      };
       console.error(error);
     }
     panel.replaceChildren(active.panel);
@@ -147,7 +210,9 @@ export function openDroneMode(host) {
   }
 
   // The CAD screen must not hear the keys of this mode
-  root.addEventListener('keydown', (event) => { keyDown(event); });
+  root.addEventListener('keydown', event => {
+    keyDown(event);
+  });
   const unsubscribe = store.subscribe(refresh);
   refresh();
   return {
@@ -156,7 +221,10 @@ export function openDroneMode(host) {
     toast,
     snapshot: () => (store.results ? view.snapshot(320, 220) : null),
     active: () => active,
-    refreshTheme() { view.paintTheme(); render(); },
+    refreshTheme() {
+      view.paintTheme();
+      render();
+    },
     close() {
       unsubscribe();
       clearTimeout(messageTimer);

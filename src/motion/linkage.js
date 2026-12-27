@@ -23,8 +23,14 @@ const JOINTS = {
     const rb = rotate(pose(joint.b)[2], joint.at[1]);
     const a = pose(joint.a);
     const b = pose(joint.b);
-    row(a[0] + ra[0] - b[0] - rb[0], [[joint.a, 1, 0, -ra[1]], [joint.b, -1, 0, rb[1]]]);
-    row(a[1] + ra[1] - b[1] - rb[1], [[joint.a, 0, 1, ra[0]], [joint.b, 0, -1, -rb[0]]]);
+    row(a[0] + ra[0] - b[0] - rb[0], [
+      [joint.a, 1, 0, -ra[1]],
+      [joint.b, -1, 0, rb[1]],
+    ]);
+    row(a[1] + ra[1] - b[1] - rb[1], [
+      [joint.a, 0, 1, ra[0]],
+      [joint.b, 0, -1, -rb[0]],
+    ]);
   },
   // Point of b runs along a line of a: { type: 'slot', a, b, line: [point, direction], at: point on b }
   slot(joint, pose, row) {
@@ -39,16 +45,25 @@ const JOINTS = {
     // d(normal)/d(angle) = -along, d(base)/d(angle) = [-base.y, base.x]
     const turnA = -(gap[0] * along[0] + gap[1] * along[1]) + base[1] * normal[0] - base[0] * normal[1];
     const turnB = -rb[1] * normal[0] + rb[0] * normal[1];
-    row(value, [[joint.a, -normal[0], -normal[1], turnA], [joint.b, normal[0], normal[1], turnB]]);
+    row(value, [
+      [joint.a, -normal[0], -normal[1], turnA],
+      [joint.b, normal[0], normal[1], turnB],
+    ]);
   },
   // Angles keep a ratio: angle(b) = ratio × angle(a) + offset
   ratio(joint, pose, row) {
-    row(pose(joint.b)[2] - joint.ratio * pose(joint.a)[2] - (joint.offset || 0), [[joint.a, 0, 0, -joint.ratio], [joint.b, 0, 0, 1]]);
+    row(pose(joint.b)[2] - joint.ratio * pose(joint.a)[2] - (joint.offset || 0), [
+      [joint.a, 0, 0, -joint.ratio],
+      [joint.b, 0, 0, 1],
+    ]);
   },
   // Straight guide without rotation: a slot plus equal angles
   slide(joint, pose, row) {
     JOINTS.slot(joint, pose, row);
-    row(pose(joint.b)[2] - pose(joint.a)[2] - (joint.offset || 0), [[joint.a, 0, 0, -1], [joint.b, 0, 0, 1]]);
+    row(pose(joint.b)[2] - pose(joint.a)[2] - (joint.offset || 0), [
+      [joint.a, 0, 0, -1],
+      [joint.b, 0, 0, 1],
+    ]);
   },
 };
 
@@ -140,7 +155,10 @@ export function createLinkage({ bodies, joints, drivers, tolerance = 1e-9 }) {
     for (let i = 0; i < 30; i++) {
       const { values, matrix } = equations(state, q);
       const error = Math.max(...values.map(Math.abs));
-      const step = solveLinear(matrix, values.map(v => -v));
+      const step = solveLinear(
+        matrix,
+        values.map(v => -v),
+      );
       if (error < tolerance * lengthScale) return { state, condition: step ? step.smallest : 0 };
       if (!step) return null;
       const largest = Math.max(...step.x.map(Math.abs));
@@ -152,7 +170,11 @@ export function createLinkage({ bodies, joints, drivers, tolerance = 1e-9 }) {
   }
 
   // A jump much larger than the driver step means Newton landed on the other assembly mode
-  const jumped = (a, b, dq) => a.some((v, i) => Math.abs(v - b[i]) > (i % 3 === 2 ? 12 * Math.abs(dq) + 0.02 : (12 * Math.abs(dq) + 0.02) * lengthScale));
+  const jumped = (a, b, dq) =>
+    a.some(
+      (v, i) =>
+        Math.abs(v - b[i]) > (i % 3 === 2 ? 12 * Math.abs(dq) + 0.02 : (12 * Math.abs(dq) + 0.02) * lengthScale),
+    );
 
   /**
    * Follows the driver from `from` to `to`. Steps are halved near trouble.
@@ -184,10 +206,13 @@ export function createLinkage({ bodies, joints, drivers, tolerance = 1e-9 }) {
     return { samples, limit: null };
   }
 
-  const read = state => Object.fromEntries(names.map(name => {
-    const i = index.get(name);
-    return [name, [state[i], state[i + 1], state[i + 2]]];
-  }));
+  const read = state =>
+    Object.fromEntries(
+      names.map(name => {
+        const i = index.get(name);
+        return [name, [state[i], state[i + 1], state[i + 2]]];
+      }),
+    );
 
   /**
    * Pose function over a driver range. Samples are kept once, later calls polish the nearest one.
@@ -216,7 +241,15 @@ export function createLinkage({ bodies, joints, drivers, tolerance = 1e-9 }) {
     };
   }
 
-  return { solve: (q, guess) => { const r = solve(q, guess); return r && read(r.state); }, track, motion, read };
+  return {
+    solve: (q, guess) => {
+      const r = solve(q, guess);
+      return r && read(r.state);
+    },
+    track,
+    motion,
+    read,
+  };
 }
 
 /** Driver values between `from` and `to` that the linkage can really reach, starting at `start` */

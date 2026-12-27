@@ -1,6 +1,25 @@
 // Shared designs and a small random generator for the drone electronics tests.
-export const MOTOR = { id: 'm', name: '2207 1960KV', kv: 1960, maxCurrent: 38, maxCells: 6, mount: [16, 16], shaft: 5, mass: 33, poles: 14 };
-export const BATTERY = { id: 'b', name: '6S 1300', cells: 6, capacity: 1300, dischargeC: 120, connector: 'XT60', chemistry: 'LiPo', mass: 200 };
+export const MOTOR = {
+  id: 'm',
+  name: '2207 1960KV',
+  kv: 1960,
+  maxCurrent: 38,
+  maxCells: 6,
+  mount: [16, 16],
+  shaft: 5,
+  mass: 33,
+  poles: 14,
+};
+export const BATTERY = {
+  id: 'b',
+  name: '6S 1300',
+  cells: 6,
+  capacity: 1300,
+  dischargeC: 120,
+  connector: 'XT60',
+  chemistry: 'LiPo',
+  mass: 200,
+};
 export const PROPELLER = { id: 'p', name: '5,1 inç', diameterIn: 5.1, pitchIn: 4.1, mass: 4 };
 
 export const QUAD = {
@@ -29,5 +48,5 @@ export function randomizer(seed) {
     state = (state * 16807) % 2147483647;
     return state / 2147483647;
   };
-  return { next, pick: (list) => list[Math.floor(next() * list.length)] };
+  return { next, pick: list => list[Math.floor(next() * list.length)] };
 }

@@ -6,14 +6,25 @@ const field = (label, value, extra = {}) => ({ e: label, v: value, ...extra });
 
 export const spurFields = {
   shift: field('Profil kaydırma', 0),
-  root: field('Diş dibi', 'plain', { options: [['plain', 'Düz'], ['cut', 'Takım kesimi']] }),
+  root: field('Diş dibi', 'plain', {
+    options: [
+      ['plain', 'Düz'],
+      ['cut', 'Takım kesimi'],
+    ],
+  }),
   ...hubFields,
   ...webFields,
 };
 
 /** Tooth spec of the part, in its own size */
 export const spurSpec = p => ({
-  kind: 'external', z: Math.round(p.z), m: p.module, alphaDeg: 20, shift: p.shift || 0, backlash: p.backlash, generated: p.root === 'cut',
+  kind: 'external',
+  z: Math.round(p.z),
+  m: p.module,
+  alphaDeg: 20,
+  shift: p.shift || 0,
+  backlash: p.backlash,
+  generated: p.root === 'cut',
 });
 
 export const spurGear = p => ({ type: 'outer', ...spurSpec(p), width: p.h, helixDeg: p.helixAngle });

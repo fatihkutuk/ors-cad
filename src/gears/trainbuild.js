@@ -11,7 +11,12 @@ const PLAY = 0.2; // the shaft is this much thinner than its hole
 
 const tipRadiusOf = s => s.m * (s.z1 / 2 + 1 + (s.x1 || 0));
 const gearSizes = (z, x, s, { height, bore, helix }, hand) => ({
-  module: s.m, z, h: height, shaft: bore, ...(x ? { shift: Math.round(x * 1e4) / 1e4 } : {}), ...(helix ? { helixAngle: helix * hand } : {}),
+  module: s.m,
+  z,
+  h: height,
+  shaft: bore,
+  ...(x ? { shift: Math.round(x * 1e4) / 1e4 } : {}),
+  ...(helix ? { helixAngle: helix * hand } : {}),
 });
 
 /**
@@ -23,11 +28,20 @@ export function buildTrain(solution, options, { make, makeGroup }, vars = {}) {
   const o = { height: 8, bore: 5, helix: 0, distance: null, origin: [0, 0, 0], shafts: true, ...options };
   if (solution.kind === 'worm') return buildWorm(solution, o, { make }, vars);
   const { stages } = solution;
-  const smallest = Math.min(...stages.map(s => Math.min(s.z1 / 2 - 1.25 + (s.x1 || 0), s.z2 / 2 - 1.25 + (s.x2 || 0)) * s.m));
-  if (o.bore / 2 + 1 > smallest) throw new Error(`Mil çapı bu dişlilere göre büyük. En çok ${Math.max(0, Math.floor(2 * (smallest - 1) * 2) / 2)} mm olabilir`);
+  const smallest = Math.min(
+    ...stages.map(s => Math.min(s.z1 / 2 - 1.25 + (s.x1 || 0), s.z2 / 2 - 1.25 + (s.x2 || 0)) * s.m),
+  );
+  if (o.bore / 2 + 1 > smallest)
+    throw new Error(
+      `Mil çapı bu dişlilere göre büyük. En çok ${Math.max(0, Math.floor(2 * (smallest - 1) * 2) / 2)} mm olabilir`,
+    );
   const points = shaftPositions(stages, o.distance);
   const base = o.shafts ? END : 0;
-  const at = (i, level) => [o.origin[0] + points[i][0], o.origin[1] + points[i][1], o.origin[2] + base + level * (o.height + GAP)];
+  const at = (i, level) => [
+    o.origin[0] + points[i][0],
+    o.origin[1] + points[i][1],
+    o.origin[2] + base + level * (o.height + GAP),
+  ];
   const bodies = [];
   const bed = {};
   const last = stages.length;
@@ -66,7 +80,11 @@ export function buildTrain(solution, options, { make, makeGroup }, vars = {}) {
     layOut(bed, node, r, o, mark);
   });
   if (o.shafts && o.bore > 1) {
-    const names = ['Giriş mili', ...Array.from({ length: last - 1 }, (_, i) => (last > 2 ? `Ara mil ${i + 1}` : 'Ara mil')), 'Çıkış mili'];
+    const names = [
+      'Giriş mili',
+      ...Array.from({ length: last - 1 }, (_, i) => (last > 2 ? `Ara mil ${i + 1}` : 'Ara mil')),
+      'Çıkış mili',
+    ];
     for (let i = 0; i <= last; i++) {
       const from = i ? i - 1 : 0;
       const to = i < last ? i : last - 1;
@@ -92,7 +110,10 @@ function layOut(bed, node, r, o, mark) {
     mark.deep = 0;
   }
   mark.deep = Math.max(mark.deep, 2 * r);
-  bed[node.id] = { position: [o.origin[0] + mark.x + r, o.origin[1] + mark.y - r, lift].map(v => Math.round(v * 100) / 100), rotation };
+  bed[node.id] = {
+    position: [o.origin[0] + mark.x + r, o.origin[1] + mark.y - r, lift].map(v => Math.round(v * 100) / 100),
+    rotation,
+  };
   mark.x += 2 * r + 3;
   mark.right = Math.max(mark.right || 0, mark.x - 3);
 }
@@ -102,21 +123,34 @@ function arranged(bed, o, mark) {
   const dx = -o.origin[0] - mark.right / 2;
   const dy = -o.origin[1] - (mark.y - mark.deep) / 2;
   const round = v => Math.round(v * 100) / 100;
-  return Object.fromEntries(Object.entries(bed).map(([id, b]) => [id, { ...b, position: [round(b.position[0] + dx), round(b.position[1] + dy), b.position[2]] }]));
+  return Object.fromEntries(
+    Object.entries(bed).map(([id, b]) => [
+      id,
+      { ...b, position: [round(b.position[0] + dx), round(b.position[1] + dy), b.position[2]] },
+    ]),
+  );
 }
 
 function buildWorm(solution, o, { make }, vars) {
   const [s] = solution.stages;
   const printable = Math.min(s.d * 0.55, 1.3 * (s.d / 2 - 1.25 * s.m));
   const shared = { module: s.m, starts: s.z1, d: s.d };
-  const wheel = make('wormWheel', { ...shared, z: s.z2, h: Math.round(Math.min(printable, Math.max(6, o.height)) * 100) / 100, shaft: o.bore }, 'Çıkış çarkı');
+  const wheel = make(
+    'wormWheel',
+    { ...shared, z: s.z2, h: Math.round(Math.min(printable, Math.max(6, o.height)) * 100) / 100, shaft: o.bore },
+    'Çıkış çarkı',
+  );
   const lift = o.shafts ? s.d / 2 + 4 : 0;
   wheel.position = [o.origin[0], o.origin[1], o.origin[2] + lift];
   const element = elementsOf(wheel, vars)[0];
   const [, sizes] = mateParams(element, wheel, valuesOf(wheel, vars), 'worm', { bore: o.bore });
   const fresh = make('worm', sizes, 'Giriş vidası');
   const mate = elementsOf(fresh, vars)[0];
-  const worm = engage(wheel, moveNode(fresh, motionBetween(mate, seatFrame(element, mate, directionAt(element.n, 0))), vars), vars);
+  const worm = engage(
+    wheel,
+    moveNode(fresh, motionBetween(mate, seatFrame(element, mate, directionAt(element.n, 0))), vars),
+    vars,
+  );
   const nodes = [worm, wheel];
   const bed = {};
   const mark = { x: 0, y: 0, deep: 0 };
@@ -129,7 +163,11 @@ function buildWorm(solution, o, { make }, vars) {
     nodes.push(axle);
     layOut(bed, axle, d / 2, o, mark);
     if (sizes.shaft) {
-      const drive = make('cylinder', { d: Math.round((sizes.shaft - PLAY) * 100) / 100, z: sizes.L + 2 * END }, 'Giriş mili');
+      const drive = make(
+        'cylinder',
+        { d: Math.round((sizes.shaft - PLAY) * 100) / 100, z: sizes.L + 2 * END },
+        'Giriş mili',
+      );
       const long = elementsOf(worm, vars)[0];
       const stick = { o: [0, 0, END], n: [0, 0, 1], e: [1, 0, 0] };
       nodes.push(moveNode(drive, motionBetween(stick, long), vars));

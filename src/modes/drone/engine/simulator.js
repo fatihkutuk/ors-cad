@@ -7,8 +7,24 @@ import { createController, FLIGHT_MODES } from './controller.js';
 import { resolveDesign } from './design.js';
 import { escState } from './esc.js';
 import {
-  add, clamp, createRandom, cross, DEG, eulerFromQuaternion, GRAVITY, invertMatrix, length, matrixVector,
-  quaternionFromRotationVector, quaternionMultiply, quaternionNormalize, RAD, rotate, rotateInverse, scale, subtract,
+  add,
+  clamp,
+  createRandom,
+  cross,
+  DEG,
+  eulerFromQuaternion,
+  GRAVITY,
+  invertMatrix,
+  length,
+  matrixVector,
+  quaternionFromRotationVector,
+  quaternionMultiply,
+  quaternionNormalize,
+  RAD,
+  rotate,
+  rotateInverse,
+  scale,
+  subtract,
 } from './math.js';
 import { createMission } from './mission.js';
 import { createMixer } from './mixer.js';
@@ -80,7 +96,9 @@ function describeVehicle(design) {
     torqueLimit: [
       (swing * arm) / inertia[0][0],
       (swing * arm) / inertia[1][1],
-      design.layout.type === 'tri' ? (0.5 * hoverPerRotor * design.layout.armRadius) / inertia[2][2] : (swing * torqueRatio) / inertia[2][2],
+      design.layout.type === 'tri'
+        ? (0.5 * hoverPerRotor * design.layout.armRadius) / inertia[2][2]
+        : (swing * torqueRatio) / inertia[2][2],
     ],
   };
 }
@@ -95,12 +113,17 @@ export function createSimulator(source, options = {}) {
   const seed = options.seed ?? 1;
   const inverseInertia = invertMatrix(design.inertia);
   const { rotors } = design.layout;
-  const voltageTable = thrustToVoltageTable(design, vehicle.maximumPerRotor / Math.min(...rotors.map((rotor) => rotor.thrustFactor)));
+  const voltageTable = thrustToVoltageTable(
+    design,
+    vehicle.maximumPerRotor / Math.min(...rotors.map(rotor => rotor.thrustFactor)),
+  );
   const legHeight = Math.max(0.02, 0.12 * design.layout.armRadius) + Math.max(design.centreOfGravity[2], 0);
-  const feet = rotors.filter((rotor) => rotor.coaxial !== 'lower').map((rotor) => {
-    return [0.6 * rotor.position[0], 0.6 * rotor.position[1], -legHeight];
-  });
-  const rotorArms = rotors.map((rotor) => subtract(rotor.position, design.centreOfGravity));
+  const feet = rotors
+    .filter(rotor => rotor.coaxial !== 'lower')
+    .map(rotor => {
+      return [0.6 * rotor.position[0], 0.6 * rotor.position[1], -legHeight];
+    });
+  const rotorArms = rotors.map(rotor => subtract(rotor.position, design.centreOfGravity));
 
   let state;
   let controller;
@@ -126,12 +149,20 @@ export function createSimulator(source, options = {}) {
       velocity: start.velocity ? [...start.velocity] : [0, 0, 0],
       attitude: [Math.cos(heading / 2), 0, 0, Math.sin(heading / 2)],
       rates: [0, 0, 0],
-      rotors: rotors.map((rotor) => ({
-        speed: spin, induced: flying ? vehicle.hoverInduced / Math.sqrt(rotor.thrustFactor) : 0, thrust: 0, torque: 0, current: 0, duty: 0,
-        temperature: design.environment.temperature, failed: false, power: 0,
+      rotors: rotors.map(rotor => ({
+        speed: spin,
+        induced: flying ? vehicle.hoverInduced / Math.sqrt(rotor.thrustFactor) : 0,
+        thrust: 0,
+        torque: 0,
+        current: 0,
+        duty: 0,
+        temperature: design.environment.temperature,
+        failed: false,
+        power: 0,
       })),
       battery: createBatteryState(design.battery, {
-        stateOfCharge: settings.stateOfCharge ?? 1, temperature: Math.max(design.environment.temperature, 15),
+        stateOfCharge: settings.stateOfCharge ?? 1,
+        temperature: Math.max(design.environment.temperature, 15),
       }),
       wind: [0, 0, 0],
       acceleration: [0, 0, 0],
@@ -159,7 +190,9 @@ export function createSimulator(source, options = {}) {
   }
 
   function rebuildMixer() {
-    const working = state.rotors.map((rotor, index) => (rotor.failed && rotor.detected ? -1 : index)).filter((index) => index >= 0);
+    const working = state.rotors
+      .map((rotor, index) => (rotor.failed && rotor.detected ? -1 : index))
+      .filter(index => index >= 0);
     mixer = createMixer(design, vehicle.torqueRatio, working);
   }
 
@@ -266,7 +299,11 @@ export function createSimulator(source, options = {}) {
     const groundFactor = upright > 0.5 ? 1 - closeness ** 2 : 1;
     const wake = wakeInflow(edgeSpeed, rotorState.induced, vehicle.hoverInduced);
     const forces = rotorForces(propeller, {
-      rpm: (rotorState.speed * 30) / Math.PI, air, axialSpeed: climb + wake, edgeSpeed, inducedSpeed: rotorState.induced * groundFactor,
+      rpm: (rotorState.speed * 30) / Math.PI,
+      air,
+      axialSpeed: climb + wake,
+      edgeSpeed,
+      inducedSpeed: rotorState.induced * groundFactor,
     });
 
     // Vortex ring: strongest when sinking at about the induced speed, blown away by sideways flight
@@ -359,7 +396,10 @@ export function createSimulator(source, options = {}) {
     force = add(force, bodyForce(flow, totalThrust));
     // Rotation is slowed by the air on arms and motors
     const spinDrag = 0.25 * design.air.density * design.dragAreas.top * design.layout.armRadius ** 3;
-    torque = subtract(torque, state.rates.map((rate) => spinDrag * rate * Math.abs(rate)));
+    torque = subtract(
+      torque,
+      state.rates.map(rate => spinDrag * rate * Math.abs(rate)),
+    );
 
     const contact = groundContact();
     const wasOnGround = state.onGround;
@@ -367,7 +407,11 @@ export function createSimulator(source, options = {}) {
     if (state.onGround && !wasOnGround) judgeLanding();
 
     const worldForce = add(rotate(state.attitude, force), contact.force);
-    state.acceleration = [worldForce[0] / design.mass, worldForce[1] / design.mass, worldForce[2] / design.mass - GRAVITY];
+    state.acceleration = [
+      worldForce[0] / design.mass,
+      worldForce[1] / design.mass,
+      worldForce[2] / design.mass - GRAVITY,
+    ];
     const spin = matrixVector(design.inertia, state.rates);
     const moment = subtract(add(torque, contact.torque), cross(state.rates, spin));
     const angular = matrixVector(inverseInertia, moment);
@@ -377,8 +421,10 @@ export function createSimulator(source, options = {}) {
     state.velocity = add(state.velocity, scale(state.acceleration, dt));
     const mean = scale(add(before, state.velocity), 0.5);
     state.position = add(state.position, scale(mean, dt));
-    state.rates = add(state.rates, scale(angular, dt)).map((rate) => clamp(rate, -60, 60));
-    state.attitude = quaternionNormalize(quaternionMultiply(state.attitude, quaternionFromRotationVector(scale(state.rates, dt))));
+    state.rates = add(state.rates, scale(angular, dt)).map(rate => clamp(rate, -60, 60));
+    state.attitude = quaternionNormalize(
+      quaternionMultiply(state.attitude, quaternionFromRotationVector(scale(state.rates, dt))),
+    );
 
     stepBattery(design.battery, state.battery, current, dt, design.environment.temperature);
     state.power = state.battery.voltage * current;
@@ -415,10 +461,17 @@ export function createSimulator(source, options = {}) {
     const cell = state.battery.voltage / design.battery.cells;
     if (state.crashed) push('crashed', 'error', 'Drone düştü.');
     if (state.battery.stateOfCharge < 0.2) push('battery-low', 'warning', 'Pil azaldı, in.');
-    if (cell < LOW_CELL_VOLTAGE[design.battery.chemistryId]) push('battery-voltage', 'error', 'Pil gerilimi çok düştü. Gazı azalt ve in.');
-    if (state.wakeStrength > 0.2) push('vortex-ring', 'warning', 'Drone kendi rüzgârına düşüyor. İleri uç, sonra alçal.');
-    if (state.rotors.some((rotor) => rotor.temperature > 90)) push('motor-hot', 'warning', 'Motor çok ısındı.');
-    if (state.rotors.some((rotor) => rotor.failed)) push('motor-failed', 'error', rotors.length < 5 ? 'Bir motor durdu. Bu drone tek motor eksikle uçamaz.' : 'Bir motor durdu. Hemen in.');
+    if (cell < LOW_CELL_VOLTAGE[design.battery.chemistryId])
+      push('battery-voltage', 'error', 'Pil gerilimi çok düştü. Gazı azalt ve in.');
+    if (state.wakeStrength > 0.2)
+      push('vortex-ring', 'warning', 'Drone kendi rüzgârına düşüyor. İleri uç, sonra alçal.');
+    if (state.rotors.some(rotor => rotor.temperature > 90)) push('motor-hot', 'warning', 'Motor çok ısındı.');
+    if (state.rotors.some(rotor => rotor.failed))
+      push(
+        'motor-failed',
+        'error',
+        rotors.length < 5 ? 'Bir motor durdu. Bu drone tek motor eksikle uçamaz.' : 'Bir motor durdu. Hemen in.',
+      );
     if (!vehicle.canHover) push('cannot-hover', 'error', 'Bu drone kendi ağırlığını kaldıramıyor.');
     return list;
   }
@@ -436,7 +489,7 @@ export function createSimulator(source, options = {}) {
       airspeed: state.airspeed,
       attitude: { roll: roll * DEG, pitch: pitch * DEG, yaw: yaw * DEG },
       quaternion: [...state.attitude],
-      rates: state.rates.map((rate) => rate * DEG),
+      rates: state.rates.map(rate => rate * DEG),
       wind: [...state.wind],
       power: state.power,
       battery: {
@@ -482,12 +535,20 @@ export function createSimulator(source, options = {}) {
     reset,
     setMode,
     failMotor,
-    arm: () => { state.armed = true; },
-    disarm: () => { state.armed = false; },
+    arm: () => {
+      state.armed = true;
+    },
+    disarm: () => {
+      state.armed = false;
+    },
     design,
     vehicle,
     stepSize,
-    get gains() { return controller.gains; },
-    get state() { return state; },
+    get gains() {
+      return controller.gains;
+    },
+    get state() {
+      return state;
+    },
   };
 }

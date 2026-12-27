@@ -25,24 +25,28 @@ const LARGEST_CAPACITY = 20000;
 
 /** Betaflight current scale (0.1 mV per amp) for the parts in this design, or null. */
 export function currentScale(wiring) {
-  if (!wiring.nets.some((net) => net.name === 'CURRENT') || wiring.powerModule) {
+  if (!wiring.nets.some(net => net.name === 'CURRENT') || wiring.powerModule) {
     return null;
   }
   const board = wiring.parts.flightController;
-  const esc = wiring.components.find((component) => component.kind === 'esc').item;
+  const esc = wiring.components.find(component => component.kind === 'esc').item;
   const scale = esc.currentScale ?? board.currentScale;
   if (!scale) {
     return null;
   }
   // Only the first of several ESC boards is measured, so each reading stands for all of them.
-  const boards = wiring.components.filter((component) => component.kind === 'esc').length;
+  const boards = wiring.components.filter(component => component.kind === 'esc').length;
   return Math.round(scale / boards);
 }
 
 export function cleanCraftName(name) {
   const letters = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', Ç: 'C', Ğ: 'G', İ: 'I', Ö: 'O', Ş: 'S', Ü: 'U' };
-  const plain = String(name ?? '').replace(/[çğıöşüÇĞİÖŞÜ]/g, (letter) => letters[letter]);
-  const cleaned = plain.replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 16).trim();
+  const plain = String(name ?? '').replace(/[çğıöşüÇĞİÖŞÜ]/g, letter => letters[letter]);
+  const cleaned = plain
+    .replace(/[^A-Za-z0-9 _-]/g, '')
+    .trim()
+    .slice(0, 16)
+    .trim();
   return cleaned || 'DRONE';
 }
 
@@ -75,7 +79,11 @@ export function generateBetaflightConfig(wiring, { version = '2026.12', rates = 
   const set = (name, value) => lines.push(`set ${name} = ${value}`);
   const isNew = version === '2026.12';
 
-  add(`# ${release.label} ayarlari`, `# Kart: ${board.betaflightTarget}`, '# CLI sekmesine yapistir. Pervaneler SOKULU olsun.');
+  add(
+    `# ${release.label} ayarlari`,
+    `# Kart: ${board.betaflightTarget}`,
+    '# CLI sekmesine yapistir. Pervaneler SOKULU olsun.',
+  );
   add('batch start', 'defaults nosave');
   if (!isNew) {
     notes.push('Betaflight 4.5 için yazıldı. Yeni kurulumda 2026.12 sürümünü seç.');
@@ -83,7 +91,7 @@ export function generateBetaflightConfig(wiring, { version = '2026.12', rates = 
   set('craft_name', cleanCraftName(parts.design.name));
 
   add('', '# Motorlar', `mixer ${layout.mixer}`);
-  const esc = wiring.components.find((component) => component.kind === 'esc').item;
+  const esc = wiring.components.find(component => component.kind === 'esc').item;
   const protocol = parts.extras.motorProtocol ?? chooseMotorProtocol(esc, board);
   set('motor_pwm_protocol', PROTOCOL_NAMES[protocol] ?? 'PWM');
   const bidirectional = usesBidirectional(protocol, esc);
@@ -126,7 +134,7 @@ export function generateBetaflightConfig(wiring, { version = '2026.12', rates = 
 
   add('', '# Pil');
   const cell = cellVoltages(parts.battery.chemistry);
-  const centivolts = (value) => Math.round(value * 100);
+  const centivolts = value => Math.round(value * 100);
   set('bat_capacity', Math.min(LARGEST_CAPACITY, Math.round(parts.battery.capacity)));
   if (parts.battery.capacity > LARGEST_CAPACITY) {
     notes.push('Betaflight en çok 20000 mAh yazabilir; kalan pil yüzdesi yanlış görünür.');

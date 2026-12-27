@@ -8,7 +8,21 @@ import { findTrim } from '../src/sketch/trim.js';
 
 const rectangle = { type: 'rect', a: [0, 0], b: [40, 20] };
 const circle = { type: 'circle', m: [10, 10], r: 3 };
-const old = { shapes: [rectangle, circle, { type: 'polygon', n: [[0, 30], [10, 30, .4], [20, 40]], isOpen: true }] };
+const old = {
+  shapes: [
+    rectangle,
+    circle,
+    {
+      type: 'polygon',
+      n: [
+        [0, 30],
+        [10, 30, 0.4],
+        [20, 40],
+      ],
+      isOpen: true,
+    },
+  ],
+};
 const edge = (id, i) => [id, 'edge', i];
 
 describe('sketch model', () => {
@@ -20,7 +34,12 @@ describe('sketch model', () => {
     expect(s.value().constraints).toBeUndefined();
   });
   it('repairs repeated ids', () => {
-    const s = createSketch({ shapes: [{ ...rectangle, id: 1 }, { ...circle, id: 1 }] });
+    const s = createSketch({
+      shapes: [
+        { ...rectangle, id: 1 },
+        { ...circle, id: 1 },
+      ],
+    });
     expect(new Set(s.shapes.map(q => q.id)).size).toBe(2);
   });
   it('undo and redo restore shapes and relations together', () => {
@@ -57,7 +76,12 @@ describe('sketch model', () => {
     expect(s.constraints).toHaveLength(3);
     expect(solve(s.shapes, s.constraints).ok).toBe(true);
   });
-  it.each([[0, 45], [3, 45], [0, 30], [2, -20]])('a rectangle with corner %s turned by %s keeps its sizes', (yr, angle) => {
+  it.each([
+    [0, 45],
+    [3, 45],
+    [0, 30],
+    [2, -20],
+  ])('a rectangle with corner %s turned by %s keeps its sizes', (yr, angle) => {
     const s = createSketch({ shapes: [{ ...rectangle, ...(yr ? { yr } : {}) }] });
     s.relate('dimension', [edge(1, 0), edge(1, 2)]);
     s.begin();
@@ -85,25 +109,46 @@ describe('sketch model', () => {
   });
   it('mirrors every kind of shape', () => {
     expect(mirror(rectangle, 0)).toMatchObject({ a: [-40, 0], b: [0, 20] });
-    expect(mirror(old.shapes[2], 1).n[1]).toEqual([10, -30, -.4]);
+    expect(mirror(old.shapes[2], 1).n[1]).toEqual([10, -30, -0.4]);
   });
 });
 
 describe('sketch window helpers', () => {
   it('points win over edges, edges over axes', () => {
     const { shapes } = createSketch(old);
-    expect(pickRef(shapes, [.4, .3], 1, ['point', 'line'])).toEqual([1, 'point', 0]);
-    expect(pickRef(shapes, [20, .3], 1, ['point', 'line'])).toEqual([1, 'edge', 0]);
-    expect(pickRef(shapes, [-20, .3], 1, ['point', 'line'])).toEqual(['xAxis']);
+    expect(pickRef(shapes, [0.4, 0.3], 1, ['point', 'line'])).toEqual([1, 'point', 0]);
+    expect(pickRef(shapes, [20, 0.3], 1, ['point', 'line'])).toEqual([1, 'edge', 0]);
+    expect(pickRef(shapes, [-20, 0.3], 1, ['point', 'line'])).toEqual(['xAxis']);
     expect(pickRef(shapes, [13.2, 10], 1, ['arc'])).toEqual([2, 'edge', 0]);
     expect(pickRef(shapes, [100, 100], 1, ['line'])).toBe(null);
   });
   it('every dimension kind can be drawn', () => {
-    const s = createSketch({ shapes: [rectangle, circle, { ...circle, m: [30, 8] }, { type: 'polygon', n: [[50, 0], [70, 0], [60, 30]] }] });
-    const refs = [[edge(1, 0)], [edge(2, 0)], [edge(2, 0), edge(3, 0)], [[2, 'point', 0], edge(1, 3)], [edge(1, 0), edge(1, 2)], [edge(4, 0), edge(4, 1)]];
+    const s = createSketch({
+      shapes: [
+        rectangle,
+        circle,
+        { ...circle, m: [30, 8] },
+        {
+          type: 'polygon',
+          n: [
+            [50, 0],
+            [70, 0],
+            [60, 30],
+          ],
+        },
+      ],
+    });
+    const refs = [
+      [edge(1, 0)],
+      [edge(2, 0)],
+      [edge(2, 0), edge(3, 0)],
+      [[2, 'point', 0], edge(1, 3)],
+      [edge(1, 0), edge(1, 2)],
+      [edge(4, 0), edge(4, 1)],
+    ];
     for (const r of refs) {
       const c = { type: 'dimension', refs: r, ...measure(s.shapes, r) };
-      const g = dimensionGraphic(s.shapes, c, .1);
+      const g = dimensionGraphic(s.shapes, c, 0.1);
       expect([...g.label, ...g.lines.flat(2), ...g.arrows.flat(2)].every(Number.isFinite)).toBe(true);
     }
   });
@@ -111,12 +156,26 @@ describe('sketch window helpers', () => {
     const s = createSketch({ shapes: [old.shapes[2], rectangle] });
     s.relate('horizontal', [edge(1, 0)]);
     s.relate('equal', [edge(1, 0), edge(2, 1)]);
-    const marks = relationMarks(s.shapes, s.constraints, .1);
+    const marks = relationMarks(s.shapes, s.constraints, 0.1);
     expect(marks).toHaveLength(3);
     expect(Math.hypot(marks[0].at[0] - marks[1].at[0], marks[0].at[1] - marks[1].at[1])).toBeGreaterThan(1.9);
   });
   it('typed sizes are what is read back', () => {
-    for (const s of [rectangle, circle, { type: 'slot', a: [0, 0], b: [20, 10], r: 4 }, { type: 'regular', m: [0, 0], r: 8, k: 6, angle: 10 }, { type: 'polygon', n: [[0, 30], [10, 30], [20, 40]], isOpen: true }]) {
+    for (const s of [
+      rectangle,
+      circle,
+      { type: 'slot', a: [0, 0], b: [20, 10], r: 4 },
+      { type: 'regular', m: [0, 0], r: 8, k: 6, angle: 10 },
+      {
+        type: 'polygon',
+        n: [
+          [0, 30],
+          [10, 30],
+          [20, 40],
+        ],
+        isOpen: true,
+      },
+    ]) {
       for (const f of [...boxSizes(s), ...panelFields(s)]) expect(f.read(f.write(17))).toBeCloseTo(17, 2);
     }
   });

@@ -9,7 +9,8 @@ export function designTrain(options) {
   const { ratio, minTeeth = 14, maxTeeth = 80, module = 1.5, distance = null, stages = 3, worm = true } = options;
   if (!(ratio > 0)) throw new Error('Oran sıfırdan büyük olmalı');
   if (ratio > 100000 || ratio < 1 / 100000) throw new Error('Bu oran üç kademeyle kurulamaz');
-  if (!(minTeeth >= 8 && maxTeeth <= 200 && maxTeeth > minTeeth)) throw new Error('Diş sayıları 8 ile 200 arasında olmalı ve en çok, en azdan büyük olmalı');
+  if (!(minTeeth >= 8 && maxTeeth <= 200 && maxTeeth > minTeeth))
+    throw new Error('Diş sayıları 8 ile 200 arasında olmalı ve en çok, en azdan büyük olmalı');
   if (distance != null && !(distance >= 8)) throw new Error('Eksen aralığı en az 8 mm olmalı');
   const up = ratio < 1; // speeding up: the same train driven from the other end
   const target = up ? 1 / ratio : ratio;
@@ -31,35 +32,44 @@ const rank = s => Math.max(0, s.error - 0.1) * 40 + s.stages.length * 4 + s.size
 
 function finish(s, wanted, up) {
   const stages = up ? [...s.stages].reverse().map(q => ({ ...q, z1: q.z2, z2: q.z1, x1: q.x2, x2: q.x1 })) : s.stages;
-  const actual = s.stages.reduce((v, q) => v * q.z2 / q.z1, 1);
+  const actual = s.stages.reduce((v, q) => (v * q.z2) / q.z1, 1);
   const ratio = up ? 1 / actual : actual;
   return { ...s, stages, ratio, error: Math.abs(ratio / wanted - 1) * 100 };
 }
 
-const stageError = (stages, target) => Math.abs(stages.reduce((v, [a, b]) => v * b / a, 1) / target - 1);
+const stageError = (stages, target) => Math.abs(stages.reduce((v, [a, b]) => (v * b) / a, 1) / target - 1);
 const stageSize = stages => stages.reduce((v, [a, b]) => v + a + b, 0);
 
 /** Keeps the most exact and the smallest solution that is still good */
 function pickBest(list, n) {
   if (!list.length) return [];
-  const exact = list.reduce((p, q) => (q.err < p.err - 1e-9 || Math.abs(q.err - p.err) < 1e-9 && q.size < p.size ? q : p));
+  const exact = list.reduce((p, q) =>
+    q.err < p.err - 1e-9 || (Math.abs(q.err - p.err) < 1e-9 && q.size < p.size) ? q : p,
+  );
   const good = list.filter(q => q.err <= Math.max(exact.err, 0.01));
   const small = good.reduce((p, q) => (q.size < p.size ? q : p));
   const chosen = small.size > exact.size * 0.93 ? [exact] : [exact, small];
-  return chosen.filter(q => q.err < (n === 1 ? 0.12 : 0.05)).map(q => ({ kind: 'spur', stages: q.stages, size: q.size, distance: q.distance }));
+  return chosen
+    .filter(q => q.err < (n === 1 ? 0.12 : 0.05))
+    .map(q => ({ kind: 'spur', stages: q.stages, size: q.size, distance: q.distance }));
 }
 
 function searchStages(target, n, limits) {
   const { min, max, distance, module } = limits;
   const most = max / min;
-  if (target > most ** n * 1.12 || n > 1 && target < 1.3 ** n) return [];
+  if (target > most ** n * 1.12 || (n > 1 && target < 1.3 ** n)) return [];
   const list = [];
   const push = pairs => {
     const err = stageError(pairs, target);
     if (err > 0.12) return;
     const fitted = fitDistance(pairs, module, distance);
     if (!fitted) return;
-    list.push({ err, stages: fitted.stages, size: stageSize(pairs) * fitted.stages[0].m / 2, distance: fitted.distance });
+    list.push({
+      err,
+      stages: fitted.stages,
+      size: (stageSize(pairs) * fitted.stages[0].m) / 2,
+      distance: fitted.distance,
+    });
   };
   const gearFor = r => Math.max(min, Math.min(max, Math.round(r)));
   if (n === 1) {
@@ -78,7 +88,11 @@ function searchStages(target, n, limits) {
           const r2 = target / r1;
           if (r2 < 1.1 || r2 > r1 * 1.8 || r1 > r2 * 1.8) continue; // even stages keep the train small
           const d = gearFor(c * r2);
-          if (d > c) push([[a, b], [c, d]]);
+          if (d > c)
+            push([
+              [a, b],
+              [c, d],
+            ]);
         }
       }
     }
@@ -96,7 +110,22 @@ function searchStages(target, n, limits) {
             const r3 = target / r1 / r2;
             if (r3 < 1.1 || r1 > r2 * 1.7 || r2 > r1 * 1.7 || r3 > r1 * 1.7 || r1 > r3 * 1.7) continue;
             const f = gearFor(e * r3);
-            if (f > e && stageError([[a, b], [c, d], [e, f]], target) < 0.02) push([[a, b], [c, d], [e, f]]);
+            if (
+              f > e &&
+              stageError(
+                [
+                  [a, b],
+                  [c, d],
+                  [e, f],
+                ],
+                target,
+              ) < 0.02
+            )
+              push([
+                [a, b],
+                [c, d],
+                [e, f],
+              ]);
           }
         }
       }
@@ -108,7 +137,7 @@ function searchStages(target, n, limits) {
 function plainStage([z1, z2], m) {
   const x = recommendedShift(z1);
   // what the pinion gains the gear gives back, so the centre distance stays the standard one
-  return { z1, z2, m, x1: x, x2: -x || 0, a: m * (z1 + z2) / 2 };
+  return { z1, z2, m, x1: x, x2: -x || 0, a: (m * (z1 + z2)) / 2 };
 }
 
 /** Module, profile shift or folding that reaches the wanted shaft distance; null when it cannot be reached */
@@ -154,7 +183,10 @@ function searchWorm(target, { max, module, distance }) {
 }
 
 /** "18:54 · 16:48" */
-export const describeTrain = s => (s.kind === 'worm' ? `Sonsuz vida ${s.stages[0].z1} ağız, çark ${s.stages[0].z2}` : s.stages.map(q => `${q.z1}:${q.z2}`).join(' · '));
+export const describeTrain = s =>
+  s.kind === 'worm'
+    ? `Sonsuz vida ${s.stages[0].z1} ağız, çark ${s.stages[0].z2}`
+    : s.stages.map(q => `${q.z1}:${q.z2}`).join(' · ');
 
 /** Shaft positions in the plane: straight for a free distance, folded into a triangle or a chain for a given one */
 export function shaftPositions(stages, distance) {
@@ -163,14 +195,14 @@ export function shaftPositions(stages, distance) {
   const points = [[0, 0]];
   if (distance == null || arms.length === 1 || Math.abs(distance - sum) < 1e-6) {
     let x = 0;
-    for (const a of arms) points.push([x += a, 0]);
+    for (const a of arms) points.push([(x += a), 0]);
     return points;
   }
   // turn the arms alternately up and down by the same bend until the ends are the wanted distance apart
   const chain = bend => {
     let x = 0;
     let y = 0;
-    let dir = bend / 2 * (arms.length - 1);
+    let dir = (bend / 2) * (arms.length - 1);
     const list = [[0, 0]];
     for (const a of arms) {
       x += a * Math.cos(dir);

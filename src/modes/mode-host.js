@@ -39,11 +39,12 @@ export function createModeHost(app) {
   }
 
   async function open(id) {
-    const mode = MODES.find((item) => item.id === id);
+    const mode = MODES.find(item => item.id === id);
     if (!mode || current?.id === id || !app.beforeOpen()) return;
     close();
     const attempt = opening;
-    if (stored[id]?.version > mode.version) return app.status('Bu tasarım daha yeni bir Örs ile yapılmış. Sayfayı yenile', true);
+    if (stored[id]?.version > mode.version)
+      return app.status('Bu tasarım daha yeni bir Örs ile yapılmış. Sayfayı yenile', true);
     try {
       const openMode = await mode.load();
       if (attempt !== opening) return;
@@ -79,6 +80,8 @@ export function createModeHost(app) {
     toast: (text, isError) => current?.screen.toast?.(text, isError),
     refreshTheme: () => current?.screen.refreshTheme?.(),
     snapshot: () => current?.screen.snapshot?.() ?? picture,
-    get screen() { return current?.screen ?? null; },
+    get screen() {
+      return current?.screen ?? null;
+    },
   };
 }

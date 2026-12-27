@@ -1,7 +1,15 @@
 // Linkage solver and couplings against closed-form results.
 import { describe, expect, it } from 'vitest';
 import { createLinkage, crankTurnsFully, pointOn, reachableRange } from '../src/motion/linkage.js';
-import { camLift, camOutline, genevaAngle, genevaCentre, ratchetStep, screwTravel, universalAngle } from '../src/motion/couplings.js';
+import {
+  camLift,
+  camOutline,
+  genevaAngle,
+  genevaCentre,
+  ratchetStep,
+  screwTravel,
+  universalAngle,
+} from '../src/motion/couplings.js';
 
 const TAU = Math.PI * 2;
 
@@ -10,10 +18,43 @@ function crankSlider(r, l, offset = 0) {
   return createLinkage({
     bodies: { crank: [0, 0, 0], rod: [r, 0, Math.asin(-offset / l) * -1], slider: [r + reach, offset, 0] },
     joints: [
-      { type: 'pin', a: 'ground', b: 'crank', at: [[0, 0], [0, 0]] },
-      { type: 'pin', a: 'crank', b: 'rod', at: [[r, 0], [0, 0]] },
-      { type: 'pin', a: 'rod', b: 'slider', at: [[l, 0], [0, 0]] },
-      { type: 'slide', a: 'ground', b: 'slider', line: [[0, offset], [1, 0]], at: [0, 0] },
+      {
+        type: 'pin',
+        a: 'ground',
+        b: 'crank',
+        at: [
+          [0, 0],
+          [0, 0],
+        ],
+      },
+      {
+        type: 'pin',
+        a: 'crank',
+        b: 'rod',
+        at: [
+          [r, 0],
+          [0, 0],
+        ],
+      },
+      {
+        type: 'pin',
+        a: 'rod',
+        b: 'slider',
+        at: [
+          [l, 0],
+          [0, 0],
+        ],
+      },
+      {
+        type: 'slide',
+        a: 'ground',
+        b: 'slider',
+        line: [
+          [0, offset],
+          [1, 0],
+        ],
+        at: [0, 0],
+      },
     ],
     drivers: [{ type: 'turn', body: 'crank' }],
   });
@@ -33,10 +74,42 @@ function fourBar(a, b, c, d) {
   return createLinkage({
     bodies: { crank: [0, 0, start], coupler: [...p, coupler], rocker: [d, 0, rocker] },
     joints: [
-      { type: 'pin', a: 'ground', b: 'crank', at: [[0, 0], [0, 0]] },
-      { type: 'pin', a: 'ground', b: 'rocker', at: [[d, 0], [0, 0]] },
-      { type: 'pin', a: 'crank', b: 'coupler', at: [[a, 0], [0, 0]] },
-      { type: 'pin', a: 'coupler', b: 'rocker', at: [[b, 0], [c, 0]] },
+      {
+        type: 'pin',
+        a: 'ground',
+        b: 'crank',
+        at: [
+          [0, 0],
+          [0, 0],
+        ],
+      },
+      {
+        type: 'pin',
+        a: 'ground',
+        b: 'rocker',
+        at: [
+          [d, 0],
+          [0, 0],
+        ],
+      },
+      {
+        type: 'pin',
+        a: 'crank',
+        b: 'coupler',
+        at: [
+          [a, 0],
+          [0, 0],
+        ],
+      },
+      {
+        type: 'pin',
+        a: 'coupler',
+        b: 'rocker',
+        at: [
+          [b, 0],
+          [c, 0],
+        ],
+      },
     ],
     drivers: [{ type: 'turn', body: 'crank' }],
   });
@@ -44,10 +117,13 @@ function fourBar(a, b, c, d) {
 
 describe('linkage solver', () => {
   it('crank slider position equals the closed form, also with an offset', () => {
-    for (const [r, l, e] of [[20, 60, 0], [15, 50, 8]]) {
+    for (const [r, l, e] of [
+      [20, 60, 0],
+      [15, 50, 8],
+    ]) {
       const pose = crankSlider(r, l, e).motion(0, TAU, { periodic: true });
       for (let i = 0; i < 97; i++) {
-        const q = i / 97 * 3 * TAU - TAU;
+        const q = (i / 97) * 3 * TAU - TAU;
         const x = r * Math.cos(q) + Math.sqrt(l * l - (e - r * Math.sin(q)) ** 2);
         expect(pose(q).slider[0]).toBeCloseTo(x, 7);
         expect(pose(q).slider[1]).toBeCloseTo(e, 7);
@@ -64,7 +140,7 @@ describe('linkage solver', () => {
     const k2 = d / c;
     const k3 = (a * a - b * b + c * c + d * d) / (2 * a * c);
     for (let i = 0; i < 100; i++) {
-      const q = i / 100 * TAU;
+      const q = (i / 100) * TAU;
       const p = pose(q);
       const t = p.rocker[2];
       expect(k1 * Math.cos(t) - k2 * Math.cos(q) + k3 - Math.cos(q - t)).toBeCloseTo(0, 7);
@@ -89,15 +165,40 @@ describe('linkage solver', () => {
     const linkage = createLinkage({
       bodies: { crank: [0, d, 0], lever: [0, 0, Math.atan2(d, r)] },
       joints: [
-        { type: 'pin', a: 'ground', b: 'crank', at: [[0, d], [0, 0]] },
-        { type: 'pin', a: 'ground', b: 'lever', at: [[0, 0], [0, 0]] },
-        { type: 'slot', a: 'lever', b: 'crank', line: [[0, 0], [1, 0]], at: [r, 0] },
+        {
+          type: 'pin',
+          a: 'ground',
+          b: 'crank',
+          at: [
+            [0, d],
+            [0, 0],
+          ],
+        },
+        {
+          type: 'pin',
+          a: 'ground',
+          b: 'lever',
+          at: [
+            [0, 0],
+            [0, 0],
+          ],
+        },
+        {
+          type: 'slot',
+          a: 'lever',
+          b: 'crank',
+          line: [
+            [0, 0],
+            [1, 0],
+          ],
+          at: [r, 0],
+        },
       ],
       drivers: [{ type: 'turn', body: 'crank' }],
     });
     const pose = linkage.motion(0, TAU, { periodic: true });
     for (let i = 0; i < 50; i++) {
-      const q = i / 50 * TAU;
+      const q = (i / 50) * TAU;
       expect(pose(q).lever[2]).toBeCloseTo(Math.atan2(d + r * Math.sin(q), r * Math.cos(q)), 7);
     }
   });
@@ -132,13 +233,15 @@ describe('couplings', () => {
     const [base, roller] = [14, 5];
     const outline = camOutline(lift, base, roller, 720);
     for (let i = 0; i < 36; i++) {
-      const q = i / 36 * TAU;
+      const q = (i / 36) * TAU;
       const centre = [0, base + roller + lift(q)];
-      const gap = Math.min(...outline.map(([x, y]) => {
-        const px = x * Math.cos(q) - y * Math.sin(q);
-        const py = x * Math.sin(q) + y * Math.cos(q);
-        return Math.hypot(px - centre[0], py - centre[1]);
-      }));
+      const gap = Math.min(
+        ...outline.map(([x, y]) => {
+          const px = x * Math.cos(q) - y * Math.sin(q);
+          const py = x * Math.sin(q) + y * Math.cos(q);
+          return Math.hypot(px - centre[0], py - centre[1]);
+        }),
+      );
       expect(gap).toBeCloseTo(roller, 1);
     }
   });
@@ -148,7 +251,7 @@ describe('couplings', () => {
     const teeth = 12;
     expect(ratchetStep(0.5, teeth).wheel).toBeCloseTo(TAU / teeth, 12);
     expect(ratchetStep(0.8, teeth).wheel).toBeCloseTo(TAU / teeth, 12);
-    expect(ratchetStep(3, teeth).wheel).toBeCloseTo(3 * TAU / teeth, 12);
+    expect(ratchetStep(3, teeth).wheel).toBeCloseTo((3 * TAU) / teeth, 12);
     expect(ratchetStep(3, teeth).arm).toBeCloseTo(0, 12);
     const bend = 0.5;
     expect(universalAngle(Math.PI / 2, bend)).toBeCloseTo(Math.PI / 2, 12);

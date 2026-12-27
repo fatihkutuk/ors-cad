@@ -126,7 +126,8 @@ export const GPS_MODULES = [
     interface: ['UART'],
     connector: '1.0 mm 4-pin',
     size: [22, 20, 6],
-    sourceNote: 'Chip listed as M8030-KT. Default 1 Hz, up to 10 Hz with several systems. Data level listed as TTL, no volts. The pin table gives 3.6 V as minimum supply.',
+    sourceNote:
+      'Chip listed as M8030-KT. Default 1 Hz, up to 10 Hz with several systems. Data level listed as TTL, no volts. The pin table gives 3.6 V as minimum supply.',
     sources: [
       {
         title: 'Makers Electronics - BN-220',
@@ -151,7 +152,8 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: '1.25 mm 6-pin',
     size: [28, 28, 10],
-    sourceNote: 'Size, mass, voltage and current were seen only in a combined search summary of retailer pages. Default baud and rate conflict between sources, so both are null.',
+    sourceNote:
+      'Size, mass, voltage and current were seen only in a combined search summary of retailer pages. Default baud and rate conflict between sources, so both are null.',
     sources: [
       {
         title: 'ArduPilot - Beitian BN-220 / BN-880 (chip, compass)',
@@ -184,7 +186,8 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: 'JST-GH 10-pin',
     size: [50, 50, 14.4],
-    sourceNote: 'V1 casing, 50 mm diameter. Current is an upper limit (<200 mA at 5 V). Rate is the maximum with 4 systems; 25 Hz with one.',
+    sourceNote:
+      'V1 casing, 50 mm diameter. Current is an upper limit (<200 mA at 5 V). Rate is the maximum with 4 systems; 25 Hz with one.',
     sources: [
       {
         title: 'Holybro docs - Standard M10/M9N/M8N GPS',
@@ -259,7 +262,8 @@ export const GPS_MODULES = [
     interface: ['CAN'],
     connector: null,
     size: [80, 80, 20],
-    sourceNote: 'RTK, 80 mm diameter. Rate is the RTK maximum; 20 Hz raw. DroneCAN 1 Mbit/s, so no baud. Connector type not stated.',
+    sourceNote:
+      'RTK, 80 mm diameter. Rate is the RTK maximum; 20 Hz raw. DroneCAN 1 Mbit/s, so no baud. Connector type not stated.',
     sources: [
       {
         title: 'Holybro docs - DroneCAN F9P specification',

@@ -98,7 +98,11 @@ function limitTravel(M, result) {
       result.cycles = Math.max(result.cycles, link.cycles / Math.abs(speed));
       if (link.range) keep(link.range[0] / speed, link.range[1] / speed);
     }
-    for (const [g, id, other] of [[link.da, link.a, link.db], [link.db, link.b, link.da], [link.d, link.rotating, link.k]]) {
+    for (const [g, id, other] of [
+      [link.da, link.a, link.db],
+      [link.db, link.b, link.da],
+      [link.d, link.rotating, link.k],
+    ]) {
       const speed = result.speed.get(id);
       if (!g?.arc || !speed) continue;
       const room = sectorRoom(g, contactDirection(g, other));
@@ -123,7 +127,8 @@ function limitDirection(M, result, block) {
     const speed = result.speed.get(link.a);
     if (!speed) continue;
     const allowed = Math.sign(link.freeTurn * speed);
-    if (result.spacing || (result.direction && result.direction !== allowed)) block(link, 'Cırcır çarkı geri dönemez, bu düzende mekanizma kilitlenir');
+    if (result.spacing || (result.direction && result.direction !== allowed))
+      block(link, 'Cırcır çarkı geri dönemez, bu düzende mekanizma kilitlenir');
     result.direction = allowed;
   }
 }

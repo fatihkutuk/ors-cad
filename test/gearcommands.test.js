@@ -23,7 +23,11 @@ describe('gear commands', () => {
   });
 
   it.each([
-    ['bevelGear', { ratio: 1.5 }, 1.5], ['worm', { teeth: 40 }, 40], ['ringGear', { teeth: 20 }, 0.5], ['gear', { kind: 'crown', teeth: 40 }, 2], ['gear', { kind: 'ring', teeth: 50 }, 2.5],
+    ['bevelGear', { ratio: 1.5 }, 1.5],
+    ['worm', { teeth: 40 }, 40],
+    ['ringGear', { teeth: 20 }, 0.5],
+    ['gear', { kind: 'crown', teeth: 40 }, 2],
+    ['gear', { kind: 'ring', teeth: 50 }, 2.5],
   ])('%s %j: nothing sinks below the bed and "lay_out" lays the parts flat', (type, options, ratio) => {
     const T = start();
     T.is('add_part', { type, name: 'Bir', position: [0, 0, 0] });

@@ -35,7 +35,7 @@ class Diagram {
     this.highlight = highlight;
     this.svg = new SvgWriter(WIDTH);
     this.y = 0;
-    this.netById = new Map(wiring.nets.map((net) => [net.id, net]));
+    this.netById = new Map(wiring.nets.map(net => [net.id, net]));
     this.wiresByPad = new Map();
     this.drawnWires = new Set();
     for (const wire of wiring.wires) {
@@ -50,7 +50,7 @@ class Diagram {
         this.wiresByPad.get(key).push(wire);
       }
     }
-    this.component = new Map(wiring.components.map((component) => [component.ref, component]));
+    this.component = new Map(wiring.components.map(component => [component.ref, component]));
   }
 
   // Links between the ESC half and the controller half of an all-in-one board.
@@ -118,7 +118,7 @@ class Diagram {
   }
 
   wireBetween(refA, padA, refB) {
-    return this.wiresOf(refA, padA).find((wire) => wire.from.ref === refB || wire.to.ref === refB);
+    return this.wiresOf(refA, padA).find(wire => wire.from.ref === refB || wire.to.ref === refB);
   }
 
   // ---------- battery, plug, power module ----------
@@ -133,7 +133,11 @@ class Diagram {
       bold: true,
     });
     if (subtitle) {
-      this.svg.text(CENTER_X, this.y + 44, fitText(subtitle, SMALL_SIZE, 185), { size: SMALL_SIZE, anchor: 'middle', fill: 'muted' });
+      this.svg.text(CENTER_X, this.y + 44, fitText(subtitle, SMALL_SIZE, 185), {
+        size: SMALL_SIZE,
+        anchor: 'middle',
+        fill: 'muted',
+      });
     }
     return component;
   }
@@ -168,9 +172,17 @@ class Diagram {
   powerPair(ref, plus, minus, target, length) {
     const plusWire = this.wireBetween(ref, plus, target);
     const minusWire = this.wireBetween(ref, minus, target);
-    this.wire(plusWire, [[PLUS_X, this.y], [PLUS_X, this.y + length]]);
-    this.wire(minusWire, [[MINUS_X, this.y], [MINUS_X, this.y + length]]);
-    const label = plusWire.supplied ? 'pilin kendi kablosu' : `${plusWire.gauge} AWG, ${centimetres(plusWire.lengthMm)}`;
+    this.wire(plusWire, [
+      [PLUS_X, this.y],
+      [PLUS_X, this.y + length],
+    ]);
+    this.wire(minusWire, [
+      [MINUS_X, this.y],
+      [MINUS_X, this.y + length],
+    ]);
+    const label = plusWire.supplied
+      ? 'pilin kendi kablosu'
+      : `${plusWire.gauge} AWG, ${centimetres(plusWire.lengthMm)}`;
     this.svg.text(PLUS_X - 14, this.y + length / 2 + 5, label, { size: SMALL_SIZE, anchor: 'end', fill: 'muted' });
     this.y += length;
   }
@@ -184,7 +196,7 @@ class Diagram {
       this.drawDistribution();
       return;
     }
-    const boards = this.wiring.components.filter((component) => component.kind === 'esc');
+    const boards = this.wiring.components.filter(component => component.kind === 'esc');
     boards.forEach((board, index) => {
       if (index > 0) {
         this.drawExtraFeed(board.ref);
@@ -199,8 +211,14 @@ class Diagram {
     const minusWire = this.wireBetween(ref, minus, hub);
     const length = this.component.has('C1') ? 110 : 44;
     const top = this.y;
-    this.wire(plusWire, [[PLUS_X, top], [PLUS_X, top + length]]);
-    this.wire(minusWire, [[MINUS_X, top], [MINUS_X, top + length]]);
+    this.wire(plusWire, [
+      [PLUS_X, top],
+      [PLUS_X, top + length],
+    ]);
+    this.wire(minusWire, [
+      [MINUS_X, top],
+      [MINUS_X, top + length],
+    ]);
     this.svg.text(PLUS_X - 14, top + 28, `${plusWire.gauge} AWG, ${centimetres(plusWire.lengthMm)}`, {
       size: SMALL_SIZE,
       anchor: 'end',
@@ -210,15 +228,31 @@ class Diagram {
     if (capacitor) {
       const boxY = top + 16;
       this.svg.box('C1', RIGHT_X, boxY, SIDE_WIDTH, 80);
-      this.svg.text(RIGHT_X + 30, boxY + 22, fitText(capacitor.title, TITLE_SIZE, 150, true), { size: TITLE_SIZE, bold: true });
-      this.svg.text(RIGHT_X + 30, boxY + 44, fitText(capacitor.subtitle, SMALL_SIZE, 150), { size: SMALL_SIZE, fill: 'muted' });
+      this.svg.text(RIGHT_X + 30, boxY + 22, fitText(capacitor.title, TITLE_SIZE, 150, true), {
+        size: TITLE_SIZE,
+        bold: true,
+      });
+      this.svg.text(RIGHT_X + 30, boxY + 44, fitText(capacitor.subtitle, SMALL_SIZE, 150), {
+        size: SMALL_SIZE,
+        fill: 'muted',
+      });
       this.svg.text(RIGHT_X + 30, boxY + 66, 'ESC ucuna lehimle', { size: SMALL_SIZE, fill: 'muted' });
       const minusY = boxY + 30;
       const plusY = boxY + 62;
       this.svg.text(RIGHT_X + 10, minusY + 5, '−', { size: PAD_SIZE, bold: true, fill: 'ground' });
       this.svg.text(RIGHT_X + 10, plusY + 5, '+', { size: PAD_SIZE, bold: true, fill: 'battery' });
-      this.wire(this.wiresOf('C1', '-')[0], [[MINUS_X, minusY], [RIGHT_X, minusY]]);
-      this.wire(this.wiresOf('C1', '+')[0], [[PLUS_X, plusY], [RIGHT_X, plusY]], { halo: true });
+      this.wire(this.wiresOf('C1', '-')[0], [
+        [MINUS_X, minusY],
+        [RIGHT_X, minusY],
+      ]);
+      this.wire(
+        this.wiresOf('C1', '+')[0],
+        [
+          [PLUS_X, plusY],
+          [RIGHT_X, plusY],
+        ],
+        { halo: true },
+      );
     }
     this.y = top + length;
   }
@@ -231,8 +265,14 @@ class Diagram {
       anchor: 'end',
       fill: 'muted',
     });
-    this.wire(plusWire, [[PLUS_X, this.y + 12], [PLUS_X, this.y + 44]]);
-    this.wire(minusWire, [[MINUS_X, this.y + 12], [MINUS_X, this.y + 44]]);
+    this.wire(plusWire, [
+      [PLUS_X, this.y + 12],
+      [PLUS_X, this.y + 44],
+    ]);
+    this.wire(minusWire, [
+      [MINUS_X, this.y + 12],
+      [MINUS_X, this.y + 44],
+    ]);
     this.y += 44;
   }
 
@@ -258,8 +298,8 @@ class Diagram {
         channels.push({ motor, channel: wire.from.pad.slice(1, -1), ref: board.ref });
       }
     }
-    const byMotor = new Map(channels.map((entry) => [entry.motor.number, entry]));
-    const [left, right] = this.splitMotors(channels.map((entry) => entry.motor));
+    const byMotor = new Map(channels.map(entry => [entry.motor.number, entry]));
+    const [left, right] = this.splitMotors(channels.map(entry => entry.motor));
     const motorHeight = 104;
     const spacing = 12;
     const rows = Math.max(left.length, right.length, 1);
@@ -308,10 +348,18 @@ class Diagram {
     const spin = motor.direction === 'CW' ? 'saat yönü (CW)' : 'ters yön (CCW)';
     this.svg.text(textX, y + 70, fitText(spin, SMALL_SIZE, maxWidth), { size: SMALL_SIZE });
     const wire = this.wiresOf(`M${motor.number}`, 'A')[0];
-    this.svg.text(textX, y + 92, `${wire.gauge} AWG, ${centimetres(wire.lengthMm)}`, { size: SMALL_SIZE, fill: 'muted' });
+    this.svg.text(textX, y + 92, `${wire.gauge} AWG, ${centimetres(wire.lengthMm)}`, {
+      size: SMALL_SIZE,
+      fill: 'muted',
+    });
     PHASES.forEach((phase, index) => {
       const padX = isLeft ? x + SIDE_WIDTH - 10 : x + 10;
-      this.svg.text(padX, y + 27 + index * 30, phase, { size: PAD_SIZE, anchor: isLeft ? 'end' : 'start', fill: 'phase', bold: true });
+      this.svg.text(padX, y + 27 + index * 30, phase, {
+        size: PAD_SIZE,
+        anchor: isLeft ? 'end' : 'start',
+        fill: 'phase',
+        bold: true,
+      });
     });
   }
 
@@ -321,7 +369,10 @@ class Diagram {
     }
     const from = isLeft ? LEFT_X + SIDE_WIDTH : CORE_X + CORE_WIDTH;
     const to = isLeft ? CORE_X : RIGHT_X;
-    this.wire(wire, [[from, y], [to, y]]);
+    this.wire(wire, [
+      [from, y],
+      [to, y],
+    ]);
   }
 
   corePad(name, isLeft, y) {
@@ -336,7 +387,7 @@ class Diagram {
       const wire = this.wireBetween(board.ref, pad.id, 'FC');
       if (wire) {
         const other = wire.from.ref === 'FC' ? wire.from : wire.to;
-        const target = this.component.get('FC').pads.find((item) => item.id === other.pad);
+        const target = this.component.get('FC').pads.find(item => item.id === other.pad);
         pads.push({ wire, name: pad.name, target: target.name });
       }
     }
@@ -345,14 +396,25 @@ class Diagram {
     }
     const inside = Boolean(board.builtIn);
     const gap = 56;
-    this.strip(board.ref, pads.map((pad) => pad.name), this.y);
+    this.strip(
+      board.ref,
+      pads.map(pad => pad.name),
+      this.y,
+    );
     const top = this.y + 34;
     pads.forEach((pad, index) => {
       const x = this.stripX(index, pads.length);
-      this.wire(pad.wire, [[x, top], [x, top + gap]]);
+      this.wire(pad.wire, [
+        [x, top],
+        [x, top + gap],
+      ]);
     });
     this.y = top + gap;
-    this.strip('FC', pads.map((pad) => pad.target), this.y);
+    this.strip(
+      'FC',
+      pads.map(pad => pad.target),
+      this.y,
+    );
     this.y += 34;
     const note = inside ? 'Uçuş kartı ucu (aynı kartta, kablo gerekmez)' : 'Uçuş kartındaki ESC fişi';
     this.svg.text(CENTER_X, this.y + 19, note, { size: SMALL_SIZE, anchor: 'middle', fill: 'muted' });
@@ -394,7 +456,11 @@ class Diagram {
     ];
     for (const side of sides) {
       side.motors.forEach((motor, index) => {
-        this.drawSingleEsc(motor, side.isLeft, top + headHeight + index * cellHeight, { escHeight, motorGap, motorHeight });
+        this.drawSingleEsc(motor, side.isLeft, top + headHeight + index * cellHeight, {
+          escHeight,
+          motorGap,
+          motorHeight,
+        });
       });
     }
     this.y = top + headHeight + rows * cellHeight;
@@ -422,7 +488,11 @@ class Diagram {
       this.svg.text(inner, wireY + 5, name, { size: PAD_SIZE, anchor: innerAnchor });
       this.corePad(`${motor.number}${sign}`, isLeft, wireY);
     });
-    const signals = [['S', 'SİNYAL'], ['SGND', 'GND'], ['TLM', 'TLM']];
+    const signals = [
+      ['S', 'SİNYAL'],
+      ['SGND', 'GND'],
+      ['TLM', 'TLM'],
+    ];
     let row = 0;
     for (const [pad, name] of signals) {
       const wire = this.wireBetween(ref, pad, 'FC');
@@ -435,17 +505,29 @@ class Diagram {
       this.flag(wire, isLeft, wireY, target);
       row += 1;
     }
-    this.svg.text(outer, y + 48, fitText(component.subtitle, 13, 116), { size: 13, fill: 'muted', anchor: outerAnchor });
+    this.svg.text(outer, y + 48, fitText(component.subtitle, 13, 116), {
+      size: 13,
+      fill: 'muted',
+      anchor: outerAnchor,
+    });
     const feed = this.wireBetween(ref, 'VBAT', 'PDB1');
     this.svg.text(outer, y + 83, `${feed.gauge} AWG`, { size: SMALL_SIZE, fill: 'muted', anchor: outerAnchor });
     const motorY = y + escHeight + motorGap;
     this.svg.box(`M${motor.number}`, x, motorY, SIDE_WIDTH, motorHeight);
-    this.svg.text(x + 10, motorY + 42, fitText(`Motor ${motor.number}, ${motor.label}`, 16, SIDE_WIDTH - 20, true), { size: 16, bold: true });
-    this.svg.text(x + 10, motorY + 63, motor.direction === 'CW' ? 'saat yönü (CW)' : 'ters yön (CCW)', { size: SMALL_SIZE });
+    this.svg.text(x + 10, motorY + 42, fitText(`Motor ${motor.number}, ${motor.label}`, 16, SIDE_WIDTH - 20, true), {
+      size: 16,
+      bold: true,
+    });
+    this.svg.text(x + 10, motorY + 63, motor.direction === 'CW' ? 'saat yönü (CW)' : 'ters yön (CCW)', {
+      size: SMALL_SIZE,
+    });
     PHASES.forEach((phase, index) => {
       const wireX = x + 40 + index * 55;
-      const wire = this.wiresOf(ref, phase).find((item) => item.to.ref === `M${motor.number}`);
-      this.wire(wire, [[wireX, y + escHeight], [wireX, motorY]]);
+      const wire = this.wiresOf(ref, phase).find(item => item.to.ref === `M${motor.number}`);
+      this.wire(wire, [
+        [wireX, y + escHeight],
+        [wireX, motorY],
+      ]);
       this.svg.text(wireX, motorY + 19, phase, { size: PAD_SIZE, anchor: 'middle', fill: 'phase', bold: true });
     });
   }
@@ -454,8 +536,15 @@ class Diagram {
   flag(wire, isLeft, y, text) {
     const edge = isLeft ? LEFT_X + SIDE_WIDTH : RIGHT_X;
     const tip = isLeft ? edge + 9 : edge - 9;
-    this.wire(wire, [[edge, y], [tip, y]]);
-    this.svg.text(isLeft ? tip + 5 : tip - 5, y + 5, text, { size: 14, anchor: isLeft ? 'start' : 'end', fill: 'accent' });
+    this.wire(wire, [
+      [edge, y],
+      [tip, y],
+    ]);
+    this.svg.text(isLeft ? tip + 5 : tip - 5, y + 5, text, {
+      size: 14,
+      anchor: isLeft ? 'start' : 'end',
+      fill: 'accent',
+    });
   }
 
   drawSingleSignals() {
@@ -483,13 +572,24 @@ class Diagram {
       row.forEach((entry, index) => {
         const x = this.stripX(index, row.length);
         this.svg.text(x, this.y + 20, entry.from, { size: 14, anchor: 'middle', fill: 'accent' });
-        this.wire(entry.wire, [[x, this.y + 28], [x, this.y + 46]]);
+        this.wire(entry.wire, [
+          [x, this.y + 28],
+          [x, this.y + 46],
+        ]);
       });
       this.y += 46;
-      this.strip('FC', row.map((entry) => entry.name), this.y);
+      this.strip(
+        'FC',
+        row.map(entry => entry.name),
+        this.y,
+      );
       this.y += 44;
     }
-    this.svg.text(CENTER_X, this.y + 8, 'Uçuş kartının motor uçları', { size: SMALL_SIZE, anchor: 'middle', fill: 'muted' });
+    this.svg.text(CENTER_X, this.y + 8, 'Uçuş kartının motor uçları', {
+      size: SMALL_SIZE,
+      anchor: 'middle',
+      fill: 'muted',
+    });
     this.y += 22;
   }
 
@@ -497,8 +597,8 @@ class Diagram {
 
   devices() {
     const kinds = ['powerModule', 'receiver', 'gps', 'video', 'camera', 'regulator', 'buzzer', 'leds', 'servo'];
-    const list = this.wiring.components.filter((component) => kinds.includes(component.kind));
-    return list.map((component) => {
+    const list = this.wiring.components.filter(component => kinds.includes(component.kind));
+    return list.map(component => {
       const rows = [];
       for (const pad of component.pads) {
         if (component.kind === 'powerModule' && /IN|OUT/.test(pad.id)) {
@@ -547,16 +647,24 @@ class Diagram {
     const outerAnchor = isLeft ? 'start' : 'end';
     const innerAnchor = isLeft ? 'end' : 'start';
     this.svg.box(component.ref, x, y, SIDE_WIDTH, height);
-    this.svg.text(outer, y + 23, fitText(component.title, TITLE_SIZE, SIDE_WIDTH - 20, true), { size: TITLE_SIZE, bold: true, anchor: outerAnchor });
+    this.svg.text(outer, y + 23, fitText(component.title, TITLE_SIZE, SIDE_WIDTH - 20, true), {
+      size: TITLE_SIZE,
+      bold: true,
+      anchor: outerAnchor,
+    });
     if (component.subtitle) {
-      this.svg.text(outer, y + 43, fitText(component.subtitle, 14, SIDE_WIDTH - 20), { size: 14, fill: 'muted', anchor: outerAnchor });
+      this.svg.text(outer, y + 43, fitText(component.subtitle, 14, SIDE_WIDTH - 20), {
+        size: 14,
+        fill: 'muted',
+        anchor: outerAnchor,
+      });
     }
     rows.forEach(({ pad, wire, end }, index) => {
       const wireY = y + 66 + index * ROW;
       this.svg.text(inner, wireY + 5, pad.name, { size: PAD_SIZE, anchor: innerAnchor });
       if (end.ref === 'FC') {
         this.horizontal(wire, isLeft, wireY);
-        const target = this.component.get('FC').pads.find((item) => item.id === end.pad);
+        const target = this.component.get('FC').pads.find(item => item.id === end.pad);
         this.corePad(target.name, isLeft, wireY);
       } else {
         this.flag(wire, isLeft, wireY, this.farName(wire, end));
@@ -591,18 +699,27 @@ class Diagram {
         used.add(this.netById.get(wire.net)?.kind ?? 'signal');
       }
     }
-    const kinds = NET_KINDS.filter((kind) => used.has(kind));
+    const kinds = NET_KINDS.filter(kind => used.has(kind));
     this.svg.text(MARGIN, this.y + 22, 'Renkler', { size: 17, bold: true });
     this.y += 34;
     kinds.forEach((kind, index) => {
       const column = index % 2;
       const x = MARGIN + column * 310;
       const y = this.y + Math.floor(index / 2) * 26 + 12;
-      this.svg.line([[x, y], [x + 34, y]], { stroke: kind, width: 5 });
+      this.svg.line(
+        [
+          [x, y],
+          [x + 34, y],
+        ],
+        { stroke: kind, width: 5 },
+      );
       this.svg.text(x + 44, y + 5, netKindName(kind), { size: SMALL_SIZE });
     });
     this.y += Math.ceil(kinds.length / 2) * 26 + 6;
-    this.svg.text(MARGIN, this.y + 18, 'Mavi yazılı kısa uç, adı yazan yere gider. VBAT: ESC’nin pil ucu.', { size: SMALL_SIZE, fill: 'muted' });
+    this.svg.text(MARGIN, this.y + 18, 'Mavi yazılı kısa uç, adı yazan yere gider. VBAT: ESC’nin pil ucu.', {
+      size: SMALL_SIZE,
+      fill: 'muted',
+    });
     this.y += 34;
   }
 }

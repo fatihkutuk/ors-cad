@@ -1,7 +1,14 @@
 // What the flight controller believes. Not a real estimator: the true state plus typical sensor errors
 // (white noise and slowly wandering errors). Magnitudes are ordinary for hobby hardware.
 
-import { add, createRandom, quaternionFromRotationVector, quaternionMultiply, quaternionNormalize, RAD } from './math.js';
+import {
+  add,
+  createRandom,
+  quaternionFromRotationVector,
+  quaternionMultiply,
+  quaternionNormalize,
+  RAD,
+} from './math.js';
 
 const GYRO_NOISE = 0.3 * RAD; // rad/s
 const GYRO_BIAS = 0.2 * RAD;
@@ -14,7 +21,10 @@ const HEIGHT_ERROR = 0.12; // m, barometer
 export function createSensors({ seed = 1, enabled = true } = {}) {
   const random = createRandom(seed + 7919);
   const wander = {
-    bias: [0, 0, 0], attitude: [0, 0, 0], position: [0, 0, 0], velocity: [0, 0, 0],
+    bias: [0, 0, 0],
+    attitude: [0, 0, 0],
+    position: [0, 0, 0],
+    velocity: [0, 0, 0],
   };
 
   // First order Gauss-Markov process with a standard deviation and a time constant

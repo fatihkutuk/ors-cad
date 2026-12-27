@@ -20,8 +20,14 @@ describe('trim', () => {
     const shapes = [line(1, [0, 0], [10, 0]), line(2, [3, -5], [3, 5]), line(3, [7, -5], [7, 5])];
     const r = cutAt(shapes, [5, 0]);
     expect(r.shapes).toHaveLength(4);
-    expect(r.shapes[0].n).toEqual([[0, 0], [3, 0]]);
-    expect(r.shapes[1].n).toEqual([[7, 0], [10, 0]]);
+    expect(r.shapes[0].n).toEqual([
+      [0, 0],
+      [3, 0],
+    ]);
+    expect(r.shapes[1].n).toEqual([
+      [7, 0],
+      [10, 0],
+    ]);
   });
   it('drops the length of a trimmed edge but keeps its direction', () => {
     let s = { shapes: [line(1, [0, 0], [10, 0]), line(2, [3, -5], [3, 5])], constraints: [] };
@@ -48,13 +54,19 @@ describe('trim', () => {
     s = cutAt(s.shapes, [2, 0]);
     expect(s.shapes).toHaveLength(1);
     expect(s.shapes[0].isOpen).toBeUndefined();
-    const lens = 2 * 100 * Math.acos(.6) - 12 / 2 * Math.sqrt(400 - 144);
+    const lens = 2 * 100 * Math.acos(0.6) - (12 / 2) * Math.sqrt(400 - 144);
     expect(area(s.shapes[0])).toBeCloseTo(2 * Math.PI * 100 - lens, -1);
   });
   it('an L is made from two rectangles', () => {
     let shapes = [rect(1, 0, 0, 40, 10), rect(2, 0, 0, 10, 30)];
     shapes = [rect(1, 0, 0, 40, 10), rect(2, 5, 5, 15, 30)];
-    for (const p of [[10, 5], [5, 7], [15, 7], [10, 10]]) shapes = cutAt(shapes, p).shapes;
+    for (const p of [
+      [10, 5],
+      [5, 7],
+      [15, 7],
+      [10, 10],
+    ])
+      shapes = cutAt(shapes, p).shapes;
     expect(shapes).toHaveLength(1);
     expect(shapes[0].isOpen).toBeUndefined();
     expect(area(shapes[0])).toBeCloseTo(400 + 200, 6);
@@ -65,7 +77,10 @@ describe('trim', () => {
     expect(r.shapes[0].isOpen).toBe(true);
   });
   it('concentric survives on the remaining arc', () => {
-    const s = addConstraint([circle(1, 0, 0, 5), circle(2, 1, 1, 2), line(3, [-10, 0], [10, 0])], [], 'concentric', [[2, 'edge', 0], [1, 'edge', 0]]);
+    const s = addConstraint([circle(1, 0, 0, 5), circle(2, 1, 1, 2), line(3, [-10, 0], [10, 0])], [], 'concentric', [
+      [2, 'edge', 0],
+      [1, 'edge', 0],
+    ]);
     const r = cutAt(s.shapes, [s.shapes[0].m[0], s.shapes[0].m[1] + 5], s.constraints);
     expect(r.constraints).toHaveLength(1);
   });
@@ -104,7 +119,21 @@ describe('offset', () => {
     expect(area(offsetShape(l, 2)[0])).toBeCloseTo(44 * 14 + 14 * 20, 5);
   });
   it('a narrow waist splits into two shapes', () => {
-    const waist = poly(1, [0, 0], [20, 0], [20, 8], [30, 8], [30, 0], [50, 0], [50, 20], [30, 20], [30, 12], [20, 12], [20, 20], [0, 20]);
+    const waist = poly(
+      1,
+      [0, 0],
+      [20, 0],
+      [20, 8],
+      [30, 8],
+      [30, 0],
+      [50, 0],
+      [50, 20],
+      [30, 20],
+      [30, 12],
+      [20, 12],
+      [20, 20],
+      [0, 20],
+    );
     const parts = offsetShape(waist, -3);
     expect(parts).toHaveLength(2);
     for (const p of parts) expect(area(p)).toBeCloseTo(14 * 14, 5);
@@ -118,22 +147,31 @@ describe('offset', () => {
     expect(area(deep)).toBeCloseTo(8 * 3, 3);
   });
   it('every point of the result is exactly d away', () => {
-    const blob = poly(1, [0, 0, -.2], [30, 0, .5], [40, 20], [22, 14], [10, 30, .3], [-5, 12]);
+    const blob = poly(1, [0, 0, -0.2], [30, 0, 0.5], [40, 20], [22, 14], [10, 30, 0.3], [-5, 12]);
     const original = pathPoint(blob.n).flatMap((p, i, l) => {
       const q = l[(i + 1) % l.length];
-      return Array.from({ length: 40 }, (_, j) => [p[0] + (q[0] - p[0]) * j / 40, p[1] + (q[1] - p[1]) * j / 40]);
+      return Array.from({ length: 40 }, (_, j) => [p[0] + ((q[0] - p[0]) * j) / 40, p[1] + ((q[1] - p[1]) * j) / 40]);
     });
     for (const d of [-3, -1.5, 2, 6]) {
       for (const s of offsetShape(blob, d, { round: true })) {
-        for (const p of pathPoint(s.n)) expect(Math.abs(Math.min(...original.map(q => distance(p, q))) - Math.abs(d))).toBeLessThan(.03);
+        for (const p of pathPoint(s.n))
+          expect(Math.abs(Math.min(...original.map(q => distance(p, q))) - Math.abs(d))).toBeLessThan(0.03);
       }
     }
   });
   it('open lines move to one side', () => {
     const [s] = offsetShape(line(1, [0, 0], [20, 0], [20, 20]), 3);
     expect(s.isOpen).toBe(true);
-    expect(s.n).toEqual([[0, -3], [23, -3], [23, 20]]);
-    expect(offsetShape(line(1, [0, 0], [20, 0], [20, 20]), -3)[0].n).toEqual([[0, 3], [17, 3], [17, 20]]);
+    expect(s.n).toEqual([
+      [0, -3],
+      [23, -3],
+      [23, 20],
+    ]);
+    expect(offsetShape(line(1, [0, 0], [20, 0], [20, 20]), -3)[0].n).toEqual([
+      [0, 3],
+      [17, 3],
+      [17, 20],
+    ]);
   });
   it('the pointer side gives the sign', () => {
     expect(offsetDistance(rect(1, 0, 0, 10, 10), [5, 13])).toBeCloseTo(3);

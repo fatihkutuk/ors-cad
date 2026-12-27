@@ -34,10 +34,10 @@ export function estimateCurrents(parts, motorCount, currents = {}) {
 
 /** Thinnest wire that carries both currents; the thickest one when none is enough. */
 export function chooseWire(continuous, burst, { thickest = 8, thinnest = 30 } = {}) {
-  const allowed = WIRES.filter((wire) => wire.gauge >= thickest && wire.gauge <= thinnest);
+  const allowed = WIRES.filter(wire => wire.gauge >= thickest && wire.gauge <= thinnest);
   const fromThin = [...allowed].sort((first, second) => second.gauge - first.gauge);
   const match = fromThin.find(
-    (wire) => wire.continuousCurrent >= continuous * CONTINUOUS_MARGIN && wire.burstCurrent >= burst,
+    wire => wire.continuousCurrent >= continuous * CONTINUOUS_MARGIN && wire.burstCurrent >= burst,
   );
   return match ?? allowed.sort((first, second) => first.gauge - second.gauge)[0];
 }
@@ -50,14 +50,14 @@ export function wireVoltageDrop(wire, lengthMm, current) {
 
 export function chooseCapacitor(battery, maxTotal) {
   const needed = packVoltage(battery).max * CAPACITOR_VOLTAGE_MARGIN;
-  const voltages = CAPACITORS.map((item) => item.voltage);
-  const voltage = Math.min(...voltages.filter((value) => value >= needed));
+  const voltages = CAPACITORS.map(item => item.voltage);
+  const voltage = Math.min(...voltages.filter(value => value >= needed));
   const capacitance = maxTotal > 60 ? 1000 : 470;
-  const sameVoltage = CAPACITORS.filter((item) => item.voltage === voltage);
+  const sameVoltage = CAPACITORS.filter(item => item.voltage === voltage);
   if (sameVoltage.length === 0) {
     return null;
   }
-  return sameVoltage.find((item) => item.capacitance >= capacitance) ?? sameVoltage[sameVoltage.length - 1];
+  return sameVoltage.find(item => item.capacitance >= capacitance) ?? sameVoltage[sameVoltage.length - 1];
 }
 
 /** Smallest regulator that accepts the pack and feeds the load. */
@@ -69,7 +69,7 @@ export function chooseRegulator(battery, outputRange, current) {
     if (regulator.voltageMin > pack.min || regulator.voltageMax < pack.max) {
       continue;
     }
-    const output = regulator.outputs.find((value) => inRange(value, outputRange));
+    const output = regulator.outputs.find(value => inRange(value, outputRange));
     if (output === undefined || regulator.current < needed) {
       continue;
     }

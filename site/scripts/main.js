@@ -17,17 +17,22 @@ function hasWebGl() {
 function whenNear(name, start) {
   const holder = find(`[data-stage="${name}"]`);
   const canvas = holder.querySelector('canvas');
-  const observer = new IntersectionObserver(async entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    observer.disconnect();
-    try {
-      await start(canvas, () => { holder.dataset.live = 'true'; });
-    } catch (error) {
-      // The still picture stays: nothing on the page depends on the live view.
-      console.warn(`3D view "${name}" did not start`, error);
-      hideControls(name);
-    }
-  }, { rootMargin: '70% 0px' });
+  const observer = new IntersectionObserver(
+    async entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      try {
+        await start(canvas, () => {
+          holder.dataset.live = 'true';
+        });
+      } catch (error) {
+        // The still picture stays: nothing on the page depends on the live view.
+        console.warn(`3D view "${name}" did not start`, error);
+        hideControls(name);
+      }
+    },
+    { rootMargin: '70% 0px' },
+  );
   observer.observe(holder);
 }
 
@@ -38,7 +43,9 @@ function hideControls(name) {
 /** Play and pause button of a view. */
 function connectToggle(name, player) {
   const button = find(`[data-toggle="${name}"]`);
-  const show = () => { button.textContent = player.isPlaying() ? 'Durdur' : 'Oynat'; };
+  const show = () => {
+    button.textContent = player.isPlaying() ? 'Durdur' : 'Oynat';
+  };
   button.addEventListener('click', () => {
     if (player.isPlaying()) player.pause();
     else player.play();
@@ -60,24 +67,27 @@ function startViews() {
     const { startSequence, STEPS } = await import('./sequence.js');
     const buttons = [...document.querySelectorAll('[data-timeline] button')];
     const starts = STEPS.map((step, i) => STEPS.slice(0, i).reduce((sum, earlier) => sum + earlier.seconds, 0));
-    const showTime = time => buttons.forEach((button, i) => {
-      const share = Math.min(1, Math.max(0, (time - starts[i]) / STEPS[i].seconds));
-      button.style.setProperty('--progress', share.toFixed(3));
-      const current = time >= starts[i] && (share < 1 || i === buttons.length - 1);
-      if (current) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
+    const showTime = time =>
+      buttons.forEach((button, i) => {
+        const share = Math.min(1, Math.max(0, (time - starts[i]) / STEPS[i].seconds));
+        button.style.setProperty('--progress', share.toFixed(3));
+        const current = time >= starts[i] && (share < 1 || i === buttons.length - 1);
+        if (current) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
     const film = await startSequence(canvas, { onReady: ready, onTime: showTime });
     const showToggle = connectToggle('sequence', { ...stagePlayer(film.stage), play: film.play });
-    buttons.forEach((button, i) => button.addEventListener('click', () => {
-      // With reduced motion a step shows its result, otherwise it plays from its start.
-      if (reducedMotion.matches) film.seek(starts[i] + STEPS[i].seconds - .001);
-      else {
-        film.seek(starts[i] + .001);
-        film.play();
-      }
-      showToggle();
-    }));
+    buttons.forEach((button, i) =>
+      button.addEventListener('click', () => {
+        // With reduced motion a step shows its result, otherwise it plays from its start.
+        if (reducedMotion.matches) film.seek(starts[i] + STEPS[i].seconds - 0.001);
+        else {
+          film.seek(starts[i] + 0.001);
+          film.play();
+        }
+        showToggle();
+      }),
+    );
     if (!reducedMotion.matches) film.play();
     showToggle();
   });
@@ -106,13 +116,19 @@ function startViews() {
 async function startGears(canvas, ready) {
   const { startGearLab } = await import('./gear-lab.js');
   const form = find('[data-gear-form]');
-  const facts = Object.fromEntries([...document.querySelectorAll('[data-fact]')].map(node => [node.dataset.fact, node]));
-  const readSizes = () => Object.fromEntries([...form.elements].filter(field => field.name).map(field => [field.name, Number(field.value)]));
-  const showSizes = () => [...form.elements].filter(field => field.name).forEach(field => {
-    const text = `${decimal(Number(field.value))} ${field.dataset.unit}`;
-    field.closest('label').querySelector('output').textContent = text;
-    field.setAttribute('aria-valuetext', text);
-  });
+  const facts = Object.fromEntries(
+    [...document.querySelectorAll('[data-fact]')].map(node => [node.dataset.fact, node]),
+  );
+  const readSizes = () =>
+    Object.fromEntries([...form.elements].filter(field => field.name).map(field => [field.name, Number(field.value)]));
+  const showSizes = () =>
+    [...form.elements]
+      .filter(field => field.name)
+      .forEach(field => {
+        const text = `${decimal(Number(field.value))} ${field.dataset.unit}`;
+        field.closest('label').querySelector('output').textContent = text;
+        field.setAttribute('aria-valuetext', text);
+      });
   const showFacts = result => {
     facts.ratio.textContent = `${decimal(result.ratio)}:1`;
     facts.centerDistance.textContent = decimal(result.centerDistance);
@@ -129,24 +145,31 @@ async function startGears(canvas, ready) {
     pending = requestAnimationFrame(() => lab.change(readSizes()));
   });
   form.addEventListener('submit', event => event.preventDefault());
-  document.querySelectorAll('[data-stl]').forEach(button => button.addEventListener('click', () => {
-    const index = Number(button.dataset.stl);
-    const sizes = readSizes();
-    const teeth = index ? sizes.drivenTeeth : sizes.driverTeeth;
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([lab.stlOf(index)], { type: 'model/stl' }));
-    link.download = `disli-${teeth}-dis-modul-${decimal(sizes.module)}.stl`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-  }));
+  document.querySelectorAll('[data-stl]').forEach(button =>
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.stl);
+      const sizes = readSizes();
+      const teeth = index ? sizes.drivenTeeth : sizes.driverTeeth;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([lab.stlOf(index)], { type: 'model/stl' }));
+      link.download = `disli-${teeth}-dis-modul-${decimal(sizes.module)}.stl`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    }),
+  );
 }
 
 function startStrip() {
   const strip = find('.strip');
-  document.querySelectorAll('[data-strip]').forEach(button => button.addEventListener('click', () => {
-    const step = strip.firstElementChild.offsetWidth + 24;
-    strip.scrollBy({ left: Number(button.dataset.strip) * step, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-  }));
+  document.querySelectorAll('[data-strip]').forEach(button =>
+    button.addEventListener('click', () => {
+      const step = strip.firstElementChild.offsetWidth + 24;
+      strip.scrollBy({
+        left: Number(button.dataset.strip) * step,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      });
+    }),
+  );
 }
 
 startStrip();

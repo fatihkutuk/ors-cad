@@ -11,21 +11,21 @@ export const GEARBOX = {
   stageHeights: [46, 58.2],
 };
 
-export const PLANET_ORBIT_RADIUS = GEARBOX.module * (GEARBOX.sunTeeth + GEARBOX.planetTeeth) / 2;
+export const PLANET_ORBIT_RADIUS = (GEARBOX.module * (GEARBOX.sunTeeth + GEARBOX.planetTeeth)) / 2;
 
 // The ring is fixed, the sun drives, the carrier is the output.
 export const STAGE_RATIO = 1 + GEARBOX.ringTeeth / GEARBOX.sunTeeth;
 
 // Ring rotation that lets the planet teeth fall into the ring gaps.
-export const RING_PHASE = Math.PI * (GEARBOX.planetTeeth - 1) / GEARBOX.ringTeeth;
+export const RING_PHASE = (Math.PI * (GEARBOX.planetTeeth - 1)) / GEARBOX.ringTeeth;
 
 /** Angles of one stage for a given sun angle (radians). */
 export function stagePose(sunAngle) {
   const carrierAngle = sunAngle / STAGE_RATIO;
-  const planetSpin = -(sunAngle - carrierAngle) * GEARBOX.sunTeeth / GEARBOX.planetTeeth;
+  const planetSpin = (-(sunAngle - carrierAngle) * GEARBOX.sunTeeth) / GEARBOX.planetTeeth;
   const planets = [];
   for (let index = 0; index < GEARBOX.planetCount; index++) {
-    const seat = index / GEARBOX.planetCount * FULL_TURN;
+    const seat = (index / GEARBOX.planetCount) * FULL_TURN;
     const meshPhase = seat + Math.PI + (seat * GEARBOX.sunTeeth - Math.PI) / GEARBOX.planetTeeth;
     const orbit = seat + carrierAngle;
     planets.push({

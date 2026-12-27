@@ -33,7 +33,7 @@ function range(min, max) {
  */
 export function buildBom(wiring, { printedParts = [] } = {}) {
   const rows = [];
-  const add = (row) => rows.push({ unit: 'adet', refs: [], mass: null, ...row });
+  const add = row => rows.push({ unit: 'adet', refs: [], mass: null, ...row });
   addDroneParts(wiring, add);
   addWires(wiring, add);
   addControlParts(wiring, add);
@@ -54,7 +54,7 @@ export function buildBom(wiring, { printedParts = [] } = {}) {
 }
 
 function refsOf(wiring, kind) {
-  return wiring.components.filter((component) => component.kind === kind).map((component) => component.ref);
+  return wiring.components.filter(component => component.kind === kind).map(component => component.ref);
 }
 
 function addDroneParts(wiring, add) {
@@ -62,7 +62,7 @@ function addDroneParts(wiring, add) {
   const { motor, propeller, battery, flightController, esc } = parts;
   const motorCount = layout.motors.length;
   if (motor) {
-    const holes = motor.mount ? `, delik aralığı ${motor.mount.map((value) => decimal(value)).join(' × ')} mm` : '';
+    const holes = motor.mount ? `, delik aralığı ${motor.mount.map(value => decimal(value)).join(' × ')} mm` : '';
     add({
       id: 'motor',
       category: 'drone',
@@ -99,7 +99,9 @@ function addDroneParts(wiring, add) {
       category: 'drone',
       name: flightController.name,
       count: 1,
-      why: parts.usesBuiltInEsc ? 'Drone’un beyni. ESC de bu kartın üstünde.' : 'Drone’un beyni. Dengeyi bu kart sağlar.',
+      why: parts.usesBuiltInEsc
+        ? 'Drone’un beyni. ESC de bu kartın üstünde.'
+        : 'Drone’un beyni. Dengeyi bu kart sağlar.',
       spec: `${flightController.mcu ?? 'Kart'}, delik aralığı ${flightController.mount ? decimal(flightController.mount[0]) : '?'} mm, ${flightController.uarts.length} seri port`,
       search: flightController.custom ? 'uçuş kontrol kartı F405' : flightController.name,
       refs: ['FC'],
@@ -168,7 +170,7 @@ function addPropellers(wiring, propeller, add) {
   const size = `${decimal(inches)} inç`;
   const directions = { CW: 'saat yönü (CW)', CCW: 'ters yön (CCW)' };
   for (const [direction, label] of Object.entries(directions)) {
-    const needed = wiring.layout.motors.filter((motor) => motor.direction === direction).length;
+    const needed = wiring.layout.motors.filter(motor => motor.direction === direction).length;
     if (needed === 0) {
       continue;
     }
@@ -205,7 +207,7 @@ export function wireTotals(wiring) {
     if (wire.internal || wire.supplied || !wire.gauge || !wire.lengthMm) {
       continue;
     }
-    const kind = wiring.nets.find((net) => net.id === wire.net)?.kind;
+    const kind = wiring.nets.find(net => net.id === wire.net)?.kind;
     const entry = totals.get(wire.gauge) ?? { gauge: wire.gauge, lengthMm: 0, red: 0, black: 0, other: 0 };
     entry.lengthMm += wire.lengthMm;
     if (['battery', 'supply5', 'supplyHigh'].includes(kind)) {
@@ -238,7 +240,7 @@ function addWires(wiring, add) {
   }
   const { connector } = wiring.parts;
   if (connector) {
-    const item = CONNECTORS.find((entry) => entry.id === connector.id) ?? connector;
+    const item = CONNECTORS.find(entry => entry.id === connector.id) ?? connector;
     add({
       id: 'battery-plug',
       category: 'wiring',
@@ -316,13 +318,30 @@ function addControlParts(wiring, add) {
     });
   }
   const small = [
-    [parts.camera, 'camera', 'Verici için görüntü çeker.', 'Analog, 19 mm genişlik, 5 V', 'fpv kamera analog 19mm', 'CAM1'],
+    [
+      parts.camera,
+      'camera',
+      'Verici için görüntü çeker.',
+      'Analog, 19 mm genişlik, 5 V',
+      'fpv kamera analog 19mm',
+      'CAM1',
+    ],
     [parts.buzzer, 'buzzer', 'Düşen drone’u sesinden bulursun.', '5 V, aktif (kendi öten)', 'drone buzzer 5v', 'BZ1'],
     [parts.leds, 'leds', 'Drone’un yönünü uzaktan görürsün.', 'WS2812, 5 V', 'ws2812 led şerit', 'LED1'],
   ];
   for (const [item, id, why, spec, search, ref] of small) {
     if (item) {
-      add({ id, category: 'drone', name: item.name, count: 1, why, spec, search, refs: [ref], mass: item.mass ?? null });
+      add({
+        id,
+        category: 'drone',
+        name: item.name,
+        count: 1,
+        why,
+        spec,
+        search,
+        refs: [ref],
+        mass: item.mass ?? null,
+      });
     }
   }
 }
@@ -368,21 +387,21 @@ export function bomFlyingMass(rows, wiring) {
   }
   const wires = wiring.wires.reduce((sum, wire) => {
     const isExtra = !wire.internal && !wire.supplied && wire.lengthMm;
-    const perMetre = WIRES.find((item) => item.gauge === wire.gauge)?.mass ?? 0;
+    const perMetre = WIRES.find(item => item.gauge === wire.gauge)?.mass ?? 0;
     return sum + (isExtra ? (perMetre * wire.lengthMm) / 1000 : 0);
   }, 0);
   return { mass: Math.round((mass + wires) * 10) / 10, wireMass: Math.round(wires * 10) / 10, unknown };
 }
 
 const CSV_COLUMNS = [
-  ['Grup', (row) => BOM_CATEGORIES[row.category]],
-  ['Parça', (row) => row.name],
-  ['Adet', (row) => row.count],
-  ['Birim', (row) => row.unit],
-  ['Neden gerekli', (row) => row.why],
-  ['Alırken bak', (row) => row.spec],
-  ['Arama sözü', (row) => row.search],
-  ['Şemadaki adı', (row) => row.refs.join(' ')],
+  ['Grup', row => BOM_CATEGORIES[row.category]],
+  ['Parça', row => row.name],
+  ['Adet', row => row.count],
+  ['Birim', row => row.unit],
+  ['Neden gerekli', row => row.why],
+  ['Alırken bak', row => row.spec],
+  ['Arama sözü', row => row.search],
+  ['Şemadaki adı', row => row.refs.join(' ')],
 ];
 
 function csvCell(value) {

@@ -71,7 +71,7 @@ export function analyseArm({ frame, armLength, tipMass, thrust, hoverRpm, maximu
 
   // Rayleigh estimate: tip mass plus 33/140 of the beam
   const movingMass = tipMass + (33 / 140) * armMass;
-  const frequencyOf = (value) => Math.sqrt((3 * value) / (movingMass * armLength ** 3)) / (2 * Math.PI);
+  const frequencyOf = value => Math.sqrt((3 * value) / (movingMass * armLength ** 3)) / (2 * Math.PI);
   const verticalFrequency = frequencyOf(stiffness);
   const sideFrequency = frequencyOf(sideStiffness);
   const firstFrequency = Math.min(verticalFrequency, sideFrequency);

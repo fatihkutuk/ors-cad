@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BATTERIES, createBattery, createMotor, createPropeller, figureOfMerit, MATERIALS, MOTORS, PROCESSES, proposeCombinations,
-  PROPELLERS, PURPOSES,
+  BATTERIES,
+  createBattery,
+  createMotor,
+  createPropeller,
+  figureOfMerit,
+  MATERIALS,
+  MOTORS,
+  PROCESSES,
+  proposeCombinations,
+  PROPELLERS,
+  PURPOSES,
 } from '../src/modes/drone/engine/index.js';
 
 const CONFIDENCE = ['measured', 'manufacturer', 'typical'];
@@ -15,7 +24,7 @@ describe('catalogue', () => {
 
   it('her kaydın kimliği tek, kaynağı ve güven notu var', () => {
     const items = [...MOTORS, ...PROPELLERS, ...BATTERIES, ...MATERIALS, ...PROCESSES];
-    expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
+    expect(new Set(items.map(item => item.id)).size).toBe(items.length);
     for (const item of items) {
       expect(CONFIDENCE).toContain(item.confidence);
       expect(item.sources.length).toBeGreaterThan(0);
@@ -63,10 +72,10 @@ describe('matching', () => {
       for (const proposal of proposals) {
         expect(proposal.performance.canHover).toBe(true);
         expect(proposal.reasons.length).toBeGreaterThan(0);
-        const blocking = proposal.performance.warnings.filter((item) => item.level === 'error');
-        expect(blocking.map((item) => `${purpose} ${item.id}`)).toEqual([]);
+        const blocking = proposal.performance.warnings.filter(item => item.level === 'error');
+        expect(blocking.map(item => `${purpose} ${item.id}`)).toEqual([]);
       }
-      const scores = proposals.map((proposal) => proposal.score);
+      const scores = proposals.map(proposal => proposal.score);
       expect([...scores].sort((a, b) => b - a)).toEqual(scores);
     }
   }, 20000);
@@ -79,7 +88,7 @@ describe('matching', () => {
   it('boyut sınırına uyar, olmayacak istekte açıklama verir', () => {
     const small = proposeCombinations({ purpose: 'freestyle', maximumSize: 260 });
     for (const { design } of small.proposals) {
-      const propeller = PROPELLERS.find((item) => item.id === design.propeller);
+      const propeller = PROPELLERS.find(item => item.id === design.propeller);
       expect(design.layout.wheelbase + propeller.diameter).toBeLessThanOrEqual(265);
     }
     const none = proposeCombinations({ purpose: 'lifting', maximumSize: 100 });

@@ -11,8 +11,17 @@ const SOLVED = 1e-5;
 const key = JSON.stringify;
 
 export const CONSTRAINT_NAMES = {
-  horizontal: 'Yatay', vertical: 'Dikey', parallel: 'Paralel', perpendicular: 'Dik', equal: 'Eşit', tangent: 'Teğet',
-  concentric: 'Eş merkez', coincident: 'Çakışık', midpoint: 'Orta nokta', fixed: 'Sabit', dimension: 'Ölçü',
+  horizontal: 'Yatay',
+  vertical: 'Dikey',
+  parallel: 'Paralel',
+  perpendicular: 'Dik',
+  equal: 'Eşit',
+  tangent: 'Teğet',
+  concentric: 'Eş merkez',
+  coincident: 'Çakışık',
+  midpoint: 'Orta nokta',
+  fixed: 'Sabit',
+  dimension: 'Ölçü',
 };
 
 // What each constraint can be attached to
@@ -27,7 +36,19 @@ const RULES = {
   coincident: ['point point', 'point line', 'point arc'],
   midpoint: ['point line'],
   fixed: ['point', 'line', 'arc'],
-  dimension: ['line', 'arc', 'point point', 'point line', 'line point', 'line line', 'point arc', 'arc point', 'line arc', 'arc line', 'arc arc'],
+  dimension: [
+    'line',
+    'arc',
+    'point point',
+    'point line',
+    'line point',
+    'line line',
+    'point arc',
+    'arc point',
+    'line arc',
+    'arc line',
+    'arc arc',
+  ],
 };
 
 function fail(message, extra) {
@@ -55,9 +76,21 @@ export function edgeEnds(shapes, ref) {
   const s = shapes.find(q => q.id === ref[0]);
   if (!s || ref[1] !== 'edge') return [];
   const i = ref[2];
-  if (s.type === 'polygon') return [[s.id, 'point', i], [s.id, 'point', (i + 1) % s.n.length]];
-  if (s.type === 'rect') return [[s.id, 'point', i], [s.id, 'point', (i + 1) % 4]];
-  if (s.type === 'regular') return [[s.id, 'point', i + 1], [s.id, 'point', (i + 1) % s.k + 1]];
+  if (s.type === 'polygon')
+    return [
+      [s.id, 'point', i],
+      [s.id, 'point', (i + 1) % s.n.length],
+    ];
+  if (s.type === 'rect')
+    return [
+      [s.id, 'point', i],
+      [s.id, 'point', (i + 1) % 4],
+    ];
+  if (s.type === 'regular')
+    return [
+      [s.id, 'point', i + 1],
+      [s.id, 'point', ((i + 1) % s.k) + 1],
+    ];
   return [];
 }
 
@@ -109,7 +142,9 @@ function closeVariables(shapes, x, slots) {
     if (s.type === 'polygon') {
       out.n = s.n.map((_, i) => {
         const bulge = slot.bulges[i];
-        return bulge === undefined ? [at(2 * i), at(2 * i + 1)] : [at(2 * i), at(2 * i + 1), Math.round(x[bulge] * 1e9) / 1e9];
+        return bulge === undefined
+          ? [at(2 * i), at(2 * i + 1)]
+          : [at(2 * i), at(2 * i + 1), Math.round(x[bulge] * 1e9) / 1e9];
       });
     } else if (s.type === 'rect' || s.type === 'slot') {
       out.a = [at(0), at(1)];
@@ -140,15 +175,25 @@ function reader(slots, ref) {
     const j = (i + 1) % s.n.length;
     const bulge = bulges[i];
     if (bulge === undefined) return { vars: [...pair(i), ...pair(j)], get: x => ({ a: point(x, i), b: point(x, j) }) };
-    const arc = x => ({ a: point(x, i), b: point(x, j), bulge: x[bulge], ...arcInfo(point(x, i), point(x, j), x[bulge]) });
+    const arc = x => ({
+      a: point(x, i),
+      b: point(x, j),
+      bulge: x[bulge],
+      ...arcInfo(point(x, i), point(x, j), x[bulge]),
+    });
     return { vars: [...pair(i), ...pair(j), bulge], get: kind === 'center' ? x => arc(x).center : arc };
   }
   if (s.type === 'rect') {
     const corner = (x, j) => [x[o + (j === 1 || j === 2 ? 2 : 0)], x[o + (j > 1 ? 3 : 1)]];
-    return { vars: all, get: kind === 'point' ? x => corner(x, i) : x => ({ a: corner(x, i), b: corner(x, (i + 1) % 4) }) };
+    return {
+      vars: all,
+      get: kind === 'point' ? x => corner(x, i) : x => ({ a: corner(x, i), b: corner(x, (i + 1) % 4) }),
+    };
   }
   if (s.type === 'circle') {
-    return kind === 'edge' ? { vars: all, get: x => ({ center: point(x, 0), radius: x[o + 2] }) } : { vars: pair(0), get: x => point(x, 0) };
+    return kind === 'edge'
+      ? { vars: all, get: x => ({ center: point(x, 0), radius: x[o + 2] }) }
+      : { vars: pair(0), get: x => point(x, 0) };
   }
   if (s.type === 'slot') {
     if (kind === 'point') return { vars: pair(i), get: x => point(x, i) };
@@ -163,15 +208,18 @@ function reader(slots, ref) {
         const a = point(x, 0);
         const b = point(x, 1);
         const u = sub(b, a);
-        const scale = (i ? -1 : 1) * x[o + 4] / (length(u) || 1);
+        const scale = ((i ? -1 : 1) * x[o + 4]) / (length(u) || 1);
         const n = [u[1] * scale, -u[0] * scale];
-        const side = [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]]];
+        const side = [
+          [a[0] + n[0], a[1] + n[1]],
+          [b[0] + n[0], b[1] + n[1]],
+        ];
         return i ? { a: side[1], b: side[0] } : { a: side[0], b: side[1] };
       },
     };
   }
   const corner = (x, j) => {
-    const angle = x[o + 3] + j / s.k * 2 * Math.PI;
+    const angle = x[o + 3] + (j / s.k) * 2 * Math.PI;
     return [x[o] + x[o + 2] * Math.cos(angle), x[o + 1] + x[o + 2] * Math.sin(angle)];
   };
   if (kind === 'point') return i ? { vars: all, get: x => corner(x, i - 1) } : { vars: pair(0), get: x => point(x, 0) };
@@ -224,7 +272,7 @@ function sharedEnd(shapes, constraints, first, second) {
 // Which side of the line the other item lies on; kept in the constraint so that a long drag cannot flip it over
 function sideOf(kinds, items) {
   if (kinds.length !== 2 || !kinds.includes('line')) return undefined;
-  const sign = v => v < 0 ? -1 : 1;
+  const sign = v => (v < 0 ? -1 : 1);
   if (kinds[0] === 'line' && kinds[1] === 'line') return sign(signedDistance(middle(items[1]), items[0]));
   const [line, other] = kinds[0] === 'line' ? items : [items[1], items[0]];
   return sign(signedDistance(other.center || other, line));
@@ -236,16 +284,18 @@ function compile(shapes, constraints, c, slots, x0) {
   const kinds = c.refs.map(r => refKind(shapes, r));
   const [A, B] = refs.map(r => r.get);
   const now = refs.map(r => r.get(x0));
-  const scale = Math.min(100, Math.max(5, ...now.map(e => e.a ? length(span(e)) : 0)));
+  const scale = Math.min(100, Math.max(5, ...now.map(e => (e.a ? length(span(e)) : 0))));
   // Angle from u to v minus its target. The target is chosen once, so the residual never jumps while solving.
   const turnTo = (u, v, targets) => {
     const angle = x => Math.atan2(cross(u(x), v(x)), dot(u(x), v(x)));
     const start = angle(x0);
-    const target = targets.reduce((best, t) => Math.abs(wrapAngle(start - t)) < Math.abs(wrapAngle(start - best)) - 1e-9 ? t : best);
+    const target = targets.reduce((best, t) =>
+      Math.abs(wrapAngle(start - t)) < Math.abs(wrapAngle(start - best)) - 1e-9 ? t : best,
+    );
     return x => wrapAngle(angle(x) - target) * scale;
   };
   const along = get => x => span(get(x));
-  const pointOf = i => kinds[i] === 'point' ? refs[i].get : kinds[i] === 'arc' ? x => refs[i].get(x).center : null;
+  const pointOf = i => (kinds[i] === 'point' ? refs[i].get : kinds[i] === 'arc' ? x => refs[i].get(x).center : null);
   const s = c.side ?? sideOf(kinds, now);
   const residual = () => {
     switch (c.type) {
@@ -253,7 +303,7 @@ function compile(shapes, constraints, c, slots, x0) {
       case 'vertical': {
         const axis = c.type === 'horizontal' ? 1 : 0;
         if (B) return x => [A(x)[axis] - B(x)[axis]];
-        const turned = turnTo(() => axis ? [1, 0] : [0, 1], along(A), [0, Math.PI]);
+        const turned = turnTo(() => (axis ? [1, 0] : [0, 1]), along(A), [0, Math.PI]);
         return x => [turned(x)];
       }
       case 'parallel':
@@ -261,12 +311,14 @@ function compile(shapes, constraints, c, slots, x0) {
         const turned = turnTo(along(A), along(B), c.type === 'parallel' ? [0, Math.PI] : [Math.PI / 2, -Math.PI / 2]);
         return x => [turned(x)];
       }
-      case 'equal': return kinds[0] === 'line' ? x => [length(span(A(x))) - length(span(B(x)))] : x => [A(x).radius - B(x).radius];
+      case 'equal':
+        return kinds[0] === 'line' ? x => [length(span(A(x))) - length(span(B(x)))] : x => [A(x).radius - B(x).radius];
       case 'concentric': {
         const [p, q] = [pointOf(0), pointOf(1)];
         return x => sub(p(x), q(x));
       }
-      case 'midpoint': return x => sub(A(x), middle(B(x)));
+      case 'midpoint':
+        return x => sub(A(x), middle(B(x)));
       case 'coincident':
         if (kinds[1] === 'point') return x => sub(A(x), B(x));
         if (kinds[1] === 'line') return x => [signedDistance(A(x), B(x))];
@@ -279,7 +331,11 @@ function compile(shapes, constraints, c, slots, x0) {
         // At a shared end "distance = radius" is singular, so the directions are compared instead
         const shared = sharedEnd(shapes, constraints, c.refs[0], c.refs[1]);
         if (shared) {
-          const turned = turnTo(x => endDirection(A(x), shared[0]), x => endDirection(B(x), shared[1]), [shared[0] === shared[1] ? Math.PI : 0]);
+          const turned = turnTo(
+            x => endDirection(A(x), shared[0]),
+            x => endDirection(B(x), shared[1]),
+            [shared[0] === shared[1] ? Math.PI : 0],
+          );
           return x => [turned(x)];
         }
         if (kinds[0] === 'line' || kinds[1] === 'line') {
@@ -292,7 +348,8 @@ function compile(shapes, constraints, c, slots, x0) {
           return [c.inner ? d - Math.abs(p.radius - q.radius) : d - p.radius - q.radius];
         };
       }
-      default: return dimensionResidual();
+      default:
+        return dimensionResidual();
     }
   };
   const dimensionResidual = () => {
@@ -326,7 +383,7 @@ function compile(shapes, constraints, c, slots, x0) {
 function jacobian(equation, x) {
   const rows = equation.evaluate(x).map(() => new Map());
   for (const i of equation.vars) {
-    const h = 1e-5 * Math.max(1, Math.abs(x[i]) * .01);
+    const h = 1e-5 * Math.max(1, Math.abs(x[i]) * 0.01);
     const keep = x[i];
     x[i] = keep + h;
     const up = equation.evaluate(x);
@@ -403,13 +460,13 @@ const involved = (shapes, constraints) => {
 
 // Collapsed edges, vanished radii and flipped rectangles or arcs are not solutions
 function isSound(s, before) {
-  if (s.type === 'rect') return s.b[0] - s.a[0] > .01 && s.b[1] - s.a[1] > .01;
-  if (s.type === 'slot') return s.r > .01 && distance(s.a, s.b) > .01;
-  if (s.type !== 'polygon') return typeof s.r !== 'number' || s.r > .01;
+  if (s.type === 'rect') return s.b[0] - s.a[0] > 0.01 && s.b[1] - s.a[1] > 0.01;
+  if (s.type === 'slot') return s.r > 0.01 && distance(s.a, s.b) > 0.01;
+  if (s.type !== 'polygon') return typeof s.r !== 'number' || s.r > 0.01;
   return s.n.every((p, i) => {
     if (s.isOpen && i === s.n.length - 1) return true;
     const j = (i + 1) % s.n.length;
-    if (distance(s.n[j], p) < .01 && distance(before.n[j], before.n[i]) >= .01) return false;
+    if (distance(s.n[j], p) < 0.01 && distance(before.n[j], before.n[i]) >= 0.01) return false;
     return !p[2] || (Math.abs(p[2]) > 1e-5 && Math.abs(p[2]) < 1e4 && p[2] * before.n[i][2] > 0);
   });
 }
@@ -435,15 +492,20 @@ export function solve(inputShapes, constraints, { held = [], maxSteps = 60 } = {
   let error = sumSquares(r);
   for (let step = 0; step < maxSteps && maxAbs(r) > 1e-9; step++) {
     const rows = equations.flatMap(e => jacobian(e, x));
-    const normal = rows.map(p => rows.map(q => {
-      let t = 0;
-      for (const [i, d] of p) {
-        const other = q.get(i);
-        if (other) t += d * other * mobility[i];
-      }
-      return t;
-    }));
-    const weights = solveSymmetric(normal, r.map(v => -v));
+    const normal = rows.map(p =>
+      rows.map(q => {
+        let t = 0;
+        for (const [i, d] of p) {
+          const other = q.get(i);
+          if (other) t += d * other * mobility[i];
+        }
+        return t;
+      }),
+    );
+    const weights = solveSymmetric(
+      normal,
+      r.map(v => -v),
+    );
     const move = new Map();
     rows.forEach((row, i) => {
       if (weights[i]) for (const [j, d] of row) move.set(j, (move.get(j) || 0) + d * weights[i] * mobility[j]);
@@ -485,7 +547,11 @@ export function lockedShapes(inputShapes, constraints) {
   const { values: x, slots } = openVariables(involved(shapes, constraints));
   const basis = rowBasis(constraints.flatMap(c => jacobian(compile(shapes, constraints, c, slots, x), x)));
   const isFixed = i => 1 - basis.reduce((a, q) => a + (q.get(i) || 0) ** 2, 0) < 1e-6;
-  return new Set([...slots].filter(([, s]) => Array.from({ length: s.count }, (_, j) => s.offset + j).every(isFixed)).map(([id]) => id));
+  return new Set(
+    [...slots]
+      .filter(([, s]) => Array.from({ length: s.count }, (_, j) => s.offset + j).every(isFixed))
+      .map(([id]) => id),
+  );
 }
 
 // --- editing constraints
@@ -502,7 +568,8 @@ const isValid = (shapes, c) => {
 export const pruneConstraints = (shapes, constraints) => (constraints || []).filter(c => isValid(shapes, c));
 export const withoutShape = (constraints, id) => constraints.filter(c => !c.refs.some(r => r[0] === id));
 
-export const canRelate = (shapes, type, refs) => refs.some(r => r.length > 1) && !!RULES[type]?.includes(refs.map(r => refKind(shapes, r)).join(' '));
+export const canRelate = (shapes, type, refs) =>
+  refs.some(r => r.length > 1) && !!RULES[type]?.includes(refs.map(r => refKind(shapes, r)).join(' '));
 
 // Kinds of geometry that can be picked next for a constraint
 export function nextKinds(shapes, type, picked) {
@@ -526,11 +593,12 @@ export function measure(shapes, refs) {
     const full = shapes.find(s => s.id === refs[0][0]).type === 'circle';
     return { measure: full ? 'diameter' : 'radius', value: items[0].radius * (full ? 2 : 1) };
   }
-  const [p, q] = items.map((e, i) => kinds[i] === 'point' ? e : kinds[i] === 'arc' ? e.center : null);
+  const [p, q] = items.map((e, i) => (kinds[i] === 'point' ? e : kinds[i] === 'arc' ? e.center : null));
   if (p && q) return { measure: 'distance', value: distance(p, q) };
   if (p || q) return { measure: 'distance', value: Math.abs(signedDistance(p || q, items[p ? 1 : 0])) };
   const [u, v] = items.map(span);
-  if (Math.abs(cross(u, v)) / (length(u) * length(v) || 1) < .003) return { measure: 'distance', value: Math.abs(signedDistance(middle(items[1]), items[0])) };
+  if (Math.abs(cross(u, v)) / (length(u) * length(v) || 1) < 0.003)
+    return { measure: 'distance', value: Math.abs(signedDistance(middle(items[1]), items[0])) };
   // Edges that meet show the angle inside their corner, others the smaller one
   const shared = sharedEnd(shapes, [], refs[0], refs[1]);
   const flip = shared ? shared[0] !== shared[1] : dot(u, v) < 0;
@@ -539,8 +607,10 @@ export function measure(shapes, refs) {
   return { measure: 'angle', value: Math.abs(angle) / DEG, flip, turn: angle < 0 ? -1 : 1 };
 }
 
-const isSame = (p, q) => p.type === q.type && p.refs.length === q.refs.length
-  && (key(p.refs) === key(q.refs) || (p.refs.length === 2 && key(p.refs) === key([q.refs[1], q.refs[0]])));
+const isSame = (p, q) =>
+  p.type === q.type &&
+  p.refs.length === q.refs.length &&
+  (key(p.refs) === key(q.refs) || (p.refs.length === 2 && key(p.refs) === key([q.refs[1], q.refs[0]])));
 
 // True when the other constraints already force this one: the drawing is shaken and solved without it, and it still holds.
 // (Comparing ranks alone is wrong at singular positions, e.g. a point at the very top of its circle.)
@@ -550,20 +620,20 @@ function isImplied(shapes, constraints, c) {
     const { values, slots } = openVariables(involved(list, all));
     return maxAbs(compile(list, all, c, slots, values).evaluate(values));
   };
-  if (test(shapes) > .006) return false;
+  if (test(shapes) > 0.006) return false;
   let checked = 0;
   for (const seed of [1, 2, 3]) {
     const { values, slots } = openVariables(involved(shapes, all));
     const bulges = new Set([...slots.values()].flatMap(s => Object.values(s.bulges)));
-    const size = Math.min(.4, Math.max(1, maxAbs(values)) * .02);
+    const size = Math.min(0.4, Math.max(1, maxAbs(values)) * 0.02);
     const shaken = values.map((v, i) => {
       const wave = Math.sin((i + 1) * 12.9898 * seed);
-      return bulges.has(i) ? v * (1 + wave * .05) : v + wave * size;
+      return bulges.has(i) ? v * (1 + wave * 0.05) : v + wave * size;
     });
     const solved = solve(closeVariables(shapes, shaken, slots), constraints);
     if (!solved.ok) continue;
     checked++;
-    if (test(solved.shapes) > .002) return false;
+    if (test(solved.shapes) > 0.002) return false;
   }
   return checked > 0;
 }
@@ -572,7 +642,8 @@ function isImplied(shapes, constraints, c) {
 // error.conflicts then lists the indices of the constraints it fights with.
 export function addConstraint(inputShapes, constraints, type, refs, value) {
   const shapes = inputShapes.map(normalizeShape);
-  if (refs.length === 2 && (type === 'coincident' || type === 'midpoint') && refKind(shapes, refs[0]) !== 'point') refs = [refs[1], refs[0]];
+  if (refs.length === 2 && (type === 'coincident' || type === 'midpoint') && refKind(shapes, refs[0]) !== 'point')
+    refs = [refs[1], refs[0]];
   if (refs.length === 2 && key(refs[0]) === key(refs[1])) throw fail('İki ayrı yer seç');
   const kinds = refs.map(r => refKind(shapes, r));
   if (!RULES[type]?.includes(kinds.join(' '))) throw fail(`${CONSTRAINT_NAMES[type]} ilişkisi bu seçimle kurulmaz`);
@@ -586,7 +657,12 @@ export function addConstraint(inputShapes, constraints, type, refs, value) {
   }
   if (type === 'fixed') {
     const e = readRef(shapes, refs[0]);
-    c.at = kinds[0] === 'point' ? [e.map(round6)] : e.a ? [e.a.map(round6), e.b.map(round6)] : [e.center.map(round6), [round6(e.radius)]];
+    c.at =
+      kinds[0] === 'point'
+        ? [e.map(round6)]
+        : e.a
+          ? [e.a.map(round6), e.b.map(round6)]
+          : [e.center.map(round6), [round6(e.radius)]];
   }
   if (type === 'tangent' && kinds.every(k => k === 'arc') && !sharedEnd(shapes, constraints, ...refs)) {
     const [p, q] = refs.map(r => readRef(shapes, r));
@@ -595,11 +671,18 @@ export function addConstraint(inputShapes, constraints, type, refs, value) {
     if (Math.abs(d - Math.abs(p.radius - q.radius)) < Math.abs(d - p.radius - q.radius)) c.inner = true;
   }
   if (c.measure === 'distance' || (type === 'tangent' && !sharedEnd(shapes, constraints, ...refs))) {
-    const side = sideOf(kinds, refs.map(r => readRef(shapes, r)));
+    const side = sideOf(
+      kinds,
+      refs.map(r => readRef(shapes, r)),
+    );
     if (side) c.side = side;
   }
-  if (constraints.some(p => isSame(p, c))) throw fail(type === 'dimension' ? 'Bu ölçü zaten var. Değerine tıklayıp değiştir' : 'Bu ilişki zaten var');
-  if (value == null && isImplied(shapes, constraints, c)) throw fail(type === 'dimension' ? 'Bu ölçüyü öteki ilişkiler zaten belirliyor' : 'Öteki ilişkiler bunu zaten sağlıyor');
+  if (constraints.some(p => isSame(p, c)))
+    throw fail(type === 'dimension' ? 'Bu ölçü zaten var. Değerine tıklayıp değiştir' : 'Bu ilişki zaten var');
+  if (value == null && isImplied(shapes, constraints, c))
+    throw fail(
+      type === 'dimension' ? 'Bu ölçüyü öteki ilişkiler zaten belirliyor' : 'Öteki ilişkiler bunu zaten sağlıyor',
+    );
   const next = [...constraints, c];
   // Prefer moving the later pick; if that would fold a shape over, move the other one instead
   const attempts = [[refs[0]], [[refs[0][0]]], ...(refs[1] ? [[refs[1]], [[refs[1][0]]]] : []), []];
@@ -612,10 +695,19 @@ export function addConstraint(inputShapes, constraints, type, refs, value) {
 
 function conflictError(shapes, constraints, index) {
   const list = constraints.length > 60 ? [] : constraints.map((_, i) => i);
-  const conflicts = list.filter(i => i !== index && solve(shapes, constraints.filter((_, j) => j !== i)).ok);
+  const conflicts = list.filter(
+    i =>
+      i !== index &&
+      solve(
+        shapes,
+        constraints.filter((_, j) => j !== i),
+      ).ok,
+  );
   const label = i => {
     const c = constraints[i];
-    return c.type === 'dimension' ? `ölçü ${String(Math.round(c.value * 100) / 100).replace('.', ',')}` : CONSTRAINT_NAMES[c.type].toLocaleLowerCase('tr');
+    return c.type === 'dimension'
+      ? `ölçü ${String(Math.round(c.value * 100) / 100).replace('.', ',')}`
+      : CONSTRAINT_NAMES[c.type].toLocaleLowerCase('tr');
   };
   if (!conflicts.length) return fail('Bu ilişki bu çizimde sağlanamıyor', { conflicts });
   return fail(`Şununla çelişiyor: ${[...new Set(conflicts.map(label))].slice(0, 3).join(', ')}`, { conflicts });
@@ -626,14 +718,21 @@ export function setDimension(inputShapes, constraints, index, value) {
   const c = constraints[index];
   if (c.measure === 'angle' && !(value > 0 && value < 180)) throw fail('Açı 0 ile 180 arasında olmalı');
   if (!(value > 0)) throw fail('Ölçü sıfırdan büyük olmalı');
-  const steps = Math.max(1, Math.min(40, Math.ceil(Math.abs(Math.log(value / c.value)) * 6), c.measure === 'angle' ? Math.ceil(Math.abs(value - c.value) / 10) : 1));
-  const withValue = v => constraints.map((p, i) => i === index ? { ...p, value: v } : p);
+  const steps = Math.max(
+    1,
+    Math.min(
+      40,
+      Math.ceil(Math.abs(Math.log(value / c.value)) * 6),
+      c.measure === 'angle' ? Math.ceil(Math.abs(value - c.value) / 10) : 1,
+    ),
+  );
+  const withValue = v => constraints.map((p, i) => (i === index ? { ...p, value: v } : p));
   const ends = c.measure === 'length' ? edgeEnds(inputShapes, c.refs[0]) : [];
   for (const held of [[ends[0] || c.refs[0]], []]) {
     let shapes = inputShapes;
     let arrow = true;
     for (let i = 1; i <= steps && arrow; i++) {
-      const result = solve(shapes, withValue(round6(c.value + (value - c.value) * i / steps)), { held });
+      const result = solve(shapes, withValue(round6(c.value + ((value - c.value) * i) / steps)), { held });
       arrow = result.ok;
       shapes = result.shapes;
     }
@@ -646,7 +745,13 @@ export function setDimension(inputShapes, constraints, index, value) {
 export function refreshSides(shapes, constraints) {
   return constraints.map(c => {
     if (!c.side || !isValid(shapes, c)) return c;
-    return { ...c, side: sideOf(c.refs.map(r => refKind(shapes, r)), c.refs.map(r => readRef(shapes, r))) };
+    return {
+      ...c,
+      side: sideOf(
+        c.refs.map(r => refKind(shapes, r)),
+        c.refs.map(r => readRef(shapes, r)),
+      ),
+    };
   });
 }
 
@@ -655,9 +760,13 @@ export function refreshSides(shapes, constraints) {
 export function remapConstraints(constraints, map) {
   const out = [];
   for (const c of constraints) {
-    const targets = c.refs.map(r => r.length === 1 ? { ref: r } : map(r));
+    const targets = c.refs.map(r => (r.length === 1 ? { ref: r } : map(r)));
     if (targets.some(t => !t)) continue;
-    const needsWhole = c.type === 'midpoint' || c.type === 'fixed' || (c.type === 'equal' && targets.some(t => t.line)) || c.measure === 'length';
+    const needsWhole =
+      c.type === 'midpoint' ||
+      c.type === 'fixed' ||
+      (c.type === 'equal' && targets.some(t => t.line)) ||
+      c.measure === 'length';
     if (needsWhole && targets.some(t => t.partial)) continue;
     const refs = targets.map(t => t.ref);
     if (refs.length === 2 && key(refs[0]) === key(refs[1])) continue;
@@ -666,7 +775,8 @@ export function remapConstraints(constraints, map) {
       if (c.flip) delete next.flip;
       else next.flip = true;
     }
-    if (c.type === 'fixed' && targets[0].reversed && c.at.length === 2 && c.at[1].length === 2) next.at = [c.at[1], c.at[0]];
+    if (c.type === 'fixed' && targets[0].reversed && c.at.length === 2 && c.at[1].length === 2)
+      next.at = [c.at[1], c.at[0]];
     out.push(next);
   }
   return out;

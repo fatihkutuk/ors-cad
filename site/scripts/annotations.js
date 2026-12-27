@@ -11,7 +11,7 @@ function element(name, attributes = {}, parent) {
   return node;
 }
 
-const vector = value => value instanceof Vector3 ? value : new Vector3(...value);
+const vector = value => (value instanceof Vector3 ? value : new Vector3(...value));
 
 export class Annotations {
   constructor(stage) {
@@ -38,8 +38,8 @@ export class Annotations {
     return {
       group,
       update: ({ a, b, offset = [0, 0, 0], label, opacity = 1 }) => {
-        group.style.display = opacity > .01 ? '' : 'none';
-        if (opacity <= .01) return;
+        group.style.display = opacity > 0.01 ? '' : 'none';
+        if (opacity <= 0.01) return;
         group.style.opacity = opacity;
         const shift = vector(offset);
         const start = vector(a);
@@ -81,8 +81,8 @@ export class Annotations {
       group,
       /** anchor: 3D point. reach: [x, y] of the elbow, in pixels from the anchor */
       update: ({ anchor, reach, label, opacity = 1 }) => {
-        group.style.display = opacity > .01 ? '' : 'none';
-        if (opacity <= .01) return;
+        group.style.display = opacity > 0.01 ? '' : 'none';
+        if (opacity <= 0.01) return;
         group.style.opacity = opacity;
         const [x, y] = this.stage.project(vector(anchor));
         const elbow = [x + reach[0], y + reach[1]];
@@ -102,7 +102,11 @@ export class Annotations {
     const leader = element('polyline', {}, group);
     const dot = element('circle', { class: 'dot', r: 2.5 }, group);
     const balloon = element('circle', { class: 'balloon', r: 13 }, group);
-    const numeral = element('text', { class: 'numeral', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, group);
+    const numeral = element(
+      'text',
+      { class: 'numeral', 'text-anchor': 'middle', 'dominant-baseline': 'central' },
+      group,
+    );
     const text = element('text', { class: 'name' }, group);
     numeral.textContent = number;
     text.textContent = name;
@@ -110,8 +114,8 @@ export class Annotations {
       group,
       /** anchor: 3D point. place: ([x, y]) => { balloon: [x, y], text: [x, y], align } */
       update: ({ anchor, place, opacity = 1 }) => {
-        group.style.display = opacity > .01 ? '' : 'none';
-        if (opacity <= .01) return;
+        group.style.display = opacity > 0.01 ? '' : 'none';
+        if (opacity <= 0.01) return;
         group.style.opacity = opacity;
         const from = this.stage.project(vector(anchor));
         const { balloon: to, text: at, align } = place(from);

@@ -26,7 +26,7 @@ function pseudoInverse(matrix) {
 
 // working: indices of rotors that still turn
 export function createMixer(design, torqueRatio, working) {
-  const rotors = design.layout.rotors.filter((rotor) => working.includes(rotor.index));
+  const rotors = design.layout.rotors.filter(rotor => working.includes(rotor.index));
   const isTricopter = design.layout.type === 'tri';
   const matrix = effectiveness(rotors, design.centreOfGravity, torqueRatio);
   // A tricopter steers yaw with a tilting tail motor, not with rotor torque
@@ -50,7 +50,7 @@ export function createMixer(design, torqueRatio, working) {
 
     // Roll and pitch keep the drone upright, so they are served first and yaw last
     const leanScale = fitScale(lean, maximumPerRotor);
-    const leaning = lean.map((value) => value * leanScale);
+    const leaning = lean.map(value => value * leanScale);
     const room = maximumPerRotor - (Math.max(...leaning) - Math.min(...leaning));
     const turnSpan = Math.max(...turn) - Math.min(...turn);
     const turnScale = turnSpan > 0 && turnSpan > room ? Math.max(room, 0) / turnSpan : 1;

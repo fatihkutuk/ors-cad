@@ -63,7 +63,11 @@ export function generateArdupilotParameters(wiring) {
   addSerial(wiring, parameters, notes);
   addNavigation(parts, parameters, notes);
   addControls(parts, parameters);
-  const header = ['# ArduPilot Copter 4.7 parametreleri', `# Kart: ${board.ardupilotBoard}`, '# Pervaneler sökülüyken yükle, sonra kartı yeniden başlat.'];
+  const header = [
+    '# ArduPilot Copter 4.7 parametreleri',
+    `# Kart: ${board.ardupilotBoard}`,
+    '# Pervaneler sökülüyken yükle, sonra kartı yeniden başlat.',
+  ];
   const lines = Object.entries(parameters).map(([name, value]) => `${name},${value}`);
   notes.push('İvme ölçer, pusula ve kumanda ayarını (kalibrasyon) yazılımda elle yapman gerekir.');
   return { text: [...header, ...lines, ''].join('\n'), parameters, notes };
@@ -71,7 +75,7 @@ export function generateArdupilotParameters(wiring) {
 
 function addMotorProtocol(wiring, parameters, notes) {
   const { parts } = wiring;
-  const esc = wiring.components.find((component) => component.kind === 'esc').item;
+  const esc = wiring.components.find(component => component.kind === 'esc').item;
   const protocol = parts.extras.motorProtocol ?? chooseMotorProtocol(esc, parts.flightController);
   parameters.MOT_PWM_TYPE = PWM_TYPES[protocol] ?? 0;
   if (!protocol.startsWith('DShot')) {

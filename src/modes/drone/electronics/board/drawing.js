@@ -7,7 +7,7 @@ export function drawBoard(board, { theme = 'auto', block = null } = {}) {
   const wanted = block ? [block] : Object.keys(BOARD_BLOCKS);
   const sheets = [];
   for (const id of wanted) {
-    const refs = board.netlist.components.filter((component) => component.block === id).map((component) => component.ref);
+    const refs = board.netlist.components.filter(component => component.block === id).map(component => component.ref);
     if (refs.length === 0) {
       continue;
     }

@@ -1,10 +1,10 @@
 // Turns the camera around a target by drag or arrow keys. Vertical swipes still scroll the page, the wheel is never taken.
-const DRAG_SPEED = .0075;
-const KEY_STEP = .16;
+const DRAG_SPEED = 0.0075;
+const KEY_STEP = 0.16;
 const FOLLOW = 9;
 
 export class Orbit {
-  constructor(element, { azimuth, elevation, minElevation = -.2, maxElevation = 1.35, onInput = () => {} }) {
+  constructor(element, { azimuth, elevation, minElevation = -0.2, maxElevation = 1.35, onInput = () => {} }) {
     this.azimuth = azimuth;
     this.elevation = elevation;
     this.targetAzimuth = azimuth;
@@ -34,7 +34,12 @@ export class Orbit {
     element.addEventListener('pointerup', stop);
     element.addEventListener('pointercancel', stop);
     element.addEventListener('keydown', event => {
-      const step = { ArrowLeft: [-KEY_STEP, 0], ArrowRight: [KEY_STEP, 0], ArrowUp: [0, KEY_STEP], ArrowDown: [0, -KEY_STEP] }[event.key];
+      const step = {
+        ArrowLeft: [-KEY_STEP, 0],
+        ArrowRight: [KEY_STEP, 0],
+        ArrowUp: [0, KEY_STEP],
+        ArrowDown: [0, -KEY_STEP],
+      }[event.key];
       if (!step) return;
       event.preventDefault();
       this.turn(...step);
@@ -59,7 +64,11 @@ export class Orbit {
 
   place(camera, target, distance) {
     const flat = Math.cos(this.elevation) * distance;
-    camera.position.set(target.x + flat * Math.cos(this.azimuth), target.y + flat * Math.sin(this.azimuth), target.z + Math.sin(this.elevation) * distance);
+    camera.position.set(
+      target.x + flat * Math.cos(this.azimuth),
+      target.y + flat * Math.sin(this.azimuth),
+      target.z + Math.sin(this.elevation) * distance,
+    );
     camera.lookAt(target);
   }
 }

@@ -11,8 +11,22 @@ export const K = createKernel(wasm);
 export const settings = { vars: {}, part: t => PARTS[t] };
 
 let count = 0;
-export const make = (type, p = {}, name = type) => ({ id: `t${count++}`, type, name, p, position: [0, 0, 0], rotation: [0, 0, 0] });
-export const makeGroup = (children, name) => ({ id: `t${count++}`, type: 'group', name, children, position: [0, 0, 0], rotation: [0, 0, 0] });
+export const make = (type, p = {}, name = type) => ({
+  id: `t${count++}`,
+  type,
+  name,
+  p,
+  position: [0, 0, 0],
+  rotation: [0, 0, 0],
+});
+export const makeGroup = (children, name) => ({
+  id: `t${count++}`,
+  type: 'group',
+  name,
+  children,
+  position: [0, 0, 0],
+  rotation: [0, 0, 0],
+});
 
 /** Turns the motor through "travel" radians and returns the largest overlap (mm³) and largest gap (mm) of every two bodies */
 export function turnThrough(nodes, motor, { travel, steps = 8, extra = {} } = {}) {
@@ -21,7 +35,7 @@ export function turnThrough(nodes, motor, { travel, steps = 8, extra = {} } = {}
   const solids = nodes.map(d => K.single(d).m);
   const result = { overlap: 0, gap: 0, M, C, pairs: {} };
   for (let i = 0; i < steps; i++) {
-    const q = i / steps * travel * (C.direction || 1);
+    const q = (i / steps) * travel * (C.direction || 1);
     const placed = nodes.map((d, j) => {
       const g = M.body.find(x => x.id === d.id);
       if (!g || !C.speed.has(d.id)) return solids[j].translate([0, 0, 0]);
@@ -38,7 +52,7 @@ export function turnThrough(nodes, motor, { travel, steps = 8, extra = {} } = {}
         both.delete();
         const gap = placed[a].minGap(placed[b], 3);
         const key = `${nodes[a].type}+${nodes[b].type}`;
-        const p = result.pairs[key] ||= { overlap: 0, gap: 0 };
+        const p = (result.pairs[key] ||= { overlap: 0, gap: 0 });
         p.overlap = Math.max(p.overlap, overlap);
         p.gap = Math.max(p.gap, gap);
         result.overlap = Math.max(result.overlap, overlap);

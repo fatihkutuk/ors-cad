@@ -25,11 +25,7 @@ export function dot(a, b) {
 }
 
 export function cross(a, b) {
-  return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
-  ];
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
 export function length(a) {
@@ -66,11 +62,7 @@ export function rotate(q, v) {
   const tx = 2 * (y * v[2] - z * v[1]);
   const ty = 2 * (z * v[0] - x * v[2]);
   const tz = 2 * (x * v[1] - y * v[0]);
-  return [
-    v[0] + w * tx + y * tz - z * ty,
-    v[1] + w * ty + z * tx - x * tz,
-    v[2] + w * tz + x * ty - y * tx,
-  ];
+  return [v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx];
 }
 
 export function rotateInverse(q, v) {
@@ -114,7 +106,7 @@ export function identityMatrix(size) {
 }
 
 export function multiplyMatrices(a, b) {
-  return a.map((row) => {
+  return a.map(row => {
     return b[0].map((_, column) => {
       return row.reduce((sum, value, index) => sum + value * b[index][column], 0);
     });
@@ -122,7 +114,7 @@ export function multiplyMatrices(a, b) {
 }
 
 export function transpose(m) {
-  return m[0].map((_, column) => m.map((row) => row[column]));
+  return m[0].map((_, column) => m.map(row => row[column]));
 }
 
 // Gauss-Jordan inverse with row pivoting. Returns null for a singular matrix.
@@ -139,14 +131,14 @@ export function invertMatrix(matrix) {
     if (Math.abs(work[pivot][column]) < 1e-10 * largest) return null;
     [work[column], work[pivot]] = [work[pivot], work[column]];
     const divisor = work[column][column];
-    work[column] = work[column].map((value) => value / divisor);
+    work[column] = work[column].map(value => value / divisor);
     for (let row = 0; row < size; row += 1) {
       if (row === column) continue;
       const factor = work[row][column];
       work[row] = work[row].map((value, index) => value - factor * work[column][index]);
     }
   }
-  return work.map((row) => row.slice(size));
+  return work.map(row => row.slice(size));
 }
 
 // Linear interpolation in a table of [x, y] rows sorted by x. Clamps at the ends.

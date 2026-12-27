@@ -36,10 +36,12 @@ export function findNode(node, id) {
 /** All part parameters with their numbers worked out */
 export function valuesOf(node, vars = {}) {
   const fields = part(node.type)?.fields || {};
-  return Object.fromEntries(Object.entries(fields).map(([key, a]) => {
-    const v = node.p?.[key] ?? a.v;
-    return [key, typeof a.v === 'boolean' ? !!v : a.options ? String(v) : evaluate(v, vars)];
-  }));
+  return Object.fromEntries(
+    Object.entries(fields).map(([key, a]) => {
+      const v = node.p?.[key] ?? a.v;
+      return [key, typeof a.v === 'boolean' ? !!v : a.options ? String(v) : evaluate(v, vars)];
+    }),
+  );
 }
 
 export function patchParams(node, id, p) {
@@ -51,9 +53,18 @@ export function patchParams(node, id, p) {
 // ---- mates
 
 export const MATE_KINDS = {
-  outer: [['spur', 'Düz dişli'], ['ring', 'İç dişli'], ['rack', 'Kremayer'], ['crown', 'Taç dişli (90°)'], ['sector', 'Sektör dişli']],
+  outer: [
+    ['spur', 'Düz dişli'],
+    ['ring', 'İç dişli'],
+    ['rack', 'Kremayer'],
+    ['crown', 'Taç dişli (90°)'],
+    ['sector', 'Sektör dişli'],
+  ],
   inner: [['spur', 'Düz dişli']],
-  straight: [['spur', 'Düz dişli'], ['sector', 'Sektör dişli']],
+  straight: [
+    ['spur', 'Düz dişli'],
+    ['sector', 'Sektör dişli'],
+  ],
   bevel: [['bevel', 'Konik dişli']],
   worm: [['wormWheel', 'Sonsuz vida çarkı']],
   wormWheel: [['worm', 'Sonsuz vida']],
@@ -62,10 +73,13 @@ export const MATE_KINDS = {
 const COUNTED = new Set(['spur', 'ring', 'crown', 'wormWheel', 'sector']);
 
 export function mateKinds(element, node) {
-  if (SET_OF[node.type]) return [['set', node.type.startsWith('cycloid') ? 'Takımı tamamla' : part(SET_OF[node.type][0]).name]];
+  if (SET_OF[node.type])
+    return [['set', node.type.startsWith('cycloid') ? 'Takımı tamamla' : part(SET_OF[node.type][0]).name]];
   if (element.herringboneGear) return [['spur', 'Balıksırtı dişli']];
   const list = MATE_KINDS[element.kind] || [];
-  return Math.abs(element.helixAngle || 0) > 0.5 || element.shift || element.arc ? list.filter(([k]) => k !== 'crown') : list;
+  return Math.abs(element.helixAngle || 0) > 0.5 || element.shift || element.arc
+    ? list.filter(([k]) => k !== 'crown')
+    : list;
 }
 
 /** Does this mate have a free tooth count? */
@@ -94,7 +108,18 @@ export function mateParams(element, node, values, kind, options = {}) {
   const bore = options.bore ?? values.shaft ?? 5;
   const teeth = Math.round(options.teeth || 0);
   const common = { module: round(element.m), backlash: round(element.backlash) };
-  if (element.herringboneGear) return ['herringboneGear', { module: round(element.m), z: teeth, h: spurHeight(element), a: round(-element.spread), shaft: bore, backlash: round(element.backlash) }];
+  if (element.herringboneGear)
+    return [
+      'herringboneGear',
+      {
+        module: round(element.m),
+        z: teeth,
+        h: spurHeight(element),
+        a: round(-element.spread),
+        shaft: bore,
+        backlash: round(element.backlash),
+      },
+    ];
   if (kind === 'spur' || kind === 'sector') {
     const p = { ...common, z: teeth, h: spurHeight(element), shaft: bore };
     if (element.kind === 'straight') p.h = round(element.b - element.a);
@@ -106,11 +131,15 @@ export function mateParams(element, node, values, kind, options = {}) {
     }
     if (kind === 'sector') {
       const count = Math.min(Math.floor(teeth * 0.6), options.count || Math.max(5, Math.round(teeth * 0.28)));
-      return ['sectorGear', { ...p, count, hubD: round(Math.min(Math.max(16, bore + 6), element.m * (teeth - 2.5) - 0.5)) }];
+      return [
+        'sectorGear',
+        { ...p, count, hubD: round(Math.min(Math.max(16, bore + 6), element.m * (teeth - 2.5) - 0.5)) },
+      ];
     }
     const shift = element.kind === 'outer' || element.kind === 'straight' ? recommendedShift(p.z) : 0;
     if (shift && !element.shift) p.shift = shift;
-    if (p.shaft / 2 > element.m * (p.z / 2 - 1.25 + (p.shift || 0)) - 1) p.shaft = Math.max(0, Math.floor(element.m * (p.z - 2.5) - 2.5));
+    if (p.shaft / 2 > element.m * (p.z / 2 - 1.25 + (p.shift || 0)) - 1)
+      p.shaft = Math.max(0, Math.floor(element.m * (p.z - 2.5) - 2.5));
     return ['gear', p];
   }
   if (kind === 'ring') {
@@ -124,24 +153,63 @@ export function mateParams(element, node, values, kind, options = {}) {
     return ['rack', p];
   }
   if (kind === 'crown') {
-    const range = crownRange({ kind: 'external', z: element.z, m: element.m, alphaDeg: 20, backlash: element.backlash }, teeth);
+    const range = crownRange(
+      { kind: 'external', z: element.z, m: element.m, alphaDeg: 20, backlash: element.backlash },
+      teeth,
+    );
     const most = Math.floor((range.outer - range.inner) * 10) / 10;
-    return ['crownGear', { ...common, z: teeth, pinion: element.z, w: Math.min(most, Math.max(2, spurHeight(element) - 1)), shaft: bore }];
+    return [
+      'crownGear',
+      { ...common, z: teeth, pinion: element.z, w: Math.min(most, Math.max(2, spurHeight(element) - 1)), shaft: bore },
+    ];
   }
   if (kind === 'bevel') {
-    const p = { module: values.module, z: values.mate, mate: values.z, w: values.w, shaftAngle: values.shaftAngle, backlash: values.backlash, shaft: bore };
-    const s = bevelSpec({ z: Math.round(p.z), mate: Math.round(p.mate), m: p.module, alphaDeg: 20, shaftDeg: p.shaftAngle });
+    const p = {
+      module: values.module,
+      z: values.mate,
+      mate: values.z,
+      w: values.w,
+      shaftAngle: values.shaftAngle,
+      backlash: values.backlash,
+      shaft: bore,
+    };
+    const s = bevelSpec({
+      z: Math.round(p.z),
+      mate: Math.round(p.mate),
+      m: p.module,
+      alphaDeg: 20,
+      shaftDeg: p.shaftAngle,
+    });
     const room = s.cone * Math.cos(s.delta) * (1 - p.w / s.cone) * Math.tan(s.root);
     if (p.shaft / 2 + 0.8 > room) p.shaft = Math.max(0, Math.floor(2 * (room - 1)));
     return ['bevelGear', p];
   }
-  const shared = { module: values.module, starts: values.starts, d: values.d, hand: values.hand, flank: values.flank, backlash: values.backlash };
-  if (kind === 'wormWheel') return ['wormWheel', { ...shared, z: teeth, h: round(Math.min(values.d * 0.55, 1.3 * (values.d / 2 - 1.25 * values.module))), shaft: bore }];
+  const shared = {
+    module: values.module,
+    starts: values.starts,
+    d: values.d,
+    hand: values.hand,
+    flank: values.flank,
+    backlash: values.backlash,
+  };
+  if (kind === 'wormWheel')
+    return [
+      'wormWheel',
+      {
+        ...shared,
+        z: teeth,
+        h: round(Math.min(values.d * 0.55, 1.3 * (values.d / 2 - 1.25 * values.module))),
+        shaft: bore,
+      },
+    ];
   const wheelR = element.r;
   const contact = 2 * Math.sqrt(Math.max(0, (wheelR + 1.2 * element.m) ** 2 - (wheelR - element.m) ** 2));
   const length = Math.ceil(contact + 2.6 * Math.PI * element.m * 1);
   const core = values.d / 2 - 1.25 * values.module;
-  return ['worm', { ...shared, L: Math.max(length, 20), shaft: bore / 2 + 1 > core ? Math.max(0, Math.floor(2 * (core - 1))) : bore }];
+  return [
+    'worm',
+    { ...shared, L: Math.max(length, 20), shaft: bore / 2 + 1 > core ? Math.max(0, Math.floor(2 * (core - 1))) : bore },
+  ];
 }
 
 function checkCount(kind, element, teeth) {
@@ -152,7 +220,15 @@ function checkCount(kind, element, teeth) {
 /** Direction that suits a new mate: away from the gears that are already there */
 export function freeDirection(element, others) {
   const taken = others.map(o => angleOfDirection(element.n, currentDirection(element, o)));
-  if (element.arc) return angleOfDirection(element.n, add(element.e.map(v => v * Math.cos(element.arcMiddle)), crossOf(element), Math.sin(element.arcMiddle) * element.el));
+  if (element.arc)
+    return angleOfDirection(
+      element.n,
+      add(
+        element.e.map(v => v * Math.cos(element.arcMiddle)),
+        crossOf(element),
+        Math.sin(element.arcMiddle) * element.el,
+      ),
+    );
   let best = 0;
   let room = -1;
   for (let a = 0; a < 360; a += 45) {
@@ -172,7 +248,7 @@ export function freeDirection(element, others) {
 export function roomyDirection(element, others, teeth, obstacles) {
   const first = freeDirection(element, others);
   if (element.kind !== 'outer' || element.arc) return first;
-  const reach = element.m * (element.z + teeth) / 2;
+  const reach = (element.m * (element.z + teeth)) / 2;
   const radius = element.m * (teeth / 2 + 1);
   let best = first;
   let most = -Infinity;
@@ -187,7 +263,11 @@ export function roomyDirection(element, others, teeth, obstacles) {
   }
   return best;
 }
-const crossOf = g => [g.n[1] * g.e[2] - g.n[2] * g.e[1], g.n[2] * g.e[0] - g.n[0] * g.e[2], g.n[0] * g.e[1] - g.n[1] * g.e[0]];
+const crossOf = g => [
+  g.n[1] * g.e[2] - g.n[2] * g.e[1],
+  g.n[2] * g.e[0] - g.n[0] * g.e[2],
+  g.n[0] * g.e[1] - g.n[1] * g.e[0],
+];
 
 /**
  * New nodes that mesh with one gear of the given node.
@@ -200,9 +280,16 @@ export function addMate(node, element, options, make, vars = {}) {
   const kinds = mateKinds(element, source);
   const kind = options.kind || kinds[0]?.[0];
   if (!kinds.some(([k]) => k === kind)) throw new Error('Bu dişliye bu türden eş eklenemez');
-  const u = element.kind === 'straight' ? element.top : directionAt(element.n, options.angle ?? freeDirection(element, []));
+  const u =
+    element.kind === 'straight' ? element.top : directionAt(element.n, options.angle ?? freeDirection(element, []));
   if (kind === 'set') {
-    const parts = completeSet(source, element, values, { make, elementOf: d => elementsOf(d, vars)[0], u, only: options.only, vars });
+    const parts = completeSet(source, element, values, {
+      make,
+      elementOf: d => elementsOf(d, vars)[0],
+      u,
+      only: options.only,
+      vars,
+    });
     return element.kind.startsWith('cycloid') ? parts : parts.map(d => engage(node, d, vars));
   }
   const wanted = { ...options };
@@ -232,7 +319,11 @@ export function judge(a, b, vars = {}) {
   for (const ea of elementsOf(a, vars)) {
     for (const eb of elementsOf(b, vars)) {
       const report = checkPair(ea, eb);
-      const score = (report.ok ? 0 : 10) + (report.possible ? 0 : 100) + report.reasons.length + (report.reasons.some(r => r.code === 'far' || r.code === 'level') ? 3 : 0);
+      const score =
+        (report.ok ? 0 : 10) +
+        (report.possible ? 0 : 100) +
+        report.reasons.length +
+        (report.reasons.some(r => r.code === 'far' || r.code === 'level') ? 3 : 0);
       if (!best || score < best.score) best = { ...report, ea, eb, score };
     }
   }
@@ -288,7 +379,10 @@ export function brokenLinks(before, after, id, vars = {}) {
   return old.filter(l => {
     const [x, y] = [l.a, l.b].map(i => after.find(d => d.id === i));
     if (!x || !y) return false;
-    return !now.some(q => q.kind === l.kind && (q.a === l.a && q.b === l.b || q.a === l.b && q.b === l.a)) || !judge(x, y, vars)?.ok;
+    return (
+      !now.some(q => q.kind === l.kind && ((q.a === l.a && q.b === l.b) || (q.a === l.b && q.b === l.a))) ||
+      !judge(x, y, vars)?.ok
+    );
   });
 }
 
@@ -325,7 +419,10 @@ export function refit(before, after, id, vars = {}) {
       }
       if (!TOOTHED_LINKS.has(link.kind)) continue;
       seen.add(other);
-      const [ea, eb] = link.a === at ? [link.da || (link.rotating === at ? link.d : link.k), link.db || (link.rotating === at ? link.k : link.d)] : [link.db || (link.rotating === at ? link.d : link.k), link.da || (link.rotating === at ? link.k : link.d)];
+      const [ea, eb] =
+        link.a === at
+          ? [link.da || (link.rotating === at ? link.d : link.k), link.db || (link.rotating === at ? link.k : link.d)]
+          : [link.db || (link.rotating === at ? link.d : link.k), link.da || (link.rotating === at ? link.k : link.d)];
       if (b.locked) {
         left.add(b.name);
         continue;
@@ -353,7 +450,10 @@ export function refit(before, after, id, vars = {}) {
 /** ea, eb: the elements before the change; they give the direction and tell which gear of a group is meant */
 function refitOne(a, b, ea, eb, vars) {
   const u = currentDirection(ea, eb);
-  const pick = () => [elementsOf(a2, vars).find(o => o.node === ea.node), elementsOf(b2, vars).find(o => o.node === eb.node)];
+  const pick = () => [
+    elementsOf(a2, vars).find(o => o.node === ea.node),
+    elementsOf(b2, vars).find(o => o.node === eb.node),
+  ];
   let a2 = a;
   let b2 = b;
   const [na, nb] = [findNode(a, ea.node), findNode(b, eb.node)];
@@ -377,4 +477,3 @@ function follow(was, is, body, vars) {
   if (Math.abs(dot(from.n, to.n) - 1) < 1e-6) return moveNode(body, { q: [0, 0, 0, 1], t: shift }, vars);
   return moveNode(body, motionBetween(from, to), vars);
 }
-

@@ -36,9 +36,9 @@ export function relationMarks(shapes, constraints, px) {
         at = ref[0] === 'xAxis' ? [60 * px, 0] : [0, 60 * px];
       } else {
         const e = target.piece;
-        at = pointAt(e, e.a ? .5 : .125);
+        at = pointAt(e, e.a ? 0.5 : 0.125);
         const d = 1e-3;
-        along = unit(sub(pointAt(e, (e.a ? .5 : .125) + d), pointAt(e, (e.a ? .5 : .125) - d)));
+        along = unit(sub(pointAt(e, (e.a ? 0.5 : 0.125) + d), pointAt(e, (e.a ? 0.5 : 0.125) - d)));
         out = [along[1], -along[0]];
         // Marks go to the inner side, dimensions to the outer one
         if (dot(out, sub(centreOfShape(shapes, ref[0]), at)) < 0) out = [-out[0], -out[1]];
@@ -48,7 +48,9 @@ export function relationMarks(shapes, constraints, px) {
     }
   });
   for (const row of places.values()) {
-    row.forEach((m, i) => marks.push({ index: m.index, type: m.type, at: add(m.base, m.along, (i - (row.length - 1) / 2) * 21 * px) }));
+    row.forEach((m, i) =>
+      marks.push({ index: m.index, type: m.type, at: add(m.base, m.along, (i - (row.length - 1) / 2) * 21 * px) }),
+    );
   }
   return marks;
 }
@@ -66,15 +68,22 @@ export function dimensionGraphic(shapes, c, px) {
     const p = add(a, n, gap);
     const q = add(b, n, gap);
     return {
-      lines: [[add(a, n, 5 * px), add(p, n, 5 * px)], [add(b, n, 5 * px), add(q, n, 5 * px)], [p, q]],
-      arrows: [[p, [-u[0], -u[1]]], [q, u]],
+      lines: [
+        [add(a, n, 5 * px), add(p, n, 5 * px)],
+        [add(b, n, 5 * px), add(q, n, 5 * px)],
+        [p, q],
+      ],
+      arrows: [
+        [p, [-u[0], -u[1]]],
+        [q, u],
+      ],
       label: mean([p, q]),
     };
   };
   if (c.measure === 'length') return linear(first.piece.a, first.piece.b, centreOfShape(shapes, c.refs[0][0]));
   if (c.measure === 'diameter' || c.measure === 'radius') {
     const { center, radius } = first.piece;
-    const mid = c.measure === 'diameter' ? [Math.SQRT1_2, Math.SQRT1_2] : unit(sub(pointAt(first.piece, .5), center));
+    const mid = c.measure === 'diameter' ? [Math.SQRT1_2, Math.SQRT1_2] : unit(sub(pointAt(first.piece, 0.5), center));
     const kind = add(center, mid, radius);
     const start = c.measure === 'diameter' ? add(center, mid, -radius) : center;
     const end = add(kind, mid, 26 * px);
@@ -85,7 +94,7 @@ export function dimensionGraphic(shapes, c, px) {
   if (c.measure === 'angle') {
     const [e, f] = [first.piece, second.piece];
     const u = unit(sub(e.b, e.a));
-    const v = unit(sub(f.b, f.a)).map(q => c.flip ? -q : q);
+    const v = unit(sub(f.b, f.a)).map(q => (c.flip ? -q : q));
     const k = cross(u, v);
     if (Math.abs(k) < 1e-6) return null;
     const apex = add(e.a, u, cross(sub(f.a, e.a), v) / k);
@@ -93,11 +102,16 @@ export function dimensionGraphic(shapes, c, px) {
     const side = dot(sub(mean([e.a, e.b]), apex), u) + dot(sub(mean([f.a, f.b]), apex), v) < 0 ? -1 : 1;
     const from = [u[0] * side, u[1] * side];
     const to = [v[0] * side, v[1] * side];
-    const reach = Math.max(26 * px, Math.min(60 * px, Math.min(pieceLength(e), pieceLength(f)) * .45));
+    const reach = Math.max(26 * px, Math.min(60 * px, Math.min(pieceLength(e), pieceLength(f)) * 0.45));
     const start = Math.atan2(from[1], from[0]);
     const sweep = Math.atan2(cross(from, to), dot(from, to));
     const middle = [Math.cos(start + sweep / 2), Math.sin(start + sweep / 2)];
-    return { lines: [], arrows: [], arc: { a: add(apex, from, reach), b: add(apex, to, reach), bulge: Math.tan(sweep / 4) }, label: add(apex, middle, reach + 22 * px) };
+    return {
+      lines: [],
+      arrows: [],
+      arc: { a: add(apex, from, reach), b: add(apex, to, reach), bulge: Math.tan(sweep / 4) },
+      label: add(apex, middle, reach + 22 * px),
+    };
   }
   // Distances: between points or centres, or perpendicular to a line
   const centre = t => t.point || t.piece.center || null;
@@ -105,7 +119,7 @@ export function dimensionGraphic(shapes, c, px) {
   if (p && q) return linear(p, q, add(mean([p, q]), unit([p[1] - q[1], q[0] - p[0]]), 1));
   const line = (p ? second : first).piece;
   const u = unit(sub(line.b, line.a));
-  const from = p || q || pointAt(second.piece, .5);
+  const from = p || q || pointAt(second.piece, 0.5);
   const foot = add(line.a, u, dot(sub(from, line.a), u));
   const direction = unit(sub(foot, from));
   const span = pieceLength(line);
@@ -113,5 +127,12 @@ export function dimensionGraphic(shapes, c, px) {
   const lines = [[from, foot]];
   if (beyond < 0 || beyond > span) lines.push([beyond < 0 ? line.a : line.b, foot]);
   if (distance(from, foot) < 1e-9) return null;
-  return { lines, arrows: [[foot, direction], [from, [-direction[0], -direction[1]]]], label: mean([from, foot]) };
+  return {
+    lines,
+    arrows: [
+      [foot, direction],
+      [from, [-direction[0], -direction[1]]],
+    ],
+    label: mean([from, foot]),
+  };
 }

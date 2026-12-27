@@ -2,12 +2,36 @@
 // so a gear without these options is built exactly as before. Uses only the kernel handed in by the part.
 const field = (label, value, extra = {}) => ({ e: label, v: value, ...extra });
 
-const BORE_TYPES = [['round', 'Yuvarlak'], ['d', 'D mil'], ['key', 'Kama yuvalı']];
-const SCREWS = [['none', 'Yok'], ['3', 'M3'], ['4', 'M4'], ['5', 'M5'], ['6', 'M6']];
-const WEBS = [['full', 'Dolu'], ['holes', 'Delikli'], ['spokes', 'Kollu']];
+const BORE_TYPES = [
+  ['round', 'Yuvarlak'],
+  ['d', 'D mil'],
+  ['key', 'Kama yuvalı'],
+];
+const SCREWS = [
+  ['none', 'Yok'],
+  ['3', 'M3'],
+  ['4', 'M4'],
+  ['5', 'M5'],
+  ['6', 'M6'],
+];
+const WEBS = [
+  ['full', 'Dolu'],
+  ['holes', 'Delikli'],
+  ['spokes', 'Kollu'],
+];
 
 // DIN 6885: shaft up to, key width, depth of the slot in the hub
-const KEYWAYS = [[8, 2, 1], [10, 3, 1.4], [12, 4, 1.8], [17, 5, 2.3], [22, 6, 2.8], [30, 8, 3.3], [38, 10, 3.3], [44, 12, 3.3], [50, 14, 3.8]];
+const KEYWAYS = [
+  [8, 2, 1],
+  [10, 3, 1.4],
+  [12, 4, 1.8],
+  [17, 5, 2.3],
+  [22, 6, 2.8],
+  [30, 8, 3.3],
+  [38, 10, 3.3],
+  [44, 12, 3.3],
+  [50, 14, 3.8],
+];
 
 export const boreFields = {
   boreType: field('Mil deliği biçimi', 'round', { options: BORE_TYPES }),
@@ -26,7 +50,7 @@ export const webFields = {
   webCount: field('Kol ya da delik sayısı', 5, { whole: true, showIf: ['web', '!full'] }),
 };
 
-const segments = r => Math.max(24, Math.min(128, Math.ceil(Math.PI * 2 * r / 0.7 / 4) * 4));
+const segments = r => Math.max(24, Math.min(128, Math.ceil((Math.PI * 2 * r) / 0.7 / 4) * 4));
 const disc = (k, r) => k.trash(k.C.circle(r, segments(r)));
 const box = (k, x, y, w, h) => k.trash(k.trash(k.C.square([w, h])).translate([x, y]));
 
@@ -67,13 +91,19 @@ function webCut(k, p, inner, outer) {
     const mid = (inner + outer) / 2;
     const r = Math.min((outer - inner) / 2, mid * Math.sin(Math.PI / n) - 1.2);
     if (r < 1) throw new Error('Bu kadar delik sığmıyor. Delik sayısını azalt');
-    return k.trash(k.C.union(Array.from({ length: n }, (_, i) => {
-      const a = (i + 0.5) / n * Math.PI * 2;
-      return k.trash(disc(k, r).translate([mid * Math.cos(a), mid * Math.sin(a)]));
-    })));
+    return k.trash(
+      k.C.union(
+        Array.from({ length: n }, (_, i) => {
+          const a = ((i + 0.5) / n) * Math.PI * 2;
+          return k.trash(disc(k, r).translate([mid * Math.cos(a), mid * Math.sin(a)]));
+        }),
+      ),
+    );
   }
   const width = Math.max(2.4, (outer - inner) * 0.28);
-  const spokes = Array.from({ length: n }, (_, i) => k.trash(box(k, 0, -width / 2, outer + 1, width).rotate(i / n * 360)));
+  const spokes = Array.from({ length: n }, (_, i) =>
+    k.trash(box(k, 0, -width / 2, outer + 1, width).rotate((i / n) * 360)),
+  );
   const ring = k.trash(disc(k, outer).subtract(disc(k, inner)));
   const pockets = k.trash(ring.subtract(k.trash(k.C.union(spokes))));
   const round = Math.min(1.5, (outer - inner) / 5);

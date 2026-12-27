@@ -24,7 +24,10 @@ function pushLoft(positions, indices, sections, turn) {
       indices.push(at(ring, point), at(ring + 1, point + 1), at(ring, point + 1));
     }
   }
-  for (const [ring, flip] of [[0, true], [sections.length - 1, false]]) {
+  for (const [ring, flip] of [
+    [0, true],
+    [sections.length - 1, false],
+  ]) {
     for (let point = 1; point + 1 < count; point += 1) {
       const triangle = [at(ring, 0), at(ring, point), at(ring, point + 1)];
       indices.push(...(flip ? triangle : triangle.reverse()));
@@ -36,8 +39,11 @@ function pushLoft(positions, indices, sections, turn) {
 export function meshVolume({ positions, indices }) {
   let volume = 0;
   for (let index = 0; index < indices.length; index += 3) {
-    const [a, b, c] = [0, 1, 2].map((corner) => positions.slice(indices[index + corner] * 3, indices[index + corner] * 3 + 3));
-    volume += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+    const [a, b, c] = [0, 1, 2].map(corner =>
+      positions.slice(indices[index + corner] * 3, indices[index + corner] * 3 + 3),
+    );
+    volume +=
+      a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
   }
   return volume / 6;
 }
@@ -55,7 +61,7 @@ function faceOutward(mesh) {
 export function bladeMeshes(propeller, spec, spin = 1) {
   const sections = bladeSections(bladeGeometry(propeller, spec), { direction: spin >= 0 ? 'ccw' : 'cw' })
     // The outline ends where it starts; drop the repeated point so that the ring closes once
-    .map((section) => ({ ...section, points: dropRepeat(section.points) }));
+    .map(section => ({ ...section, points: dropRepeat(section.points) }));
   return Array.from({ length: propeller.blades }, (_, blade) => {
     const mesh = { positions: [], indices: [] };
     pushLoft(mesh.positions, mesh.indices, sections, (blade * 2 * Math.PI) / propeller.blades);
@@ -74,5 +80,9 @@ function dropRepeat(points) {
 export function hubSize(propeller, shaftDiameter = 5) {
   const radius = Math.max(shaftDiameter / 2 + 2, propeller.radius * 1000 * 0.11);
   const root = propeller.radius * 1000 * 0.15;
-  return { radius: Math.max(radius, root * 0.9), height: Math.max(4, propeller.radius * 1000 * 0.075), bore: shaftDiameter };
+  return {
+    radius: Math.max(radius, root * 0.9),
+    height: Math.max(4, propeller.radius * 1000 * 0.075),
+    bore: shaftDiameter,
+  };
 }

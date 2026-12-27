@@ -18,10 +18,22 @@ export const GUIDE_PHASES = {
 const LINKS = {
   betaflightApp: { title: 'Betaflight uygulaması', url: 'https://app.betaflight.com' },
   betaflightDocs: { title: 'Betaflight belgeleri', url: 'https://betaflight.com/docs' },
-  betaflightFailsafe: { title: 'Betaflight: bağlantı kopması ayarı', url: 'https://betaflight.com/docs/wiki/guides/current/Failsafe' },
-  arduFirmware: { title: 'ArduPilot: yazılım yükleme', url: 'https://ardupilot.org/copter/docs/common-loading-firmware-onto-chibios-only-boards.html' },
-  arduCalibration: { title: 'ArduPilot: zorunlu ayarlar', url: 'https://ardupilot.org/copter/docs/configuring-hardware.html' },
-  arduMotors: { title: 'ArduPilot: motor sırası ve yönü', url: 'https://ardupilot.org/copter/docs/connect-escs-and-motors.html' },
+  betaflightFailsafe: {
+    title: 'Betaflight: bağlantı kopması ayarı',
+    url: 'https://betaflight.com/docs/wiki/guides/current/Failsafe',
+  },
+  arduFirmware: {
+    title: 'ArduPilot: yazılım yükleme',
+    url: 'https://ardupilot.org/copter/docs/common-loading-firmware-onto-chibios-only-boards.html',
+  },
+  arduCalibration: {
+    title: 'ArduPilot: zorunlu ayarlar',
+    url: 'https://ardupilot.org/copter/docs/configuring-hardware.html',
+  },
+  arduMotors: {
+    title: 'ArduPilot: motor sırası ve yönü',
+    url: 'https://ardupilot.org/copter/docs/connect-escs-and-motors.html',
+  },
   elrsBinding: { title: 'ExpressLRS: eşleştirme', url: 'https://www.expresslrs.org/quick-start/binding/' },
 };
 
@@ -39,7 +51,12 @@ function decimal(value, digits = 1) {
  */
 export function buildGuide(wiring, options = {}) {
   if (!wiring.complete) {
-    return { steps: [], config: null, firmware: wiring.parts.firmware, error: 'Önce motor, pil, ESC ve uçuş kartını seç.' };
+    return {
+      steps: [],
+      config: null,
+      firmware: wiring.parts.firmware,
+      error: 'Önce motor, pil, ESC ve uçuş kartını seç.',
+    };
   }
   const config = makeConfig(wiring, options);
   const context = { wiring, options, config, parts: wiring.parts, steps: [] };
@@ -76,7 +93,7 @@ function push(context, step) {
 }
 
 function hasStep(wiring, name) {
-  return wiring.wires.some((wire) => wire.step === name && !wire.internal);
+  return wiring.wires.some(wire => wire.step === name && !wire.internal);
 }
 
 // ---------- safety ----------
@@ -90,7 +107,11 @@ function safetySteps(context) {
       phase: 'safety',
       title: 'Uçuş kartın senin tasarımın',
       warning: BOARD_WARNING,
-      actions: ['Kart tasarımını bir elektronik uzmanına göster.', 'Kart gelince önce akım sınırlı güç kaynağıyla, tek başına dene.', 'Uçmak için acele ediyorsan listeden hazır bir kart seç.'],
+      actions: [
+        'Kart tasarımını bir elektronik uzmanına göster.',
+        'Kart gelince önce akım sınırlı güç kaynağıyla, tek başına dene.',
+        'Uçmak için acele ediyorsan listeden hazır bir kart seç.',
+      ],
       checks: ['5 V ve 3,3 V uçlarında doğru voltaj var mı?'],
       troubles: [{ sign: 'Kart ısınıyor ya da voltaj yok.', fix: 'Gücü kes. Kartı drone’a takma, uzmana göster.' }],
     });
@@ -119,9 +140,15 @@ function safetySteps(context) {
       'Birkaç gün kullanmayacaksan hücre başına 3,8 V’a getir.',
       'Şişen ya da ezilen pili kullanma, atık pil noktasına ver.',
     ],
-    checks: ['Pil düz ve sert mi? Şişlik, yırtık, koku var mı?', 'Şarj aletindeki hücre sayısı pilin üstündekiyle aynı mı?'],
+    checks: [
+      'Pil düz ve sert mi? Şişlik, yırtık, koku var mı?',
+      'Şarj aletindeki hücre sayısı pilin üstündekiyle aynı mı?',
+    ],
     troubles: [
-      { sign: 'Pil ısınıyor ya da şişiyor.', fix: 'Dokunabiliyorsan fişini çek ve açık havaya çıkar. Duman varsa uzaklaş, 112’yi ara.' },
+      {
+        sign: 'Pil ısınıyor ya da şişiyor.',
+        fix: 'Dokunabiliyorsan fişini çek ve açık havaya çıkar. Duman varsa uzaklaş, 112’yi ara.',
+      },
       { sign: 'Şarj aleti hücre sayısını yanlış gösteriyor.', fix: 'Şarjı başlatma. Denge fişini kontrol et.' },
     ],
   });
@@ -135,7 +162,11 @@ function prepareSteps(context) {
     id: 'check-parts',
     phase: 'prepare',
     title: 'Parçaları say ve bak',
-    actions: ['Gelen parçaları alışveriş listesiyle karşılaştır.', 'Kartların üstünde kırık, eğik uç ya da lehim topu ara.', 'Her kartın kendi belgesini aç; uçların yeri markaya göre değişir.'],
+    actions: [
+      'Gelen parçaları alışveriş listesiyle karşılaştır.',
+      'Kartların üstünde kırık, eğik uç ya da lehim topu ara.',
+      'Her kartın kendi belgesini aç; uçların yeri markaya göre değişir.',
+    ],
     checks: ['Pilin fişi ile alacağın fiş aynı tür mü?', 'Motor vidalarının boyu kola göre doğru mu?'],
     troubles: [{ sign: 'Bir parça listedekinden farklı.', fix: 'Örs’te o parçayı değiştir, uyarılara yeniden bak.' }],
   });
@@ -146,11 +177,14 @@ function prepareSteps(context) {
       phase: 'prepare',
       title: 'Gövde parçalarını bas',
       actions: [
-        ...printed.map((part) => `${part.count ?? 1} adet ${part.name}${part.material ? ` – ${part.material}` : ''}.`),
+        ...printed.map(part => `${part.count ?? 1} adet ${part.name}${part.material ? ` – ${part.material}` : ''}.`),
         'Kolları yatık bas: katmanlar kol boyunca uzanırsa kol kolay kırılmaz.',
         'Motorun değdiği yerde PLA kullanma, sıcakta yumuşar. PETG, ASA ya da karbonlu naylon seç.',
       ],
-      checks: ['Kolu iki elinle hafifçe bük: katman ayrılması ya da çıtırtı olmamalı.', 'Motor vidası delikten rahat geçiyor mu?'],
+      checks: [
+        'Kolu iki elinle hafifçe bük: katman ayrılması ya da çıtırtı olmamalı.',
+        'Motor vidası delikten rahat geçiyor mu?',
+      ],
       troubles: [
         { sign: 'Katmanlar ayrılıyor.', fix: 'Nozul sıcaklığını 5–10 °C artır, fanı azalt, filamenti kurut.' },
         { sign: 'Delikler dar.', fix: 'Deliği matkap ucuyla elde genişlet.' },
@@ -162,12 +196,19 @@ function prepareSteps(context) {
     phase: 'prepare',
     title: 'Motorları kollara vidala',
     actions: [
-      ...wiring.layout.motors.map((motor) => `Motor ${motor.number}: ${motor.label}. ${DIRECTION_NAMES[motor.direction]} dönecek.`),
+      ...wiring.layout.motors.map(
+        motor => `Motor ${motor.number}: ${motor.label}. ${DIRECTION_NAMES[motor.direction]} dönecek.`,
+      ),
       'Motor kablosu gövdeye baksın.',
       'Metal vidaya bir damla mavi vida sabitleyici sür. Plastik kısma değdirme.',
     ],
     checks: ['Vida ucu bakır sargıya değmemeli: motoru elle çevir, sürtme olmamalı.', 'Dört vida da sıkı mı?'],
-    troubles: [{ sign: 'Motor zor dönüyor ya da tıkırdıyor.', fix: 'Vidayı sök. Uzunsa kısa vida kullan; sargı çizildiyse motoru değiştir.' }],
+    troubles: [
+      {
+        sign: 'Motor zor dönüyor ya da tıkırdıyor.',
+        fix: 'Vidayı sök. Uzunsa kısa vida kullan; sargı çizildiyse motoru değiştir.',
+      },
+    ],
     highlight: { map: true },
   });
   const board = parts.flightController;
@@ -176,13 +217,23 @@ function prepareSteps(context) {
     phase: 'prepare',
     title: parts.usesBuiltInEsc ? 'Kartı yerleştir' : 'ESC ve uçuş kartını yerleştir',
     actions: [
-      parts.usesBuiltInEsc ? 'Kartı titreşim lastikleriyle gövdeye oturt.' : 'ESC alta, uçuş kartı üste gelir. Uçuş kartını titreşim lastikleriyle oturt.',
+      parts.usesBuiltInEsc
+        ? 'Kartı titreşim lastikleriyle gövdeye oturt.'
+        : 'ESC alta, uçuş kartı üste gelir. Uçuş kartını titreşim lastikleriyle oturt.',
       'Karttaki ok burnu, yani öne bakan yönü göstersin.',
       'Karbon gövde elektriği iletir: kartın altı gövdeye değmesin.',
       'Şimdilik gevşek bırak, lehimden sonra sıkarsın.',
     ],
-    checks: [`Kart delikleri ${board.mount ? decimal(board.mount[0]) : '?'} mm aralıklı; ayaklar tam oturuyor mu?`, 'USB girişine kablo rahat takılıyor mu?'],
-    troubles: [{ sign: 'Ok öne bakmıyor, çevirecek yer yok.', fix: 'Kart yönünü yazılımda da düzeltebilirsin (Board alignment). Açıyı not et.' }],
+    checks: [
+      `Kart delikleri ${board.mount ? decimal(board.mount[0]) : '?'} mm aralıklı; ayaklar tam oturuyor mu?`,
+      'USB girişine kablo rahat takılıyor mu?',
+    ],
+    troubles: [
+      {
+        sign: 'Ok öne bakmıyor, çevirecek yer yok.',
+        fix: 'Kart yönünü yazılımda da düzeltebilirsin (Board alignment). Açıyı not et.',
+      },
+    ],
   });
 }
 
@@ -247,10 +298,20 @@ function solderSteps(context) {
     actions: [
       'Önce makaronu kabloya geçir, sonra lehimle.',
       'Kırmızı kablo +, siyah kablo − ucuna. Fişin üstündeki işarete bak.',
-      wiring.capacitor ? `Kondansatörü (${wiring.capacitor.capacitance} µF) ESC’nin pil uçlarına lehimle. Şeritli bacak eksidir. Bacakları kısa kes.` : 'Bu tasarımda ayrı kondansatör yok.',
+      wiring.capacitor
+        ? `Kondansatörü (${wiring.capacitor.capacitance} µF) ESC’nin pil uçlarına lehimle. Şeritli bacak eksidir. Bacakları kısa kes.`
+        : 'Bu tasarımda ayrı kondansatör yok.',
     ],
-    checks: ['Multimetreyi bip konumuna al: + ile − arasında sürekli bip olmamalı. Kondansatör dolarken kısa bir bip olabilir.', 'Fişin + ucu ile ESC’nin + ucu arasında bip olmalı.'],
-    troubles: [{ sign: '+ ile − arasında sürekli bip var.', fix: 'Kısa devre var. Pili takma. Lehim taşmasını ve kondansatörün yönünü kontrol et.' }],
+    checks: [
+      'Multimetreyi bip konumuna al: + ile − arasında sürekli bip olmamalı. Kondansatör dolarken kısa bir bip olabilir.',
+      'Fişin + ucu ile ESC’nin + ucu arasında bip olmalı.',
+    ],
+    troubles: [
+      {
+        sign: '+ ile − arasında sürekli bip var.',
+        fix: 'Kısa devre var. Pili takma. Lehim taşmasını ve kondansatörün yönünü kontrol et.',
+      },
+    ],
   });
   wireStep(context, 'motors', {
     id: 'wire-motors',
@@ -259,7 +320,10 @@ function solderSteps(context) {
       'Her motorun üç kablosunu ESC’nin üç ucuna lehimle. Sırası önemli değil; dönüş yönünü yazılımda düzeltirsin.',
       'Kabloyu kola yatır, pervaneye değmeyecek boyda kes.',
     ],
-    checks: ['Komşu uçlar arasında lehim köprüsü var mı? Büyüteçle bak.', 'Motor uçları ile pilin − ucu arasında bip olmamalı.'],
+    checks: [
+      'Komşu uçlar arasında lehim köprüsü var mı? Büyüteçle bak.',
+      'Motor uçları ile pilin − ucu arasında bip olmamalı.',
+    ],
     troubles: [{ sign: 'Motor titriyor, dönmüyor.', fix: 'Üç kablodan biri tutmamış. Üçünü de yeniden lehimle.' }],
   });
   wireStep(context, 'flightController', {
@@ -272,21 +336,37 @@ function solderSteps(context) {
       'S1 ucu 1 numaralı motorun ESC girişine gider, öbürleri de sırayla.',
     ],
     checks: ['Fişin iki ucunu multimetreyle ölç: GND GND’ye, pil ucu pil ucuna gidiyor mu?'],
-    troubles: [{ sign: 'Fiş takılıyor ama sıra tutmuyor.', fix: 'Aynı fiş, aynı sıra demek değildir. Kabloları şemaya göre yeniden diz.' }],
+    troubles: [
+      {
+        sign: 'Fiş takılıyor ama sıra tutmuyor.',
+        fix: 'Aynı fiş, aynı sıra demek değildir. Kabloları şemaya göre yeniden diz.',
+      },
+    ],
   });
   wireStep(context, 'regulator', {
     id: 'wire-regulator',
     title: 'Ek besleme kartı (BEC)',
-    actions: ['BEC girişini pile, çıkışını şemadaki parçaya bağla.', 'Ayarlı BEC ise çıkış voltajını parçayı bağlamadan ölç ve ayarla.'],
+    actions: [
+      'BEC girişini pile, çıkışını şemadaki parçaya bağla.',
+      'Ayarlı BEC ise çıkış voltajını parçayı bağlamadan ölç ve ayarla.',
+    ],
     checks: ['Çıkış voltajı şemadakiyle aynı mı?'],
     troubles: [{ sign: 'Çıkış voltajı yok.', fix: 'Giriş yönünü ve lehimi kontrol et.' }],
   });
   wireStep(context, 'receiver', {
     id: 'wire-receiver',
     title: `Kumanda alıcısı: ${receiver?.name ?? ''}`,
-    actions: ['TX ve RX çapraz bağlanır: alıcının TX ucu kartın RX ucuna gider.', 'Anteni karbondan uzağa, dik tut. Antensiz elektrik verme.'],
+    actions: [
+      'TX ve RX çapraz bağlanır: alıcının TX ucu kartın RX ucuna gider.',
+      'Anteni karbondan uzağa, dik tut. Antensiz elektrik verme.',
+    ],
     checks: ['V+ ile GND ters değil mi?', 'Antenin ucu yerine oturdu mu?'],
-    troubles: [{ sign: 'Kumanda kanalları yazılımda oynamıyor.', fix: 'TX ile RX’i yer değiştir. Olmazsa seri port ayarına bak.' }],
+    troubles: [
+      {
+        sign: 'Kumanda kanalları yazılımda oynamıyor.',
+        fix: 'TX ile RX’i yer değiştir. Olmazsa seri port ayarına bak.',
+      },
+    ],
   });
   wireStep(context, 'gps', {
     id: 'wire-gps',
@@ -306,14 +386,26 @@ function solderSteps(context) {
     id: 'wire-video',
     title: `Görüntü: ${video?.name ?? ''}`,
     warning: 'Video vericisine anteni takmadan elektrik verme, yanar.',
-    actions: ['Önce anteni tak.', 'V+ ucunun kaç volt istediğine bak, şemadaki uçtan besle.', 'Vericiyi hava alan bir yere koy; dururken çok ısınır.'],
+    actions: [
+      'Önce anteni tak.',
+      'V+ ucunun kaç volt istediğine bak, şemadaki uçtan besle.',
+      'Vericiyi hava alan bir yere koy; dururken çok ısınır.',
+    ],
     checks: ['Anten sıkı mı?', 'Besleme voltajı vericinin sınırları içinde mi?'],
-    troubles: [{ sign: 'Görüntü siyah.', fix: 'Kanalı ve gücü kontrol et. Analogda kamera kablosuna, dijitalde eşleştirmeye bak.' }],
+    troubles: [
+      {
+        sign: 'Görüntü siyah.',
+        fix: 'Kanalı ve gücü kontrol et. Analogda kamera kablosuna, dijitalde eşleştirmeye bak.',
+      },
+    ],
   });
   wireStep(context, 'accessories', {
     id: 'wire-accessories',
     title: 'Buzzer, ışık ve servo',
-    actions: ['Artı ucu 5 V’a, eksi ya da veri ucunu şemadaki uca bağla.', 'LED şeritte ok yönüne bak: kart DIN tarafına bağlanır.'],
+    actions: [
+      'Artı ucu 5 V’a, eksi ya da veri ucunu şemadaki uca bağla.',
+      'LED şeritte ok yönüne bak: kart DIN tarafına bağlanır.',
+    ],
     checks: ['Buzzer’ın + işareti 5 V ucunda mı?'],
     troubles: [{ sign: 'LED yanmıyor.', fix: 'Şerit ters olabilir; DOUT yerine DIN ucunu kullan.' }],
   });
@@ -321,7 +413,12 @@ function solderSteps(context) {
     id: 'tidy',
     phase: 'solder',
     title: 'Kabloları topla, son kez bak',
-    actions: ['Kabloları bağla sabitle, pervane alanından uzak tut.', 'Açık lehimleri makaron ya da bantla kapat.', 'Kart vidalarını sık.', `Pili (${battery.cells}S) takmadan önce ağırlık merkezini bul: iki parmağınla ortadan kaldır, drone düz durmalı.`],
+    actions: [
+      'Kabloları bağla sabitle, pervane alanından uzak tut.',
+      'Açık lehimleri makaron ya da bantla kapat.',
+      'Kart vidalarını sık.',
+      `Pili (${battery.cells}S) takmadan önce ağırlık merkezini bul: iki parmağınla ortadan kaldır, drone düz durmalı.`,
+    ],
     checks: ['Drone’u hafifçe salla: ses gelmemeli.', 'Hiçbir metal parça kartlara değmiyor.'],
     troubles: [{ sign: 'Drone öne ya da arkaya yatıyor.', fix: 'Pili kaydır.' }],
   });
@@ -337,9 +434,15 @@ function powerSteps(context) {
     phase: 'power',
     title: 'Pili takmadan kısa devre ara',
     warning: 'Bu adımı atlama. Kart yanmasının en sık sebebi budur.',
-    actions: ['Multimetreyi bip konumuna al.', 'Drone’un pil fişinde + ve − ucuna dokun.', 'Kartta 5 V ile GND arasına da dokun.'],
+    actions: [
+      'Multimetreyi bip konumuna al.',
+      'Drone’un pil fişinde + ve − ucuna dokun.',
+      'Kartta 5 V ile GND arasına da dokun.',
+    ],
     checks: ['İkisinde de sürekli bip olmamalı.'],
-    troubles: [{ sign: 'Sürekli bip.', fix: 'Son yaptığın lehimden geriye doğru bak. Parçaları tek tek ayırıp yeniden ölç.' }],
+    troubles: [
+      { sign: 'Sürekli bip.', fix: 'Son yaptığın lehimden geriye doğru bak. Parçaları tek tek ayırıp yeniden ölç.' },
+    ],
   });
   push(context, {
     id: 'smoke-stopper',
@@ -353,7 +456,10 @@ function powerSteps(context) {
     ],
     checks: ['Koruyucu akımı kesmedi.', 'Uçuş kartının ışığı yandı.', 'Motorlar açılış sesini çaldı.'],
     troubles: [
-      { sign: 'Koruyucu kesti.', fix: 'Kısa devre var ya da video vericisi çok akım çekiyor. Vericiyi ayır, yeniden dene.' },
+      {
+        sign: 'Koruyucu kesti.',
+        fix: 'Kısa devre var ya da video vericisi çok akım çekiyor. Vericiyi ayır, yeniden dene.',
+      },
       { sign: 'Motorlardan ses gelmiyor.', fix: 'ESC pil almıyor. Pil lehimlerine bak.' },
       { sign: 'Bir parça çok ısınıyor.', fix: 'Pili çek. O parçanın voltajını ve yönünü kontrol et.' },
     ],
@@ -376,16 +482,28 @@ function setupSteps(context) {
 }
 
 function missingFirmwareStep({ flightController, firmware }) {
-  const step = { id: 'firmware-missing', phase: 'setup', title: 'Bu kart için hazır yazılım yok', checks: ['Hazır kart seçince bu adımın yerine kurulum, ayar ve uçuş adımları gelir.'] };
+  const step = {
+    id: 'firmware-missing',
+    phase: 'setup',
+    title: 'Bu kart için hazır yazılım yok',
+    checks: ['Hazır kart seçince bu adımın yerine kurulum, ayar ve uçuş adımları gelir.'],
+  };
   if (flightController.custom) {
     return {
       ...step,
       warning: `${BOARD_WARNING} Hiçbir uçuş yazılımı bu kartı hazır tanımaz.`,
-      actions: ['Karta özel yazılım tanımı gerekir. Bunu deneyimli biriyle yaz ve masada, pervanesiz dene.', 'İlk dronunda listeden hazır bir kart seç.'],
+      actions: [
+        'Karta özel yazılım tanımı gerekir. Bunu deneyimli biriyle yaz ve masada, pervanesiz dene.',
+        'İlk dronunda listeden hazır bir kart seç.',
+      ],
     };
   }
   const name = firmware === 'ardupilot' ? 'ArduPilot' : 'Betaflight';
-  return { ...step, warning: `${flightController.name} için ${name} dosyası bulunamadı.`, actions: ['Öbür yazılımı seç ya da bu yazılımı destekleyen bir kart seç.'] };
+  return {
+    ...step,
+    warning: `${flightController.name} için ${name} dosyası bulunamadı.`,
+    actions: ['Öbür yazılımı seç ya da bu yazılımı destekleyen bir kart seç.'],
+  };
 }
 
 function betaflightSetup(context) {
@@ -404,7 +522,10 @@ function betaflightSetup(context) {
     ],
     checks: ['Bağlan düğmesine basınca kart adı görünüyor.', 'Drone’u eğince ekrandaki model aynı yöne eğiliyor.'],
     troubles: [
-      { sign: 'Bilgisayar kartı görmüyor.', fix: 'Bazı USB kabloları yalnız şarj içindir, başka kablo dene. BOOT düğmesini bırakmadan tak.' },
+      {
+        sign: 'Bilgisayar kartı görmüyor.',
+        fix: 'Bazı USB kabloları yalnız şarj içindir, başka kablo dene. BOOT düğmesini bırakmadan tak.',
+      },
       { sign: 'Model ters yöne eğiliyor.', fix: 'Kart yönü yanlış. Board alignment açısını 90° adımlarla düzelt.' },
     ],
     links: [LINKS.betaflightApp, LINKS.betaflightDocs],
@@ -413,9 +534,19 @@ function betaflightSetup(context) {
     id: 'config',
     phase: 'setup',
     title: 'Hazır ayarları yapıştır',
-    actions: ['CLI sekmesini aç.', 'Aşağıdaki metni kopyala, yapıştır, Enter’a bas.', 'Kart kaydedip kendiliğinden yeniden başlar.', ...config.notes],
+    actions: [
+      'CLI sekmesini aç.',
+      'Aşağıdaki metni kopyala, yapıştır, Enter’a bas.',
+      'Kart kaydedip kendiliğinden yeniden başlar.',
+      ...config.notes,
+    ],
     checks: ['Hiçbir satırda ERROR ya da INVALID yazmamalı.', 'Ports sekmesinde alıcı doğru portta mı?'],
-    troubles: [{ sign: '“INVALID NAME” yazıyor.', fix: 'Yazılım sürümün farklı. Rehberde kendi sürümünü seç, metni yeniden al.' }],
+    troubles: [
+      {
+        sign: '“INVALID NAME” yazıyor.',
+        fix: 'Yazılım sürümün farklı. Rehberde kendi sürümünü seç, metni yeniden al.',
+      },
+    ],
     code: { fileName: config.fileName, text: config.text },
   });
   push(context, {
@@ -426,10 +557,15 @@ function betaflightSetup(context) {
     actions: [
       'Drone’u masaya sabitle, pili tak, Motors sekmesini aç.',
       'Motorları tek tek düşük devirde döndür.',
-      ...wiring.layout.motors.map((motor) => `${motor.number}. motor: ${motor.label}, ${DIRECTION_NAMES[motor.direction]}.`),
+      ...wiring.layout.motors.map(
+        motor => `${motor.number}. motor: ${motor.label}, ${DIRECTION_NAMES[motor.direction]}.`,
+      ),
       'Yanlış dönen motoru Motor direction penceresinden ters çevir.',
     ],
-    checks: ['Doğru motor, doğru yönde dönüyor mu? Kenarına kâğıt parçası değdirerek yönünü gör.', 'Hepsi aynı seste mi?'],
+    checks: [
+      'Doğru motor, doğru yönde dönüyor mu? Kenarına kâğıt parçası değdirerek yönünü gör.',
+      'Hepsi aynı seste mi?',
+    ],
     troubles: [
       { sign: 'Başka motor dönüyor.', fix: 'Reorder motors aracıyla sırayı düzelt.' },
       { sign: 'Hiçbiri dönmüyor.', fix: 'Motor protokolünü ve pilin takılı olduğunu kontrol et.' },
@@ -472,7 +608,13 @@ function ardupilotSetup(context) {
     id: 'calibrate',
     phase: 'setup',
     title: 'Sensörleri ayarla',
-    actions: ['İvmeölçer ayarı: ekrandaki sırayla drone’u altı yöne koy.', parts.gps?.compass ? 'Pusula ayarı: dışarıda, metalden uzakta drone’u her yöne çevir.' : 'Bu tasarımda pusula yok, pusula ayarını atla.', 'Kumanda ayarı: kolları uçlarına kadar oynat.'],
+    actions: [
+      'İvmeölçer ayarı: ekrandaki sırayla drone’u altı yöne koy.',
+      parts.gps?.compass
+        ? 'Pusula ayarı: dışarıda, metalden uzakta drone’u her yöne çevir.'
+        : 'Bu tasarımda pusula yok, pusula ayarını atla.',
+      'Kumanda ayarı: kolları uçlarına kadar oynat.',
+    ],
     checks: ['Drone düz dururken ufuk düz mü?', 'Kalkış öncesi uyarı kalmadı mı?'],
     troubles: [{ sign: 'Pusula ayarı bitmiyor.', fix: 'Metalden uzaklaş. GPS’i pil kablosundan uzağa taşı.' }],
     links: [LINKS.arduCalibration],
@@ -485,7 +627,9 @@ function ardupilotSetup(context) {
     actions: [
       'Mission Planner’da Motor Test ekranını aç, %5–8 gazla dene.',
       'A harfi en öndeki motordur; önde iki motor varsa sağdaki. Sonra saat yönünde ilerler.',
-      ...wiring.layout.motors.map((motor) => `${motor.label}: ArduPilot’ta ${motor.firmwareNumber}. motor, ${DIRECTION_NAMES[motor.direction]}.`),
+      ...wiring.layout.motors.map(
+        motor => `${motor.label}: ArduPilot’ta ${motor.firmwareNumber}. motor, ${DIRECTION_NAMES[motor.direction]}.`,
+      ),
       'Ters dönen motorun üç kablosundan ikisini yer değiştir ya da SERVO_BLH_RVMASK ayarını kullan.',
     ],
     checks: ['Her motor doğru yönde mi?'],
@@ -504,7 +648,11 @@ function radioSteps(context) {
     'En kolay yol: ikisine de aynı eşleştirme sözünü (binding phrase) yaz.',
     'Söz yoksa alıcıya kısa aralıkla 3 kez elektrik verip kes. Işığı ikişer yanıp sönünce kumandanın ExpressLRS menüsünden [BIND] seç.',
   ];
-  const otherActions = ['Alıcının eşleştirme düğmesine basılı tutarak elektrik ver.', 'Kumandada alıcıyla aynı sistemi seç, eşleştir (Bind) de.', 'Alıcının kendi belgesindeki sırayı izle.'];
+  const otherActions = [
+    'Alıcının eşleştirme düğmesine basılı tutarak elektrik ver.',
+    'Kumandada alıcıyla aynı sistemi seç, eşleştir (Bind) de.',
+    'Alıcının kendi belgesindeki sırayı izle.',
+  ];
   push(context, {
     id: 'bind',
     phase: 'setup',
@@ -512,7 +660,12 @@ function radioSteps(context) {
     actions: isElrs ? elrsActions : otherActions,
     checks: ['Alıcının ışığı sürekli yanıyor.', 'Kolları oynatınca yazılımda doğru kanal hareket ediyor.'],
     troubles: [
-      { sign: 'Işık hızlı yanıp sönüyor.', fix: isElrs ? 'Üç hızlı yanıp sönme model uyuşmazlığıdır: Model Match ayarını kapat ya da numarayı eşitle.' : 'Eşleşme olmadı. Kumandayı 1 m uzakta tut, yeniden dene.' },
+      {
+        sign: 'Işık hızlı yanıp sönüyor.',
+        fix: isElrs
+          ? 'Üç hızlı yanıp sönme model uyuşmazlığıdır: Model Match ayarını kapat ya da numarayı eşitle.'
+          : 'Eşleşme olmadı. Kumandayı 1 m uzakta tut, yeniden dene.',
+      },
       { sign: 'Gaz kolu başka kanalı oynatıyor.', fix: 'Kanal sırasını AETR yap.' },
     ],
     links: isElrs ? [LINKS.elrsBinding] : [],
@@ -523,7 +676,11 @@ function radioSteps(context) {
     phase: 'setup',
     title: 'Anahtarları ayarla',
     actions: isArdupilot
-      ? ['Kanal 5: motorları açar.', 'Kanal 6: uçuş modu (Stabilize, AltHold, Loiter).', parts.gps ? 'Kanal 8: eve dönüş.' : 'GPS olmadığı için eve dönüş yok.']
+      ? [
+          'Kanal 5: motorları açar.',
+          'Kanal 6: uçuş modu (Stabilize, AltHold, Loiter).',
+          parts.gps ? 'Kanal 8: eve dönüş.' : 'GPS olmadığı için eve dönüş yok.',
+        ]
       : [
           'Kanal 5 (AUX1): motorları açar.',
           'Kanal 6 (AUX2): uçuş modu. Aşağıda ANGLE, ortada HORIZON, yukarıda serbest uçuş.',
@@ -531,16 +688,32 @@ function radioSteps(context) {
           'Kanal 8 (AUX4): ters düşünce çevirme.',
         ],
     checks: ['Yazılımda her anahtar doğru modu yakıyor.', 'Gaz yukarıdayken motorlar açılmıyor.'],
-    troubles: [{ sign: 'Motorlar açılmıyor.', fix: 'Gazı en aşağı al, drone’u düz koy. Yazılım açılmama sebebini ekranda yazar.' }],
+    troubles: [
+      {
+        sign: 'Motorlar açılmıyor.',
+        fix: 'Gazı en aşağı al, drone’u düz koy. Yazılım açılmama sebebini ekranda yazar.',
+      },
+    ],
   });
   push(context, {
     id: 'failsafe-test',
     phase: 'setup',
     title: 'Kumanda kapanınca ne oluyor, dene',
     warning: 'Pervaneler sökülü. Bu deneme yapılmadan uçulmaz.',
-    actions: ['Pili tak, motorları düşük gazda çalıştır.', 'Kumandayı kapat.', isArdupilot ? 'Motorların durduğunu ya da iniş moduna geçtiğini gör.' : 'Motorlar yaklaşık 1,5 saniye sonra durmalı.'],
+    actions: [
+      'Pili tak, motorları düşük gazda çalıştır.',
+      'Kumandayı kapat.',
+      isArdupilot
+        ? 'Motorların durduğunu ya da iniş moduna geçtiğini gör.'
+        : 'Motorlar yaklaşık 1,5 saniye sonra durmalı.',
+    ],
     checks: ['Kumandayı açınca motorlar kendiliğinden yeniden dönmüyor.'],
-    troubles: [{ sign: 'Motorlar durmuyor.', fix: 'Uçma. Alıcının bağlantı kopunca sinyal göndermediğini (No Pulses) kontrol et.' }],
+    troubles: [
+      {
+        sign: 'Motorlar durmuyor.',
+        fix: 'Uçma. Alıcının bağlantı kopunca sinyal göndermediğini (No Pulses) kontrol et.',
+      },
+    ],
     links: isArdupilot ? [] : [LINKS.betaflightFailsafe],
   });
 }
@@ -554,7 +727,11 @@ function flySteps(context) {
     id: 'simulator',
     phase: 'fly',
     title: 'Önce simülatörde uç',
-    actions: ['Kumandanı USB ile bilgisayara bağla.', 'Örs’ün uçuş benzetiminde bu drone’u aç.', 'Havada durma, kare çizme ve inişi en az birkaç saat çalış.'],
+    actions: [
+      'Kumandanı USB ile bilgisayara bağla.',
+      'Örs’ün uçuş benzetiminde bu drone’u aç.',
+      'Havada durma, kare çizme ve inişi en az birkaç saat çalış.',
+    ],
     checks: ['Arka arkaya 10 kez istediğin yere inebiliyor musun?'],
     troubles: [{ sign: 'Drone hep kaçıyor.', fix: 'Kolları küçük oynat. ANGLE modunda başla.' }],
   });
@@ -565,8 +742,13 @@ function flySteps(context) {
     title: 'Kayıt ve uçuş kuralları',
     warning: REGULATION_NOTE,
     actions: mass
-      ? flightRules(mass).map((rule) => `${rule.text} (${rule.article})`)
-      : ['Drone’u piliyle tart. Ağırlığı girince sana uyan kurallar burada çıkar.', ...flightRules(1000).filter((rule) => rule.id !== 'class').map((rule) => `${rule.text} (${rule.article})`)],
+      ? flightRules(mass).map(rule => `${rule.text} (${rule.article})`)
+      : [
+          'Drone’u piliyle tart. Ağırlığı girince sana uyan kurallar burada çıkar.',
+          ...flightRules(1000)
+            .filter(rule => rule.id !== 'class')
+            .map(rule => `${rule.text} (${rule.article})`),
+        ],
     checks: ['Uçacağın yer SHGM haritasında yeşil mi ya da iznin var mı?'],
     links: [
       { title: `${REGULATION_SOURCE.title}, yürürlük 30.07.2026`, url: REGULATION_SOURCE.url },
@@ -604,7 +786,10 @@ function flySteps(context) {
     ],
     checks: ['Kolları bırakınca düz duruyor.', 'Motorlar ılık, kaynar değil.'],
     troubles: [
-      { sign: 'Kalkarken takla atıyor.', fix: 'Motor sırası, dönüş yönü ya da pervane yönü yanlış. Pervaneleri sök, motor testini yeniden yap.' },
+      {
+        sign: 'Kalkarken takla atıyor.',
+        fix: 'Motor sırası, dönüş yönü ya da pervane yönü yanlış. Pervaneleri sök, motor testini yeniden yap.',
+      },
       { sign: 'Kendi çevresinde dönüyor.', fix: 'Pervaneler ya da motor yönleri ters.' },
       { sign: 'Titriyor, vızıldıyor.', fix: 'Pervane eğri ya da vida gevşek. Geçmezse PID değerlerini biraz düşür.' },
       { sign: 'Motorlar çok sıcak.', fix: 'Uçma. D değerini düşür, titreşim kaynağını ara.' },
@@ -616,7 +801,11 @@ function flySteps(context) {
       id: 'return-test',
       phase: 'fly',
       title: 'Eve dönüşü dene',
-      actions: ['Açık alanda 50 m uzaklaş, 20 m yüksel.', isArdupilot ? 'Kanal 8 ile eve dönüşü aç.' : 'AUX3 anahtarını ortaya al.', 'Dönmeye başladığını görünce kapat, elle indir.'],
+      actions: [
+        'Açık alanda 50 m uzaklaş, 20 m yüksel.',
+        isArdupilot ? 'Kanal 8 ile eve dönüşü aç.' : 'AUX3 anahtarını ortaya al.',
+        'Dönmeye başladığını görünce kapat, elle indir.',
+      ],
       checks: ['Drone önce yükseldi, sonra sana döndü.'],
       troubles: [{ sign: 'Yanlış yöne gidiyor.', fix: 'Hemen kapat. Pusula yönü yanlış; ayarı yeniden yap.' }],
     });
@@ -631,11 +820,14 @@ function propellerStep(wiring, parts) {
     title: 'Pervaneleri tak',
     warning: 'Pil çıkarılmış olmalı.',
     actions: [
-      ...wiring.layout.motors.map((motor) => `Motor ${motor.number} (${motor.label}): ${motor.direction} pervane.`),
+      ...wiring.layout.motors.map(motor => `Motor ${motor.number} (${motor.label}): ${motor.direction} pervane.`),
       `Pervanenin (${inches} inç) kalın kenarı dönüş yönüne, yazılı yüzü göğe bakar.`,
       'Somunu sık, pervane mil üstünde kaymasın.',
     ],
-    checks: ['Elle çevir: hiçbir pervane kola, kabloya ya da öbür pervaneye değmiyor.', 'Kalın kenar motorun döndüğü yöne bakıyor.'],
+    checks: [
+      'Elle çevir: hiçbir pervane kola, kabloya ya da öbür pervaneye değmiyor.',
+      'Kalın kenar motorun döndüğü yöne bakıyor.',
+    ],
     troubles: [{ sign: 'Pervane hava üflemiyor, drone kalkmıyor.', fix: 'Pervane ters. CW ile CCW yer değiştirmiş.' }],
     highlight: { map: true },
   };

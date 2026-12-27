@@ -26,7 +26,10 @@ export const CONNECTORS = [
     continuousCurrent: 15,
     burstCurrent: 30,
     maxWire: 16,
-    sources: [CONNECTOR_GUIDE, { title: 'Pimoroni: Amass XT30', url: 'https://shop.pimoroni.com/products/amass-xt30-connector' }],
+    sources: [
+      CONNECTOR_GUIDE,
+      { title: 'Pimoroni: Amass XT30', url: 'https://shop.pimoroni.com/products/amass-xt30-connector' },
+    ],
     confidence: 'typical',
   },
   {
@@ -106,7 +109,12 @@ export const CONNECTORS = [
     continuousCurrent: 1,
     burstCurrent: 1,
     maxWire: 26,
-    sources: [{ title: 'JST GH connectors', url: 'https://www.mouser.fr/new/jst-connectors/jst-connectors-gh-wire-to-board-connectors' }],
+    sources: [
+      {
+        title: 'JST GH connectors',
+        url: 'https://www.mouser.fr/new/jst-connectors/jst-connectors-gh-wire-to-board-connectors',
+      },
+    ],
     confidence: 'manufacturer',
   },
   {
@@ -117,7 +125,13 @@ export const CONNECTORS = [
     continuousCurrent: 1,
     burstCurrent: 1,
     maxWire: 28,
-    sources: [{ title: 'JST product guide (GAM)', url: 'https://www.gam-gec.com/wp-content/uploads/2024/04/2024-Product-Guide.pdf', year: 2024 }],
+    sources: [
+      {
+        title: 'JST product guide (GAM)',
+        url: 'https://www.gam-gec.com/wp-content/uploads/2024/04/2024-Product-Guide.pdf',
+        year: 2024,
+      },
+    ],
     confidence: 'manufacturer',
   },
   {
@@ -128,7 +142,12 @@ export const CONNECTORS = [
     continuousCurrent: 15,
     burstCurrent: 30,
     maxWire: 18,
-    sources: [{ title: 'TME: AMASS DC connectors', url: 'https://www.tme.com/us/en-us/landing/22484/amass-dc-power-connectors/' }],
+    sources: [
+      {
+        title: 'TME: AMASS DC connectors',
+        url: 'https://www.tme.com/us/en-us/landing/22484/amass-dc-power-connectors/',
+      },
+    ],
     confidence: 'typical',
   },
 ];
@@ -191,7 +210,12 @@ export const REGULATORS = [
     outputs: [5],
     current: 1.5,
     burstCurrent: 2.5,
-    sources: [{ title: 'Pyrodrone: Matek Micro BEC 6-30V', url: 'https://pyrodrone.com/collections/in-stock-items-only/products/matek-micro-bec-6-30v-to-5v-9v-adj' }],
+    sources: [
+      {
+        title: 'Pyrodrone: Matek Micro BEC 6-30V',
+        url: 'https://pyrodrone.com/collections/in-stock-items-only/products/matek-micro-bec-6-30v-to-5v-9v-adj',
+      },
+    ],
     confidence: 'typical',
   },
   {
@@ -231,7 +255,12 @@ export const REGULATORS = [
     current: 5,
     burstCurrent: 9,
     note: 'Girişinde ters kutup koruması yok.',
-    sources: [{ title: 'Matek BEC12S-PRO manual', url: 'https://www.rotorama.com/assets/docs/df0737cc5bd1b2b1a162b5981e68d0cf/47121-1/manual-bec12s-pro-en.pdf' }],
+    sources: [
+      {
+        title: 'Matek BEC12S-PRO manual',
+        url: 'https://www.rotorama.com/assets/docs/df0737cc5bd1b2b1a162b5981e68d0cf/47121-1/manual-bec12s-pro-en.pdf',
+      },
+    ],
     confidence: 'manufacturer',
   },
   {
@@ -290,7 +319,9 @@ export const POWER_MODULES = [
     burstCurrent: 120,
     output: 5.2,
     outputCurrent: 3,
-    sources: [{ title: 'PX4: Holybro PM02 (V3) Power Module', url: 'https://docs.px4.io/main/en/power_module/holybro_pm02' }],
+    sources: [
+      { title: 'PX4: Holybro PM02 (V3) Power Module', url: 'https://docs.px4.io/main/en/power_module/holybro_pm02' },
+    ],
     confidence: 'manufacturer',
   },
   {

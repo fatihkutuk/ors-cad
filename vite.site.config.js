@@ -19,9 +19,10 @@ function partCatalogue() {
     name: 'part-catalogue',
     transformIndexHtml: {
       order: 'pre',
-      handler: html => html
-        .replace('%PART_COUNT%', Object.keys(PARTS).length)
-        .replace(/<!-- part-catalogue:.*?-->/, `<ul class="catalogue">\n${items.join('\n')}\n</ul>`),
+      handler: html =>
+        html
+          .replace('%PART_COUNT%', Object.keys(PARTS).length)
+          .replace(/<!-- part-catalogue:.*?-->/, `<ul class="catalogue">\n${items.join('\n')}\n</ul>`),
     },
   };
 }

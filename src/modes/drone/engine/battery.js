@@ -7,16 +7,46 @@ import { clamp, interpolate } from './math.js';
 // [state of charge, volt per cell]
 const OPEN_CIRCUIT = {
   lipo: [
-    [0, 3.3], [0.05, 3.55], [0.1, 3.61], [0.2, 3.669], [0.3, 3.716], [0.4, 3.756], [0.5, 3.795],
-    [0.6, 3.84], [0.7, 3.897], [0.8, 3.972], [0.9, 4.071], [1, 4.2],
+    [0, 3.3],
+    [0.05, 3.55],
+    [0.1, 3.61],
+    [0.2, 3.669],
+    [0.3, 3.716],
+    [0.4, 3.756],
+    [0.5, 3.795],
+    [0.6, 3.84],
+    [0.7, 3.897],
+    [0.8, 3.972],
+    [0.9, 4.071],
+    [1, 4.2],
   ],
   lihv: [
-    [0, 3.3], [0.05, 3.55], [0.1, 3.62], [0.2, 3.7], [0.3, 3.75], [0.4, 3.8], [0.5, 3.86],
-    [0.6, 3.94], [0.7, 4.03], [0.8, 4.13], [0.9, 4.23], [1, 4.35],
+    [0, 3.3],
+    [0.05, 3.55],
+    [0.1, 3.62],
+    [0.2, 3.7],
+    [0.3, 3.75],
+    [0.4, 3.8],
+    [0.5, 3.86],
+    [0.6, 3.94],
+    [0.7, 4.03],
+    [0.8, 4.13],
+    [0.9, 4.23],
+    [1, 4.35],
   ],
   liion: [
-    [0, 2.7], [0.05, 3.1], [0.1, 3.27], [0.2, 3.45], [0.3, 3.56], [0.4, 3.63], [0.5, 3.71],
-    [0.6, 3.8], [0.7, 3.89], [0.8, 3.98], [0.9, 4.08], [1, 4.2],
+    [0, 2.7],
+    [0.05, 3.1],
+    [0.1, 3.27],
+    [0.2, 3.45],
+    [0.3, 3.56],
+    [0.4, 3.63],
+    [0.5, 3.71],
+    [0.6, 3.8],
+    [0.7, 3.89],
+    [0.8, 3.98],
+    [0.9, 4.08],
+    [1, 4.2],
   ],
 };
 
@@ -36,7 +66,7 @@ const MAXIMUM_CELL_TEMPERATURE = 60;
 export function createBattery(spec) {
   const chemistry = CHEMISTRY[spec.chemistry] ?? CHEMISTRY.lipo;
   const capacity = spec.capacity / 1000; // Ah
-  const cellResistance = chemistry.resistancePerAmpHour * dischargeClassFactor(spec) / capacity;
+  const cellResistance = (chemistry.resistancePerAmpHour * dischargeClassFactor(spec)) / capacity;
   // Leads, solder and connector. Small plugs of 1S packs cost the most.
   const wiring = 0.0015 + 0.0025 / Math.max(capacity, 0.2);
   const resistance = spec.resistance ?? cellResistance * spec.cells + wiring;

@@ -57,9 +57,13 @@ export function toFlightController(board) {
 /** Pin lines of a Betaflight config.h. The timer map and the tests are left to the person who builds it. */
 export function toBetaflightPins(board) {
   const { config, mcu, pins, buses } = board;
-  const lines = ['// Taslak. Uretilmedi, denenmedi. TIMER_PIN_MAPPING ve DMA satirlarini sen tamamla.', '#pragma once', ''];
+  const lines = [
+    '// Taslak. Uretilmedi, denenmedi. TIMER_PIN_MAPPING ve DMA satirlarini sen tamamla.',
+    '#pragma once',
+    '',
+  ];
   const define = (name, value = '') => lines.push(`#define ${name} ${value}`.trimEnd());
-  const pinName = (signal) => pins[signal].pin.replace(/^GP(\d+)$/, 'PA$1');
+  const pinName = signal => pins[signal].pin.replace(/^GP(\d+)$/, 'PA$1');
   define('FC_TARGET_MCU', mcu.id === 'RP2350' ? 'RP2350A' : mcu.id);
   define('BOARD_NAME', 'ORSBOARD');
   define('MANUFACTURER_ID', 'CUST');
