@@ -3,7 +3,7 @@
 Tarayıcıda çalışan, 3B yazıcı için parça tasarlamaya odaklı parametrik CAD. Kurulum gerektirmez, model bilgisayarından çıkmaz.
 
 **Neler var**
-- 25 hazır parça: temel şekiller, metrik cıvata ve somun (gerçek helis diş), dişli, rulman yuvası, yerinde basılan menteşe, elektronik kutusu, braket, kelepçe, kanca, telefon standı, petek ızgara, vazo
+- 23 hazır parça: temel şekiller, metrik cıvata ve somun (gerçek helis diş), dişli, rulman yuvası, yerinde basılan menteşe, elektronik kutusu, braket, kelepçe, kanca, telefon standı, petek ızgara, vazo
 - Eskiz çizip yükseltme ya da döndürme
 - Birleştirme, delik açma, dizi, aynalama
 - Değişkenler ve formüller: `genislik / 2 + 3`

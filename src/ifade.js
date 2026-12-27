@@ -2,7 +2,9 @@
 const FN = { sin: a => Math.sin(a * Math.PI / 180), cos: a => Math.cos(a * Math.PI / 180), tan: a => Math.tan(a * Math.PI / 180), sqrt: Math.sqrt, abs: Math.abs, round: Math.round, floor: Math.floor, ceil: Math.ceil, min: Math.min, max: Math.max };
 export function hesapla(ifade, degiskenler = {}) {
   if (typeof ifade === 'number') return ifade;
-  const s = String(ifade).trim().replace(/(\d),(\d)/g, '$1.$2');
+  // Virgül, işlev parantezinin içinde ayırıcı, dışında ondalık işaretidir.
+  let s = '', ac = 0; const ham = String(ifade).trim();
+  for (let j = 0; j < ham.length; j++) { const c = ham[j]; if (c === '(') { if (ac || /[\p{L}\p{N}_]\s*$/u.test(ham.slice(0, j))) ac++; } else if (c === ')' && ac) ac--; s += c === ',' && !ac && /\d/.test(ham[j - 1] ?? '') && /\d/.test(ham[j + 1] ?? '') ? '.' : c; }
   if (!s) throw new Error('Boş ifade');
   const tok = s.match(/\d*\.?\d+(?:e[+-]?\d+)?|[\p{L}_][\p{L}\p{N}_]*|[-+*/^%(),]|\S/giu) || [];
   let i = 0;

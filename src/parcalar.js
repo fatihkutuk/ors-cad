@@ -68,7 +68,7 @@ export const PARCALAR = {
     yap(k, p) { const r = poz(p.d, 'Çap') / 2, h = poz(p.z, 'Yükseklik'), c = Math.min(p.pah, r - .01, h / 2 - .01);
       if (c < .02) return k.M.cylinder(h, r, r, seg(r));
       return k.M.revolve([[[0, 0], [r - c, 0], [r, c], [r, h - c], [r - c, h], [0, h]]], seg(r)); } },
-  koni: { ad: 'Koni', grup: 'Temel', alan: { d1: f('Alt çap', 30), d2: f('Üst çap', 10, { min: 0 }), z: f('Yükseklik', 25) }, yap: (k, p) => k.M.cylinder(poz(p.z, 'Yükseklik'), poz(p.d1, 'Alt çap') / 2, Math.max(0, p.d2 / 2), seg(p.d1 / 2)) },
+  koni: { ad: 'Koni', grup: 'Temel', alan: { d1: f('Alt çap', 30), d2: f('Üst çap', 10, { min: 0 }), z: f('Yükseklik', 25) }, yap: (k, p) => k.M.cylinder(poz(p.z, 'Yükseklik'), poz(p.d1, 'Alt çap') / 2, Math.max(0, p.d2 / 2), seg(Math.max(p.d1, p.d2) / 2)) },
   kure: { ad: 'Küre', grup: 'Temel', alan: { d: f('Çap', 24) }, yap: (k, p) => tasi(k, k.cop(k.M.sphere(poz(p.d, 'Çap') / 2, seg(p.d / 2))), 0, 0, p.d / 2) },
   boru: { ad: 'Boru', grup: 'Temel', alan: { d: f('Dış çap', 30), et: f('Et kalınlığı', 3), z: f('Yükseklik', 25) },
     yap(k, p) { if (p.et * 2 >= p.d) throw new Error('Et kalınlığı çapın yarısından küçük olmalı'); return k.M.extrude(k.cop(k.cop(k.C.circle(p.d / 2, seg(p.d / 2))).subtract(k.cop(k.C.circle(p.d / 2 - poz(p.et, 'Et'), seg(p.d / 2))))), poz(p.z, 'Yükseklik')); } },
@@ -121,7 +121,8 @@ export const PARCALAR = {
     yap(k, p) { const { a, b, w, t } = p; [a, b, w, t].forEach(v => poz(v, 'Ölçü')); const kutu = (x, y, z, X, Y, Z) => k.cop(k.cop(k.M.cube([X, Y, Z])).translate([x, y, z]));
       const l = [kutu(0, -w / 2, 0, a, w, t), kutu(0, -w / 2, 0, t, w, b)];
       if (p.des) { const s = Math.min(a, b) * .55, u = k.cop(k.cop(k.M.extrude([[[0, 0], [s, 0], [0, s]]], t, 0, 0, 1, true)).rotate([90, 0, 0])); l.push(tasi(k, u, t - .01, 0, t - .01)); }
-      const r = p.m / 2 + .25, d = silindir(k, r, t + 2), y = p.des ? w / 4 + t / 4 : 0, ys = p.des ? [-y, y] : [0];
+      const r = p.m / 2 + .25, ys0 = p.des ? w / 4 + t / 4 : 0; if (w / 2 - ys0 - r < 1.2 || (p.des && ys0 - r < t / 2)) throw new Error(`Genişlik M${p.m} vida için dar`); if (a * .28 < r + 1.2 || b * .28 < r + 1.2 || a * .72 - r < t || b * .72 - r < t) throw new Error(`Kollar M${p.m} vida için kısa`);
+      const d = silindir(k, r, t + 2), y = p.des ? w / 4 + t / 4 : 0, ys = p.des ? [-y, y] : [0];
       const del = ys.flatMap(q => [tasi(k, d, a * .72, q, -1), k.cop(k.cop(d.rotate([0, 90, 0])).translate([-1, q, b * .72]))]);
       return tasi(k, cik(k, birlestir(k, l), birlestir(k, del)), -a / 2, 0, 0); } },
   kelepce: { ad: 'Boru kelepçesi', grup: 'Hazır yapı', alan: { d: f('Boru çapı', 25), w: f('Genişlik', 15), et: f('Et', 4), m: f('Vida', 4, { sec: Object.keys(METRIK) }) },

@@ -6,6 +6,7 @@ import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import { cekirdekKur } from './cekirdek.js';
 import { PARCALAR } from './parcalar.js';
+import { grubuCoz } from './agac.js';
 import { stl, obj, ucmf } from './disa.js';
 import { eskizKur } from './eskiz.js';
 
@@ -24,9 +25,9 @@ const izgara = new THREE.GridHelper(220, 22, '#8b9598', '#c5cac9'); izgara.rotat
 const parcalar = new THREE.Group(); sahne.add(parcalar); const kesitD = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const tut = new THREE.Object3D(); sahne.add(tut); const giz = new TransformControls(kam, tuval); giz.setSize(.8); giz.setTranslationSnap(1); giz.setRotationSnap(Math.PI / 12); sahne.add(giz.getHelper());
 let ilk = null;
-giz.addEventListener('dragging-changed', e => { orb.enabled = !e.value; if (e.value) { ilk = { p: tut.position.clone(), q: tut.quaternion.clone(), d: [...secili].map(id => [id, kopya(bul(id))]) }; kaydetGecmis(); } else { ilk = null; guncelle(); } });
+giz.addEventListener('dragging-changed', e => { orb.enabled = !e.value; if (e.value) { ilk = { p: tut.position.clone(), q: tut.quaternion.clone(), d: [...secili].filter(id => son.get(id)?.deger).map(id => [id, kopya(son.get(id).deger)]) }; kaydetGecmis(); } else { ilk = null; guncelle(); } });
 giz.addEventListener('objectChange', () => { if (!ilk) return; const dp = tut.position.clone().sub(ilk.p), dq = tut.quaternion.clone().multiply(ilk.q.clone().invert());
-  for (const [id, e] of ilk.d) { const d = bul(id), c = son.get(id)?.deger; if (!c) continue;
+  for (const [id, c] of ilk.d) { const d = bul(id); // c: sürükleme başındaki değer. Her karede ondan hesapla, yoksa hareket birikir.
     if (giz.mode === 'translate') d.kon = c.kon.map((v, i) => yuv(v + dp.getComponent(i)));
     else { const m = new THREE.Quaternion().setFromEuler(new THREE.Euler(...c.don.map(a => a * Math.PI / 180), 'ZYX')).premultiply(dq), u = new THREE.Euler().setFromQuaternion(m, 'ZYX'); d.don = [u.x, u.y, u.z].map(a => yuv(a * 180 / Math.PI)); const k = new THREE.Vector3(...c.kon).sub(ilk.p).applyQuaternion(dq).add(ilk.p); d.kon = k.toArray().map(yuv); } }
   guncelle(true); });
@@ -41,10 +42,9 @@ function agYap(g, d, delik) {
 const birak = o => o.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); });
 
 // --- hesap
-let degerler = {};
-const sayi = (v, y = 0) => { try { return K.degiskenler([{ ad: '_', ifade: String(v ?? y) }], degerler)._; } catch { return y; } };
+let degerler = {}, hesapHatasi = '';
 function guncelle(hizli) {
-  let r; try { r = K.kur(belge.dugum, belge.deg); degerler = r.deg; durum(''); } catch (e) { durum('Değişken hatası: ' + e.message, 1); degCiz(); return; }
+  let r; try { r = K.kur(belge.dugum, belge.deg); degerler = r.deg; hesapHatasi = ''; durum(''); } catch (e) { hesapHatasi = e.message; durum('Değişken hatası: ' + e.message, 1); degCiz(); sakla(); return; }
   for (const o of [...parcalar.children]) { parcalar.remove(o); birak(o); } son.clear();
   const coz = v => K.degiskenler([...belge.deg, { ad: '__v', ifade: String(v ?? 0) }]).__v;
   for (const s of r.sonuc) { const d = bul(s.id); if (s.hata) { son.set(d.id, { hata: s.hata }); continue; } const olcu = K.olcu(s.m); son.set(d.id, { m: s.m, olcu, deger: { kon: [0, 1, 2].map(i => coz(d.kon?.[i])), don: [0, 1, 2].map(i => coz(d.don?.[i])) } }); if (!d.gizli) parcalar.add(agYap(K.ag(s.m), d, d.islem === 'delik')); }
@@ -102,7 +102,7 @@ function baskiCiz() {
 function indir(v, ad) { const a = E('a', { href: URL.createObjectURL(new Blob([v])), download: ad }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 // Dosya adı sade ASCII: Türkçe harfler bazı sistemlerde ve yazıcı ekranlarında bozuluyor.
 const dosyaAd = () => belge.ad.trim().replace(/[ıİşŞğĞüÜöÖçÇ]/g, c => 'iIsSgGuUoOcC'['ıİşŞğĞüÜöÖçÇ'.indexOf(c)]).replace(/[^\w. -]/g, '').replace(/\s+/g, '-') || 'parca';
-function disa(t) { const l = katilar(); if (!l.length) return durum('İndirilecek katı yok', 1); if (t === '3mf') indir(ucmf(l.map(d => ({ ad: d.ad, ...K.ag(son.get(d.id).m) }))), dosyaAd() + '.3mf'); else { const { m, sil: s } = K.birlesim(l.map(d => son.get(d.id).m)); indir((t === 'stl' ? stl : obj)(K.ag(m)), `${dosyaAd()}.${t}`); if (s) m.delete(); } durum(`${dosyaAd()}.${t} indirildi`); }
+function disa(t) { if (hesapHatasi) return durum('İndirilmedi. Önce değişken hatasını düzelt: ' + hesapHatasi, 1); const bozuk = belge.dugum.find(d => !d.gizli && son.get(d.id)?.hata); if (bozuk) return durum(`İndirilmedi. Önce düzelt: ${bozuk.ad}, ${son.get(bozuk.id).hata}`, 1); const l = katilar(); if (!l.length) return durum('İndirilecek katı yok', 1); if (t === '3mf') indir(ucmf(l.map(d => ({ ad: d.ad, ...K.ag(son.get(d.id).m) }))), dosyaAd() + '.3mf'); else { const { m, sil: s } = K.birlesim(l.map(d => son.get(d.id).m)); indir((t === 'stl' ? stl : obj)(K.ag(m)), `${dosyaAd()}.${t}`); if (s) m.delete(); } durum(`${dosyaAd()}.${t} indirildi`); }
 
 // --- komutlar
 const yeniId = () => `n${Date.now().toString(36)}${sayac++}`, ref = d => ({ ...d, id: yeniId(), cocuk: d.cocuk?.map(ref) });
@@ -113,14 +113,14 @@ function tablayaIndir() { degistir(() => { for (const id of secili) { const d = 
 function cogalt() { degistir(() => { const y = [...secili].map(id => { const d = ref(kopya(bul(id))), s = son.get(id); d.ad += ' kopya'; if (s?.deger) d.kon = [yuv(s.deger.kon[0] + s.olcu.boyut[0] + 5), d.kon[1], d.kon[2]]; return d; }); belge.dugum.push(...y); secili = new Set(y.map(d => d.id)); }); }
 function dizi() { const id = [...secili][0], s = son.get(id); if (!s?.deger) return; degistir(() => { const d = bul(id); for (let i = 1; i < 4; i++) { const y = ref(kopya(d)); y.ad = `${d.ad} ${i + 1}`; y.kon = [yuv(s.deger.kon[0] + i * (s.olcu.boyut[0] + 5)), d.kon[1], d.kon[2]]; belge.dugum.push(y); } }); }
 function birlestir() { if (secili.size < 2) return durum('Birleştirmek için Shift ile en az iki parça seç', 1); const l = belge.dugum.filter(d => secili.has(d.id)); if (!l.some(d => d.islem !== 'delik')) return durum('Seçimde katı parça yok', 1); degistir(() => { const g = { id: yeniId(), tur: 'grup', ad: 'Parça', cocuk: l, kon: [0, 0, 0], don: [0, 0, 0], renk: l.find(d => d.islem !== 'delik').renk }; belge.dugum = belge.dugum.filter(d => !secili.has(d.id)); belge.dugum.push(g); secili = new Set([g.id]); }); }
-function coz() { const g = [...secili].map(bul).filter(d => d.tur === 'grup'); if (!g.length) return durum('Çözülecek birleşik parça seçili değil', 1); degistir(() => { for (const d of g) { const s = son.get(d.id)?.deger, tasindi = !s || s.don.some(Boolean) || (d.olcek ?? 1) !== 1 || d.ayna; if (tasindi && s) { const Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...s.don.map(a => a * Math.PI / 180), 'ZYX')), o = sayi(d.olcek, 1), r = K.kur(d.cocuk, belge.deg); void r; for (const c of d.cocuk) { const say = v => K.degiskenler([...belge.deg, { ad: '__v', ifade: String(v ?? 0) }]).__v, p = new THREE.Vector3(...[0, 1, 2].map(i => say(c.kon?.[i]))).multiplyScalar(o).applyQuaternion(Q).add(new THREE.Vector3(...s.kon)), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...[0, 1, 2].map(i => say(c.don?.[i]) * Math.PI / 180), 'ZYX')).premultiply(Q), u = new THREE.Euler().setFromQuaternion(q, 'ZYX'); c.kon = p.toArray().map(yuv); c.don = [u.x, u.y, u.z].map(a => yuv(a * 180 / Math.PI)); if (o !== 1) c.olcek = yuv(say(c.olcek ?? 1) * o); } } else if (s) for (const c of d.cocuk) c.kon = [0, 1, 2].map(i => s.kon[i] ? (typeof (c.kon?.[i] ?? 0) === 'number' ? yuv((c.kon?.[i] ?? 0) + s.kon[i]) : `(${c.kon[i]}) + ${s.kon[i]}`) : c.kon?.[i] ?? 0); belge.dugum = belge.dugum.filter(x => x !== d).concat(d.cocuk); } secili = new Set(g.flatMap(d => d.cocuk.map(c => c.id))); }); }
+function coz() { const g = [...secili].map(bul).filter(d => d.tur === 'grup'); if (!g.length) return durum('Çözülecek birleşik parça seçili değil', 1); let y; try { y = g.map(d => grubuCoz(d, degerler)); } catch (e) { return durum('Çözülemedi: ' + e.message, 1); } degistir(() => { belge.dugum = belge.dugum.filter(d => !g.includes(d)).concat(y.flat()); secili = new Set(y.flat().map(c => c.id)); }); }
 function delikYap() { if (secili.size) degistir(() => { for (const id of secili) { const d = bul(id); d.islem = d.islem === 'delik' ? undefined : 'delik'; } }); }
 const eskizAc = eskizKur(); async function eskizle(d) { const e = await eskizAc(d?.eskiz); if (!e) return; if (d) degistir(() => d.eskiz = e); else ekle('eskiz', { eskiz: e, p: { h: 10 } }); }
 function yukle(b) { if (!b || !Array.isArray(b.dugum)) throw new Error('Örs dosyası değil'); belge = { ad: String(b.ad || 'Adsız parça'), dugum: b.dugum, deg: Array.isArray(b.deg) ? b.deg : [] }; secili.clear(); $('#belgeAd').value = belge.ad; guncelle(); }
 function bak(g) { const b = new THREE.Box3(); for (const s of son.values()) if (s.olcu) b.union(new THREE.Box3(new THREE.Vector3(...s.olcu.kutu.min), new THREE.Vector3(...s.olcu.kutu.max))); if (b.isEmpty()) b.set(new THREE.Vector3(-30, -30, 0), new THREE.Vector3(30, 30, 30)); const c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length(), 40) * 1.55; const y = { iso: [.55, -.75, .5], ust: [0, -.001, 1], on: [0, -1, .001], sag: [1, 0, .001] }[g]; orb.target.copy(c); kam.position.copy(c).add(new THREE.Vector3(...y).normalize().multiplyScalar(r)); }
 
 // --- olaylar
-$('#yeni').onclick = () => { if (belge.dugum.length) kaydetGecmis(); yukle({ dugum: [] }); durum('Yeni belge. Eskisi "Geri al" ile döner.'); };
+$('#yeni').onclick = () => { if (belge.dugum.length || belge.deg.length) kaydetGecmis(); yukle({ dugum: [] }); durum('Yeni belge. Eskisi "Geri al" ile döner.'); };
 $('#kaydet').onclick = () => { indir(JSON.stringify({ surum: 1, ...belge }, null, 1), dosyaAd() + '.ors'); durum('Kaydedildi'); }; $('#ac').onclick = () => $('#dosya').click(); $('#dosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const y = JSON.stringify(belge); try { const b = JSON.parse(await f.text()); kaydetGecmis(); yukle(b); bak('iso'); } catch (h) { belge = JSON.parse(y); durum('Dosya açılamadı: ' + h.message, 1); } };
 $('#geri').onclick = () => gerial(gecmis, gelecek); $('#ileri').onclick = () => gerial(gelecek, gecmis); $('#belgeAd').onchange = e => degistir(() => belge.ad = e.target.value); $('#belgeAd').onkeydown = e => e.stopPropagation();
 const mod = m => { giz.setMode(m); $('#mTasi').classList.toggle('acik', m === 'translate'); $('#mDon').classList.toggle('acik', m === 'rotate'); }; $('#mTasi').onclick = () => mod('translate'); $('#mDon').onclick = () => mod('rotate');
@@ -138,4 +138,4 @@ rn.setAnimationLoop(() => { orb.update(); etiketKonum(); rn.render(sahne, kam); 
   for (const [a, d] of Object.entries(g)) $('#palet').append(E('h2', { textContent: a }), d); r.dispose();
 })();
 let eski; try { eski = JSON.parse(localStorage.getItem('ors-belge')); } catch { eski = null; } try { if (eski?.dugum) yukle(eski); else guncelle(); } catch { yukle({ dugum: [] }); } bak('iso');
-window.ors = { ekle, sec, birlestir, coz, bak, get belge() { return belge; }, degistir, yukle, son, secili: () => secili };
+window.ors = { giz, ekle, sec, birlestir, coz, bak, get belge() { return belge; }, degistir, yukle, son, secili: () => secili };

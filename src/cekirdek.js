@@ -37,7 +37,7 @@ export function cekirdekKur(wasm) {
   }
 
   function yerel(d, deg) {
-    const t = temizlikci(), k = { M, C, cop: t.cop }; let m;
+    const t = temizlikci(), k = { M, C, cop: t.cop }; let m, tamam = false;
     try {
       if (d.tur === 'grup') {
         const arti = [], eksi = [], kes = [];
@@ -48,25 +48,26 @@ export function cekirdekKur(wasm) {
         const c = eskizKesiti(k, d, deg), p = d.p || {};
         if (p.mod === 'dondur') m = t.cop(M.revolve(c, 96, hesapla(p.aci ?? 360, deg)));
         else { const h = hesapla(p.h ?? 10, deg); if (!(h > 0)) throw new Error('Yükseklik sıfırdan büyük olmalı'); const b = hesapla(p.burgu ?? 0, deg), s = hesapla(p.incel ?? 1, deg); m = t.cop(M.extrude(c, h, Math.ceil(Math.abs(b) / 4), b, Math.max(0, s))); }
-      } else { const P = PARCALAR[d.tur]; if (!P) throw new Error(`Bilinmeyen parça: ${d.tur}`); m = t.cop(P.yap(k, coz(P.alan, d.p, deg))); }
+      } else { const P = Object.hasOwn(PARCALAR, d.tur) && PARCALAR[d.tur]; if (!P) throw new Error(`Bilinmeyen parça: ${d.tur}`); m = t.cop(P.yap(k, coz(P.alan, d.p, deg))); }
       if (m.isEmpty()) throw new Error('Sonuç boş kaldı');
       const st = m.status?.(); if (st && st !== 'NoError' && st !== 0 && st.value !== undefined && st.value !== 0) throw new Error('Geometri hatası');
-    } finally { t.bosalt(m); }
-    return m;
+      tamam = true; return m;
+    } finally { t.bosalt(tamam ? m : null); }
   }
 
   function dunya(d, deg) {
     const anahtar = JSON.stringify([ozet(d), deg]); const v = onbellek.get(anahtar);
     if (v) { v.tur = tur; if (d.cocuk) d.cocuk.forEach(c => !c.gizli && dunya(c, deg)); return v.m; }
-    const t = temizlikci(); let m = yerel(d, deg);
+    const t = temizlikci(); let son; const m = t.cop(yerel(d, deg));
+    try {
     const n = (a, i, y) => hesapla(a?.[i] ?? y, deg);
     const o = d.olcek ?? 1, ol = hesapla(o, deg);
     let s = m;
     if (ol !== 1) { if (!(ol > 0)) throw new Error('Ölçek sıfırdan büyük olmalı'); s = t.cop(s.scale(ol)); }
     if (d.ayna) s = t.cop(s.mirror(d.ayna === 'x' ? [1, 0, 0] : d.ayna === 'y' ? [0, 1, 0] : [0, 0, 1]));
     s = t.cop(s.rotate([n(d.don, 0, 0), n(d.don, 1, 0), n(d.don, 2, 0)]));
-    const son = s.translate([n(d.kon, 0, 0), n(d.kon, 1, 0), n(d.kon, 2, 0)]);
-    t.bosalt(son); m.delete();
+    son = s.translate([n(d.kon, 0, 0), n(d.kon, 1, 0), n(d.kon, 2, 0)]);
+    } finally { t.bosalt(son); }
     onbellek.set(anahtar, { m: son, tur }); return son;
   }
   const ozet = d => ({ t: d.tur, p: d.p, e: d.eskiz, k: d.kon, d: d.don, o: d.olcek, a: d.ayna, i: d.islem, g: d.gizli, c: d.cocuk?.map(ozet) });

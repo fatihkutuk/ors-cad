@@ -4,6 +4,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { cekirdekKur } from '../src/cekirdek.js';
 import { hesapla, degiskenleriCoz } from '../src/ifade.js';
 import { PARCALAR } from '../src/parcalar.js';
+import { grubuCoz } from '../src/agac.js';
 import { stl, ucmf } from '../src/disa.js';
 let K; beforeAll(async () => { const w = await Module(); w.setup(); K = cekirdekKur(w); });
 const tek = (d, deg) => { const r = K.kur([{ id: 1, ...d }], deg).sonuc[0]; if (r.hata) throw new Error(r.hata); return r.m; };
@@ -33,4 +34,14 @@ describe('ağaç', () => {
 describe('dışa aktarma', () => {
   it('STL boyu ve üçgen sayısı', () => { const a = K.ag(tek({ tur: 'disli' })), b = stl(a); expect(b.length).toBe(84 + a.u.length / 3 * 50); });
   it('3MF açılıyor', () => { const z = unzipSync(ucmf([{ ad: 'a<b', ...K.ag(tek({ tur: 'kutu' })) }])); expect(strFromU8(z['3D/3dmodel.model'])).toContain('a&lt;b'); });
+});
+
+describe('Codex incelemesinden çıkan hatalar', () => {
+  it('işlev içinde virgül ayırıcıdır', () => { expect(hesapla('max(1,5)')).toBe(5); expect(hesapla('min(2,5, 7)')).toBe(2); expect(hesapla('(2,5+1)*2')).toBe(7); });
+  it('ters koninin üst çapı tam', () => expect(K.olcu(tek({ tur: 'koni', p: { d1: 2, d2: 100, z: 20 } })).hacim).toBeGreaterThan(Math.PI * 20 / 3 * (1 + 50 + 2500) * .995));
+  it('dar brakette büyük vida reddedilir', () => { expect(() => tek({ tur: 'braket', p: { m: 12 } })).toThrow(/dar/); });
+  for (const [ad, ek] of [['ayna', { ayna: 'x' }], ['ayna + dönüş + ölçek', { ayna: 'x', don: [20, -35, 110], olcek: 'k', kon: [7, -3, 4] }], ['yalnız konum', { kon: [5, 6, 7] }]]) it(`çözmek şekli değiştirmez: ${ad}`, () => {
+    const deg = { k: 2 }, l = [{ ad: 'k', ifade: '2' }], g = { tur: 'grup', cocuk: [{ tur: 'kama', p: {}, kon: [10, 5, 0], don: [15, 40, 70] }, { tur: 'kutu', p: { x: 8, y: 14, z: 20 }, kon: [-20, 3, 1], ayna: 'y', don: [0, 25, 10] }], ...ek };
+    const a = tek(g, l), b = tek({ tur: 'grup', cocuk: grubuCoz(g, deg) }, l); expect(a.subtract(b).volume() + b.subtract(a).volume()).toBeLessThan(a.volume() * .002);
+  });
 });
