@@ -583,7 +583,7 @@ function manifoldScrews(d) {
 const WHEEL = { wall: 8, plate: 3 };
 defineSet({
   id: 'waterWheel', name: 'Su çarkı', topic: TOPIC, note: 'Dere, musluk ya da oluk suyuyla döner; mil ucundan iş alınır', search: 'su çarkı değirmen water wheel türbin dere mini hidro kanat 608',
-  fields: { r: size('Çark yarıçapı', 55, 40, 80), width: size('Kanat genişliği', 30, 20, 50), blades: count('Kanat sayısı', 10, 6, 16) },
+  fields: { r: size('Çark yarıçapı', 50, 40, 80), width: size('Kanat genişliği', 30, 20, 50), blades: count('Kanat sayısı', 10, 6, 16) },
   plan(p) {
     const wheel = p.width + 2 * WHEEL.plate;
     const axis = p.r + 12;

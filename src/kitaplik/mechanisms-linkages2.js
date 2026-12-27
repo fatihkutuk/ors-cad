@@ -248,7 +248,7 @@ defineSet({
 
 defineSet({
   id: 'iris', name: 'İris diyafram', topic: TOPIC, note: 'Halka dönünce kanatlar açılır, tam kapanır', search: 'iris diyafram kapak açıklık damper kanat menfez',
-  fields: { open: size('Açıklık (iç teğet çap)', 40, 24, 50), blades: choice('Kanat sayısı', 6, [6, 8]), gap: size('Hareket boşluğu', 0.25, 0.2, 0.4) },
+  fields: { open: size('Açıklık (iç teğet çap)', 32, 24, 50), blades: choice('Kanat sayısı', 6, [6, 8]), gap: size('Hareket boşluğu', 0.25, 0.2, 0.4) },
   plan(p) {
     const step = Math.PI / p.blades;
     const travel = p.open / 2 / Math.cos(step);

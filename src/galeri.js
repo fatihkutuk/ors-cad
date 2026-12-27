@@ -4,6 +4,9 @@ import { kimlikUret as yeniKim } from './bulut.js';
 import { SABLONLAR } from './sablon.js';
 import sablonResmi from './sablon.webp'; // adı içeriğe bağlı: tarayıcı eski resmi saklamaz
 import { simge } from './simge.js';
+import { sade } from './arama.js';
+import { TOPICS } from './kitaplik/mechanisms-core.js';
+const TEMPLATE_COLUMNS = 8; // same grid as arac/kucuk.html
 const $ = s => document.querySelector(s), E = (t, o = {}, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; };
 export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bulut, girisli, topluluk }) {
   const p = $('#galeri'); let dok = { id: null, taban: null }, zaman, sekme = 'benim', hazir = false, depoVar = true, surum = 0, kayitli = 0, kuyruk = Promise.resolve(true), uyarildi = false; // dok: açık tasarım ve diskte son gördüğümüz hali. surum: değişiklik sayacı, kayitli: diske inen son sayaç
@@ -24,9 +27,38 @@ export function galeriKur({ geciciKapat, denetle, S, G, durum, yukle, tercih, bu
   async function ac_(k) { if (!await gecis()) return; try { await bulut.acmadan(k); } catch (e) { if (!await depo.oku(k)) return durum(`Buluttan açılamadı: ${e.message}`, 1); } const q = await depo.oku(k); if (!q) return durum('Tasarım bulunamadı', 1); try { degis({ ...q.belge, ag: q.ag }, k, q.zaman); } catch (e) { return durum(`Açılamadı: ${e.message}`, 1); } tercih('son', k); kayit('Kaydedildi'); p.close(); }
   async function yeni(b) { if (b) denetle(b); if (!await gecis()) return false; degis(b || { dugum: [] }, yeniKim()); if (b) sakla(); else kayit(''); p.close(); return true; }
   const gecen = z => { const d = (Date.now() - z) / 6e4; return d < 1 ? 'az önce' : d < 60 ? `${Math.floor(d)} dk önce` : d < 1440 ? `${Math.floor(d / 60)} saat önce` : new Date(z).toLocaleDateString('tr'); };
+  let templateSearch = '';
+  let templateTopic = '';
+  function templateCard(s, i) {
+    const card = E('button', { className: 'tkart', onclick: () => yeni({ ad: s.ad, dugum: s.kur() }).catch(e => durum(e.message, 1)) }, E('i', { className: 'resim' }), E('b', { textContent: s.ad }), E('small', { textContent: s.not }));
+    const rows = Math.ceil(SABLONLAR.length / TEMPLATE_COLUMNS);
+    const x = (i % TEMPLATE_COLUMNS) / (TEMPLATE_COLUMNS - 1) * 100;
+    const y = Math.floor(i / TEMPLATE_COLUMNS) / (rows - 1) * 100;
+    card.firstChild.style.cssText = `background-image:url(${sablonResmi});background-size:${TEMPLATE_COLUMNS * 100}% ${rows * 100}%;background-position:${x}% ${y}%`;
+    return card;
+  }
+  /** Ready projects with a search box and a topic filter */
+  function drawTemplates(box) {
+    const list = E('div', { className: 'tliste' });
+    const search = E('input', { type: 'search', placeholder: 'Hazır projelerde ara', ariaLabel: 'Hazır projelerde ara', value: templateSearch });
+    const topic = E('select', { ariaLabel: 'Konu' }, new Option('Hepsi', ''), new Option('Baskıya hazır parçalar', 'none'), ...Object.entries(TOPICS).map(([key, name]) => new Option(name, key)));
+    topic.value = templateTopic;
+    const fill = () => {
+      templateSearch = search.value;
+      templateTopic = topic.value;
+      const words = sade(templateSearch).split(/\s+/).filter(Boolean);
+      const fits = s => (!templateTopic || (s.topic || 'none') === templateTopic) && words.every(w => sade(`${s.ad} ${s.not} ${s.search || ''}`).includes(w));
+      const cards = SABLONLAR.flatMap((s, i) => fits(s) ? [templateCard(s, i)] : []);
+      list.replaceChildren(...(cards.length ? cards : [E('p', { className: 'bosluk', textContent: 'Uyan hazır proje yok.' })]));
+    };
+    search.oninput = fill;
+    topic.onchange = fill;
+    box.append(E('div', { className: 'tust' }, search, topic), list);
+    fill();
+  }
   async function ciz() {
     p.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('acik', b.dataset.t === sekme)); const k = $('#galeriIc'); topluluk.birak(); p.querySelector('[data-t=topluluk]').hidden = !topluluk.acik(); if (sekme === 'topluluk' && !topluluk.acik()) { sekme = 'benim'; return ciz(); } k.replaceChildren(); if (sekme === 'topluluk') return topluluk.ciz(k);
-    if (sekme === 'hazir') { k.append(...SABLONLAR.map((s, i) => { const b = E('button', { className: 'tkart', onclick: () => yeni({ ad: s.ad, dugum: s.kur() }).catch(e => durum(e.message, 1)) }, E('i', { className: 'resim' }), E('b', { textContent: s.ad }), E('small', { textContent: s.not })); b.firstChild.style.cssText = `background-image:url(${sablonResmi});background-size:${SABLONLAR.length * 100}% 100%;background-position:${i / (SABLONLAR.length - 1) * 100}% 0`; return b; })); return; }
+    if (sekme === 'hazir') return drawTemplates(k);
     let l = depoVar ? await depo.hepsi() : [], uz = [], bg = new Map(), kopuk = '';
     if (depoVar && girisli()) { try { uz = await bulut.liste(); } catch (e) { kopuk = e.message; } bg = new Map((await depo.baglar()).map(b => [b.id, b])); const yerel = new Set(l.map(t => t.id)); l = [...l, ...uz.filter(u => !yerel.has(u.kimlik)).map(u => ({ id: u.kimlik, ad: u.ad, zaman: u.zaman, resim: u.resim, uzakta: true }))].sort((a, b) => b.zaman - a.zaman); if (sekme !== 'benim') return; k.replaceChildren(); }
     const yalniz = girisli() ? l.filter(t => !t.uzakta && (!bg.has(t.id) || (bg.get(t.id).hesap === girisli() && bg.get(t.id).surum === -1))) : []; if (kopuk) k.append(E('p', { className: 'gnot', textContent: 'Buluta ulaşılamadı, yalnız bu bilgisayardaki tasarımlar görünüyor.' })); else if (yalniz.length) k.append(E('p', { className: 'gnot' }, `${yalniz.length} tasarım yalnız bu bilgisayarda. `, E('button', { className: 'kucuk', textContent: 'Hepsini hesabıma ekle', onclick: async e => { e.target.disabled = true; let n = 0; try { for (const t of yalniz) if (await bulut.gonder(t.id, true) === 'gitti') n++; durum(`${n} tasarım hesabına eklendi`); } catch (h) { durum(`Eklenemedi: ${h.message}`, 1); } ciz(); } })));

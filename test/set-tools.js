@@ -2,12 +2,11 @@
 import Module from 'manifold-3d';
 import { cekirdekKur } from '../src/cekirdek.js';
 import { PARCALAR } from '../src/kitaplik/index.js';
-import { SETS, setNodes } from '../src/kitaplik/mechanisms-core.js';
+import { SETS, assembledNodes, setNodes } from '../src/kitaplik/mechanisms-core.js';
 import { montajla, tasiDugum } from '../src/montaj.js';
 import { parcaGirdi } from '../src/montajgirdi.js';
 import { cisimler, carpanlar, coz, mekanizma, motorAcisi, turYollari } from '../src/hareket.js';
 import { cikintilar } from '../src/cikinti.js';
-import { qToAci } from '../src/agac.js';
 import { threadAllowance } from '../src/assembly/seats.js';
 
 const wasm = await Module();
@@ -51,15 +50,10 @@ export function printProblems(id, values = {}) {
   return problems;
 }
 
-const round = v => Math.round(v * 1e4) / 1e4 || 0;
-
 /** Places every piece on its seat without searching */
 export function seated(id, values = {}) {
-  const set = SETS[id];
-  return nodesOf(id, values).map((node, i) => {
-    const T = set.seats(values)[i].T;
-    return { ...node, kon: T.t.map(round), don: qToAci(T.q).map(round) };
-  });
+  let n = 0;
+  return assembledNodes(id, () => `${id}${++n}`, values);
 }
 
 /** Overlaps between the pieces standing at their seats, thread bites excluded */

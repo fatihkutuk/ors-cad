@@ -191,7 +191,7 @@ defineSet({
 const SLIDER = { z: 15, rods: 24, half: 34, pulley: 8, beltLow: 9, beltWide: 6, thick: 1.2, carriage: 60 };
 defineSet({
   id: 'cameraSlider', name: 'Kayışlı kamera kaydırağı', topic: TOPIC, note: '8 mm miller, LM8UU, kayış ve NEMA 17; 1/4" kamera vidası deliği', search: 'kamera slider kaydırak kayış gt2 lm8uu timelapse çekim ray',
-  fields: { stroke: size('Kurs', 80, 40, 120), gap: gapField },
+  fields: { stroke: size('Kurs', 60, 40, 120), gap: gapField },
   plan(p) {
     const end = 5 + SLIDER.carriage + p.stroke + 5;
     return { end, drive: -34, idler: end + 26, centre: end + 60, rod: end + 24 };
@@ -440,7 +440,7 @@ function feederScrews() {
 const TABLE = { base: 8, gap: 1.4, ball: 6, top: 8, track: 48, r: 60 };
 defineSet({
   id: 'turntable', name: 'Bilyeli döner tabla', topic: TOPIC, note: 'Yükü bilye yatağı taşır, NEMA 17 döndürür', search: 'döner tabla turntable lazy susan bilye yatak fotoğraf ürün çekim',
-  fields: { r: size('Tabla yarıçapı', 60, 50, 95), balls: count('Bilye sayısı', 12, 8, 18) },
+  fields: { r: size('Tabla yarıçapı', 53, 50, 95), balls: count('Bilye sayısı', 12, 8, 18) },
   plan(p) {
     const track = p.r - 12;
     return { track, apex: TABLE.ball / 2 * Math.SQRT2 - TABLE.gap / 2, topZ: TABLE.base + TABLE.gap };

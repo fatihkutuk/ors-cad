@@ -387,7 +387,7 @@ function keyedCircle(k, r) {
 const WIND = { tower: 70, r: 16 };
 defineSet({
   id: 'windTurbine', name: 'Savonius rüzgâr çarkı', topic: TOPIC, note: 'Dikey eksenli, her yönden esen rüzgârla döner. 8 mm mil, iki 608', search: 'rüzgar türbini savonius wind turbine çark enerji 608',
-  fields: { r: size('Çark yarıçapı', 55, 40, 80), height: size('Kanat boyu', 90, 60, 140), twist: size('Kanat burulması (derece)', 45, 0, 60) },
+  fields: { r: size('Çark yarıçapı', 50, 40, 80), height: size('Kanat boyu', 90, 60, 140), twist: size('Kanat burulması (derece)', 45, 0, 60) },
   plan(p) {
     const rotorZ = WIND.tower + 1.5;
     return { rotorZ, rod: rotorZ + p.height + 13 - 8 };

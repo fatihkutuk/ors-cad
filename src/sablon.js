@@ -1,4 +1,6 @@
 // Hazır projeler: açılır açılmaz basılabilen, ölçüsü ve yazısı değiştirilebilen küçük tasarımlar.
+import { setTemplates } from './kitaplik/mechanisms-core.js';
+import './kitaplik/mechanisms.js';
 let n = 0; const T = '#9aabbb', M = '#4b86a6', Y = '#7f9f5c', S = '#c9a24b', G = '#66737f', C = '#a3abb5';
 const d = (tur, kon = [0, 0, 0], p = {}, ek = {}) => ({ id: `s${++n}`, tur, kon, don: [0, 0, 0], renk: T, p, ...ek }), delik = { islem: 'delik' };
 export const SABLONLAR = [
@@ -19,4 +21,5 @@ export const SABLONLAR = [
   { ad: '5 inç dron gövdesi', not: 'Dört kol, iki plaka', kur: () => [...[0, 1, 2, 3].map(i => d('dronkol', [-32, -48 + i * 32, 0], {}, { ad: `Kol ${i + 1}`, renk: G })), d('dronalt', [68, -49, 0], {}, { ad: 'Alt plaka', renk: M }), d('dronust', [68, 49, 0], {}, { ad: 'Üst plaka', renk: S })] },
   { ad: 'Robot araba', not: 'TT motor, şasi ve serbest teker', kur: () => [d('robotsase', [0, -28, 0], {}, { ad: 'Şasi', renk: M }), ...[-50, -20].map((x, i) => d('ttmotor', [x, 52, 0], {}, { ad: `Motor braketi ${i + 1}`, renk: S })), d('bilyeteker', [35, 48, 0], {}, { ad: 'Serbest teker' })] },
   { ad: 'Saksı sulama seti', not: 'Hortum dağıtıcı, halka ve kazıklar', kur: () => [d('sulamaring', [-30, 14, 0], {}, { ad: 'Sulama halkası', renk: Y }), d('kollektor', [-30, -82, 0], {}, { ad: 'Hortum dağıtıcı', renk: M }), ...[0, 1, 2].map(i => d('damlakazik', [56 + i * 17, -60, 0], {}, { ad: `Kazık ${i + 1}` }))] },
+  ...setTemplates(),
 ];

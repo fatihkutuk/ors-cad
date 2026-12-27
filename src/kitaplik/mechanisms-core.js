@@ -14,6 +14,7 @@
 import { f } from '../parcalar.js';
 import LAYOUTS from './mechanism-layouts.js';
 import { IDENTITY, compose } from '../motion/transform.js';
+import { qToAci } from '../agac.js';
 
 export const SET_GROUP = 'Hazır takımlar';
 export const PART_GROUP = 'Takım parçaları';
@@ -91,7 +92,7 @@ export function defineSet(spec) {
     SET_PARTS[type] = {
       ad: `${spec.name}: ${part.name.toLocaleLowerCase('tr')}`,
       grup: PART_GROUP,
-      ara: `${spec.search} takım mekanizma`,
+      ara: 'takım parçası',
       set: spec.id,
       alan: spec.fields,
       ...(part.soft ? { yumusak: true } : {}),
@@ -107,9 +108,10 @@ export function defineSet(spec) {
   return set;
 }
 
-/** Document nodes of a whole set, laid out on the table ready to print */
+/** Document nodes of a whole set, laid out on the table ready to print. They share one `kit` mark */
 export function setNodes(id, newId, extra = {}) {
   const set = SETS[id];
+  const kit = newId();
   const places = LAYOUTS[id] || [];
   return set.seats(extra).map((seat, i) => {
     const part = seat.part && set.parts[seat.part];
@@ -122,8 +124,61 @@ export function setNodes(id, newId, extra = {}) {
       renk: seat.color || part?.color || COLORS.metal,
       p: { ...(seat.part ? extra : seat.p) },
       ...(seat.part ? {} : { metal: true }),
+      kit,
     };
   });
+}
+
+/** The same pieces standing at their places in the finished set */
+export function assembledNodes(id, newId, extra = {}) {
+  const seats = SETS[id].seats(extra);
+  const round = v => Math.round(v * 1e4) / 1e4 || 0;
+  return setNodes(id, newId, extra).map((node, i) => ({ ...node, kon: seats[i].T.t.map(round), don: qToAci(seats[i].T.q).map(round) }));
+}
+
+/** Gives copied sets their own mark, so that they can be resized apart from the original */
+export function splitKits(nodes, newId) {
+  const marks = new Map();
+  for (const node of nodes) {
+    if (!node.kit) continue;
+    if (!marks.has(node.kit)) marks.set(node.kit, newId());
+    node.kit = marks.get(node.kit);
+  }
+}
+
+/** Counts equal pieces, so that the third M3 screw of the old set stays the third one of the new set */
+function numbered(list, typeOf) {
+  const counts = new Map();
+  return new Map(list.map(item => {
+    const type = typeOf(item);
+    const n = counts.get(type) || 0;
+    counts.set(type, n + 1);
+    return [`${type}#${n}`, item];
+  }));
+}
+
+/**
+ * Applies new sizes to a whole set in the document: printed parts, bought parts and their number.
+ * Pieces the user deleted stay deleted. Returns { nodes, changed } or throws when the sizes do not work.
+ */
+export function resizeSet(nodes, kit, before, values, newId) {
+  const members = nodes.filter(node => node.kit === kit);
+  const id = members.map(node => SET_PARTS[node.tur]?.set).find(Boolean);
+  if (!id) return null;
+  const present = numbered(members, node => node.tur);
+  const old = numbered(SETS[id].seats(before), seat => seat.type);
+  const wanted = numbered(setNodes(id, newId, values), node => node.tur);
+  const next = [];
+  for (const [key, node] of wanted) {
+    const mine = present.get(key);
+    if (mine) next.push({ ...mine, p: node.p, ...(mine.metal ? { ad: node.ad } : {}) });
+    else if (!old.has(key)) next.push({ ...node, kit });
+  }
+  const kept = new Map(next.map(node => [node.id, node]));
+  const ids = new Set(members.map(node => node.id));
+  const rest = nodes.filter(node => !ids.has(node.id) || kept.has(node.id)).map(node => kept.get(node.id) || node);
+  const added = next.filter(node => !ids.has(node.id));
+  return { nodes: [...rest, ...added], changed: next };
 }
 
 let counter = 0;
@@ -133,5 +188,6 @@ export const setTemplates = () => Object.values(SETS).map(set => ({
   not: set.note,
   set: set.id,
   topic: set.topic,
+  search: set.search,
   kur: () => setNodes(set.id, () => `m${++counter}`),
 }));
