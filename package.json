@@ -8,7 +8,9 @@
     "test": "vitest run --dir test",
     "preview": "vite preview",
     "kucuk": "node arac/kucuk.mjs",
-    "ornek": "vitest run --dir arac"
+    "ornek": "vitest run --dir arac",
+    "masaustu": "vite build && electron .",
+    "kur": "vite build && electron-builder --win nsis --publish never"
   },
   "keywords": [],
   "author": "Fatih Kütük",
@@ -22,8 +24,47 @@
   "type": "module",
   "private": true,
   "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "playwright-core": "^1.66.1",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "main": "masaustu/main.cjs",
+  "build": {
+    "appId": "com.fatihkutuk.ors",
+    "productName": "Örs CAD",
+    "artifactName": "Ors-CAD-Kurulum-${version}.${ext}",
+    "files": [
+      "dist/**",
+      "masaustu/**",
+      "package.json",
+      "!node_modules"
+    ],
+    "directories": {
+      "output": "cikti"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "masaustu/ikon.ico",
+      "executableName": "Ors CAD"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "language": 1055,
+      "installerLanguages": [
+        "tr_TR"
+      ],
+      "shortcutName": "Örs CAD"
+    },
+    "fileAssociations": [
+      {
+        "ext": "ors",
+        "name": "Örs tasarımı",
+        "role": "Editor"
+      }
+    ]
   }
 }
