@@ -29,7 +29,7 @@ describe('drone electronics catalogue', () => {
       if (item.mass === null) {
         // Only a part that never flies may have an unknown mass, and it has to say so.
         expect(item.kind, item.id).toBe('transmitter');
-        expect(item.note, item.id).toMatch(/mass/);
+        expect(item.sourceNote, item.id).toMatch(/mass/);
       } else {
         expect(item.mass, item.id).toBeGreaterThan(0);
       }

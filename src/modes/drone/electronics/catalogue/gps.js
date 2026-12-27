@@ -16,7 +16,7 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: 'JST-GH 6-pin',
     size: [23, 23, 10],
-    note: '5 Hz with UBX (table also lists 10 Hz), 1 Hz with NMEA.',
+    sourceNote: '5 Hz with UBX (table also lists 10 Hz), 1 Hz with NMEA.',
     sources: [{ title: 'Matek M10-5883', url: 'https://www.mateksys.com/?portfolio=m10-5883' }],
     confidence: 'manufacturer',
   },
@@ -36,7 +36,7 @@ export const GPS_MODULES = [
     interface: ['UART'],
     connector: 'JST-GH 4-pin',
     size: [26, 16, 8],
-    note: '5 Hz with UBX, 1 Hz with NMEA. No compass.',
+    sourceNote: '5 Hz with UBX, 1 Hz with NMEA. No compass.',
     sources: [{ title: 'Matek SAM-M10Q', url: 'https://www.mateksys.com/?portfolio=sam-m10q' }],
     confidence: 'manufacturer',
   },
@@ -56,7 +56,7 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: 'JST-GH 6-pin',
     size: [32, 32, 10],
-    note: 'From January 2026 the compass is QMC5883P. Update rate not stated.',
+    sourceNote: 'From January 2026 the compass is QMC5883P. Update rate not stated.',
     sources: [{ title: 'Matek M9N-5883', url: 'https://www.mateksys.com/?portfolio=m9n-5883' }],
     confidence: 'manufacturer',
   },
@@ -76,7 +76,7 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: null,
     size: [21, 21, 8],
-    note: 'Page says only "M10" and "QMC5883". I2C is inferred from the compass. Connector type not stated.',
+    sourceNote: 'Page says only "M10" and "QMC5883". I2C is inferred from the compass. Connector type not stated.',
     sources: [
       {
         title: 'Rotorama - HGLRC M100-5883',
@@ -101,7 +101,7 @@ export const GPS_MODULES = [
     interface: ['UART'],
     connector: 'SH1.0 4-pin',
     size: [15, 15, 5.2],
-    note: 'No compass listed.',
+    sourceNote: 'No compass listed.',
     sources: [
       {
         title: 'HGLRC M100_MINI GPS product page',
@@ -126,7 +126,7 @@ export const GPS_MODULES = [
     interface: ['UART'],
     connector: '1.0 mm 4-pin',
     size: [22, 20, 6],
-    note: 'Chip listed as M8030-KT. Default 1 Hz, up to 10 Hz with several systems. Data level listed as TTL, no volts. The pin table gives 3.6 V as minimum supply.',
+    sourceNote: 'Chip listed as M8030-KT. Default 1 Hz, up to 10 Hz with several systems. Data level listed as TTL, no volts. The pin table gives 3.6 V as minimum supply.',
     sources: [
       {
         title: 'Makers Electronics - BN-220',
@@ -151,7 +151,7 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: '1.25 mm 6-pin',
     size: [28, 28, 10],
-    note: 'Size, mass, voltage and current were seen only in a combined search summary of retailer pages. Default baud and rate conflict between sources, so both are null.',
+    sourceNote: 'Size, mass, voltage and current were seen only in a combined search summary of retailer pages. Default baud and rate conflict between sources, so both are null.',
     sources: [
       {
         title: 'ArduPilot - Beitian BN-220 / BN-880 (chip, compass)',
@@ -184,7 +184,7 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: 'JST-GH 10-pin',
     size: [50, 50, 14.4],
-    note: 'V1 casing, 50 mm diameter. Current is an upper limit (<200 mA at 5 V). Rate is the maximum with 4 systems; 25 Hz with one.',
+    sourceNote: 'V1 casing, 50 mm diameter. Current is an upper limit (<200 mA at 5 V). Rate is the maximum with 4 systems; 25 Hz with one.',
     sources: [
       {
         title: 'Holybro docs - Standard M10/M9N/M8N GPS',
@@ -209,7 +209,7 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: null,
     size: [22, 22, 8.2],
-    note: 'Compass and barometer depend on the variant; the page does not say which one carries what.',
+    sourceNote: 'Compass and barometer depend on the variant; the page does not say which one carries what.',
     sources: [
       {
         title: 'GEPRC GEP-M10 Series GPS Module',
@@ -234,7 +234,7 @@ export const GPS_MODULES = [
     interface: ['UART', 'I2C'],
     connector: null,
     size: [25, 25, 8],
-    note: 'Rate is the maximum. Connector type not stated.',
+    sourceNote: 'Rate is the maximum. Connector type not stated.',
     sources: [
       {
         title: 'ReadyMadeRC - Foxeer M10Q-250',
@@ -259,7 +259,7 @@ export const GPS_MODULES = [
     interface: ['CAN'],
     connector: null,
     size: [80, 80, 20],
-    note: 'RTK, 80 mm diameter. Rate is the RTK maximum; 20 Hz raw. DroneCAN 1 Mbit/s, so no baud. Connector type not stated.',
+    sourceNote: 'RTK, 80 mm diameter. Rate is the RTK maximum; 20 Hz raw. DroneCAN 1 Mbit/s, so no baud. Connector type not stated.',
     sources: [
       {
         title: 'Holybro docs - DroneCAN F9P specification',
