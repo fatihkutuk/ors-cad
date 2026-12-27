@@ -27,7 +27,7 @@ const backlash = f('Diş boşluğu', 0.15, { min: 0 });
 const HANDS = [['right', 'Sağ'], ['left', 'Sol']];
 const FLANKS = [['print', 'Desteksiz basılan'], ['standard', 'Standart 20°']];
 
-const bevelOf = p => bevelSpec({ z: Math.round(p.z), mate: Math.round(p.mate), m: p.mod, alphaDeg: 20, shaftDeg: p.shaft, backlash: p.bos });
+const bevelOf = p => bevelSpec({ z: Math.round(p.z), mate: Math.round(p.mate), m: p.mod, alphaDeg: 20, shaftDeg: p.shaftAngle, backlash: p.bos });
 const wormOf = p => wormSpec({ m: p.mod, starts: Math.round(p.starts), d: p.d, hand: p.hand === 'left' ? -1 : 1, printable: p.flank !== 'standard', backlash: p.bos });
 const crownPinion = p => ({ kind: 'external', z: Math.round(p.pinion), m: p.mod, alphaDeg: 20, backlash: p.bos });
 
@@ -109,7 +109,7 @@ const around = (n, r, make, start = 0) => Array.from({ length: n }, (_, i) => ma
 export default {
   bevelGear: {
     ad: 'Konik dişli', grup: GROUP, ara: 'bevel açılı 90 derece köşe dişlisi mitre',
-    alan: { mod: f('Modül', 2), z: f('Diş sayısı', 20, { tam: true }), mate: f('Eş diş sayısı', 20, { tam: true }), w: f('Diş genişliği', 9), shaft: f('Miller arası açı', 90), mil: f('Mil deliği', 5, { min: 0 }), bos: backlash, ...hubFields },
+    alan: { mod: f('Modül', 2), z: f('Diş sayısı', 20, { tam: true }), mate: f('Eş diş sayısı', 20, { tam: true }), w: f('Diş genişliği', 9), shaftAngle: f('Miller arası açı', 90), mil: f('Mil deliği', 5, { min: 0 }), bos: backlash, ...hubFields },
     gear: p => {
       const s = bevelOf(p);
       return { type: 'bevel', z: s.z, mate: s.mate, m: s.m, shaftDeg: s.shaftDeg, delta: s.delta, cone: s.cone, backlash: p.bos, face: p.w, apex: s.cone * Math.cos(s.delta), width: p.w * Math.cos(s.delta) };
@@ -119,7 +119,7 @@ export default {
       poz(p.w, 'Diş genişliği');
       teeth(p.z, 8, 120);
       teeth(p.mate, 8, 120, 'Eş diş sayısı');
-      need(!(p.shaft >= 30 && p.shaft <= 150), 'Miller arası açı 30 ile 150 derece arasında olmalı');
+      need(!(p.shaftAngle >= 30 && p.shaftAngle <= 150), 'Miller arası açı 30 ile 150 derece arasında olmalı');
       const s = bevelOf(p);
       need(s.tip > 86 * RAD || bevelSpec({ ...s, z: s.mate, mate: s.z }).tip > 86 * RAD, 'Bu açıda dişli koni olmaktan çıkıyor. Miller arası açıyı küçült');
       need(p.w > s.cone / 2, `Diş genişliği en çok ${show(s.cone / 2)} mm olabilir`);

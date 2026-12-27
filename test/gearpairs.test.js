@@ -55,7 +55,7 @@ describe('pairs in mesh', () => {
   });
 
   it.each([[20, 20, 90], [12, 36, 90], [36, 12, 90], [17, 25, 90], [20, 30, 60], [18, 18, 120], [10, 16, 75]])('bevel %i with %i at %i degrees', (z, mate, shaft) => {
-    proves(make('bevelGear', { z, mate, shaft, w: 7 }), { angle: 40 }, { speed: -z / mate });
+    proves(make('bevelGear', { z, mate, shaftAngle: shaft, w: 7 }), { angle: 40 }, { speed: -z / mate });
   });
 
   it.each([{}, { starts: 2, d: 20 }, { starts: 3, d: 22, hand: 'left' }, { mod: 1, d: 12 }, { flank: 'standard', d: 22 }])('worm and wheel %j', p => {

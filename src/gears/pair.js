@@ -204,7 +204,7 @@ export function matchParams(ea, eb, values, types) {
   if (pair === 'bevel+bevel') {
     set(pa, values.a, 'mate', eb.z);
     set(pb, values.b, 'mate', ea.z);
-    set(pb, values.b, 'shaft', values.a.shaft);
+    set(pb, values.b, 'shaftAngle', values.a.shaftAngle);
     set(pb, values.b, 'w', values.a.w);
   }
   if (pair === 'worm+wormWheel' || pair === 'wormWheel+worm') for (const key of ['starts', 'd', 'hand', 'flank']) set(pb, values.b, key, values.a[key]);

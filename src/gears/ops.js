@@ -129,8 +129,8 @@ export function mateParams(el, node, values, kind, options = {}) {
     return ['crownGear', { ...common, z: teeth, pinion: el.z, w: Math.min(most, Math.max(2, spurHeight(el) - 1)), mil: bore }];
   }
   if (kind === 'bevel') {
-    const p = { mod: values.mod, z: values.mate, mate: values.z, w: values.w, shaft: values.shaft, bos: values.bos, mil: bore };
-    const s = bevelSpec({ z: Math.round(p.z), mate: Math.round(p.mate), m: p.mod, alphaDeg: 20, shaftDeg: p.shaft });
+    const p = { mod: values.mod, z: values.mate, mate: values.z, w: values.w, shaftAngle: values.shaftAngle, bos: values.bos, mil: bore };
+    const s = bevelSpec({ z: Math.round(p.z), mate: Math.round(p.mate), m: p.mod, alphaDeg: 20, shaftDeg: p.shaftAngle });
     const room = s.cone * Math.cos(s.delta) * (1 - p.w / s.cone) * Math.tan(s.root);
     if (p.mil / 2 + 0.8 > room) p.mil = Math.max(0, Math.floor(2 * (room - 1)));
     return ['bevelGear', p];
