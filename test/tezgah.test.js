@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import Module from 'manifold-3d';
 import { readFileSync } from 'node:fs';
+import { fromStored } from '../src/core/file-format.js';
 import { cekirdekKur } from '../src/cekirdek.js';
 import { tipleriYukle } from '../src/yazi.js';
 import { tezgahKur, parcaAra, elle } from '../src/tezgah.js';
@@ -42,7 +43,7 @@ describe('arayüzsüz tezgâh', () => {
     const T = kur(); T.is('parca_ekle', { tur: 'disli', ad: 'Küçük', olculer: { mod: 1, z: 12, h: 6 }, konum: [0, 0, 0] }); T.is('parca_ekle', { tur: 'disli', ad: 'Büyük', olculer: { mod: 1, z: 36, h: 6 }, konum: [24, 0, 0] }); const r = T.is('hareket', { motor: 'Küçük', hiz: 30 }); expect(r.hizlar['Büyük']).toBe('-10 devir/dk'); expect(T.kontrol()).toEqual([]);
   });
   it('kaydedilen dosya açılır, kimlikler korunur; bozuk kimlik yenilenir', () => {
-    const T = kur(); T.is('parca_ekle', { tur: 'kutu', ad: 'A' }); T.is('parca_ekle', { tur: 'silindir', ad: 'B' }); T.is('birlestir', { parcalar: ['A', 'B'], ad: 'AB' }).idler; const j = JSON.parse(T.cikti('ors')), idler = l => l.flatMap(d => [d.id, ...(d.cocuk ? idler(d.cocuk) : [])]); expect(idler(denetle(j).belge.dugum)).toEqual(idler(T.belge.dugum)); const T2 = kur(); T2.yukle(j); expect(hacim(T2, 'AB')).toBeCloseTo(hacim(T, 'AB'), 1);
+    const T = kur(); T.is('parca_ekle', { tur: 'kutu', ad: 'A' }); T.is('parca_ekle', { tur: 'silindir', ad: 'B' }); T.is('birlestir', { parcalar: ['A', 'B'], ad: 'AB' }).idler; const j = fromStored(JSON.parse(T.cikti('ors'))), idler = l => l.flatMap(d => [d.id, ...(d.cocuk ? idler(d.cocuk) : [])]); expect(idler(denetle(j).belge.dugum)).toEqual(idler(T.belge.dugum)); const T2 = kur(); T2.yukle(j); expect(hacim(T2, 'AB')).toBeCloseTo(hacim(T, 'AB'), 1);
     const b = denetle({ dugum: [{ id: 'a', tur: 'kutu' }, { id: 'a', tur: 'kutu' }, { id: '"><img', tur: 'kutu' }, { id: 5, tur: 'kutu' }, { tur: 'kutu' }] }).belge.dugum.map(d => d.id); expect(new Set(b).size).toBe(5); expect(b[0]).toBe('a'); expect(b.every(i => /^[A-Za-z][\w-]*$/.test(i))).toBe(true);
   });
   it('arama ve elle anlatım her parçada çalışır', () => { expect(parcaAra('raspberry').length).toBeGreaterThan(0); expect(parcaAra('dişli')[0]).toBe('disli'); for (const t of Object.keys(PARCALAR)) expect(elle('parca_ekle', { tur: t }).metin).toContain(PARCALAR[t].ad); });
