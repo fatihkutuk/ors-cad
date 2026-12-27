@@ -13,7 +13,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | Dosya | Görevi |
 |---|---|
 | `src/cekirdek.js` | Belge ağacını Manifold katısına çevirir, değişmeyeni önbellekten verir |
-| `src/kitaplik/*`, `src/parcalar.js` | 207 hazır parça; alanlar ve çizim parçanın kendi tanımında |
+| `src/kitaplik/*`, `src/parcalar.js` | 258 hazır parça; alanlar ve çizim parçanın kendi tanımında |
 | `src/islem.js`, `src/topoloji.js` | Üçgen ağından kenar/yüz bulma; yuvarla, pah, çek, kabuk, kes |
 | `src/boyut.js`, `src/agac.js` | Tutamaçla boyutlandırma, grup çözme |
 | `src/sahne.js`, `src/tutamak.js`, `src/aletler.js` | three.js görünümü, tutamaçlar, fareyle çalışan aletler |
@@ -25,7 +25,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `src/gecis.js` | Eskizden geçiş (kesitler arası) ve süpürme |
 | `src/cikinti.js` | Desteksiz yüzey bulma, en iyi baskı yönü. `test/cikinti.test.js` yeni parçanın desteksiz basıldığını da sınar |
 | `src/yazicilar.js` | Yazıcı listesi ve seçme penceresi |
-| `src/panel.js`, `src/palet.js`, `src/galeri.js`, `src/sablon.js` | Sağ panel, parça paleti, tasarımlar, 8 hazır proje |
+| `src/panel.js`, `src/palet.js`, `src/galeri.js`, `src/sablon.js` | Sağ panel, parça paleti, tasarımlar, 13 hazır proje |
 | `src/ice.js`, `src/disa.js`, `src/depo.js` | İçe/dışa aktarma, IndexedDB kayıt |
 | `src/uygulama.js` | Belge, geri alma, komutlar; `window.ors` betik arayüzü |
 | `src/komut.js`, `src/arama.js`, `src/yardim.js` | Komut listesi, `Ctrl K` araması, kılavuz |
