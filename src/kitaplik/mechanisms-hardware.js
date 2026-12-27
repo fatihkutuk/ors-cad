@@ -4,13 +4,22 @@ import { f, seg } from '../parcalar.js';
 import * as A from './arac.js';
 import { tel as wire } from './yayli.js';
 
-const { sil: cylinder, uz: extrude, U: unite, F: cut, tas: shift, don: turn, daire: circle, fark2: cutOutline, kutuYd: roundedBox, rev: revolve } = A;
+const cylinder = A.sil;
+const extrude = A.uz;
+const unite = A.U;
+const cut = A.F;
+const shift = A.tas;
+const turn = A.don;
+const circle = A.daire;
+const cutOutline = A.fark2;
+const roundedBox = A.kutuYd;
+const revolve = A.rev;
 const MECHANICS = 'Mekanik';
 const WATER = 'Su ve pompa';
 const ROBOT = 'Robot ve RC';
 
-const need = (ok, message) => {
-  if (!ok) throw new Error(message);
+const need = (valid, message) => {
+  if (!valid) throw new Error(message);
 };
 const positive = (p, keys) => keys.split(' ').forEach(key => need(p[key] > 0, 'Ölçü sıfırdan büyük olmalı'));
 

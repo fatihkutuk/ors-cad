@@ -68,7 +68,7 @@ function barb(k, x, y, z, d) {
   return K.shift(k, K.revolve(k, [[0, -0.01], [r + 1.5, -0.01], [r + 1.5, 1.5], ...steps, [r, 15], [0, 15]]), x, y, z);
 }
 
-const PISTON = { r: 11.8, bore: 12.1, long: 14, axis: 22, half: 21, screw: 15.5, wall: 10, head: 22, split: 28, top: 46, cap: 6, ball: 8, chamber: 5 };
+const PISTON = { r: 11.8, bore: 12.1, long: 14, axis: 22, half: 21, screw: 15.5, wall: 10, head: 22, split: 28, top: 46, cover: 6, ball: 8, chamber: 5 };
 defineSet({
   id: 'pistonPump', name: 'Pistonlu pompa', topic: TOPIC, note: 'Krank biyelli tek etkili pompa, bilyeli emme ve basma çek valfleri', search: 'piston pompa plunger pump basınç su çekvalf krank biyel',
   flowPart: 'piston', flow: (d, p) => Math.PI * PISTON.bore ** 2 * p.stroke / 1000,
@@ -118,7 +118,7 @@ defineSet({
       const x = 1;
       return K.cut(k, solid, [K.box(k, 12, 3, 3, x, 0, -1), K.box(k, 3, 9, 3, x, 0, -1), K.cylinder(k, 2.4, 20, x, 0, -1), K.cylinder(k, 2.4, 2.61, x, 0, 4, PISTON.chamber), K.cylinder(k, PISTON.chamber, 40, x, 0, 6.6), ...[-1, 1].flatMap(s => [K.barX(k, 2.2, 60, 0, s * PISTON.screw, PISTON.axis + PISTON.screw - PISTON.split), K.freeHole(k, 3, x, s * 9.6)])]);
     } },
-    cap: { name: 'Çıkış kapağı', color: COLORS.light, build: k => K.cut(k, K.box(k, PISTON.head, 28, PISTON.cap), [K.box(k, 12, 3, 3, 1, 0, -1), K.box(k, 3, 9, 3, 1, 0, -1), K.cylinder(k, 2.4, 20, 1, 0, -1), K.cylinder(k, 3.05, 9, 1, 0, 2.5), ...[-1, 1].map(s => K.A.havsa(k, 3, PISTON.cap, 1, s * 9.6, 0))]) },
+    outletCap: { name: 'Çıkış kapağı', color: COLORS.light, build: k => K.cut(k, K.box(k, PISTON.head, 28, PISTON.cover), [K.box(k, 12, 3, 3, 1, 0, -1), K.box(k, 3, 9, 3, 1, 0, -1), K.cylinder(k, 2.4, 20, 1, 0, -1), K.cylinder(k, 3.05, 9, 1, 0, 2.5), ...[-1, 1].map(s => K.A.havsa(k, 3, PISTON.cover, 1, s * 9.6, 0))]) },
   },
   items(d) {
     const middle = d.headX + PISTON.head / 2;
@@ -141,8 +141,8 @@ defineSet({
       K.ball(PISTON.ball, [0, 0, 0], { body: 'inlet', name: 'Emme bilyesi' }),
       { part: 'upperHead', at: move(middle, 0, PISTON.split) },
       K.ball(PISTON.ball, [0, 0, 0], { body: 'outlet', name: 'Basma bilyesi' }),
-      { part: 'cap', at: move(middle, 0, PISTON.top) },
-      ...[-1, 1].map(s => K.flatScrew(3, 30, [valve, s * 9.6, PISTON.top + PISTON.cap], [0, 0, -1], { threads: 'lowerHead' })),
+      { part: 'outletCap', at: move(middle, 0, PISTON.top) },
+      ...[-1, 1].map(s => K.flatScrew(3, 30, [valve, s * 9.6, PISTON.top + PISTON.cover], [0, 0, -1], { threads: 'lowerHead' })),
       ...square(PISTON.screw).map(([y, z]) => K.headScrew(4, d.bolt, [d.headX + PISTON.head, y, PISTON.axis + z], [-1, 0, 0], { threads: 'frame' })),
       hose(6, 4, [valve, 0, z0 + 8], [0, 0, -1], 40),
       hose(6, 4, [valve, 0, PISTON.top + 2.5], [0, 0, 1], 40),
@@ -301,7 +301,7 @@ defineSet({
       const tongue = K.meet(k, K.box(k, 2.9, 7, 2.9, 0, 0, length - 0.01), K.cylinder(k, 4, 40));
       return K.cut(k, K.unite(k, [round, cone, tongue]), K.threadHole(k, 3, 9, 0, 0, -1));
     } },
-    cap: { name: 'Kapak', color: COLORS.light, build(k, d, p) {
+    cover: { name: 'Kapak', color: COLORS.light, build(k, d, p) {
       // The rim holds the ring and centres the cap in the body
       const rim = K.extrude(k, K.cutOutline(k, K.circle(k, d.seat - 0.2), K.circle(k, BALL.rim)), 1.51, 0, 0, 11.99);
       const solid = K.unite(k, [K.roundedBox(k, 2 * BALL.half, 2 * BALL.half, 4, 12), rim]);
@@ -321,7 +321,7 @@ defineSet({
       { part: 'stem', body: 'valve', at: stem, from: [1, 0, 0] },
       { part: 'ball', body: 'valve', at: move(0, 0, -BALL.flat) },
       ring(BALL.ringR * 2 - 2, BALL.ringW, move(0, 0, d.top - 2)),
-      { part: 'cap', at: compose(move(0, 0, d.top + 12), spinX(180)) },
+      { part: 'cover', at: compose(move(0, 0, d.top + 12), spinX(180)) },
       ...square(15.5).map(([x, y]) => K.flatScrew(3, 20, [x, y, d.top + 12], [0, 0, -1], { threads: 'body' })),
       { part: 'lever', body: 'valve', at: frame([BALL.half + 0.6, 0, 0], [1, 0, 0], [0, 0, 1]), from: [1, 0, 0], driver: 1 },
       K.buttonScrew(3, 8, [BALL.half + 9.8, 0, 0], [-1, 0, 0], { body: 'valve', threads: 'stem' }),

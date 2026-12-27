@@ -77,7 +77,7 @@ defineSet({
       const cone = K.cylinder(k, 4.6, 4.6, 0, 0, deep - 0.01, 0.1);
       return K.cut(k, solid, [K.cylinder(k, 5.4, 12, 0, 0, -1), K.cylinder(k, 4.6, deep + 1, 0, 0, -1), cone, K.barX(k, 2.6, 40, 0, 0, d.rod - 7), ...K.LEAD_NUT.screws.map(([x, y]) => K.threadHole(k, 3, 9, x, y, -1))]);
     } },
-    cap: { name: 'Ön kapak', color: COLORS.light, build: (k, d, p) => K.cut(k, K.roundedBox(k, ACT.column, ACT.column, 4, 4), [K.roundedBox(k, ACT.square + 2 * p.gap, ACT.square + 2 * p.gap, 2, 9, 0, 0, -1), ...corners(17).map(([x, y]) => K.A.havsa(k, 3, 4, x, y, 0))]) },
+    cover: { name: 'Ön kapak', color: COLORS.light, build: (k, d, p) => K.cut(k, K.roundedBox(k, ACT.column, ACT.column, 4, 4), [K.roundedBox(k, ACT.square + 2 * p.gap, ACT.square + 2 * p.gap, 2, 9, 0, 0, -1), ...corners(17).map(([x, y]) => K.A.havsa(k, 3, 4, x, y, 0))]) },
   },
   items(d) {
     const coupling = compose(move(0, 0, d.coupling), spinZ(90));
@@ -92,7 +92,7 @@ defineSet({
       ...K.LEAD_NUT.screws.map(([x, y]) => K.buttonScrew(3, 10, [x, y, d.nutZ + K.LEAD_NUT.flangeLow], [0, 0, 1], { body: 'rod', threads: 'rod' })),
       { part: 'body', at: move(0, 0, ACT.flange) },
       ...corners(24.5).map(([x, y]) => K.flatScrew(3, 16, [x, y, 0], [0, 0, 1], { threads: 'body' })),
-      { part: 'cap', at: move(0, 0, d.top) },
+      { part: 'cover', at: move(0, 0, d.top) },
       ...corners(17).map(([x, y]) => K.flatScrew(3, 12, [x, y, d.top + 4], [0, 0, -1], { threads: 'body' })),
     ];
   },

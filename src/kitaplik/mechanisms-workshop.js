@@ -287,7 +287,7 @@ defineSet({
       const body = K.unite(k, [K.cylinder(k, p.pad / 2, 5), K.cylinder(k, p.pad / 2, d.cup - 5 + 0.01, 0, 0, 4.99, 17)]);
       return K.cut(k, body, [K.A.alt(k, FOOT.nut + 0.25, 20, 0, 0, d.cup - FOOT.head - 0.2), ...K.around(3, 13, (x, y) => K.threadHole(k, 3, 20, x, y, 1.2))]);
     } },
-    cap: { name: 'Taban kapağı', color: COLORS.light, build: k => K.cut(k, K.cylinder(k, 17, 4), [K.cylinder(k, 4.3, 9, 0, 0, -1), ...K.around(3, 13, (x, y) => K.A.havsa(k, 3, 4, x, y, 0))]) },
+    cover: { name: 'Taban kapağı', color: COLORS.light, build: k => K.cut(k, K.cylinder(k, 17, 4), [K.cylinder(k, 4.3, 9, 0, 0, -1), ...K.around(3, 13, (x, y) => K.A.havsa(k, 3, 4, x, y, 0))]) },
     knob: { name: 'Ayar halkası', color: COLORS.third, build(k) {
       const grips = K.around(12, 16.5, (x, y) => K.circle(k, 2, x, y));
       return K.cut(k, K.extrude(k, K.cutOutline(k, K.circle(k, 15), grips), 8), [K.cylinder(k, 4.2, 20, 0, 0, -1), K.A.alt(k, FOOT.nut + 0.3, 20, 0, 0, 1.4)]);
@@ -301,7 +301,7 @@ defineSet({
       K.nut(FOOT.m, [0, 0, d.plate - FOOT.high], [0, 0, 1]),
       { type: 'civatavida', p: { m: FOOT.m, boy: p.bolt }, name: `M8×${p.bolt} cıvata`, body: 'foot', at: move(0, 0, head), from: [0, 0, -1], threads: 'metalsomun' },
       { part: 'pad', body: 'foot', at: move(0, 0, padZ), from: [0, 0, -1], driver: 1 },
-      { part: 'cap', body: 'foot', at: move(0, 0, padZ + d.cup + 0.1), from: [0, 0, -1] },
+      { part: 'cover', body: 'foot', at: move(0, 0, padZ + d.cup + 0.1), from: [0, 0, -1] },
       ...K.around(3, 13, (x, y) => K.flatScrew(3, 10, [x, y, padZ + d.cup + 4.1], [0, 0, -1], { body: 'foot', threads: 'pad' })),
       { part: 'knob', body: 'foot', at: move(0, 0, padZ + d.cup + 4.6), from: [0, 0, -1] },
       K.nut(FOOT.m, [0, 0, padZ + d.cup + 6.1], [0, 0, 1], { body: 'foot', name: 'M8 kontra somun' }),
@@ -320,7 +320,7 @@ defineSet({
   plan(p) {
     const holes = Math.floor((p.height - 2 * POLE.z) / p.pitch);
     const z = p.height - POLE.z;
-    return { holes, z, floor: 19, cap: POLE.boss, stroke: 6.2, spring: 9 };
+    return { holes, z, floor: 19, cover: POLE.boss, stroke: 6.2, spring: 9 };
   },
   parts: {
     outer: { name: 'Dış boru', color: COLORS.base, build(k, d, p) {
@@ -341,7 +341,7 @@ defineSet({
       const solid = K.unite(k, [K.cylinder(k, POLE.pin / 2, collar), K.cylinder(k, POLE.pin / 2, 1.5, 0, 0, collar - 1.5, POLE.collar), K.cylinder(k, POLE.collar, 2, 0, 0, collar), K.cylinder(k, 2.9, length)]);
       return K.cut(k, solid, K.threadHole(k, 3, 10, 0, 0, length - 9));
     } },
-    cap: { name: 'Yay kapağı', color: COLORS.light, build: (k, d, p) => K.cut(k, K.extrude(k, K.strip(k, [0, -6.6], [0, 6.6], 4.4), 4), [K.cylinder(k, 2.9 + p.gap, 9, 0, 0, -1), ...[-6.6, 6.6].map(y => K.A.havsa(k, 3, 4, 0, y, 0))]) },
+    cover: { name: 'Yay kapağı', color: COLORS.light, build: (k, d, p) => K.cut(k, K.extrude(k, K.strip(k, [0, -6.6], [0, 6.6], 4.4), 4), [K.cylinder(k, 2.9 + p.gap, 9, 0, 0, -1), ...[-6.6, 6.6].map(y => K.A.havsa(k, 3, 4, 0, y, 0))]) },
     knob: { name: 'Topuz', color: COLORS.dark, build: k => K.cut(k, K.cylinder(k, 9, 8), [K.cylinder(k, 3, 4, 0, 0, -1), K.cylinder(k, 3, 1.5, 0, 0, 2.99, 1.6), K.freeHole(k, 3, 0, 0), K.cylinder(k, 3.1, 4, 0, 0, 5.4)]) },
   },
   items(d) {
@@ -353,7 +353,7 @@ defineSet({
       { part: 'inner', body: 'inner', from: [0, 0, 1] },
       { part: 'pin', body: 'pin', at: along(tip), from: [1, 0, 0], driver: 1 },
       { ...K.spring(8.2, 0.7, POLE.boss - d.floor - 3.5, 6), body: 'spring', from: [1, 0, 0] },
-      { part: 'cap', at: along(POLE.boss), from: [1, 0, 0] },
+      { part: 'cover', at: along(POLE.boss), from: [1, 0, 0] },
       ...[-1, 1].map(s => K.flatScrew(3, 12, [POLE.boss + 4, s * 6.6, d.z], [-1, 0, 0], { threads: 'outer' })),
       { part: 'knob', body: 'pin', at: along(end - 3), from: [1, 0, 0] },
       K.buttonScrew(3, 10, [end + 2.4, 0, d.z], [-1, 0, 0], { body: 'pin', threads: 'pin' }),
