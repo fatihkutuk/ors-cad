@@ -11,6 +11,9 @@ const valueKeys = new Set(VALUE_KEYS);
 const choiceFields = new Set(CHOICE_FIELDS);
 const idMaps = new Set(ID_MAPS);
 
+// Data of the modes has English names already and passes unchanged
+const UNTOUCHED = 'modes';
+
 const isObject = v => v !== null && typeof v === 'object' && !ArrayBuffer.isView(v) && !(v instanceof ArrayBuffer);
 
 function translate(value, keys, values, reading, insideFields = false) {
@@ -20,6 +23,10 @@ function translate(value, keys, values, reading, insideFields = false) {
   }
   const result = {};
   for (const [key, v] of Object.entries(value)) {
+    if (key === UNTOUCHED) {
+      result[key] = v;
+      continue;
+    }
     const newKey = keys.get(key) ?? key;
     const name = reading ? newKey : key;
     if (typeof v === 'string') {

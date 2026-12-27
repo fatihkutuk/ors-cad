@@ -4,6 +4,7 @@ import { hesapla } from './ifade.js';
 import { aciToQ, cevir } from './agac.js';
 import { oranla } from './islem.js';
 import { vidDenetle, metalsiz, metalVar, METAL } from './vida.js';
+import { readModes } from './modes/mode-data.js';
 
 export const RENKLER = ['#9aabbb', '#4b86a6', '#e0834a', '#7f9f5c', '#d3a543', '#5a9c92', '#c4605a', '#66737f', '#f2f2ee', '#2f3a41'];
 export const yuv = v => Math.round(v * 1000) / 1000 || 0;
@@ -43,5 +44,6 @@ export function denetle(b) {
   const dugum = b.dugum.map(d => tamam(d, 0)), adlar = new Set(), deg = (Array.isArray(b.deg) ? b.deg : []).map(q => ({ ad: String(q?.ad), ifade: String(q?.ifade) })).filter(q => q.ad && !adlar.has(q.ad) && adlar.add(q.ad));
   const h = b.hareket, no = i => dugum[b.dugum.findIndex(d => d.id !== undefined && d.id === i)]?.id, hareket = h && typeof h === 'object' && no(h.motor) ? { motor: no(h.motor), hiz: Math.min(120, Math.max(1, +h.hiz || 20)), ...(h.ters ? { ters: true } : {}), ...(h.bagli && typeof h.bagli === 'object' ? { bagli: Object.fromEntries(Object.entries(h.bagli).map(([k, v]) => [no(k), no(v)]).filter(q => q[0] && q[1])) } : {}) } : null;
   const mn = b.montaj && typeof b.montaj === 'object' ? Object.fromEntries(Object.entries(b.montaj).map(([k, v]) => [no(k), v && typeof v === 'object' ? { kon: uc(v.kon, [0, 0, 0]), don: uc(v.don, [0, 0, 0]) } : null]).filter(q => q[0] && q[1])) : {};
-  return { belge: { ad: String(b.ad || 'Adsız tasarım').slice(0, 80), dugum, deg, ...(hareket ? { hareket } : {}), ...(Object.keys(mn).length ? { montaj: mn } : {}), ...(typeof b.kaynak?.metin === 'string' && typeof b.kaynak.lisans === 'string' ? { kaynak: { metin: b.kaynak.metin.slice(0, 2000), lisans: b.kaynak.lisans.slice(0, 12) } } : {}) }, ag }; /* kaynak: topluluktan açılan kopyada asıl yapanlar ve lisansı */
+  const modes = readModes(b.modes);
+  return { belge: { ad: String(b.ad || 'Adsız tasarım').slice(0, 80), dugum, deg, ...(hareket ? { hareket } : {}), ...(Object.keys(modes).length ? { modes } : {}), ...(Object.keys(mn).length ? { montaj: mn } : {}), ...(typeof b.kaynak?.metin === 'string' && typeof b.kaynak.lisans === 'string' ? { kaynak: { metin: b.kaynak.metin.slice(0, 2000), lisans: b.kaynak.lisans.slice(0, 12) } } : {}) }, ag }; /* kaynak: topluluktan açılan kopyada asıl yapanlar ve lisansı */
 }

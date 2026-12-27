@@ -44,7 +44,7 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | ✔ | Montajla: parçalar mil ve deliklerinden kendiliğinden birleşir, tam pompa setleri | |
 | ✔ | Akıllı vida, benzerlerini de değiştirmeyi sorma | |
 | ✔ | Tablada, boşlukta ve iki parça arasında ölçme | |
-| ✔ | Hobi kitaplığı: pompa, dron, Arduino ve Raspberry Pi kutuları, robot | Parçalar birbirine uyar, desteksiz basılır |
+| ✔ | Hobi kitaplığı: pompa, drone, Arduino ve Raspberry Pi kutuları, robot | Parçalar birbirine uyar, desteksiz basılır |
 | ✔ | Yönetim sayfası: kullanıcı, tasarım sayısı, MB, son kullanım | Yalnız yönetici görür |
 | ✔ | Kart ve giriş çıkış kutuları (bağlantı yerleri kesik), yaylı parçalar ve yuvaları | Takımlar yolu boyunca çarpışmaz |
 | ✔ | Tanıtım sitesi orscad.com, program app.orscad.com | Eski adresteki yerel tasarımlar kurtarılır, eski e-posta bağlantıları çalışır |

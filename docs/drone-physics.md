@@ -15,14 +15,14 @@ Bu belge `src/modes/drone/engine/` içindeki her hesabın denklemini, kaynağın
 | Motor devri ve akımı, tam gaz | T-Motor yük tabloları, 16 satır | devir %3,9, akım %6,0 |
 | Motor ve pervane ayrı tablolardan | T-Motor, 7 satır | itki %8,8, akım %7,0; en çok %21 |
 | Yarım gazda batarya akımı | T-Motor, 15 satır | %6,9 |
-| En uzun uçuş süresi | 6 hazır dron | %20; en çok %40 |
+| En uzun uçuş süresi | 6 hazır drone | %20; en çok %40 |
 | Sürükleme eğimi, 5 inç, 3-6 m/s | Hattenberger ve ark. bağıntısı | en çok %13 |
 | Havada durma gücü, benzetim ile denge hesabı | kendi içinde | < %0,5 |
 | 1 ms adımın sayısal hatası, 2 s manevra | 0,125 ms adım | 2 mm |
 
-Hatalar karesel ortalamadır. Altı dronun ayrıntısı:
+Hatalar karesel ortalamadır. Altı drone’un ayrıntısı:
 
-| Dron | Yazılı (dk) | Hesap (dk) | Fark |
+| Drone | Yazılı (dk) | Hesap (dk) | Fark |
 |---|---|---|---|
 | DJI Mavic 2 | 31 | 27,3 | −%12 |
 | DJI Mavic 3 | 46 | 37,2 | −%19 |
@@ -31,7 +31,7 @@ Hatalar karesel ortalamadır. Altı dronun ayrıntısı:
 | DJI Matrice 600 Pro | 18 | 25,2 | +%40 |
 | Skydio 2 | 23 | 21,9 | −%5 |
 
-Bu dronların motor ve pervane ayrıntısı yayımlanmadığı için sınıf değeri kullanıldı. Yazılı süreler üretici beyanıdır; Matrice 600 Pro'nunki büyük olasılıkla yüklü ve paylıdır. Phantom 3 için Deters ve ark. (2017) kendi hesaplarında havada durma süresini 28,4 dakika bulmuş, bu motor 22 dakika bulur.
+Bu drone’ların motor ve pervane ayrıntısı yayımlanmadığı için sınıf değeri kullanıldı. Yazılı süreler üretici beyanıdır; Matrice 600 Pro'nunki büyük olasılıkla yüklü ve paylıdır. Phantom 3 için Deters ve ark. (2017) kendi hesaplarında havada durma süresini 28,4 dakika bulmuş, bu motor 22 dakika bulur.
 
 ### Hangi sayı neye göre ayarlandı
 
@@ -86,7 +86,7 @@ Her parça kutu ya da çubuk sayılır, paralel eksen teoremiyle toplanır. Adı
 Ucunda motor olan ankastre kiriş: gerilme σ = M c / I, çökme F L³ / (3 E I), ilk titreşim √(3EI / ((m + 33/140 m_kol) L³)) / 2π. Dolgulu baskıda çekirdek sertliği doluluğun karesiyle azalır (Gibson-Ashby). Üretim yöntemi ve yorulma için düşürme katsayıları (0,7-0,85 ve 0,35-0,5) **mühendislik kabulüdür, ölçüm değildir**. Vida delikleri, köşe yığılmaları ve gerçek çarpma hesaplanmaz.
 
 ### Gövde sürüklemesi (`airframe.js`)
-Kutu, kol ve motorların önden ve üstten alanı × sürükleme katsayısı. NASA rüzgâr tüneli dört dronda 0,017-0,028 m² ölçtü. Bizim alan tahminimiz bu dronların ölçüleriyle sınanmadı; ölçüm varsa `frame.dragArea` ile girilir. Kolun üstüne düşen rüzgârın itkiden çaldığı pay %2-15 (NASA: %5-15).
+Kutu, kol ve motorların önden ve üstten alanı × sürükleme katsayısı. NASA rüzgâr tüneli dört drone’da 0,017-0,028 m² ölçtü. Bizim alan tahminimiz bu drone’ların ölçüleriyle sınanmadı; ölçüm varsa `frame.dragArea` ile girilir. Kolun üstüne düşen rüzgârın itkiden çaldığı pay %2-15 (NASA: %5-15).
 
 ### Uçuş başarımı (`performance.js`)
 Düz uçuşta kuvvet dengesi yinelemeyle çözülür. En yüksek hız ve rüzgâr sınırı, gaz ve yatma sınırına dayanılan yerdir. Rüzgâr sınırında gaz %85'i, yatma 35°'yi geçmez. Süreler %20 batarya payı bırakır. Üst üste motorlarda üst rotor 0,90, alt rotor 0,81 itki verir (NASA); bu yaklaşık %26 ek güçtür, Southampton ölçümü %22-27.
@@ -107,7 +107,7 @@ Uyumlu motor, pervane ve batarya üçlülerinin hepsi denenir, sınırları aşa
 - Rüzgâr: logaritmik yer kesmesi ve alçak irtifa Dryden esintisi (MIL-F-8785C). `gustIntensity` yatay esintinin standart sapmasıdır (m/s).
 - Kontrolcü: konum → hız → açı → dönüş hızı → moment. Kazançlar motor gecikmesi ve eylemsizlikten kendiliğinden bulunur. Kipler: `acro`, `angle`, `altitude`, `position`.
 - Algılayıcılar: gerçek değer + tipik gürültü ve yavaş kayma. Gerçek bir kestirici (EKF) çalıştırılmaz.
-- Tek motor kaybı: dört motorluda güç kesilir ve dron düşer; altı ve sekiz motorlu kalan motorlarla uçar.
+- Tek motor kaybı: dört motorluda güç kesilir ve drone düşer; altı ve sekiz motorlu kalan motorlarla uçar.
 - Hız: bu bilgisayarda gerçek zamanın yaklaşık 125 katı.
 
 ## Hesaplanmayanlar

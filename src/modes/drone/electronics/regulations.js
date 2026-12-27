@@ -39,7 +39,7 @@ export function flightRules(grams) {
   }
   add('register', 'Madde 11', 'Uçurmadan önce SHGM’nin İHA sistemine kullanıcı kaydı yap.');
   add('certificate', 'Madde 23 ve 25', 'Uçuş yazılımının sertifikalı olması zorunlu; sertifikasız drone uçurulamaz. Betaflight ve ArduPilot ile kendi yaptığın drone için bu bir engel. Dışarıda uçmadan önce SHGM’ye yazıp sor.');
-  add('remote-id', 'Madde 23', 'Kayda giren drone uzaktan tanınabilmeli (uzaktan kimlik). Kendi yaptığın dronda bu özellik yoktur; SHGM’ye bunu da sor.');
+  add('remote-id', 'Madde 23', 'Kayda giren drone uzaktan tanınabilmeli (uzaktan kimlik). Kendi yaptığın drone’da bu özellik yoktur; SHGM’ye bunu da sor.');
   add('licence', 'Madde 15 ve 17', 'Hobi uçuşu için P0 lisansı gerekir, en az 10 yaş. Ticari uçuş P1 ister, en az 18 yaş.');
   add('limits', 'Madde 15', 'P0 ile yalnız gündüz, drone’u gözünle görerek, en çok 120 m yükseklikte ve 3000 m uzaklıkta uç.');
   add('zones', 'Madde 12', 'SHGM haritasında yalnız yeşil bölgede izinsiz uçulur. Kırmızı, turuncu ve boyanmamış her yer için uçuş izni al.');
