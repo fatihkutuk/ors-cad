@@ -115,6 +115,7 @@ export function gearPanel({ S, G, K, T, status, suggest, makeNode, makeGroup, ad
   function usualRatio(kind, element) {
     if (kind === 'wormWheel') return 30 / element.z;
     if (element.tip === 'ic') return 1 / 3;
+    if (element.arc) return 0.5;
     return kind === 'ring' || kind === 'crown' ? 3 : 2;
   }
 
@@ -291,7 +292,7 @@ export function gearPanel({ S, G, K, T, status, suggest, makeNode, makeGroup, ad
     };
     const rows = [el('p', { className: 'pairNames', textContent: src.node.ad })];
     if (src.elements.length > 1) {
-      rows.push(select('Dişlisi', src.elements.map((e, i) => [String(i), `${ops.findNode(src.node, e.node)?.ad || 'Dişli'} (${e.z ?? ''} diş)`]), String(m.which), v => {
+      rows.push(select('Hangi dişli', src.elements.map((e, i) => [String(i), `${ops.findNode(src.node, e.node)?.ad || 'Dişli'} (${e.z ?? ''} diş)`]), String(m.which), v => {
         state.mate = { which: +v };
         render();
       }, 'which'));
@@ -327,7 +328,7 @@ export function gearPanel({ S, G, K, T, status, suggest, makeNode, makeGroup, ad
     rows.push(el('div', { className: 'plan' }));
     const add = button(kinds[0][0] === 'set' && src.part.tur.startsWith('cycloid') ? 'Takımı tamamla' : 'Ekle', addMate, true);
     add.classList.add('add');
-    rows.push(el('div', { className: 'buttons' }, add), el('p', { className: 'text', textContent: `${src.part.tur.startsWith('cycloid') ? '' : 'Yönü değiştirmek için önizlemeyi sürükle. '}Karşılaştırmak için başka bir dişliye tıkla.` }));
+    rows.push(el('div', { className: 'buttons' }, add), el('p', { className: 'text', textContent: `${src.part.tur.startsWith('cycloid') ? '' : `${src.element.tip === 'dogru' ? 'Yerini' : 'Yönü'} değiştirmek için önizlemeyi sürükle. `}Karşılaştırmak için başka bir dişliye tıkla.` }));
     return rows;
   }
 
