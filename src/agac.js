@@ -1,17 +1,17 @@
 // Birleşik parçayı çözerken grubun ölçek, ayna, dönüş ve konumunu çocuklara aktarır.
 import { hesapla } from './ifade.js';
 const D = Math.PI / 180, yuv = v => Math.round(v * 1e4) / 1e4 || 0;
-const carp = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const quatMultiply = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 const eksen = (i, a) => { const q = [0, 0, 0, Math.cos(a * D / 2)]; q[i] = Math.sin(a * D / 2); return q; };
-export const aciToQ = ([x, y, z]) => carp(eksen(2, z), carp(eksen(1, y), eksen(0, x)));
+export const aciToQ = ([x, y, z]) => quatMultiply(eksen(2, z), quatMultiply(eksen(1, y), eksen(0, x)));
 export function qToAci([x, y, z, w]) { const s = Math.max(-1, Math.min(1, 2 * (w * y - z * x))); if (Math.abs(s) > .9999999) return [0, Math.sign(s) * 90, -Math.sign(s) * 2 * Math.atan2(x, w) / D]; return [Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y)) / D, Math.asin(s) / D, Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)) / D]; }
-const cevir = (q, v) => { const t = carp(carp(q, [...v, 0]), [-q[0], -q[1], -q[2], q[3]]); return t.slice(0, 3); };
+const cevir = (q, v) => { const t = quatMultiply(quatMultiply(q, [...v, 0]), [-q[0], -q[1], -q[2], q[3]]); return t.slice(0, 3); };
 const EK = { x: 0, y: 1, z: 2 };
 // Dünya ekseninde aynalama: konum hariç, dönüş (quaternion) ve yerel ayna eksenini birlikte günceller.
 export function aynaBirlestir(q, ayna, eksenAd) {
   const e = EK[eksenAd]; q = q.map((v, i) => i === 3 || i === e ? v : -v);
   if (!ayna) return { q, ayna: eksenAd }; if (ayna === eksenAd) return { q, ayna: undefined };
-  return { q: carp(q, eksen(3 - e - EK[ayna], 180)), ayna: undefined };
+  return { q: quatMultiply(q, eksen(3 - e - EK[ayna], 180)), ayna: undefined };
 }
 export const donusMat = q => { const k = [0, 1, 2].map(i => cevir(q, [0, 1, 2].map(j => +(i === j)))); return k.flat(); }; // sütun sütun 3×3
 const mc = (a, b) => { const o = []; for (let s = 0; s < 3; s++) for (let r = 0; r < 3; r++) o.push(a[r] * b[s * 3] + a[r + 3] * b[s * 3 + 1] + a[r + 6] * b[s * 3 + 2]); return o; };
@@ -33,7 +33,7 @@ export function grubuCoz(g, deg) {
     }
     if (g.ayna) { p[EK[g.ayna]] *= -1; ({ q, ayna } = aynaBirlestir(q, ayna, g.ayna)); }
     const co = c.olcek;
-    return { ...c, ayna, kon: cevir(Q, p.map(v => v * ol)).map((v, i) => yuv(v + kon[i])), don: qToAci(carp(Q, q)).map(yuv), olcek: ol === 1 ? co : Array.isArray(co) ? olc(co, deg).map(v => yuv(v * ol)) : yuv(n(co, 1) * ol) };
+    return { ...c, ayna, kon: cevir(Q, p.map(v => v * ol)).map((v, i) => yuv(v + kon[i])), don: qToAci(quatMultiply(Q, q)).map(yuv), olcek: ol === 1 ? co : Array.isArray(co) ? olc(co, deg).map(v => yuv(v * ol)) : yuv(n(co, 1) * ol) };
   });
 }
-export { cevir, carp };
+export { cevir, quatMultiply };

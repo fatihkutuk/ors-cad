@@ -3,7 +3,7 @@
 import { toStored } from './core/file-format.js';
 import { PARCALAR, GRUPLAR } from './kitaplik/index.js';
 import { hesapla } from './ifade.js';
-import { aciToQ, qToAci, cevir, carp } from './agac.js';
+import { aciToQ, qToAci, cevir, quatMultiply } from './agac.js';
 import { topoloji } from './topoloji.js';
 import { hesap as vidaHesap, katmanlar, yerlestir, aralik, tasma, vidAyir, VARSAYILAN } from './vida.js';
 import { YUVA_BAS, YUVA_UC } from './kitaplik/vida.js';
@@ -99,7 +99,7 @@ export function tezgahKur(K) {
     cogalt: g => dene(() => {
       const l = coklu(g.parcalar), adet = g.adet; if (!(Number.isInteger(adet) && adet > 1 && adet <= 200)) throw new Error('adet 2 ile 200 arasında olmalı (aslı da sayılır)'); const id = [], ekle = f => vidAyir(l.map(d => { const y = yeniKimlik(structuredClone(d)); y.ad = adBul(belge.dugum, y.ad); f(y, d); belge.dugum.push(y); id.push(y.id); return y; }), yeniId), sy = (d, k) => [0, 1, 2].map(i => hesapla(d[k][i] ?? 0, deg));
       if (g.aralik) { const a = uclu(g.aralik, 'aralik').map(v => hesapla(v, deg)); for (let i = 1; i < adet; i++) ekle((y, d) => { y.kon = sy(d, 'kon').map((v, j) => yuv(v + a[j] * i)); }); }
-      else { const m = [...ikili(g.merkez || [0, 0], 'merkez').slice(0, 2), 0], top = g.aci ?? 360, tam = Math.abs(top) >= 359.99; for (let i = 1; i < adet; i++) { const a = top / (tam ? adet : adet - 1) * i * Math.PI / 180, q = [0, 0, Math.sin(a / 2), Math.cos(a / 2)]; ekle((y, d) => { y.kon = cevir(q, sy(d, 'kon').map((v, j) => v - m[j])).map((v, j) => yuv(v + m[j])); y.don = qToAci(carp(q, aciToQ(sy(d, 'don')))).map(yuv); }); } } return { idler: [...l.map(d => d.id), ...id] };
+      else { const m = [...ikili(g.merkez || [0, 0], 'merkez').slice(0, 2), 0], top = g.aci ?? 360, tam = Math.abs(top) >= 359.99; for (let i = 1; i < adet; i++) { const a = top / (tam ? adet : adet - 1) * i * Math.PI / 180, q = [0, 0, Math.sin(a / 2), Math.cos(a / 2)]; ekle((y, d) => { y.kon = cevir(q, sy(d, 'kon').map((v, j) => v - m[j])).map((v, j) => yuv(v + m[j])); y.don = qToAci(quatMultiply(q, aciToQ(sy(d, 'don')))).map(yuv); }); } } return { idler: [...l.map(d => d.id), ...id] };
     }),
     degisken: g => dene(() => { if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(g.ad || '')) throw new Error('Değişken adı harfle başlamalı, boşluk içermemeli'); if (!olcuMu(g.deger)) throw new Error('deger gerekli'); const i = belge.deg.findIndex(d => d.ad === g.ad), y = { ad: g.ad, ifade: String(g.deger) }; if (i < 0) belge.deg.push(y); else belge.deg[i] = y; return { idler: [] }; }),
     sil: g => dene(() => { const l = coklu(g.parcalar); if (l.some(d => d.kilit)) throw new Error('Kilitli parça silinmez'); belge.dugum = belge.dugum.filter(d => !l.includes(d)); return { idler: [] }; }),

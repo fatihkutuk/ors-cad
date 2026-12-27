@@ -1,7 +1,7 @@
 // Akıllı vida hesabı, arayüzden bağımsız. Vida, somun ve parçalardaki yuvalar ortak bir "vid" etiketi taşır; ölçü değişince hepsi birlikte değişir.
 import { METRIK, metrik } from './parcalar.js';
 import { basOlcu, BOYLAR, PIRINC, GECIS, YUVA_BAS, YUVA_UC } from './kitaplik/vida.js';
-import { aciToQ, qToAci, carp, cevir } from './agac.js';
+import { aciToQ, qToAci, quatMultiply, cevir } from './agac.js';
 import { hesapla } from './ifade.js';
 import { donusum, icice } from './hareket.js';
 const nok = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], vek = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], cik = (a, b) => a.map((v, i) => v - b[i]), top = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), boy = a => Math.hypot(...a), bir = a => { const l = boy(a) || 1; return a.map(v => v / l); };
@@ -62,7 +62,7 @@ export function yerlestir(liste, { o, n, kat, b, g, no }, yeniId) {
   for (const k of kat) { if (derin > h.yuva.z - .01) break; derin += k.t; y = y.map(d => {
     if (d.id !== k.id) return d; if (d.kilit) throw new Error(`${d.ad} kilitli`); const kes = { id: yeniId(), tur: 'vidayuva', ad: `${adi(b)} vida yuvası`, islem: 'delik', p: h.yuva, kon: o.map(yuv), don: aci(q), renk: METAL, vid: { ...vid, rol: 'yuva' } };
     const duz = d.tur === 'grup' && !d.kip && !d.isl?.length && !d.mat && !d.ayna && (d.olcek === undefined || d.olcek === 1) && [...(d.kon || []), ...(d.don || [])].every(v => typeof v === 'number') && !d.cocuk.some(c => c.islem === 'kesisim'); if (!duz) return { id: yeniId(), tur: 'grup', ad: d.ad, cocuk: [d, kes], kon: [0, 0, 0], don: [0, 0, 0], renk: d.renk };
-    const Q = aciToQ(d.don || [0, 0, 0]), T = [-Q[0], -Q[1], -Q[2], Q[3]]; return { ...d, cocuk: [...d.cocuk, { ...kes, kon: cevir(T, cik(o, d.kon || [0, 0, 0])).map(yuv), don: aci(carp(T, q)) }] }; }); }
+    const Q = aciToQ(d.don || [0, 0, 0]), T = [-Q[0], -Q[1], -Q[2], Q[3]]; return { ...d, cocuk: [...d.cocuk, { ...kes, kon: cevir(T, cik(o, d.kon || [0, 0, 0])).map(yuv), don: aci(quatMultiply(T, q)) }] }; }); }
   return [...y, ...metaller(vid, o, q, () => yeniId())];
 }
 export const gruptakiler = (l, g) => l.flatMap(d => [...(d.vid?.g === g ? [d] : []), ...(d.cocuk ? gruptakiler(d.cocuk, g) : [])]);

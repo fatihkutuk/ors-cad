@@ -3,7 +3,7 @@
 import { topoloji, v3cik as cik, v3nok as nok, v3vek as vek, v3bir as bir, v3boy as boy } from './topoloji.js';
 import { tara, enBoy } from './yapis.js';
 import { yon } from './vida.js';
-import { aciToQ, qToAci, carp, cevir as qUyg } from './agac.js';
+import { aciToQ, qToAci, quatMultiply, cevir as qUyg } from './agac.js';
 const top = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], ters = q => [-q[0], -q[1], -q[2], q[3]], TAU = Math.PI * 2, yuv = v => Math.round(v * 1e4) / 1e4 || 0;
 const tabanlar = n => { const x = bir(Math.abs(n[2]) > .9 ? vek([0, 1, 0], n) : vek([0, 0, 1], n)); return [x, vek(n, x)]; };
 
@@ -35,11 +35,11 @@ function cember(a, b, c) { const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - 
 // --- yerleşim: { q: dördey, t: öteleme }
 const BIRIM = { q: [0, 0, 0, 1], t: [0, 0, 0] };
 export const uygula = (T, p) => top(qUyg(T.q, p), T.t);
-export const ardarda = (B, A) => ({ q: carp(B.q, A.q), t: uygula(B, A.t) });
+export const ardarda = (B, A) => ({ q: quatMultiply(B.q, A.q), t: uygula(B, A.t) });
 const uygS = (T, s) => ({ ...s, c: uygula(T, s.c), n: qUyg(T.q, s.n), ...(s.duz ? { duz: qUyg(T.q, s.duz) } : {}) });
 export const matris = T => { const x = qUyg(T.q, [1, 0, 0]), y = qUyg(T.q, [0, 1, 0]), z = qUyg(T.q, [0, 0, 1]); return [...x, 0, ...y, 0, ...z, 0, ...T.t, 1]; };
 /** Belgedeki parçayı yerleşime göre taşır */
-export const tasiDugum = (d, T, kon, don) => ({ ...d, kon: uygula(T, kon).map(yuv), don: qToAci(carp(T.q, aciToQ(don))).map(yuv) });
+export const tasiDugum = (d, T, kon, don) => ({ ...d, kon: uygula(T, kon).map(yuv), don: qToAci(quatMultiply(T.q, aciToQ(don))).map(yuv) });
 // a yönünü b yönüne en kısa yoldan götüren dönüş
 function kisa(a, b) { const c = nok(a, b); if (c > .9999999) return [0, 0, 0, 1]; if (c < -.9999999) { const [x] = tabanlar(a); return [...x, 0]; } const v = vek(a, b), w = 1 + c, u = Math.hypot(...v, w); return [...v, w].map(q => q / u); }
 const eksendeDon = (n, a) => [...n.map(v => v * Math.sin(a / 2)), Math.cos(a / 2)], dikey = (v, n) => top(v, n, -nok(v, n)), aci = (u, v, n) => Math.atan2(nok(vek(u, v), n), nok(u, v));
@@ -52,8 +52,8 @@ function adaylar(F, M) {
   const ekle = (q, f, m) => { const n = f.n, c = qUyg(q, m.c), t = dikey(cik(f.c, c), n), k = [...q.map(v => v * (q[3] < 0 || q[3] === 0 && q[0] < 0 ? -1 : 1)), ...dikey(t, n)].map(v => Math.round(v * 20)).join(); if (l.has(k)) return; const T = { q, t }; let puan = 0; const mm = M.map(s => uygS(T, s)); for (const s of mm) { let e = 0; for (const g of F) { if (Math.abs(nok(g.n, s.n)) < .9999 || boy(dikey(cik(g.c, s.c), g.n)) > .3) continue; const u = uyar(g, s); e = Math.max(e, u === 'pim' ? 3 : u ? 1.2 : 0); } puan += e; } l.set(k, { T, n, puan }); };
   const iki = es.length > 260 ? es.filter(e => e.t === 'pim' || e.f.r < 3).slice(0, 260) : es;
   for (let i = 0; i < iki.length; i++) { const e = iki[i]; for (const s of [1, -1]) {
-    const q0 = kisa(e.m.n, e.f.n.map(v => v * s)); if (e.t === 'pim') { const a = e.f.duz && e.m.duz ? aci(qUyg(q0, e.m.duz), e.f.duz, e.f.n) : 0; ekle(a ? carp(eksendeDon(e.f.n, a), q0) : q0, e.f, e.m); }
-    for (let j = i + 1; j < iki.length; j++) { const g = iki[j]; if (g.f === e.f || g.m === e.m || Math.abs(nok(g.f.n, e.f.n)) < .9999 || Math.abs(nok(g.m.n, e.m.n)) < .9999) continue; const u = dikey(cik(g.f.c, e.f.c), e.f.n), v = dikey(cik(g.m.c, e.m.c), e.m.n), D = boy(u); if (D < 1.5 || Math.abs(D - boy(v)) > .25) continue; if (l.size > 4000) break; ekle(carp(eksendeDon(e.f.n, aci(qUyg(q0, v), u, e.f.n)), q0), e.f, e.m); }
+    const q0 = kisa(e.m.n, e.f.n.map(v => v * s)); if (e.t === 'pim') { const a = e.f.duz && e.m.duz ? aci(qUyg(q0, e.m.duz), e.f.duz, e.f.n) : 0; ekle(a ? quatMultiply(eksendeDon(e.f.n, a), q0) : q0, e.f, e.m); }
+    for (let j = i + 1; j < iki.length; j++) { const g = iki[j]; if (g.f === e.f || g.m === e.m || Math.abs(nok(g.f.n, e.f.n)) < .9999 || Math.abs(nok(g.m.n, e.m.n)) < .9999) continue; const u = dikey(cik(g.f.c, e.f.c), e.f.n), v = dikey(cik(g.m.c, e.m.c), e.m.n), D = boy(u); if (D < 1.5 || Math.abs(D - boy(v)) > .25) continue; if (l.size > 4000) break; ekle(quatMultiply(eksendeDon(e.f.n, aci(qUyg(q0, v), u, e.f.n)), q0), e.f, e.m); }
   } }
   return [...l.values()].sort((a, b) => b.puan - a.puan);
 }

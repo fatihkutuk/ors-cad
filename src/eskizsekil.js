@@ -27,7 +27,7 @@ export function karele(s, ad, p) {
 export function cizgiYap(s) {
   const [x0, y0, x1, y1] = kutu(s), r = Math.min(s.yr || 0, (x1 - x0) / 2, (y1 - y0) / 2), k = Math.tan(22.5 * D), n = r > .01 ? [[x0 + r, y0], [x1 - r, y0, k], [x1, y0 + r], [x1, y1 - r, k], [x1 - r, y1], [x0 + r, y1, k], [x0, y1 - r], [x0, y0 + r, k]] : [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return { tur: 'cokgen', n, ...(s.delik ? { delik: true } : {}) };
 }
-export function dondur(s, aci) {
+export function rotateShape(s, aci) {
   const [x0, y0, x1, y1] = kutu(s), o = [(x0 + x1) / 2, (y0 + y1) / 2], c = Math.cos(aci * D), S = Math.sin(aci * D), f = p => { const x = p[0] - o[0], y = p[1] - o[1], q = [yv(o[0] + x * c - y * S), yv(o[1] + x * S + y * c)]; if (p[2]) q.push(p[2]); return q; };
   if (!aci) return structuredClone(s); if (s.m) return s.k ? { ...structuredClone(s), aci: yv((s.aci || 0) + aci) } : structuredClone(s); if (s.tur === 'kanal') return { ...structuredClone(s), a: f(s.a), b: f(s.b) };
   if (s.tur === 'dortgen') { if (Math.abs(aci % 90) < 1e-6) return { ...structuredClone(s), a: f(s.a), b: f(s.b) }; s = cizgiYap(s); } return { ...structuredClone(s), n: s.n.map(f) };

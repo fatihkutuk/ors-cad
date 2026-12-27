@@ -1,7 +1,7 @@
 // Puts one gear exactly beside another: axis, centre distance and height. The tooth phase is set afterwards by "hizala".
 // No DOM. Frames are { o, n, e } like the elements in links.js.
 import { hesapla } from '../ifade.js';
-import { aciToQ, qToAci, carp } from '../agac.js';
+import { aciToQ, qToAci, quatMultiply } from '../agac.js';
 import { TAU } from './involute.js';
 import { add, sub, dot, cross, unit, len, idealDistance, angleOf } from './links.js';
 import * as mech from './mechanism.js';
@@ -144,7 +144,7 @@ const spin = (q, v) => {
 /** Rigid motion that carries frame "from" onto frame "to" */
 export function motionBetween(from, to) {
   const a = quaternion(from);
-  const q = carp(quaternion(to), [-a[0], -a[1], -a[2], a[3]]);
+  const q = quatMultiply(quaternion(to), [-a[0], -a[1], -a[2], a[3]]);
   return { q, t: sub(to.o, spin(q, from.o)) };
 }
 
@@ -155,7 +155,7 @@ export function moveNode(node, motion, deg = {}) {
   return {
     ...node,
     kon: add(spin(motion.q, read(node.kon)), motion.t).map(round),
-    don: qToAci(carp(motion.q, aciToQ(read(node.don)))).map(round),
+    don: qToAci(quatMultiply(motion.q, aciToQ(read(node.don)))).map(round),
   };
 }
 

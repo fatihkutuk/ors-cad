@@ -1,7 +1,7 @@
 // Hareket hesabı: tasarımdaki dişli, kremayer ve kasnakları bulur, birbirine değenleri bağlar, motor dönünce kimin ne kadar döndüğünü verir.
 // Arayüzden bağımsızdır. Açılar radyan, uzunluklar mm; hızlar motorun bir radyanlık dönüşü içindir.
 import { hesapla } from './ifade.js';
-import { aciToQ, qToAci, carp, donusMat } from './agac.js';
+import { aciToQ, qToAci, quatMultiply, donusMat } from './agac.js';
 import { worldElement, idealDistance, sectorRoom, specialLink, specialPhase, cycloidLinks, isCycloid, hasTeeth } from './gears/links.js';
 import { solveMotion, contactDirection } from './gears/solve.js';
 const TAU = Math.PI * 2, nok = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], vek = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -129,10 +129,10 @@ export function hizala(dugumler, ayar, motor) {
   for (let tur = 0; tur < 60; tur++) {
     const M = mekanizma(l, ayar), g = new Map(M.govde.map(q => [q.id, q])), gor = new Set([motor]), sira = [motor]; let is = null;
     while (sira.length && !is) { const id = sira.shift(); for (const b of M.bag) { if (b.a !== id && b.b !== id) continue; const o = b.a === id ? b.b : b.a; if (gor.has(o)) continue; gor.add(o); sira.push(o); if (cvr.has(o) || kilitli.has(o) || !hasTeeth(b)) continue; const q = b.tip === 'kremayer' && b.donen !== o ? -disKaymasi(b) * b.oran : disKaymasi(b.tip === 'kremayer' || b.b === o ? b : ters(b)); cvr.set(o, q); if (Math.abs(q) > 1e-5) { is = [o, q]; break; } } }
-    if (!is) break; const o = g.get(is[0]); l = l.map(d => d.id === o.id ? dondur(d, o, is[1], ayar.deg) : d);
+    if (!is) break; const o = g.get(is[0]); l = l.map(d => d.id === o.id ? turnNode(d, o, is[1], ayar.deg) : d);
   }
   return l;
 }
 const ters = b => ({ ...b, a: b.b, b: b.a, da: b.db, db: b.da });
 const yuv = v => Math.round(v * 1e4) / 1e4 || 0;
-export function dondur(d, g, q, deg = {}) { const n = a => [0, 1, 2].map(i => hesapla(a?.[i] ?? 0, deg)); if (g.tip === 'dogru') return { ...d, kon: top(n(d.kon), g.yon, q).map(yuv) }; const m = donMat(g.o, g.n, q), k = n(d.kon), Q = [...g.n.map(v => v * Math.sin(q / 2)), Math.cos(q / 2)]; return { ...d, kon: [0, 1, 2].map(r => yuv(m[r] * k[0] + m[r + 4] * k[1] + m[r + 8] * k[2] + m[r + 12])), don: qToAci(carp(Q, aciToQ(n(d.don)))).map(yuv) }; }
+export function turnNode(d, g, q, deg = {}) { const n = a => [0, 1, 2].map(i => hesapla(a?.[i] ?? 0, deg)); if (g.tip === 'dogru') return { ...d, kon: top(n(d.kon), g.yon, q).map(yuv) }; const m = donMat(g.o, g.n, q), k = n(d.kon), Q = [...g.n.map(v => v * Math.sin(q / 2)), Math.cos(q / 2)]; return { ...d, kon: [0, 1, 2].map(r => yuv(m[r] * k[0] + m[r + 4] * k[1] + m[r + 8] * k[2] + m[r + 12])), don: qToAci(quatMultiply(Q, aciToQ(n(d.don)))).map(yuv) }; }

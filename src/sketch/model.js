@@ -1,6 +1,6 @@
 // The sketch being edited: shapes, constraints and undo history. DOM-free.
 // Every edit goes through here, so relations are always re-solved before a change becomes visible.
-import { cizgiYap, dondur } from '../eskizsekil.js';
+import { cizgiYap, rotateShape } from '../eskizsekil.js';
 import { addConstraint, freedom, lockedShapes, pruneConstraints, refKind, remapConstraints, setDimension, solve, withoutShape } from './constraints.js';
 import { round6 } from './geometry.js';
 import { offsetShape } from './offset.js';
@@ -92,7 +92,7 @@ export function createSketch(source) {
 
   // A turned rectangle becomes a closed line; its relations move along and its right angles become real relations
   function rotate(original, angle) {
-    const turned = { ...dondur(original, angle), id: original.id };
+    const turned = { ...rotateShape(original, angle), id: original.id };
     if (original.tur !== 'dortgen' || !isRelated(original.id)) return replace(turned);
     if (turned.tur === 'dortgen') {
       const quarter = ((Math.round(angle / 90) % 4) + 4) % 4;
