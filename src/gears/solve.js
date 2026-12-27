@@ -7,6 +7,7 @@ import { rotationAbout } from './matrix.js';
  * hiz: turn of each body for one radian of the motor (mm for a rack; the average for stepping drives)
  * egri: Map(id → { angle(q) } | { pose(q) }) for bodies that do not turn evenly
  * kilit: bodies that cannot move as asked, neden: why, in Turkish
+ * cycles: motor turns after which a ready-made mechanism repeats
  * aralik: how far the motor may turn, yon: the only direction it may turn (+1, -1, or 0 when either is fine)
  */
 export function solveMotion(M, motor) {
@@ -15,7 +16,7 @@ export function solveMotion(M, motor) {
   const egri = new Map();
   const kilit = new Set();
   const neden = [];
-  const result = { hiz, egri, kilit, neden, aralik: null, yon: 0 };
+  const result = { hiz, egri, kilit, neden, cycles: 1, aralik: null, yon: 0 };
   if (!bodies.has(motor) || bodies.get(motor).tip === 'dogru') return result;
   hiz.set(motor, 1);
   const angleAt = (id, q) => {
@@ -31,7 +32,7 @@ export function solveMotion(M, motor) {
   while (queue.length) {
     const id = queue.shift();
     for (const link of M.bag) {
-      if (link.a !== id && link.b !== id) continue;
+      if ((link.a !== id && link.b !== id) || link.a === link.b) continue;
       const other = link.a === id ? link.b : link.a;
       const forward = link.tip === 'kremayer' ? link.donen === id : link.a === id;
       if (link.oneWay && link.driver !== id) {
@@ -91,6 +92,11 @@ function limitTravel(M, result) {
     if (link.tip === 'kremayer') {
       const speed = result.hiz.get(link.donen === link.a ? link.b : link.a);
       if (speed) keep((link.x - link.L / 2) / speed, (link.x + link.L / 2) / speed);
+    }
+    if (link.tip === 'link' && result.hiz.get(link.a)) {
+      const speed = result.hiz.get(link.a);
+      result.cycles = Math.max(result.cycles, link.cycles / Math.abs(speed));
+      if (link.range) keep(link.range[0] / speed, link.range[1] / speed);
     }
     for (const [g, id, other] of [[link.da, link.a, link.db], [link.db, link.b, link.da], [link.d, link.donen, link.k]]) {
       const speed = result.hiz.get(id);

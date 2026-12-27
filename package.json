@@ -12,6 +12,8 @@
     "site:shots": "node arac/site/shoot-program.mjs",
     "test": "vitest run --dir test",
     "preview": "vite preview",
+    "layout": "node arac/mechanism-layout.mjs",
+    "setcheck": "node arac/mechanism-check.mjs",
     "kucuk": "node arac/kucuk.mjs",
     "ornek": "vitest run --dir arac",
     "masaustu": "vite build && electron .",

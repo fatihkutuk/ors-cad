@@ -2,6 +2,8 @@ import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import { cekirdekKur } from './cekirdek.js';
 import { PARCALAR, HAZIR, coz as hazirCoz } from './kitaplik/index.js';
+import { resizeSet, setNodes, splitKits } from './kitaplik/mechanisms-core.js';
+import { placeSet } from './assembly/packing.js';
 import { hesapla } from './ifade.js';
 import { tipleriYukle } from './yazi.js';
 import { sahneKur, THREE, V } from './sahne.js';
@@ -68,7 +70,7 @@ const S = {
   hafif(idler) { S.hesap(idler); G.parcaCiz(K, S.belge.dugum.filter(d => !d.gizli && S.son.get(d.id)?.m).map(d => { const s = S.son.get(d.id); return { d, m: s.m, no: s.no, secili: S.secili.has(d.id) }; })); panel.sayilar(); },
   guncelle() { S.hesap(); S.ciz(); const h = S.belge.dugum.find(d => S.son.get(d.id)?.hata); if (h && !S.hata) durum(`${h.ad}: ${S.son.get(h.id).hata}`, 1); else if (!S.hata) ipucu(); $('#baslangic').hidden = !!S.belge.dugum.length; for (const f of dinleyen) f(); },
   sec(id, coklu) { if (alet.aktif()) return; oneriKapat(); if (!coklu) S.secili = new Set(id ? [id] : []); else if (S.secili.has(id)) S.secili.delete(id); else S.secili.add(id); S.ciz(); ipucu(); for (const f of dinleyen) f(true); },
-  cogaltYerinde() { const y = [...S.secili].map(id => { const d = yeniKimlik(kopya(S.bul(id))); d.ad = adBul(d.ad); return d; }); vidAyir(y, yeniId); S.sonCogalt = [...S.secili].map((id, i) => [id, y[i].id]); S.belge.dugum.push(...y); S.secili = new Set(y.map(d => d.id)); S.hesap(); S.ciz(); },
+  cogaltYerinde() { const y = [...S.secili].map(id => { const d = yeniKimlik(kopya(S.bul(id))); d.ad = adBul(d.ad); return d; }); vidAyir(y, yeniId); splitKits(y, yeniId); S.sonCogalt = [...S.secili].map((id, i) => [id, y[i].id]); S.belge.dugum.push(...y); S.secili = new Set(y.map(d => d.id)); S.hesap(); S.ciz(); },
   birakildi: l => delikOner(l),
   // Baskıya girecek katı: birleşik parçanın içindeki vida ve somun çıkarılır
   cikti: d => B.ciktiKati(K, d, S.belge.deg, S.son.get(d.id)?.m),
@@ -105,7 +107,7 @@ function delikAc() {
 let delikHedef = null;
 function delikSec(v) { const d = S.bul(delikHedef), k = v && S.bul(v.id); if (!d || !k || k === d) return durum('Kesecek öteki parçaya tıkla. Esc: vazgeç'); if (!ortakMi(S.son.get(d.id).m, S.son.get(k.id).m)) return durum(`${k.ad}, ${d.ad} parçasına değmiyor. Önce içine taşı`, 1); delikAcIs([d], [k]); }
 // Aynı ölçüdeki eşlerinden biri değişince ötekileri de sorar
-function benzerSor(tur, once, alan, deger) { const k = JSON.stringify(once || {}), l = []; (function gez(d) { for (const q of d) { if (q.tur === tur && !q.kilit && !q.vid && JSON.stringify(q.p || {}) === k) l.push(q.id); if (q.cocuk && !q.kilit) gez(q.cocuk); } })(S.belge.dugum); if (!l.length) return; const s = new Set(l), P = PARCALAR[tur]; oner(`Aynı ölçüde ${l.length} ${P?.ad || 'parça'} daha var.`, 'Onları da değiştir', () => { const yap = d => { if (d.kilit) return d; const q = d.cocuk ? { ...d, cocuk: d.cocuk.map(yap) } : d; return s.has(d.id) ? { ...q, p: { ...q.p, [alan]: deger } } : q; }; S.degistir(() => { S.belge.dugum = S.belge.dugum.map(yap); }); oneriKapat(); durum(`${l.length + 1} parça birlikte değişti`); }); }
+function benzerSor(tur, once, alan, deger, d) { if (d?.kit && PARCALAR[tur]?.set) return offerSetResize(d, once); const k = JSON.stringify(once || {}), l = []; (function gez(d) { for (const q of d) { if (q.tur === tur && !q.kilit && !q.vid && JSON.stringify(q.p || {}) === k) l.push(q.id); if (q.cocuk && !q.kilit) gez(q.cocuk); } })(S.belge.dugum); if (!l.length) return; const s = new Set(l), P = PARCALAR[tur]; oner(`Aynı ölçüde ${l.length} ${P?.ad || 'parça'} daha var.`, 'Onları da değiştir', () => { const yap = d => { if (d.kilit) return d; const q = d.cocuk ? { ...d, cocuk: d.cocuk.map(yap) } : d; return s.has(d.id) ? { ...q, p: { ...q.p, [alan]: deger } } : q; }; S.degistir(() => { S.belge.dugum = S.belge.dugum.map(yap); }); oneriKapat(); durum(`${l.length + 1} parça birlikte değişti`); }); }
 const turDegis = id => S.degistir(() => { const d = S.bul(id); if (d.islem === 'delik') delete d.islem; else d.islem = 'delik'; });
 
 // --- görünüm
@@ -131,7 +133,56 @@ G.sonra.push(() => { const m = G.kam.matrixWorldInverse.elements, e = v => Math.
 // --- komutlar
 const secimler = () => [...S.secili].map(S.bul).filter(Boolean), acikSecim = () => secimler().filter(d => !d.kilit);
 function bosYer(d, r) { d.kon = B.bosYer(r.olcu.kutu, [...S.son.values()].filter(s => s.olcu).map(s => s.olcu.kutu), S.tabla(), S.tabla().yuvarlak); }
-function ekle(tur, ek = {}) { if (tur === 'eskiz' && !ek.eskiz) return eskizBasla(); const ist = tur; [tur, ek] = hazirCoz(tur, ek); const d = yeniDugum(tur, ek); if (!ek.kon) { try { const r = K.tek(d, S.belge.deg); bosYer(d, { olcu: K.olcu(r.m) }); } catch (e) { durum(e.message, 1); if (!S.belge.dugum.length && !PARCALAR[tur]) return null; } } S.degistir(() => { S.belge.dugum.push(d); S.secili = new Set([d.id]); }); palet.kullanildi(ist); const b = S.son.get(d.id)?.olcu?.kutu; if (b) gorunurYap(b); return d.id; }
+function ekle(tur, ek = {}) { if (tur === 'eskiz' && !ek.eskiz) return eskizBasla(); if (HAZIR[tur]?.set) return addSet(tur); const ist = tur; [tur, ek] = hazirCoz(tur, ek); const d = yeniDugum(tur, ek); if (!ek.kon) { try { const r = K.tek(d, S.belge.deg); bosYer(d, { olcu: K.olcu(r.m) }); } catch (e) { durum(e.message, 1); if (!S.belge.dugum.length && !PARCALAR[tur]) return null; } } S.degistir(() => { S.belge.dugum.push(d); S.secili = new Set([d.id]); }); palet.kullanildi(ist); const b = S.son.get(d.id)?.olcu?.kutu; if (b) gorunurYap(b); return d.id; }
+/** Lays the pieces of a set side by side, clear of everything else in the document */
+function laySet(nodes, busy) {
+  const boxes = nodes.map(d => K.olcu(K.tek({ ...d, kon: [0, 0, 0], don: [0, 0, 0] }, S.belge.deg).m).kutu);
+  return placeSet(nodes, boxes, busy, S.tabla());
+}
+const otherBoxes = kit => S.belge.dugum.filter(d => !kit || d.kit !== kit).map(d => S.son.get(d.id)?.olcu?.kutu).filter(Boolean);
+/** Puts all pieces of a ready set on the table and selects them, so that Montajla works on this set */
+function addSet(key) {
+  const set = HAZIR[key];
+  let nodes;
+  let box;
+  try {
+    nodes = setNodes(set.set, yeniId);
+    box = laySet(nodes, otherBoxes());
+  } catch (e) {
+    durum(e.message, 1);
+    return null;
+  }
+  S.degistir(() => { S.belge.dugum.push(...nodes); S.secili = new Set(nodes.map(d => d.id)); });
+  palet.kullanildi(key);
+  gorunurYap(box);
+  oner(`${set.ad}: ${nodes.length} parça eklendi.`, 'Montajla', montajAc);
+  return nodes[0].id;
+}
+/** A size of one set part changed: the other pieces, screws and rods included, can follow */
+function offerSetResize(d, before) {
+  const kit = d.kit;
+  oner('Takımın öteki parçaları eski ölçüde kaldı.', 'Takımı da uydur', () => {
+    const now = S.bul(d.id);
+    let result;
+    try {
+      result = now && resizeSet(S.belge.dugum, kit, before || {}, now.p, yeniId);
+      if (!result) return;
+      const ids = new Set(result.changed.map(q => q.id));
+      laySet(result.changed, otherBoxes(kit));
+      const placed = new Map(result.changed.map(q => [q.id, q]));
+      S.degistir(() => {
+        S.belge.dugum = result.nodes.map(q => placed.get(q.id) || q);
+        if (S.belge.montaj) for (const id of Object.keys(S.belge.montaj)) if (placed.has(id) || !S.bul(id)) delete S.belge.montaj[id];
+        if (S.belge.montaj && !Object.keys(S.belge.montaj).length) delete S.belge.montaj;
+        S.secili = ids;
+      });
+    } catch (e) {
+      return durum(e.message, 1);
+    }
+    oneriKapat();
+    durum(`${result.changed.length} parça yeni ölçüye uydu. Montajla yeniden birleştirir`);
+  });
+}
 function gorunurYap(b) { const k = [[b.min[0], b.min[1], 0], [b.max[0], b.max[1], b.max[2]]].map(p => G.izdusum(V(...p))), w = $('#tuval').clientWidth, h = $('#tuval').clientHeight, sag = $('#ozellik').hidden || w < 700 ? 20 : 296; if (k.some(([x, y]) => x < 20 || y < 20 || x > w - sag || y > h - 20)) G.bak(null, kutuHepsi()); }
 function sil() { if (alet.aktif()) alet.kapat(false); const l = acikSecim(); if (!l.length) return; S.degistir(() => { S.belge.dugum = S.belge.dugum.filter(d => !l.includes(d)); S.secili.clear(); }); durum(`${l.length === 1 ? l[0].ad : l.length + ' parça'} silindi. Ctrl+Z geri getirir`); }
 function tablayaIndir() { S.degistir(() => { for (const d of acikSecim()) { const s = S.son.get(d.id); if (s?.olcu) d.kon = [d.kon[0], d.kon[1], tasiDeger(d.kon[2], -s.olcu.kutu.min[2])]; } }); }
@@ -158,7 +209,7 @@ function coz(zorla) { const g = secimler().filter(d => d.tur === 'grup'); if (!g
 function delikYap(v) { const l = acikSecim(); if (!l.length) return; const h = typeof v === 'boolean' ? v : !l.every(d => d.islem === 'delik'); S.degistir(() => l.forEach(d => { if (h) d.islem = 'delik'; else delete d.islem; })); delikOner(S.secili); }
 const delikKisa = () => delikYap(); // H: katı ile kesici arasında geçiş
 function kopyala() { if (!S.secili.size) return; S.pano = kopya(secimler()); durum(`${S.pano.length} parça kopyalandı`); cubukCiz(); }
-function yapistir() { if (!S.pano) return; S.degistir(() => { const y = S.pano.map(d => { const q = yeniKimlik(kopya(d)); q.ad = adBul(q.ad); q.kon = [tasiDeger(q.kon[0], 10), tasiDeger(q.kon[1], -10), q.kon[2]]; S.belge.dugum.push(q); return q; }); vidAyir(y, yeniId); S.pano = kopya(y); S.secili = new Set(y.map(d => d.id)); }); }
+function yapistir() { if (!S.pano) return; S.degistir(() => { const y = S.pano.map(d => { const q = yeniKimlik(kopya(d)); q.ad = adBul(q.ad); q.kon = [tasiDeger(q.kon[0], 10), tasiDeger(q.kon[1], -10), q.kon[2]]; S.belge.dugum.push(q); return q; }); vidAyir(y, yeniId); splitKits(y, yeniId); S.pano = kopya(y); S.secili = new Set(y.map(d => d.id)); }); }
 function kilitle() { const l = secimler(); if (!l.length) return; const h = !l.every(d => d.kilit); S.degistir(() => l.forEach(d => { d.kilit = h || undefined; })); durum(h ? 'Kilitlendi, yanlışlıkla taşınmaz' : 'Kilit açıldı'); }
 function gizle() { if (S.secili.size) S.degistir(() => { secimler().forEach(d => { d.gizli = true; }); S.secili.clear(); }); }
 const gosterHepsi = () => S.degistir(() => S.belge.dugum.forEach(d => { delete d.gizli; }));

@@ -1,7 +1,9 @@
 // Arayüzsüz çizim tezgâhı: tasarımı adım adım kurar, her adımı gerçek çekirdekle hesaplar. Hatalı adım belgeyi değiştirmez.
 // MCP sunucusu bunu kullanır; belgesi programın kendi belgesidir.
 import { toStored } from './core/file-format.js';
-import { PARCALAR, GRUPLAR } from './kitaplik/index.js';
+import { PARCALAR, GRUPLAR, HAZIR } from './kitaplik/index.js';
+import { SETS, setNodes } from './kitaplik/mechanisms-core.js';
+import { placeSet } from './assembly/packing.js';
 import { hesapla } from './ifade.js';
 import { aciToQ, qToAci, cevir, quatMultiply } from './agac.js';
 import { topoloji } from './topoloji.js';
@@ -21,9 +23,10 @@ export const YON = { ust: [0, 0, 1], alt: [0, 0, -1], sag: [1, 0, 0], sol: [-1, 
 const nok = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], uz = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const kisa = v => Math.round(v * 100) / 100, sayiMi = v => typeof v === 'number' && Number.isFinite(v), olcuMu = v => sayiMi(v) || typeof v === 'string' && v.length < 200;
 const uclu = (v, ad) => { if (!Array.isArray(v) || v.length !== 3 || !v.every(olcuMu)) throw new Error(`${ad} üç sayı olmalı: [x, y, z]`); return v.map(q => sayiMi(q) ? yuv(q) : q); }, ikili = (v, ad) => { if (!Array.isArray(v) || v.length < 2 || !v.every(sayiMi)) throw new Error(`${ad} iki sayı olmalı: [x, y]`); return v; }, arti = (v, ad) => { if (!(sayiMi(v) && v > 0)) throw new Error(`${ad} sıfırdan büyük bir sayı olmalı`); return v; };
-export const parcaBilgi = tur => { const P = PARCALAR[tur]; return { tur, ad: P.ad, grup: P.grup, ...(P.delik ? { kesici: true } : {}), ...(P.metal ? { satinAlinir: true } : {}), olculer: Object.fromEntries(Object.entries(P.alan).map(([k, a]) => [k, { ad: a.e, varsayilan: a.v, ...(a.sec ? { secenek: a.sec.map(q => Array.isArray(q) ? `${q[0]}: ${q[1]}` : q) } : {}), ...(a.min !== undefined ? { enAz: a.min } : {}) }])) }; };
+const readySet = type => Object.hasOwn(HAZIR, type) && HAZIR[type].set ? { ...HAZIR[type], alan: SETS[HAZIR[type].set].fields } : null;
+export const parcaBilgi = tur => { const P = readySet(tur) || PARCALAR[tur]; return { tur, ad: P.ad, grup: P.grup, ...(P.set && P.konu ? { takim: `${SETS[P.set].seats({}).length} parça birlikte eklenir, sonra montajla ile birleşir. ${SETS[P.set].note}` } : {}), ...(P.delik ? { kesici: true } : {}), ...(P.metal ? { satinAlinir: true } : {}), olculer: Object.fromEntries(Object.entries(P.alan).map(([k, a]) => [k, { ad: a.e, varsayilan: a.v, ...(a.sec ? { secenek: a.sec.map(q => Array.isArray(q) ? `${q[0]}: ${q[1]}` : q) } : {}), ...(a.min !== undefined ? { enAz: a.min } : {}) }])) }; };
 export function parcaAra(sorgu, grup) {
-  const k = sade(sorgu || '').split(/\s+/).filter(Boolean); return Object.entries(PARCALAR).filter(([, P]) => !grup || P.grup === grup).map(([t, P]) => { const a = sade(P.ad), e = sade(`${t} ${P.ara || ''} ${P.grup}`); let p = 0; for (const q of k) { const s = a.split(' ').includes(q) ? 5 + (t === q || sade(P.ad) === `duz ${q}`) * 2 : a.includes(q) ? 3 : e.includes(q) ? 1 : 0; if (!s) return null; p += s; } return { t, p: p - a.length * .01 }; }).filter(Boolean).sort((a, b) => b.p - a.p).map(q => q.t);
+  const k = sade(sorgu || '').split(/\s+/).filter(Boolean); return Object.entries({ ...PARCALAR, ...Object.fromEntries(Object.entries(HAZIR).filter(([, H]) => H.set)) }).filter(([, P]) => !grup || P.grup === grup).map(([t, P]) => { const a = sade(P.ad), e = sade(`${t} ${P.ara || ''} ${P.grup}`); let p = 0; for (const q of k) { const s = a.split(' ').includes(q) ? 5 + (t === q || sade(P.ad) === `duz ${q}`) * 2 : a.includes(q) ? 3 : e.includes(q) ? 1 : 0; if (!s) return null; p += s; } return { t, p: p - a.length * .01 + (P.konu ? .5 : 0) }; }).filter(Boolean).sort((a, b) => b.p - a.p).map(q => q.t);
 }
 
 export function tezgahKur(K) {
@@ -69,9 +72,27 @@ export function tezgahKur(K) {
   }
 
   const gears = gearCommands({ K, doc: () => belge, deg: () => deg, change: dene, find: a => bul(a, true), makeNode: (l, tur, p, ad) => yeniDugum(l, tur, { p, ...(ad ? { ad } : {}) }), makeGroup: (l, c, ad) => grupYap(l, c, { ad: adBul(l, ad) }), freeX: () => { const k = kutular(); return k.length ? Math.max(...k.map(q => q.max[0])) : null; } });
+  /** All pieces of a ready set, side by side on the table */
+  function addSet(g) {
+    const set = readySet(g.tur);
+    const values = {};
+    for (const [key, value] of Object.entries(g.olculer || {})) {
+      if (!set.alan[key]) throw new Error(`${set.ad} takımında "${key}" ölçüsü yok. Var olanlar: ${Object.entries(set.alan).map(([k, a]) => `${k} (${a.e})`).join(', ')}`);
+      if (!['number', 'string'].includes(typeof value)) throw new Error(`${set.alan[key].e} için geçersiz değer`);
+      values[key] = value;
+    }
+    const nodes = setNodes(set.set, yeniId, values);
+    const boxes = nodes.map(d => K.olcu(K.tek({ ...d, kon: [0, 0, 0] }, belge.deg).m).kutu);
+    placeSet(nodes, boxes, [...son.values()].filter(s => s.olcu).map(s => s.olcu.kutu), tabla);
+    for (const node of nodes) {
+      node.ad = adBul(belge.dugum, node.ad);
+      belge.dugum.push(node);
+    }
+    return { idler: nodes.map(d => d.id) };
+  }
   const IS = {
     ...gears.commands,
-    parca_ekle: g => dene(() => { if (!Object.hasOwn(PARCALAR, g.tur)) { const o = parcaAra(g.tur).slice(0, 5); throw new Error(`"${g.tur}" adlı parça türü yok.${o.length ? ` Yakınları: ${o.join(', ')}.` : ''} parca_ara ile bak`); } const d = yeniDugum(belge.dugum, g.tur, { ...ortak(g), p: olculer(g.tur, g.olculer) }); if (d.islem === undefined) delete d.islem; koy(d, g.konum); belge.dugum.push(d); return { idler: [d.id] }; }),
+    parca_ekle: g => dene(() => { if (readySet(g.tur)) return addSet(g); if (!Object.hasOwn(PARCALAR, g.tur)) { const o = parcaAra(g.tur).slice(0, 5); throw new Error(`"${g.tur}" adlı parça türü yok.${o.length ? ` Yakınları: ${o.join(', ')}.` : ''} parca_ara ile bak`); } const d = yeniDugum(belge.dugum, g.tur, { ...ortak(g), p: olculer(g.tur, g.olculer) }); if (d.islem === undefined) delete d.islem; koy(d, g.konum); belge.dugum.push(d); return { idler: [d.id] }; }),
     eskiz_ekle: g => dene(() => { const y = YONTEM[g.yontem || 'yukselt']; if (!y) throw new Error(`yontem: ${Object.keys(YONTEM).join(', ')}`); const d = yeniDugum(belge.dugum, 'eskiz', { ad: 'Eskiz', ...ortak(g), eskiz: eskizYap(g.sekiller), p: y(g) }); if (d.islem === undefined) delete d.islem; koy(d, g.konum || (g.kesici ? [0, 0, 0] : null)); belge.dugum.push(d); return { idler: [d.id] }; }),
     degistir: g => dene(() => { const eskiDugum = structuredClone(belge.dugum);
       const d = bul(g.parca, true); degistirIc(d.id, q => { const y = { ...q, ...ortak(g), ...(g.ad && g.ad !== q.ad ? { ad: adBul(belge.dugum.filter(x => x.id !== q.id), String(g.ad).slice(0, 80)) } : {}), ...(g.konum ? { kon: uclu(g.konum, 'konum') } : {}), ...(g.kaydir ? { kon: uclu(g.kaydir, 'kaydir').map((v, i) => yuv(hesapla(q.kon[i] ?? 0, deg) + hesapla(v, deg))) } : {}), ...(g.gizli === undefined ? {} : { gizli: g.gizli || undefined }) }; if (y.islem === undefined) delete y.islem;
@@ -141,6 +162,7 @@ export function tezgahKur(K) {
 const ARAC_AD = { yuvarla: ['Yuvarla', 'Y', 'kenarlara tıkla'], pah: ['Pah', 'P', 'kenarlara tıkla'], kabuk: ['İçini boşalt', 'K', 'açık kalacak yüze tıkla'], cek: ['Çek', 'Q', 'yüzü tutup sürükle'], egim: ['Eğim', '', 'yan yüzlere tıkla'] };
 /** İzleyene aynı adımın elle nasıl yapılacağını söyler. arac: arayüzde vurgulanacak düğme */
 export function elle(is, g) {
+  if (is === 'parca_ekle' && readySet(g.tur)) return { arac: `palet:${readySet(g.tur).grup}`, metin: `Sağdaki listeden **${readySet(g.tur).grup}** türünü seç, **${readySet(g.tur).ad}** kartına tıkla. Bütün parçaları tablaya dizilir.` };
   if (is === 'parca_ekle') { const P = PARCALAR[g.tur]; return { arac: 'palet:' + P.grup, metin: `Sağdaki listeden **${P.grup}** türünü seç, **${P.ad}** parçasını tablaya sürükle. Ölçülerini kartında yaz.` }; }
   if (is === 'eskiz_ekle') return g.yontem === 'gecis' || g.yontem === 'supur' ? { arac: g.yontem, metin: `**Tüm araçlar › ${g.yontem === 'gecis' ? 'Geçiş' : 'Süpür'}**, şekilleri çiz, **Katı yap**.` } : { arac: 'cizim', metin: `**Eskiz** (E) ile şekli çiz, **Katı yap**.${g.yontem === 'dondur' ? ' Kartında **Döndür** seç.' : ''}` };
   if (is === 'degistir') return { metin: g.konum || g.kaydir ? 'Parçayı tutup sürükle ya da kartında konumunu yaz.' : g.olculer ? 'Parçaya tıkla, kartında ölçüyü değiştir. Uçlarındaki karelerden de çekebilirsin.' : 'Parçaya tıkla, kartından değiştir.' };

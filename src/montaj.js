@@ -4,6 +4,7 @@ import { topoloji, v3cik as cik, v3nok as nok, v3vek as vek, v3bir as bir, v3boy
 import { tara, enBoy } from './yapis.js';
 import { yon } from './vida.js';
 import { aciToQ, qToAci, quatMultiply, cevir as qUyg } from './agac.js';
+import { seatPlan, threadAllowance } from './assembly/seats.js';
 const top = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], ters = q => [-q[0], -q[1], -q[2], q[3]], TAU = Math.PI * 2, yuv = v => Math.round(v * 1e4) / 1e4 || 0;
 const tabanlar = n => { const x = bir(Math.abs(n[2]) > .9 ? vek([0, 1, 0], n) : vek([0, 0, 1], n)); return [x, vek(n, x)]; };
 
@@ -69,24 +70,24 @@ function ilkDeg(A, sabit, yonu) {
  * parcalar: [{ id, ad, m: Manifold (dünyada), ag, kilit, tahrik, oturur, yumusak, dis }]. Dönen adimlar sırayla takılır: { id, T, n: takılma yönü, bag: [{ ile, tip, bosluk }] }
  */
 export function montajla(parcalar, { sure = 9000, saat = () => Date.now() } = {}) {
-  const bas = saat(), P = parcalar.map(p => { const s = silindirler(p.ag), k = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < p.ag.v.length; i++) { const j = i % 3; k[j] = Math.min(k[j], p.ag.v[i]); k[j + 3] = Math.max(k[j + 3], p.ag.v[i]); } const hac = p.m.volume(); return { ...p, s, hac, orta: [0, 1, 2].map(j => (k[j] + k[j + 3]) / 2), cap: s.map(q => (q.delik ? -1 : 1) * q.r).sort((a, b) => a - b) }; });
+  const bas = saat(), plan = seatPlan(parcalar), known = plan && plan.roots.length + plan.steps.length === parcalar.length, P = parcalar.map(p => { const s = known ? [] : silindirler(p.ag), k = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < p.ag.v.length; i++) { const j = i % 3; k[j] = Math.min(k[j], p.ag.v[i]); k[j + 3] = Math.max(k[j + 3], p.ag.v[i]); } const hac = p.m.volume(); return { ...p, s, hac, orta: [0, 1, 2].map(j => (k[j] + k[j + 3]) / 2), cap: s.map(q => (q.delik ? -1 : 1) * q.r).sort((a, b) => a - b) }; });
   P.forEach((p, i) => { p.imza = P.slice(0, i).find(o => Math.abs(o.hac - p.hac) < .05 + p.hac * 1e-3 && o.cap.length === p.cap.length && o.cap.every((r, j) => Math.abs(r - p.cap[j]) < .02))?.imza ?? i; }); // eş parçalar
   const es = new Map(); for (const p of P) es.set(p.imza, (es.get(p.imza) || 0) + 1);
   const bagSay = p => P.reduce((t, o) => t + (o === p ? 0 : p.s.reduce((n, a) => n + (o.s.some(b => uyar(a, b)) ? 1 : 0), 0)), 0);
-  const kok = P.find(p => p.kilit) || [...P].sort((a, b) => (!!a.oturur - !!b.oturur) || (!!a.tahrik - !!b.tahrik) || (es.get(a.imza) - es.get(b.imza)) || (bagSay(b) > 0) - (bagSay(a) > 0) || b.hac - a.hac)[0];
+  const kok = P.find(p => p.kilit) || plan && P.find(p => p.id === plan.roots[0].id) || [...P].sort((a, b) => (!!a.oturur - !!b.oturur) || (!!a.tahrik - !!b.tahrik) || (es.get(a.imza) - es.get(b.imza)) || (bagSay(b) > 0) - (bagSay(a) > 0) || b.hac - a.hac)[0];
   let oncelik = [], en = null;
   for (let tur = 0; tur < P.length + 2; tur++) {
-    const r = dene(P, kok, oncelik, es, () => saat() - bas > sure); if (!en || r.adim.length > en.adim.length || r.adim.length === en.adim.length && r.puan > en.puan) en = r; if (!r.kalan.length || saat() - bas > sure) break;
+    const r = dene(P, kok, oncelik, es, () => saat() - bas > sure, plan); if (!en || r.adim.length > en.adim.length || r.adim.length === en.adim.length && r.puan > en.puan) en = r; if (!r.kalan.length || saat() - bas > sure) break;
     const y = r.kalan.filter(p => !oncelik.includes(p.id)).map(p => p.id); if (!y.length) break; oncelik = [y[0], ...oncelik];
   }
   // Takım tablanın altına inmesin
   let alt = 0; for (const [id, T] of en.yer) { const p = P.find(q => q.id === id), m = matris(T); for (let i = 0; i < p.ag.v.length; i += 3) alt = Math.min(alt, m[2] * p.ag.v[i] + m[6] * p.ag.v[i + 1] + m[10] * p.ag.v[i + 2] + m[14]); } const kilitli = P.some(p => p.kilit), kald = kilitli ? 0 : -alt, K = { q: [0, 0, 0, 1], t: [0, 0, kald] };
-  return { kok: kok.id, adimlar: en.adim.map(a => ({ ...a, T: ardarda(K, a.T) })), kokT: K, kalan: en.kalan.map(p => ({ id: p.id, neden: p.s.length ? 'uyan mil ya da delik yok, ya da oraya giremiyor' : 'üstünde mil ya da delik yok' })) };
+  return { kok: kok.id, adimlar: en.adim.map(a => ({ ...a, T: ardarda(K, a.T) })), kokT: K, kalan: en.kalan.map(p => ({ id: p.id, neden: plan?.wrong.includes(p.id) ? 'ölçüleri takımın öteki parçalarıyla aynı değil' : p.s.length ? 'uyan mil ya da delik yok, ya da oraya giremiyor' : 'üstünde mil ya da delik yok' })) };
 }
-function dene(P, kok, oncelik, es, bitti) {
+function dene(P, kok, oncelik, es, bitti, plan) {
   const konan = P.filter(p => p === kok || p.kilit).map(p => ({ p, T: BIRIM, m: p.m })), yer = new Map(konan.map(k => [k.p.id, BIRIM])), adim = [], sil = []; let puan = 0; es.kul = new Set(); let kalan = P.filter(p => !yer.has(p.id)); const dolu = new Set();
   const koy = (p, e) => { const m = p.m.transform(matris(e.T)); sil.push(m); yer.set(p.id, e.T); konan.push({ p, T: e.T, m }); puan += e.puan; adim.push({ id: p.id, T: e.T, n: e.n, bag: e.bag }); for (const k of e.dolu || []) dolu.add(k); for (const k of e.kul || []) es.kul.add(k + '/' + p.imza); kalan = kalan.filter(q => q !== p); };
-  try { while (kalan.length && !bitti()) {
+  try { for (const s of plan ? [...plan.roots.map(r => ({ ...r, n: [0, 0, 1], bag: [{ ile: kok.id, tip: 'yuva' }] })), ...plan.steps] : []) { const p = kalan.find(q => q.id === s.id); if (p && !iceGirer(p, s.T, konan, k => threadAllowance(s.seat, k) + threadAllowance(plan.steps.find(q => q.id === k.id)?.seat, p))) koy(p, { ...s, puan: 9 }); } while (kalan.length && !bitti()) {
     let en = null; const on = kalan.filter(p => oncelik.includes(p.id)), kat = p => on.includes(p) ? 0 : on.some(o => o.s.some(a => p.s.some(b => uyar(a, b) === 'pim'))) ? 1 : 2, sira = [...kalan].sort((a, b) => kat(a) - kat(b)); // giremeyen parça önce, onu taşıyacak parça sonra, ötekiler en son
     for (const p of sira) { if (en && kat(en.p) < kat(p)) break; if (sira.some(o => o !== p && o.imza === p.imza && sira.indexOf(o) < sira.indexOf(p))) continue; const e = enIyi(p, konan, dolu, es); if (e && (!en || e.sinif < en.e.sinif || e.sinif === en.e.sinif && e.puan > en.e.puan)) en = { p, e }; if (bitti()) break; }
     if (!en) break; koy(en.p, en.e);
