@@ -68,7 +68,7 @@ const SHARED = {
 
 /** Sizes that every member of the set must have in common */
 export function sharedParams(tur, values) {
-  const family = tur.startsWith('cycloid') ? 'cycloid' : tur.startsWith('geneva') ? 'geneva' : 'ratchet';
+  const family = tur.startsWith('cycloid') ? 'cycloid' : /^geneva/.test(tur) ? 'geneva' : 'ratchet';
   return Object.fromEntries(SHARED[family].map(k => [k, values[k]]));
 }
 
