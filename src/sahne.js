@@ -15,7 +15,7 @@ export function sahneKur(tuval) {
   orb.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
   sahne.add(new THREE.HemisphereLight('#ffffff', '#b9c3c7', 2.5));
   const gun = new THREE.DirectionalLight('#fff6ea', 2.1); gun.position.set(-90, -130, 210); gun.castShadow = true; gun.shadow.mapSize.set(2048, 2048);
-  Object.assign(gun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, far: 700 }); gun.shadow.bias = -.0005; sahne.add(gun);
+  Object.assign(gun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, far: 700 }); gun.shadow.bias = -.0004; gun.shadow.normalBias = .35; sahne.add(gun);
   const parcalar = new THREE.Group(), ust = new THREE.Group(), tablaG = new THREE.Group(); sahne.add(tablaG, parcalar, ust);
   const kesitD = new THREE.Plane(V(0, 1, 0), 0), ayar = { kesit: false, cikinti: false };
   let kirli = true; const boya = () => { kirli = true; }; orb.addEventListener('change', boya);
