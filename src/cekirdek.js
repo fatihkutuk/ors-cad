@@ -86,9 +86,10 @@ export function cekirdekKur(wasm) {
       const n = (a, i, y) => hesapla(a?.[i] ?? y, deg);
       const ol = Array.isArray(d.olcek) ? [0, 1, 2].map(i => n(d.olcek, i, 1)) : Array(3).fill(hesapla(d.olcek ?? 1, deg));
       let s = m;
-      for (const is of d.isl || []) if (!is.kapali) { try { s = t.cop(islemUygula(wasm, { cop: t.cop }, s, is, v => hesapla(v, deg))); } catch (e) { if (typeof e === 'number' || !e.message) throw new Error('İşlem bu şekle uygulanamadı'); throw e; } }
       if (d.mat) { const q = d.mat; s = t.cop(s.transform([q[0], q[1], q[2], 0, q[3], q[4], q[5], 0, q[6], q[7], q[8], 0, 0, 0, 0, 1])); }
       if (ol.some(o => o !== 1)) { if (!ol.every(o => o > 0)) throw new Error('Ölçek sıfırdan büyük olmalı'); s = t.cop(s.scale(ol)); }
+      // İşlemler ölçekten sonra gelir: yarıçap ve et kalınlığı her zaman gerçek milimetredir.
+      for (const is of d.isl || []) if (!is.kapali) { try { s = t.cop(islemUygula(wasm, { cop: t.cop }, s, is, v => hesapla(v, deg))); } catch (e) { if (typeof e === 'number' || !e.message) throw new Error('İşlem bu şekle uygulanamadı'); throw e; } }
       if (d.ayna) s = t.cop(s.mirror(d.ayna === 'x' ? [1, 0, 0] : d.ayna === 'y' ? [0, 1, 0] : [0, 0, 1]));
       kutu = s.boundingBox();
       s = t.cop(s.rotate([n(d.don, 0, 0), n(d.don, 1, 0), n(d.don, 2, 0)]));

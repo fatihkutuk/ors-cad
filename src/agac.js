@@ -22,6 +22,8 @@ export function grubuCoz(g, deg) {
   const kon = uc(g.kon), don = uc(g.don), O = olc(g.olcek, deg), esit = O.every(v => v === O[0]), ol = O[0], Q = aciToQ(don), sade = !don.some(Boolean) && esit && ol === 1 && !g.ayna && !g.mat;
   return g.cocuk.map(c => {
     if (sade) return { ...c, kon: [0, 1, 2].map(i => !kon[i] ? c.kon?.[i] ?? 0 : typeof (c.kon?.[i] ?? 0) === 'number' ? yuv((c.kon?.[i] ?? 0) + kon[i]) : `(${c.kon[i]}) + ${yuv(kon[i])}`) };
+    // İşlemli çocuğa dıştan ölçek gelirse yarıçaplar da büyümeli: çocuk, ölçeği taşıyan bir kabın içinde kalır
+    if (c.isl?.length && (!esit || ol !== 1 || g.mat)) return { ...g, id: c.id, ad: c.ad, renk: c.renk, islem: c.islem, gizli: c.gizli, isl: undefined, kip: undefined, cocuk: [{ ...c, id: c.id + 'i', islem: undefined, gizli: undefined }] };
     let p = uc(c.kon), q = aciToQ(uc(c.don)), ayna = c.ayna;
     if (!esit || g.mat) { // eğilme olabilir: çocuğun bütün doğrusal dönüşümü serbest matrise yazılır
       const ay = a => kosegen([0, 1, 2].map(i => a && EK[a] === i ? -1 : 1));

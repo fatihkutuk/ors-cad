@@ -26,9 +26,8 @@ export function aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti, yeniKimlik, a
 
   // Dünya noktasını parçanın kendi kutusundaki orana çevirir
   function yerele(d, nokta, normal) {
-    const s = S.son.get(d.id), D = v => S.sayi(v ?? 1), o = Array.isArray(d.olcek) ? d.olcek.map(D) : Array(3).fill(D(d.olcek)), ay = ['x', 'y', 'z'].map(q => d.ayna === q ? -1 : 1), q = d.mat || [1, 0, 0, 0, 1, 0, 0, 0, 1];
-    const M = new THREE.Matrix4().makeTranslation(...s.deger.kon).multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...aciToQ(s.deger.don)))).multiply(new THREE.Matrix4().makeScale(...o.map((v, i) => v * ay[i]))).multiply(new THREE.Matrix4().set(q[0], q[3], q[6], 0, q[1], q[4], q[7], 0, q[2], q[5], q[8], 0, 0, 0, 0, 1));
-    const b = K.tek({ ...d, kon: [0, 0, 0], don: [0, 0, 0], olcek: undefined, ayna: undefined, mat: undefined }, S.belge.deg).yk, kt = { a: b.min, w: [0, 1, 2].map(i => b.max[i] - b.min[i] || 1) }, l = nokta.clone().applyMatrix4(M.clone().invert()), n = normal && new THREE.Vector3(...normal).applyMatrix3(new THREE.Matrix3().setFromMatrix4(M).transpose()).normalize().toArray().map(v => Math.round(v * 1e6) / 1e6);
+    const s = S.son.get(d.id), ay = ['x', 'y', 'z'].map(q => d.ayna === q ? -1 : 1), M = new THREE.Matrix4().makeTranslation(...s.deger.kon).multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...aciToQ(s.deger.don)))).multiply(new THREE.Matrix4().makeScale(...ay));
+    const b = K.tek({ ...d, kon: [0, 0, 0], don: [0, 0, 0], ayna: undefined }, S.belge.deg).yk, kt = { a: b.min, w: [0, 1, 2].map(i => b.max[i] - b.min[i] || 1) }, l = nokta.clone().applyMatrix4(M.clone().invert()), n = normal && new THREE.Vector3(...normal).applyMatrix3(new THREE.Matrix3().setFromMatrix4(M).transpose()).normalize().toArray().map(v => Math.round(v * 1e6) / 1e6);
     return { o: oranla(kt, l.toArray()), n };
   }
   function kilitle(id) { a.id = id; a.d0 = structuredClone(S.bul(id)); const s = S.son.get(id); a.taban = { m: s.m, no: s.no }; a.t = topo(id); if (!S.secili.has(id) || S.secili.size > 1) { S.secili = new Set([id]); S.ciz(); } }
@@ -48,7 +47,7 @@ export function aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti, yeniKimlik, a
     p.append(E('button', { textContent: 'Vazgeç', onclick: () => kapat(false) }), E('button', { className: 'ana', textContent: 'Tamam', onclick: () => kapat(true) }));
   }
   function kapat(kabul) {
-    if (!a) return; const q = a, bol = q.tip === 'bol' && kabul; a = null; sil(); p.hidden = true; T.acik = true; G.boya(); if (bol) { a = null; bolUygula(q); } else if (kabul && q.is) S.isle(q.once); else if (q.id) { S.don(q.once); if (kabul && q.hata) durum(q.hata, 1); } else S.ciz(); bitti();
+    if (!a) return; a.temizle?.(); const q = a, bol = q.tip === 'bol' && kabul; a = null; sil(); p.hidden = true; T.acik = true; G.boya(); if (bol) { a = null; bolUygula(q); } else if (kabul && q.is) S.isle(q.once); else if (q.id) { S.don(q.once); if (kabul && q.hata) durum(q.hata, 1); } else S.ciz(); bitti();
   }
   function gez(e) { if (!a || a.tip === 'bol' || a.surer) return; const u = a.tip === 'yuvarla' || a.tip === 'pah' ? kenarBul(e) : yuzSec(e); G.rn.domElement.style.cursor = u ? 'pointer' : 'crosshair'; ciz(u); }
   function bas(e) {
@@ -60,9 +59,10 @@ export function aletKur({ yuzeCiz, S, G, K, T, durum, adim, bitti, yeniKimlik, a
   }
   function cekBas(e, u) {
     if (a.is) { const o = a.once; S.isle(o); a.once = S.anlik(); a.secim = []; a.is = null; a.id = null; const y = yuzSec(e); if (!y) return true; u = y; }
-    a.id = null; kilitle(u.id); u.yer = yerele(a.d0, u.nokta, u.y.n); a.secim = [u]; a.deger = 0; const n = V(...u.y.n), t0 = G.eksendeki(e, u.nokta, n) || 0, id = e.pointerId; a.surer = true; ciz(); let sira = 0, sonE = e;
-    const h = ev => { if (ev.pointerId !== id) return; sonE = ev; if (!sira) sira = requestAnimationFrame(() => { sira = 0; if (!a) return; const t = G.eksendeki(sonE, u.nokta, n); if (t == null) return; const k = adim() || .1, m = yuv(Math.round((t - t0) / k) * k); if (m !== a.deger) { a.deger = m; yenile(); durum(`${m > 0 ? 'Uzat' : 'Kısalt'} ${metin(Math.abs(m))} mm`); } }); };
-    const b = () => { removeEventListener('pointermove', h); removeEventListener('pointerup', b); removeEventListener('pointercancel', b); if (!a) return; a.surer = false; if (!a.deger) { a.deger = son.cek; yenile(); } const i = p.querySelector('input'); i.value = metin(a.deger); i.focus(); i.select(); }; addEventListener('pointermove', h); addEventListener('pointerup', b); addEventListener('pointercancel', b); return true;
+    a.id = null; kilitle(u.id); u.yer = yerele(a.d0, u.nokta, u.y.n); a.secim = [u]; a.deger = 0; const n = V(...u.y.n), t0 = G.eksendeki(e, u.nokta, n) || 0, id = e.pointerId; a.surer = true; ciz(); let sira = 0, sonE = e; const o = a;
+    const h = ev => { if (ev.pointerId !== id) return; sonE = ev; if (!sira) sira = requestAnimationFrame(() => { sira = 0; if (a !== o || !o.surer) return; const t = G.eksendeki(sonE, u.nokta, n); if (t == null) return; const k = adim() || .1, m = yuv(Math.round((t - t0) / k) * k); if (m !== a.deger) { a.deger = m; yenile(); durum(`${m > 0 ? 'Uzat' : 'Kısalt'} ${metin(Math.abs(m))} mm`); } }); };
+    const son_ = () => { cancelAnimationFrame(sira); removeEventListener('pointermove', h); removeEventListener('pointerup', b); removeEventListener('pointercancel', c); o.surer = false; o.temizle = null; }, c = ev => { if (ev.pointerId === id) { son_(); if (a === o) kapat(false); } }, b = ev => { if (ev.pointerId !== id) return; son_(); if (a !== o) return; if (!a.deger) { a.deger = son.cek; yenile(); } const i = p.querySelector('input'); i.value = metin(a.deger); i.focus(); i.select(); };
+    a.temizle = son_; addEventListener('pointermove', h); addEventListener('pointerup', b); addEventListener('pointercancel', c); return true;
   }
   // --- bölme
   function bolCiz() { sil(); const s = S.son.get(a.id), { min, max } = s.olcu.kutu, i = a.e, c = min[i] + (max[i] - min[i]) * a.o / 100, j = (i + 1) % 3, k = (i + 2) % 3, q = [[min[j] - 5, min[k] - 5], [max[j] + 5, min[k] - 5], [max[j] + 5, max[k] + 5], [min[j] - 5, max[k] + 5]].map(([x, y]) => { const v = [0, 0, 0]; v[i] = c; v[j] = x; v[k] = y; return v; }); kalin(q.flatMap((v, n) => [v, q[(n + 1) % 4]]), SECIM, 3); const g = new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]].map(v => V(...v))), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: SECIM, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 11; cizgiG.add(m); G.boya(); }

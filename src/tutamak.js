@@ -93,7 +93,7 @@ export function tutamakKur({ S, G, K, kat, adim, durum }) {
 
   // --- gövdeden taşıma, akıllı kılavuzlarla
   function govdeBasla(e, vurus) {
-    let l = acikSec(); if (!l.length) return; let kaynak = null; const p0 = vurus.nokta.clone();
+    let l = acikSec(); if (!l.length) return; let kaynak = null; const once = S.anlik(), eskiSec = [...S.secili]; const p0 = vurus.nokta.clone();
     if (e.altKey) { kaynak = l; }
     const b = kutuTopla(l), h = V(), dg = [...S.son].filter(([id, s]) => s.olcu && !S.secili.has(id) && !S.bul(id)?.gizli).map(([, s]) => s.olcu.kutu);
     yalniz(); let basla = true;
@@ -106,7 +106,7 @@ export function tutamakKur({ S, G, K, kat, adim, durum }) {
         if (en) { h.setComponent(i, h.getComponent(i) + en.f); en.i = i; const j = 1 - i, u = [Math.min(en.k.min[j], b.min.getComponent(j) + h.getComponent(j)) - 6, Math.max(en.k.max[j], b.max.getComponent(j) + h.getComponent(j)) + 6], z = .1; cizgi(i ? [V(u[0], en.v, z), V(u[1], en.v, z)] : [V(en.v, u[0], z), V(en.v, u[1], z)], '#e0368c'); }
       }
       onizleTasi(l, h); durum(`X ${h.x >= 0 ? '+' : ''}${yaz(h.x)}  Y ${h.y >= 0 ? '+' : ''}${yaz(h.y)} mm`);
-    }, ok => { kayma.set(0, 0, 0); cizgiSil(); if (ok && h.length() > 1e-6) S.degistir(() => tasi(l, h), !!kaynak); else S.ciz(); S.birakildi(l); });
+    }, ok => { kayma.set(0, 0, 0); cizgiSil(); if (kaynak && !basla) { if (ok) { tasi(l, h); S.isle(once); } else { S.sonCogalt = null; S.don(once); S.secili = new Set(eskiSec); S.ciz(); return; } } else if (ok && h.length() > 1e-6) S.degistir(() => tasi(l, h)); else S.ciz(); S.birakildi(l); });
   }
 
   // --- döndürme

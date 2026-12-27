@@ -6,8 +6,8 @@ import { PARCALAR } from './kitaplik/index.js';
 const yuv = (v, n = 1000) => Math.round(v * n) / n || 0, metinMi = v => typeof v === 'string' && !/^-?\d+([.,]\d+)?$/.test(v.trim());
 const SERBEST = new Set(['grup', 'eskiz', 'ag', 'cizim']);
 export function eksenDurumu(d, i) { // 'olcu' | 'olcek' | null
-  if (d.tur === 'eskiz' && i === 2 && d.p?.mod !== 'dondur') return 'olcu'; if (d.tur === 'cizim' && i === 2) return 'olcu';
-  const P = PARCALAR[d.tur]; if (SERBEST.has(d.tur)) return 'olcek'; if (P?.boy?.[i]) return 'olcu'; return P?.esnek ? 'olcek' : null;
+  if (!d.mat && d.tur === 'eskiz' && i === 2 && d.p?.mod !== 'dondur') return 'olcu'; if (!d.mat && d.tur === 'cizim' && i === 2) return 'olcu';
+  const P = PARCALAR[d.tur]; if (SERBEST.has(d.tur) || d.mat) return 'olcek'; if (P?.boy?.[i]) return 'olcu'; return P?.esnek ? 'olcek' : null;
 }
 export function boyutla(K, degListe, deg, d0, hedef, capa = [0, 0, -1]) {
   let d = structuredClone(d0); const P = PARCALAR[d.tur], ilk = K.tek(d0, degListe).yk, boy = y => [0, 1, 2].map(i => y.max[i] - y.min[i]);
@@ -15,7 +15,7 @@ export function boyutla(K, degListe, deg, d0, hedef, capa = [0, 0, -1]) {
   let yk = ilk; const yapilan = new Set();
   for (const i of [0, 1, 2]) {
     const T = hedef[i]; if (T == null) continue; if (!(T > 0)) throw new Error('Ölçü sıfırdan büyük olmalı');
-    const ad = d.tur === 'eskiz' || d.tur === 'cizim' ? (i === 2 ? 'h' : null) : P?.boy?.[i]; let oldu = false;
+    const ad = d.mat ? null : d.tur === 'eskiz' || d.tur === 'cizim' ? (i === 2 ? 'h' : null) : P?.boy?.[i]; let oldu = false;
     if (ad && yapilan.has(ad)) continue;
     if (ad) {
       yapilan.add(ad); const v0 = d.p?.[ad] ?? P?.alan[ad].v ?? (d.tur === 'cizim' ? 3 : 10); if (metinMi(v0)) throw new Error(`Bu ölçü "${v0}" formülüne bağlı. Değeri formülden değiştir`);
@@ -24,7 +24,11 @@ export function boyutla(K, degListe, deg, d0, hedef, capa = [0, 0, -1]) {
       if (!oldu && Math.abs(boy(yk)[i] - T) < .06) oldu = true;
       if (!oldu) { if (!P?.esnek && !SERBEST.has(d.tur)) continue; d.p = { ...d.p, [ad]: v0 }; yk = K.tek(d, degListe).yk; }
     }
-    if (!oldu) { if (!P?.esnek && !SERBEST.has(d.tur)) throw new Error('Bu parçanın o ölçüsü sağdaki alanlardan değişir'); const o = ol(); o[i] = yuv(o[i] * T / boy(yk)[i], 1e6); d.olcek = o.every(v => v === o[0]) ? o[0] : o; yk = K.tek(d, degListe).yk; }
+    if (!oldu) {
+      if (!P?.esnek && !SERBEST.has(d.tur) && !d.mat) throw new Error('Bu parçanın o ölçüsü sağdaki alanlardan değişir'); const o0 = ol(); let q = o0[i], eg = boy(yk)[i] / q, qo = null, So = 0; if (metinMi(Array.isArray(d.olcek) ? d.olcek[i] : d.olcek)) throw new Error('Ölçek bir formüle bağlı. Değeri formülden değiştir');
+      for (let n = 0; n < 8; n++) { const S = boy(yk)[i]; if (Math.abs(S - T) < .004) { oldu = true; break; } if (qo !== null && Math.abs(q - qo) > 1e-9 && Math.abs(S - So) > 1e-9) eg = (S - So) / (q - qo); qo = q; So = S; q = yuv(q + (T - S) / eg, 1e6); if (!(q > 0)) break; const o = [...o0]; o[i] = q; d = { ...d, olcek: o.every(v => v === o[0]) ? o[0] : o }; yk = K.tek(d, degListe).yk; }
+      if (!oldu && Math.abs(boy(yk)[i] - T) > .06) throw new Error('Parça bu ölçüye getirilemiyor');
+    }
   }
   // Dayanak: -1 alt kenar, +1 üst kenar, 0 orta yerinde kalsın
   const uc = (y, i) => capa[i] < 0 ? y.min[i] : capa[i] > 0 ? y.max[i] : (y.min[i] + y.max[i]) / 2, kay = [0, 1, 2].map(i => uc(ilk, i) - uc(yk, i));
