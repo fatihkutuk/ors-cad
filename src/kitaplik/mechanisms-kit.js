@@ -2,7 +2,7 @@
 import { RULMAN, metrik, seg } from '../parcalar.js';
 import * as A from './arac.js';
 import { BOYLAR, HAVSA } from './vida.js';
-import { compose, move, pointZ, spin, spinX, spinZ } from '../motion/transform.js';
+import { compose, frame, move, pointZ, spin, spinX, spinZ, toMatrix } from '../motion/transform.js';
 
 export const cylinder = A.sil;
 export const extrude = A.uz;
@@ -133,7 +133,7 @@ export function motorCrank(k, { radius, thickness, link, shaft = 5, flat = true,
 /** Flat connecting link with two pivot bores */
 export const pivotLink = (k, length, thickness, gap, r = 8) => cut(k, extrude(k, strip(k, [0, 0], [length, 0], r), thickness), [pivotBore(k, 0, 0, gap), pivotBore(k, length, 0, gap)]);
 
-export { A, RULMAN, metrik, seg, compose, move, pointZ, spin, spinX, spinZ, HAVSA };
+export { A, RULMAN, metrik, seg, compose, frame, move, pointZ, spin, spinX, spinZ, HAVSA };
 
 // --- NEMA 17 below a plate. A spacer keeps the shaft end under the moving links
 export const MOTOR_SHAFT = 24;
@@ -147,3 +147,69 @@ export function motorStack(t, spacer, { x = 0, y = 0, part = 'spacer', driver = 
   ];
 }
 export const SPACER_PART = { name: 'Motor ara parçası', color: '#66737f' };
+
+// --- slider block that carries another part on two screws
+export const blockHoles = (k, height, spots) => spots.map(x => threadHole(k, 3, height, x, 0, 1.2));
+/** Straight slot along x or y, both ends round */
+export const slotOutline = (k, a, b, width) => strip(k, a, b, width / 2);
+/** Small ball bearing on a printed pin: shoulder, pin and thread hole. Returns solid parts */
+export const ROLLER = { 623: { d: 3, D: 10, w: 4 }, 625: { d: 5, D: 16, w: 5 }, 688: { d: 8, D: 16, w: 5 }, 608: { d: 8, D: 22, w: 7 } };
+/** Roller held by an M3 screw that is also its axle (623 bearing) on a shoulder of height `rise` standing on z */
+export const rollerSeat = (k, x, y, z, rise) => cylinder(k, 2.6, rise + 0.01, x, y, z - 0.01);
+export function rollerItems(x, y, z, rise, below, threads, extra = {}) {
+  const length = screwLength(rise + 4 + below - 0.4);
+  return [
+    bearing(623, [x, y, z + rise], [0, 0, 1], extra),
+    buttonScrew(3, length, [x, y, z + rise + 4], [0, 0, -1], { threads, ...extra }),
+  ];
+}
+
+/** Compression spring between two points; the body frame sits on `foot` with z along the spring */
+export const spring = (d, wire, length, turns, extra = {}) => ({ type: 'coilSpring', p: { d, t: wire, L: length, n: turns }, name: 'Yay', ...extra });
+/** Pose of a spring body: foot, direction and present length against the length it was drawn with */
+export const springPose = (foot, direction, length, drawn) => ({ ...compose(move(...foot), pointZ(direction)), stretch: [1, 1, length / drawn] });
+
+// --- upright bearing stands: a plate wall with a pocket for a ball bearing
+export const POCKET = 0.1; // radial play of a bearing in its printed pocket
+/** Drill along y (or x) whose top is pointed, prints without support */
+export const teeY = (k, r, length, x, y, z) => shift(k, turn(k, A.damlaX(k, r, length, 0, 0, 0), 0, 0, 90), x, y, z);
+export const teeX = (k, r, length, x, y, z) => A.damlaX(k, r, length, x, y, z);
+/** Wall in the x-z plane with round top around the axis (x, z). y0..y1 is its thickness */
+export function stand(k, { x = 0, z, y0, y1, r, foot }) {
+  const outline = hullOutline(k, [circle(k, r, x, z), rectangle(k, x - foot / 2, 0, foot, 1)]);
+  return shift(k, turn(k, extrude(k, outline, y1 - y0), 90, 0, 0), 0, y1, 0);
+}
+/** Screw lying along a direction with its countersunk hole. Hole for a wall seen from `top` */
+export const flatHole = (k, m, thickness, top, direction) => {
+  const T = pointZ(direction.map(v => -v));
+  const hole = A.havsa(k, m, thickness, 0, 0, -thickness);
+  const matrix = toMatrix(compose(move(...top), T));
+  return k.cop(hole.transform(matrix));
+};
+export const placed = (k, solid, T) => k.cop(solid.transform(toMatrix(T)));
+
+/** Solid whose radius is given by angle and height; the radius may change by a helix. Used for screws */
+export function helicalSolid(k, radius, height, { steps = 72, layer = 0.8 } = {}) {
+  const rows = Math.max(2, Math.round(height / layer));
+  const rod = k.cop(k.M.extrude(circle(k, 1, 0, 0, steps), height, rows - 1));
+  return k.cop(rod.warp(v => {
+    const r = radius(Math.atan2(v[1], v[0]), v[2]);
+    v[0] *= r;
+    v[1] *= r;
+  }));
+}
+
+// --- parts on an 8 mm bar, held by an M3 set screw
+export const HUB = 10.05; // outside radius that lets an M3×6 screw reach the bar
+export const barBore = (k, x = 0, y = 0, z = -1, height = 99) => cylinder(k, 4.1, height, x, y, z);
+/** Horizontal set screw hole through one side of a hub, along +x */
+export const hubScrewHole = (k, z, r = HUB) => barX(k, 1.3, r, r / 2 + 1, 0, z);
+/** Set screw pressing on a bar. T: place of the hub, z: height in the hub */
+export const hubScrew = (T, z, threads, extra = {}, r = HUB, length = 6) => ({ type: 'setskur', p: { m: 3, boy: length }, name: `M3×${length} setskur`, at: compose(T, move(r, 0, z), pointZ([-1, 0, 0])), from: [1, 0, 0], threads, ...extra });
+/** Hand crank: hub on the bar, arm and a round knob. Lies flat for printing, axis on z */
+export function handCrank(k, radius) {
+  const solid = unite(k, [extrude(k, strip(k, [0, 0], [0, radius], HUB, 7), 6), cylinder(k, HUB, 12), cylinder(k, 6.5, 26, 0, radius)]);
+  return cut(k, solid, [barBore(k), hubScrewHole(k, 9)]);
+}
+/** Flange with four M3 holes on the end of a bar */
+export const outputFlange = k => cut(k, unite(k, [cylinder(k, 20, 5), cylinder(k, HUB, 12)]), [barBore(k), hubScrewHole(k, 8.5), ...around(4, 15, (x, y) => freeHole(k, 3, x, y), Math.PI / 4)]);

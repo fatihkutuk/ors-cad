@@ -1,5 +1,5 @@
 // Connects the mechanism sets of a document to the motion panel: finds the assembled pieces and gives each a matrix.
-import { angleBetween, compose, inverse, toMatrix } from './transform.js';
+import { angleBetween, compose, inverse, multiply, stretchMatrix, toMatrix } from './transform.js';
 import { aciToQ } from '../agac.js';
 import { hesapla } from '../ifade.js';
 
@@ -40,6 +40,7 @@ function describe(pose, body, range) {
     previous = now;
   }
   const text = value => String(Math.round(value * 10) / 10).replace('.', ',');
+  if (start.stretch) return 'esner';
   if (turn < 0.002) return travel < 0.01 ? 'arada bir oynar' : `${text(travel)} mm gider gelir`;
   if (!range && total > TAU * 0.99) return 'tam tur döner';
   return `${text(turn * 180 / Math.PI)}° oynar`;
@@ -94,7 +95,11 @@ export function mechanismBodies(nodes, { deg = {}, parca }) {
       }
       return lastPose;
     };
-    const matrix = body => value => toMatrix(compose(base, poseAt(value)[body], startBack[body], back));
+    const matrix = body => value => {
+      const now = poseAt(value)[body];
+      if (!now.stretch) return toMatrix(compose(base, now, startBack[body], back));
+      return multiply(multiply(toMatrix(base), stretchMatrix(now)), toMatrix(compose(startBack[body], back)));
+    };
     const texts = {};
     const isMotor = !!parca(driver.node.tur)?.tahrik;
     const ratio = isMotor ? driver.seat.driver : 1;
