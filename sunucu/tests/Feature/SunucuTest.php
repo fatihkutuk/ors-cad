@@ -294,4 +294,35 @@ class SunucuTest extends TestCase
         config(['ors.giris_acik' => false, 'mail.mailers.smtp.password' => 'gizli-deger', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
         $this->getJson('/api/durum')->assertOk()->assertExactJson(['veritabani' => true, 'posta' => false]);
     }
+
+    public function test_profil_ad_ve_sifre(): void
+    {
+        config(['mail.mailers.smtp.password' => 'x']);
+        Mail::fake();
+        $this->getJson('/api/profil')->assertUnauthorized();
+        $k = User::create(['ad' => 'Ayşe', 'eposta' => 'a@ornek.test', 'dogrulandi' => now(), 'sifre' => 'eski-sifre-1']);
+        $this->postJson('/api/giris', ['eposta' => 'a@ornek.test', 'sifre' => 'eski-sifre-1'])->assertOk();
+        $this->putJson('/api/tasarimlar/abc123', $this->govde())->assertOk();
+        $v = $this->getJson('/api/profil')->assertOk()->assertJson(['ad' => 'Ayşe', 'google' => false, 'sifre' => true, 'adet' => 1])->json();
+        $this->assertGreaterThan(10, $v['boyut']);
+        $this->patchJson('/api/hesap', ['ad' => ' Ayşe K '])->assertOk()->assertJsonPath('kullanici.ad', 'Ayşe K');
+        $this->patchJson('/api/hesap', ['ad' => 'x <b>'])->assertUnprocessable();
+        $this->patchJson('/api/hesap', ['ad' => 'Ayşe', 'eposta' => 'baska@ornek.test'])->assertOk();
+        $this->assertSame('a@ornek.test', $k->fresh()->eposta);
+
+        $this->postJson('/api/sifre-degistir', ['eski' => 'yanlis', 'sifre' => 'yepyeni-sifre-2'])->assertUnprocessable();
+        $this->postJson('/api/sifre-degistir', ['eski' => 'eski-sifre-1', 'sifre' => 'kisa'])->assertUnprocessable();
+        $this->assertTrue(Hash::check('eski-sifre-1', $k->fresh()->sifre));
+        $this->postJson('/api/sifre-degistir', ['eski' => 'eski-sifre-1', 'sifre' => 'yepyeni-sifre-2'])->assertOk();
+        $this->assertTrue(Hash::check('yepyeni-sifre-2', $k->fresh()->sifre));
+        Mail::assertSent(Posta::class, 1); // sonraki istek, sınamada yanıt sonrası işleri yeniden çalıştırır
+        $this->getJson('/api/profil')->assertOk(); // bu cihazdaki oturum sürer
+    }
+
+    public function test_sifresiz_google_hesabi_oturumdan_sifre_belirleyemez(): void
+    {
+        $k = $this->kisi();
+        $this->actingAs($k)->postJson('/api/sifre-degistir', ['eski' => 'x', 'sifre' => 'yepyeni-sifre-2'])->assertUnprocessable();
+        $this->assertNull($k->fresh()->sifre);
+    }
 }

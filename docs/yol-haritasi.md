@@ -43,7 +43,7 @@ Denenmedi: Firefox ve Safari, uzun kullanımda bellek, STEP'in başka programda 
 2. **Montaj.** Eklemler: sabit, döner, kayar, dişli çifti, kremayer. Sınırlar ve sürükleyerek hareket.
 3. **Dişliler.** Evolvent profil, modül, oran, eksen mesafesi, iç dişli, planet, konik, sonsuz vida. Dönerken gösterim.
 4. **Robot kol ve makineler.** Hazır şablonlar, ters kinematik, hareket zaman çizelgesi, servo ve step motor yuvaları.
-5. **Yayın.** Windows kurulum dosyası, GitHub sürümü, zengin `examples`. Web sürümü orscad.com: hesap, bulut kaydı, KVKK *(yazıldı, hesap açma kapalı)*.
+5. **Yayın.** Windows kurulum dosyası, GitHub sürümü, zengin `examples`. Web sürümü orscad.com: hesap, bulut kaydı, KVKK *(açıldı)*.
 
 ## Alanlar
 

@@ -26,6 +26,9 @@ Route::prefix('api')->group(function () {
     Route::middleware([GirisAcik::class, 'auth', 'auth.session', 'throttle:120,1,api'])->group(function () {
         Route::post('cikis', [HesapController::class, 'cikis']);
         Route::get('verilerim', [HesapController::class, 'verilerim'])->middleware('throttle:5,1,indir');
+        Route::get('profil', [HesapController::class, 'profil']);
+        Route::patch('hesap', [HesapController::class, 'guncelle'])->middleware('throttle:20,1,ad');
+        Route::post('sifre-degistir', [HesapController::class, 'sifreDegistir'])->middleware('throttle:10,1,sifre');
         Route::delete('hesap', [HesapController::class, 'sil'])->middleware('throttle:5,1,sil');
 
         Route::get('tasarimlar', [TasarimController::class, 'liste']);

@@ -20,6 +20,8 @@ class HesapController
     /** Hesap yokken de aynı süre harcansın diye: hiçbir şifreye ait olmayan özet */
     private const BOS = '$2y$12$zpmO4rp6wdS6ycZWavxLruQQcOWtd7nvFURw5E3rcSR.IA.Vtueri';
 
+    private const AD = 'required|string|max:80|not_regex:#[/:<>\r\n]#';
+
     public function __construct(private Baglanti $baglanti) {}
 
     public function oturum(Request $istek): JsonResponse
@@ -78,7 +80,7 @@ class HesapController
     public function kayit(Request $istek): JsonResponse
     {
         abort_unless(config('mail.mailers.smtp.password'), 403, 'E-postayla üyelik şu an kapalı');
-        $v = $istek->validate(['ad' => 'required|string|max:80|not_regex:#[/:<>\r\n]#', 'eposta' => 'required|email:rfc|max:190', 'sifre' => $this->kural()]);
+        $v = $istek->validate(['ad' => self::AD, 'eposta' => 'required|email:rfc|max:190', 'sifre' => $this->kural()]);
         $eposta = $this->sade($v['eposta']);
         $ozet = Hash::make($v['sifre']); // her durumda hesaplanır: yanıt süresi adresin kayıtlı olduğunu ele vermesin
         $k = User::where('eposta', $eposta)->first();
@@ -160,6 +162,41 @@ class HesapController
         $this->temizle($istek);
 
         return response()->json(['tamam' => true]);
+    }
+
+    public function profil(Request $istek): JsonResponse
+    {
+        $k = $istek->user();
+
+        return response()->json($this->ozet($k) + [
+            'google' => $k->google_id !== null, 'sifre' => $k->sifre !== null, 'kayit' => $k->created_at->getTimestampMs(),
+            'adet' => $k->tasarimlar()->count(), 'boyut' => (int) $k->tasarimlar()->sum('boyut'), 'sinir' => (int) config('ors.hesap_boyu'),
+        ]);
+    }
+
+    public function guncelle(Request $istek): JsonResponse
+    {
+        $v = $istek->validate(['ad' => self::AD]);
+        $istek->user()->update(['ad' => trim($v['ad'])]);
+
+        return response()->json(['kullanici' => $this->ozet($istek->user())]);
+    }
+
+    /** Şifresi olan eskisini yazar. Yalnız Google ile giren şifreyi e-postasına gelen bağlantıyla belirler. */
+    public function sifreDegistir(Request $istek): JsonResponse
+    {
+        $v = $istek->validate(['eski' => 'required|string|max:200', 'sifre' => $this->kural()]);
+        $k = $istek->user();
+        $kilit = 'giris:'.hash('sha256', $k->eposta);
+        abort_if(RateLimiter::tooManyAttempts($kilit, 10), 429, 'Çok fazla deneme yapıldı. 15 dakika sonra yeniden dene');
+        if (! $k->sifre || ! Hash::check($v['eski'], $k->sifre)) {
+            RateLimiter::hit($kilit, 900);
+            abort(422, 'Şu anki şifren yanlış');
+        }
+        $k->update(['sifre' => $v['sifre']]);
+        $this->baglanti->posta($k->eposta, 'degisti', ['ad' => $k->ad]);
+
+        return $this->iceri($istek, $k); // öteki cihazlardaki oturumlar düşer, buradaki sürer
     }
 
     /** KVKK md. 11: kişinin kendisiyle ilgili tutulan her şey, tek dosyada. */
