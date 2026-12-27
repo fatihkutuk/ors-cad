@@ -18,11 +18,25 @@ function kenarCubugu(wasm, k, T, z, r, tip) {
     if (tip === 'pah') h.push(p1, p2); else { const m = art(p, bir(art(u1, u2)), r / Math.sin(th / 2)), A = cik(p1, m), B = cik(p2, m), fi = Math.PI - th, K = Math.max(4, Math.min(20, Math.ceil(fi / Math.PI * 24))), ra = bir(A), rb = bir(B), w = Math.acos(Math.max(-1, Math.min(1, nok(ra, rb)))); for (let j = 0; j <= K; j++) { const q = j / K, sa = Math.sin((1 - q) * w) / Math.sin(w), sb = Math.sin(q * w) / Math.sin(w); h.push(art(art(m, ra, sa * boy(A)), rb, sb * boy(B))); } }
     h.push(art(p2, n2, e * y)); S.push(h); teget.push([p1, p2]);
   }
+  if (katlanir(P, teget)) { const c = z.kapali && yuzCevresi(wasm, k, P.slice(0, n), yer, r, tip); if (c) return c; throw new Error(TEMIZ_DEGIL); }
   const iz = izle(P, yer, teget, Math.min(.2, .05 + r * .1)); // pay: eğri yüzde teğet noktası yüzeyden az ayrılır
   const M = S[0].length, v = [], tr = [], sayi = z.kapali ? n : n + 1; for (let i = 0; i < sayi; i++) for (const q of S[i]) v.push(...q);
   for (let i = 0; i < n; i++) { const i2 = z.kapali ? (i + 1) % n : i + 1; for (let j = 0; j < M; j++) { const j2 = (j + 1) % M, a = i * M + j, b = i * M + j2, c = i2 * M + j, d = i2 * M + j2; tr.push(a, b, d, a, d, c); } }
   if (!z.kapali) for (let j = 1; j < M - 1; j++) { tr.push(0, j + 1, j); tr.push(n * M, n * M + j, n * M + j + 1); }
   const ku = t => { const g = new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(v), triVerts: Uint32Array.from(t) }); g.merge(); try { return k.cop(new wasm.Manifold(g)); } catch { throw new Error(TEMIZ_DEGIL); } }; let m = ku(tr); if (m.volume() < 0) m = ku(tr.flatMap((_, i) => i % 3 ? [] : [tr[i], tr[i + 2], tr[i + 1]])); return { m, disbukey, iz };
+}
+// Ölçü kenarın kendi dönüşünden büyükse (2 mm köşeli kutuda 5 mm yuvarlatma) kenar boyunca süpürülen kesici kendi üstüne katlanır
+const katlanir = (P, teget) => teget.some((q, i) => i && [0, 1].some(j => { const y = cik(P[i], P[i - 1]); return nok(cik(q[j], teget[i - 1][j]), y) < -.001 * nok(y, y); }));
+// O durumda, düz bir yüzün dışbükey çevresi için kesici konturun içeri ötelenmesiyle kurulur: köşe kavisi biter, kenarlar keskin birleşir
+function yuzCevresi(wasm, k, P, yer, r, tip) {
+  const N = [yer[0].n1, yer[0].n2].find(n => yer.every(q => (nok(q.n1, n) > .9999 && Math.abs(nok(q.n2, n)) < .01) || (nok(q.n2, n) > .9999 && Math.abs(nok(q.n1, n)) < .01))); if (!N || !yer.every(q => q.ic)) return null;
+  const { x, y } = duzlemEksen(N), o = P[0], D = P.map(p => { const d = cik(p, o); return [nok(d, x), nok(d, y)]; }), alan = Math.abs(D.reduce((t, [a, b], i) => { const [c, d] = D[(i + 1) % D.length]; return t + a * d - b * c; }, 0) / 2), dis = k.cop(wasm.CrossSection.hull(D)); if (Math.abs(dis.area() - alan) > alan * 1e-3) return null;
+  const kat = [], L = [], ote = v => { const c = v > 1e-6 ? k.cop(dis.offset(-v, 'Miter', 4)) : dis; if (c.isEmpty()) throw new Error(SIGMIYOR); return c.toPolygons().flat(); }, koy = (l, h) => l.forEach(([a, b]) => L.push([a, b, h]));
+  const Kd = tip === 'pah' ? 1 : 12; for (let i = 0; i <= Kd; i++) { const t = i / Kd * Math.PI / 2; kat.push(tip === 'pah' ? [r * (1 - i), r * i] : [r * (1 - Math.sin(t)), r * (1 - Math.cos(t))]); }
+  for (const [ic, h] of kat) koy(ote(ic), -h); koy(ote(0), -r - .1);
+  const uc = ([a, b, h]) => o.map((v, i) => v + x[i] * a + y[i] * b + N[i] * h), mat = [...x, 0, ...y, 0, ...N, 0, ...o, 1], blok = k.cop(k.cop(wasm.Manifold.extrude(k.cop(dis.offset(.05, 'Miter', 4)), r + .05)).translate([0, 0, -r])), ustu = k.cop(k.cop(wasm.Manifold.extrude(k.cop(dis.offset(-r, 'Miter', 4)), .11)).translate([0, 0, -.01])), m = k.cop(k.cop(k.cop(blok.subtract(k.cop(wasm.Manifold.hull(L)))).subtract(ustu)).transform(mat));
+  const ust = ote(r), kenar = P.map((p, i) => [p, P[(i + 1) % P.length], nok(yer[i].n1, N) > .9 ? yer[i].n2 : yer[i].n1]).sort((a, b) => boy(cik(b[1], b[0])) - boy(cik(a[1], a[0])));
+  return { m, disbukey: true, iz: [0, 1, 2, 3, 4].map(i => { const [a, b, n] = kenar[i % kenar.length]; return [[uc([...ust[Math.floor(i * ust.length / 5)], 0]), N, .05], [art(art(a, b).map(v => v / 2), N, -r), n, .05]]; }) };
 }
 const TEMIZ_DEGIL = 'Bu kenarda temiz bir sonuç çıkmıyor. Ölçüyü değiştir ya da başka kenar seç', SIGMIYOR = 'Bu ölçü kenara sığmıyor, küçült', DIP = 1e-4;
 // Kenar boyunca beş yerde, yuvarlatmanın iki komşu yüze değdiği noktalar

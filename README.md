@@ -51,6 +51,6 @@ Kullanılanlar: [Manifold](https://github.com/elalish/manifold) (geometri, WebAs
 
 ## Sınırlar
 
-Eskizde kısıtlar, montaj ve STEP desteği yok. Kenar yuvarlatma ve pah, eğri yüzeylerin birleştiği kenarlarda (örneğin iç içe geçen iki silindir) çoğunlukla yapılamaz; birbirine çok yakın ya da çok sivri kenarlarda da şekle sığmayabilir. Bu durumda program bozuk parça üretmek yerine hata verir. Geçme ve diş boşlukları yazıcıya göre değişir, önce "Geçme payı testi" parçasını bas. Bazı parçalar henüz gerçek yazıcıda denenmedi. Telefonda açılır ama tasarım için bilgisayar gerekir. Hesaba kaydedilen tasarım en çok 8 MB olabilir; aynı tasarım iki yerde birden değişirse birleştirilmez, iki ayrı tasarım olarak kalır.
+Eskizde kısıtlar, montaj ve STEP desteği yok. Kenar yuvarlatma ve pah, eğri yüzeylerin birleştiği kenarlarda (örneğin iç içe geçen iki silindir) çoğunlukla yapılamaz; birbirine çok yakın ya da çok sivri kenarlarda da şekle sığmayabilir. Köşe kavisinden büyük yarıçap yalnız düz ve dışbükey bir yüzün çevresinde çalışır. Bu durumda program bozuk parça üretmek yerine hata verir. Geçme ve diş boşlukları yazıcıya göre değişir, önce "Geçme payı testi" parçasını bas. Bazı parçalar henüz gerçek yazıcıda denenmedi. Telefonda açılır ama tasarım için bilgisayar gerekir. Hesaba kaydedilen tasarım en çok 8 MB olabilir; aynı tasarım iki yerde birden değişirse birleştirilmez, iki ayrı tasarım olarak kalır.
 
 Bu program yapay zekâ yardımıyla geliştirildi. Lisans: MIT
