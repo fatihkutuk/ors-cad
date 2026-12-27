@@ -25,11 +25,16 @@ function fits(seat, piece) {
 export function seatPlan(pieces) {
   const roots = pieces.filter(p => p.seats);
   if (!roots.length) return null;
-  const used = new Set(roots.map(p => p.id));
+  // A base part may also be a second piece of another base (two equal hinge leaves), so it is taken only when its turn comes
+  const used = new Set();
+  const shared = root => new Set(root.seats.slice(1).map(s => s.type));
   const steps = [];
   const wrong = [];
   const placed = [];
   for (const root of roots) {
+    if (used.has(root.id)) continue;
+    used.add(root.id);
+    const types = shared(root);
     const seats = root.seats.slice(1);
     // A locked piece stays, the base comes to it
     let shift = IDENTITY;
@@ -40,7 +45,7 @@ export function seatPlan(pieces) {
     }
     placed.push({ id: root.id, T: shift });
     for (const seat of seats) {
-      const free = pieces.filter(p => !used.has(p.id) && p.tur === seat.type && p.olcu);
+      const free = pieces.filter(p => !used.has(p.id) && p.tur === seat.type && p.olcu && (!p.seats || types.has(p.tur)));
       const piece = (locked && free.find(p => p === locked)) || free.find(p => !p.kilit && fits(seat, p));
       if (!piece) continue;
       used.add(piece.id);
@@ -51,7 +56,7 @@ export function seatPlan(pieces) {
       steps.push({ id: piece.id, T, n, seat, bag: [{ ile: root.id, tip: 'yuva' }], root: root.id });
     }
   }
-  const types = new Set(roots.flatMap(r => r.seats.map(s => s.type)));
-  for (const p of pieces) if (!used.has(p.id) && types.has(p.tur) && p.fromSet) wrong.push(p.id);
+  const known = new Set(roots.flatMap(r => r.seats.map(s => s.type)));
+  for (const p of pieces) if (!used.has(p.id) && known.has(p.tur) && p.fromSet) wrong.push(p.id);
   return { roots: placed, steps, wrong };
 }

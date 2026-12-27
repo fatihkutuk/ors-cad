@@ -59,7 +59,7 @@ export function mechanismBodies(nodes, { deg = {}, parca }) {
   const still = new Set();
   for (const root of nodes) {
     const definition = parca(root.tur);
-    if (!definition?.motionOf || !plain(root)) continue;
+    if (!definition?.motionOf || !plain(root) || taken.has(root.id)) continue;
     let motion;
     let seats;
     try {
@@ -75,7 +75,7 @@ export function mechanismBodies(nodes, { deg = {}, parca }) {
     const found = [];
     for (const seat of seats.slice(1)) {
       const world = compose(base, seat.T);
-      const node = nodes.find(n => !taken.has(n.id) && n.tur === seat.type && plain(n) && near(placeOf(n, deg), world));
+      const node = nodes.find(n => n !== root && !taken.has(n.id) && n.tur === seat.type && plain(n) && near(placeOf(n, deg), world));
       if (!node) continue;
       taken.add(node.id);
       found.push({ seat, node });
@@ -117,6 +117,8 @@ export function mechanismBodies(nodes, { deg = {}, parca }) {
       bodies.push({ id: node.id, ad: node.ad, tip: 'link', og: [{ tip: 'link' }], mat: matrix(seat.body), rigid: `${root.id}:${seat.body}`, text: texts[seat.body], drive: node === driver.node, carried: ownMotor, ...(seat.threads ? { bites: bites(seat) } : {}) });
       if (node !== driver.node) links.push({ a: driver.node.id, b: node.id, tip: 'link', oran: ratio });
     }
+    // A mechanism with one moving piece still needs its range
+    if (!links.some(l => l.a === driver.node.id)) links.push({ a: driver.node.id, b: driver.node.id, tip: 'link', oran: ratio });
     for (const { seat, node } of found) if (!seat.body && node !== driver.node) still.add(node.id);
     still.add(root.id);
     const range = motion.range && motion.range.map(v => v / ratio).sort((a, b) => a - b);

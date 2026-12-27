@@ -2,7 +2,7 @@
 import { RULMAN, metrik, seg } from '../parcalar.js';
 import * as A from './arac.js';
 import { BOYLAR, HAVSA } from './vida.js';
-import { compose, frame, move, pointZ, spin, spinX, spinZ, toMatrix } from '../motion/transform.js';
+import { compose, frame, move, pointZ, spin, spinX, spinY, spinZ, toMatrix } from '../motion/transform.js';
 
 export const cylinder = A.sil;
 export const extrude = A.uz;
@@ -133,7 +133,7 @@ export function motorCrank(k, { radius, thickness, link, shaft = 5, flat = true,
 /** Flat connecting link with two pivot bores */
 export const pivotLink = (k, length, thickness, gap, r = 8) => cut(k, extrude(k, strip(k, [0, 0], [length, 0], r), thickness), [pivotBore(k, 0, 0, gap), pivotBore(k, length, 0, gap)]);
 
-export { A, RULMAN, metrik, seg, compose, frame, move, pointZ, spin, spinX, spinZ, HAVSA };
+export { A, RULMAN, metrik, seg, compose, frame, move, pointZ, spin, spinX, spinY, spinZ, HAVSA };
 
 // --- NEMA 17 below a plate. A spacer keeps the shaft end under the moving links
 export const MOTOR_SHAFT = 24;
