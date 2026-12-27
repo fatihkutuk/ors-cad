@@ -1,6 +1,7 @@
 // Connects the mechanism sets of a document to the motion panel: finds the assembled pieces and gives each a matrix.
 import { angleBetween, compose, inverse, multiply, stretchMatrix, toMatrix } from './transform.js';
 import { aciToQ } from '../agac.js';
+import { threadAllowance } from '../assembly/seats.js';
 import { hesapla } from '../ifade.js';
 
 const NEAR = 0.05;
@@ -100,6 +101,11 @@ export function mechanismBodies(nodes, { deg = {}, parca }) {
       if (!now.stretch) return toMatrix(compose(base, now, startBack[body], back));
       return multiply(multiply(toMatrix(base), stretchMatrix(now)), toMatrix(compose(startBack[body], back)));
     };
+    // A screw that turns in its nut or in plastic bites a little into it
+    const bites = seat => {
+      const list = found.map(q => q.node).concat(root).map(n => [n.id, threadAllowance(seat, n)]);
+      return new Map(list.filter(q => q[1] > 0));
+    };
     const texts = {};
     const isMotor = !!parca(driver.node.tur)?.tahrik;
     const ratio = isMotor ? driver.seat.driver : 1;
@@ -108,7 +114,7 @@ export function mechanismBodies(nodes, { deg = {}, parca }) {
       const ownMotor = !!parca(node.tur)?.tahrik;
       if (node === driver.node && isMotor) continue;
       texts[seat.body] ??= describe(motion.pose, seat.body, motion.range);
-      bodies.push({ id: node.id, ad: node.ad, tip: 'link', og: [{ tip: 'link' }], mat: matrix(seat.body), rigid: `${root.id}:${seat.body}`, text: texts[seat.body], drive: node === driver.node, carried: ownMotor });
+      bodies.push({ id: node.id, ad: node.ad, tip: 'link', og: [{ tip: 'link' }], mat: matrix(seat.body), rigid: `${root.id}:${seat.body}`, text: texts[seat.body], drive: node === driver.node, carried: ownMotor, ...(seat.threads ? { bites: bites(seat) } : {}) });
       if (node !== driver.node) links.push({ a: driver.node.id, b: node.id, tip: 'link', oran: ratio });
     }
     for (const { seat, node } of found) if (!seat.body && node !== driver.node) still.add(node.id);

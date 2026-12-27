@@ -2,6 +2,7 @@
 import './mechanisms-linkages.js';
 import './mechanisms-linkages2.js';
 import './mechanisms-couplings.js';
+import './mechanisms-robotics.js';
 import hardware from './mechanisms-hardware.js';
 import { SETS, SET_PARTS } from './mechanisms-core.js';
 

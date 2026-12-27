@@ -213,3 +213,10 @@ export function handCrank(k, radius) {
 }
 /** Flange with four M3 holes on the end of a bar */
 export const outputFlange = k => cut(k, unite(k, [cylinder(k, 20, 5), cylinder(k, HUB, 12)]), [barBore(k), hubScrewHole(k, 8.5), ...around(4, 15, (x, y) => freeHole(k, 3, x, y), Math.PI / 4)]);
+
+// --- rigid coupling from a 5 mm motor shaft to an 8 mm screw. Axis on z, motor side at the bottom
+export const COUPLING = { length: 26, step: 16.2, low: 8, high: 21 };
+export const shaftCoupling = k => cut(k, cylinder(k, HUB, COUPLING.length), [cylinder(k, 2.6, 20, 0, 0, -1), barBore(k, 0, 0, COUPLING.step), hubScrewHole(k, COUPLING.low), hubScrewHole(k, COUPLING.high)]);
+/** The 5 mm screw presses on the flat of the shaft (own +x of the coupling) */
+export const couplingScrews = (T, part, body) => [hubScrew(T, COUPLING.low, part, { body }, HUB, 8), hubScrew(T, COUPLING.high, part, { body })];
+export const LEAD_NUT = { flangeLow: 1.5, flangeTop: 5, circle: 8, screws: [1, 3, 5, 7].map(i => polar(8, i * Math.PI / 4)) };
