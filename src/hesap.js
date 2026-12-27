@@ -74,7 +74,7 @@ export function hesapKur({ durum, degisti, cikmadan, silindi, girildi = () => {}
   }
   function menu() {
     const o = (s, ad, f) => { const b = E('button', { onclick: () => { m.hidden = true; f(); } }); b.innerHTML = simge(s, 17); b.append(ad); return b; };
-    m.replaceChildren(E('div', { className: 'hkim' }, E('b', { textContent: ot.kullanici.ad }), E('small', { textContent: ot.kullanici.eposta })), o('kisi', 'Profilim', profil), o('klasor', 'Tasarımlarım', () => $('#tasarimlar').click()), o('disa', 'Çıkış yap', async () => { try { await cikmadan(); await api('POST', 'cikis'); await oturum(); ciz('Çıkış yapıldı.'); degisti(null); } catch (e) { durum(`Çıkış yapılamadı: ${e.message}`, 1); } })); m.hidden = false;
+    m.replaceChildren(E('div', { className: 'hkim' }, E('b', { textContent: ot.kullanici.ad }), E('small', { textContent: ot.kullanici.eposta })), o('kisi', 'Profilim', profil), o('klasor', 'Tasarımlarım', () => $('#tasarimlar').click()), ...(ot.kullanici.yonetici ? [o('izgara', 'Yönetim', () => open('/admin', '_blank', 'noopener'))] : []), o('disa', 'Çıkış yap', async () => { try { await cikmadan(); await api('POST', 'cikis'); await oturum(); ciz('Çıkış yapıldı.'); degisti(null); } catch (e) { durum(`Çıkış yapılamadı: ${e.message}`, 1); } })); m.hidden = false;
   }
   d.onclick = () => { if (m.hidden) menu(); else m.hidden = true; };
   addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('#hesapMenu,#hesapAc')) m.hidden = true; });

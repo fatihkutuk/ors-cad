@@ -3,11 +3,15 @@
 use App\Http\Controllers\DurumController;
 use App\Http\Controllers\HesapController;
 use App\Http\Controllers\TasarimController;
+use App\Http\Controllers\YonetimController;
 use App\Http\Middleware\GirisAcik;
+use App\Http\Middleware\Yonetici;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/gizlilik', 'gizlilik');
 Route::get('/kvkk', fn () => config('ors.giris_acik') ? view('kvkk') : redirect('/gizlilik'));
+
+Route::match(['get', 'post'], '/admin', YonetimController::class)->middleware(['throttle:60,1,yonetim', 'auth.session', Yonetici::class]);
 
 Route::prefix('api')->group(function () {
     Route::get('durum', DurumController::class)->middleware('throttle:20,1,durum');

@@ -260,6 +260,6 @@ class HesapController
 
     private function ozet(User $k): array
     {
-        return ['id' => $k->id, 'ad' => $k->ad, 'eposta' => $k->eposta];
+        return ['id' => $k->id, 'ad' => $k->ad, 'eposta' => $k->eposta] + ($k->yonetici() ? ['yonetici' => true] : []);
     }
 }

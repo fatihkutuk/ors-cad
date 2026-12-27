@@ -325,4 +325,27 @@ class SunucuTest extends TestCase
         $this->actingAs($k)->postJson('/api/sifre-degistir', ['eski' => 'x', 'sifre' => 'yepyeni-sifre-2'])->assertUnprocessable();
         $this->assertNull($k->fresh()->sifre);
     }
+
+    public function test_yonetim_yalniz_yoneticiye_acilir_ve_tasarimi_gostermez(): void
+    {
+        $y = $this->kisi('g-yon');
+        $b = $this->kisi('g-baska');
+        $b->tasarimlar()->create(['kimlik' => 'abcdef1', 'ad' => 'Gizli tasarım adı', 'zaman' => 1, 'surum' => 1, 'boyut' => 3 * 1048576, 'icerik' => '{}']);
+        $this->get('/admin')->assertNotFound(); // ayar yokken sayfa yok
+        config(['ors.yonetici' => ['g-yon@ornek.test']]);
+        $this->get('/admin')->assertUnauthorized()->assertDontSee('g-baska');
+        $this->actingAs($b)->get('/admin')->assertNotFound();
+        $this->actingAs($b)->getJson('/api/oturum')->assertJsonMissingPath('kullanici.yonetici');
+        $this->actingAs($y)->getJson('/api/oturum')->assertJsonPath('kullanici.yonetici', true);
+        $c = $this->actingAs($y)->get('/admin')->assertOk()->assertSee('g-baska@ornek.test')->assertSee('3,0 MB')->assertDontSee('Gizli tasarım');
+        $this->assertStringContainsString("default-src 'none'", $c->headers->get('Content-Security-Policy'));
+        foreach (['son', 'kayit', 'adet', 'boyut', 'ad'] as $s) {
+            $this->actingAs($y)->get("/admin?sira=$s")->assertOk();
+        }
+        $this->actingAs($y)->get('/admin?sira=boyut')->assertSeeInOrder(['g-baska@ornek.test', 'g-yon@ornek.test']);
+        $this->actingAs($y)->post('/admin', ['ara' => 'G-BASKA'])->assertOk()->assertSee('1 sonuç')->assertDontSee('g-yon@ornek.test');
+        $this->actingAs($y)->post('/admin', ['ara' => '%'])->assertOk()->assertSee('0 sonuç');
+        $y->update(['dogrulandi' => null]);
+        $this->actingAs($y->fresh())->get('/admin')->assertNotFound();
+    }
 }

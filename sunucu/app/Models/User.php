@@ -18,6 +18,11 @@ class User extends Authenticatable
         return ['son_giris' => 'datetime', 'dogrulandi' => 'datetime', 'sifre' => 'hashed'];
     }
 
+    public function yonetici(): bool
+    {
+        return $this->dogrulandi !== null && in_array($this->eposta, config('ors.yonetici'), true);
+    }
+
     public function tasarimlar(): HasMany
     {
         return $this->hasMany(Tasarim::class);

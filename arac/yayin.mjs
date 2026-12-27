@@ -8,7 +8,7 @@ cpSync('dist', hedef, { recursive: true });
 for (const k of ['app', 'config', 'database/migrations', 'resources', 'routes', 'vendor', 'bootstrap/app.php', 'bootstrap/providers.php', 'composer.json', 'composer.lock', 'artisan']) cpSync(`sunucu/${k}`, `${s}/${k}`, { recursive: true });
 writeFileSync(`${s}/bootstrap/cache/.gitignore`, '*\n!.gitignore\n'); writeFileSync(`${s}/.htaccess`, 'Require all denied\n');
 writeFileSync(`${hedef}/index.php`, `<?php
-// Örs CAD web sürümü: yalnız /api, /gizlilik ve /kvkk buraya gelir. Program dosyaları doğrudan sunulur.
+// Örs CAD web sürümü: yalnız /api, /gizlilik, /kvkk ve /admin buraya gelir. Program dosyaları doğrudan sunulur.
 use Illuminate\\Http\\Request;
 
 define('LARAVEL_START', microtime(true));
@@ -27,7 +27,7 @@ RewriteCond %{HTTP_HOST} ^www\\. [NC]
 RewriteRule ^ https://orscad.com%{REQUEST_URI} [R=301,L]
 RewriteRule ^(_sunucu|\\.git)(/|$) - [F,L]
 RewriteRule (^|/)\\.(?!well-known) - [F,L]
-RewriteRule ^(api/.*|gizlilik|kvkk)$ index.php [L]
+RewriteRule ^(api/.*|gizlilik|kvkk|admin)$ index.php [L]
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
