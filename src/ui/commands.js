@@ -13,7 +13,7 @@ export function setupCommands({ toolList, parts, ready, topics, isOpen, runIt, a
   const FIRST = ['drawing', 'fillet', 'hole', 'measure']
     .map(id => ({ kind: 'helper', id, name: toolList().find(a => a.id === id).name }))
     .concat([
-      { kind: 'topic', id: 'baslangic', name: 'İlk parçan' },
+      { kind: 'topic', id: 'start', name: 'İlk parçan' },
       { kind: 'topic', id: 'hole', name: 'Delik açma' },
     ]);
   const work = x => {

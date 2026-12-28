@@ -632,10 +632,10 @@ export function setupPanel({ S, K, COLORS, status, command, preference }) {
       heavy = 0;
     const kt = (t, c) => {
       problem++;
-      if (c === 'kotuY') heavy++;
+      if (c === 'badText') heavy++;
       p(t, c);
     };
-    if (o.dimension.some((v, i) => v > T[i])) kt(`Tablaya sığmıyor (${T.join(' × ')} mm).`, 'kotuY');
+    if (o.dimension.some((v, i) => v > T[i])) kt(`Tablaya sığmıyor (${T.join(' × ')} mm).`, 'badText');
     else if (
       o.box.min[0] < -T[0] / 2 - 0.01 ||
       o.box.max[0] > T[0] / 2 + 0.01 ||
@@ -645,8 +645,8 @@ export function setupPanel({ S, K, COLORS, status, command, preference }) {
     )
       kt('Tablanın dışına taşıyor.', 'warn');
     const air = l.filter(m => K.size(m).box.min[2] < -0.02);
-    if (air.length) kt('Tablanın altına giren parça var.', 'kotuY');
-    if (o.box.min[2] > 0.05) kt('Parçalar havada duruyor.', 'kotuY');
+    if (air.length) kt('Tablanın altına giren parça var.', 'badText');
+    if (o.box.min[2] > 0.05) kt('Parçalar havada duruyor.', 'badText');
     if (base < 20) kt('Tablaya değen alan çok az, parça devrilebilir.', 'warn');
     if (subtract3.length) {
       kt(
@@ -690,7 +690,7 @@ export function setupPanel({ S, K, COLORS, status, command, preference }) {
       kt('Uygulanmamış kesici var. Katıyla birlikte seçip "Delik aç"a bas.', 'warn');
     if (!problem) p('Basılmaya hazır.', 'good');
     const broken = S.doc.nodes.some(d => !d.hidden && S.last.get(d.id)?.fail);
-    if (broken) p('Hatalı parça var, çıktıya girmez.', 'kotuY');
+    if (broken) p('Hatalı parça var, çıktıya girmez.', 'badText');
     if (S.doc.assembly && !broken) {
       badgeButton.className = 'badge';
       badgeButton.textContent = `Birleşik, ${y(gr, 0)} g`;

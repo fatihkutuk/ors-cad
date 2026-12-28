@@ -45,7 +45,7 @@ export const DESCRIPTION = {
 // Paragraf: metin. Adımlar: dizi. İki sütunlu liste: { l: [[başlık, açıklama]] }
 export const TOPICS = [
   {
-    id: 'baslangic',
+    id: 'start',
     group: 'Başlarken',
     name: 'İlk parçan',
     search: 'başla yeni nasıl ilk tasarım',
@@ -61,7 +61,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'ekran',
+    id: 'screen',
     group: 'Başlarken',
     name: 'Ekranda ne nerede',
     search: 'arayüz panel menü düzen',
@@ -79,7 +79,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'gorunum',
+    id: 'view',
     group: 'Başlarken',
     name: 'Görünümü çevirme ve yaklaştırma',
     search: 'kamera döndür kaydır zoom küp bakış',
@@ -97,7 +97,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'secme',
+    id: 'selecting',
     group: 'Parçayla çalışma',
     name: 'Seçme ve taşıma',
     search: 'taşı sürükle çoklu seçim yakalama yapışma ok tuşu',
@@ -116,7 +116,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'dimension',
+    id: 'sizing',
     group: 'Parçayla çalışma',
     name: 'Boyutlandırma',
     search: 'büyüt küçült ölçü tutamaç kare en boy yükseklik',
@@ -134,7 +134,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'revolve',
+    id: 'rotating',
     group: 'Parçayla çalışma',
     name: 'Döndürme ve kaldırma',
     search: 'çevir açı derece yatır yükselt ok yay tabla',
@@ -145,7 +145,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'cogaltma',
+    id: 'duplicating',
     group: 'Parçayla çalışma',
     name: 'Çoğaltma ve dizme',
     search: 'kopya dizi ızgara daire tekrar',
@@ -155,7 +155,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'hizalama',
+    id: 'aligning',
     group: 'Parçayla çalışma',
     name: 'Hizalama, aynalama, yüzeye koyma',
     search: 'ortala simetri ayna yüzey otur',
@@ -266,7 +266,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'variable',
+    id: 'variables',
     group: 'Katı işlemleri',
     name: 'Değişken ve formül',
     search: 'parametre ifade hesap bağlı ölçü',
@@ -301,7 +301,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'olcme',
+    id: 'measuring',
     group: 'Parçayla çalışma',
     name: 'Ölçme',
     search: 'mesafe uzaklık cetvel aralık çap açı iki parça arası tabla',
@@ -413,7 +413,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'box',
+    id: 'enclosures',
     group: 'Baskıya hazırlık',
     name: 'Kart kutusu ve giriş çıkış kutusu',
     search: 'arduino raspberry esp32 röle rakor soket klemens din ray panel io kasa',
@@ -434,7 +434,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'heatsetHole',
+    id: 'clearances',
     group: 'Baskıya hazırlık',
     name: 'Geçme payı ve vida',
     search: 'tolerans boşluk sıkı gevşek somun cıvata diş',
@@ -483,7 +483,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'record',
+    id: 'privacy',
     group: 'Dosyalar',
     name: 'Kayıt ve gizlilik',
     search: 'otomatik kaydet nerede bulut yedek üyelik',
@@ -504,7 +504,7 @@ export const TOPICS = [
     ],
   },
   {
-    id: 'problem',
+    id: 'problems',
     group: 'Yardım',
     name: 'Sık karşılaşılan sorunlar',
     search: 'hata çalışmıyor olmuyor neden',
@@ -521,9 +521,9 @@ export const TOPICS = [
       },
     ],
   },
-  { id: 'kisayol', group: 'Yardım', name: 'Kısayollar', search: 'klavye tuş ctrl', g: [] },
+  { id: 'shortcuts', group: 'Yardım', name: 'Kısayollar', search: 'klavye tuş ctrl', g: [] },
   {
-    id: 'limit',
+    id: 'limits',
     group: 'Yardım',
     name: 'Bugünkü sınırlar',
     search: 'yapamıyor eksik step montaj kısıt',
@@ -547,7 +547,7 @@ export const topicHtml = k =>
     )
     .join('');
 
-const TYPE = [
+const INTRO = [
   ['#sidebar', 'Parçalar burada', 'Bir parçayı tut, tablaya bırak. Türü üstteki listeden seçilir.', 'left'],
   [
     '#toolbar',
@@ -565,7 +565,7 @@ const TYPE = [
     '#exportOpen',
     'Baskıya gönder',
     'STL ya da 3MF indir, dilimleyicinde aç. Takıldığında sağ alttaki Yardım kılavuzu açar.',
-    'altsag',
+    'bottomRight',
   ],
 ];
 export function setupHelp({ shortcuts, preference }) {
@@ -573,9 +573,9 @@ export function setupHelp({ shortcuts, preference }) {
     inner = $('#helpBody'),
     list = $('#helpList'),
     search = $('#helpSearch');
-  let isOpen = 'baslangic',
+  let isOpen = 'start',
     timed = null;
-  TOPICS.find(k => k.id === 'kisayol').g = [{ l: shortcuts }];
+  TOPICS.find(k => k.id === 'shortcuts').g = [{ l: shortcuts }];
   const caption = k => (k.name + ' ' + (k.search || '') + ' ' + JSON.stringify(k.g)).toLocaleLowerCase('tr');
   function show(id) {
     isOpen = id;
@@ -639,7 +639,7 @@ export function setupHelp({ shortcuts, preference }) {
   }
   addEventListener('pointerover', e => {
     if (e.pointerType === 'touch' || e.buttons) return;
-    const b = e.target.closest?.('[data-arac]');
+    const b = e.target.closest?.('[data-helper]');
     if (!b) return close();
     if (b.contains(e.relatedTarget)) return;
     clearTimeout(timed);
@@ -648,42 +648,42 @@ export function setupHelp({ shortcuts, preference }) {
   addEventListener('pointerdown', close, true);
   addEventListener('keydown', close, true);
   addEventListener('focusin', e => {
-    const b = e.target.closest?.('[data-arac]');
+    const b = e.target.closest?.('[data-helper]');
     if (b?.matches(':focus-visible')) explain(b);
     else close();
   });
 
   // İlk tanıtım: çalışmayı kilitlemez, istendiği an kapanır
-  const t = $('#tanitim');
+  const t = $('#intro');
   let stepNumber = 0;
   function introduce(i) {
     document.querySelector('.checked')?.classList.remove('checked');
     stepNumber = i;
-    const a = TYPE[i];
+    const a = INTRO[i];
     if (!a) {
       t.hidden = true;
-      preference('tanitim', '1');
+      preference('introSeen', '1');
       return;
     }
     const h = $(a[0]);
     if (!h) return introduce(i + 1);
     h.classList.add('checked');
-    t.innerHTML = `<b>${a[1]}</b><p>${a[2]}</p><div><span>${i + 1} / ${TYPE.length}</span><button data-t="pass">Kapat</button><button data-t="forward" class="main">${i < TYPE.length - 1 ? 'Sonraki' : 'Başla'}</button></div>`;
+    t.innerHTML = `<b>${a[1]}</b><p>${a[2]}</p><div><span>${i + 1} / ${INTRO.length}</span><button data-t="pass">Kapat</button><button data-t="forward" class="main">${i < INTRO.length - 1 ? 'Sonraki' : 'Başla'}</button></div>`;
     t.hidden = false;
     const r = h.getBoundingClientRect(),
       w = t.offsetWidth,
       y = a[3] === 'left' ? r.top + 60 : r.bottom + 12,
-      x = a[3] === 'left' ? r.left - w - 14 : a[3] === 'altsag' ? r.right - w : r.left + r.width / 2 - w / 2;
+      x = a[3] === 'left' ? r.left - w - 14 : a[3] === 'bottomRight' ? r.right - w : r.left + r.width / 2 - w / 2;
     t.style.left = Math.max(10, Math.min(innerWidth - w - 10, x)) + 'px';
     t.style.top = Math.max(10, y) + 'px';
   }
   t.onclick = e => {
     const b = e.target.closest('[data-t]');
-    if (b) introduce(b.dataset.t === 'forward' ? stepNumber + 1 : TYPE.length);
+    if (b) introduce(b.dataset.t === 'forward' ? stepNumber + 1 : INTRO.length);
   };
   t.onkeydown = e => {
     e.stopPropagation();
-    if (e.key === 'Escape') introduce(TYPE.length);
+    if (e.key === 'Escape') introduce(INTRO.length);
   };
   $('#introOpen').onclick = () => {
     p.close();
@@ -693,7 +693,7 @@ export function setupHelp({ shortcuts, preference }) {
     open,
     introduce: () => introduce(0),
     first: () => {
-      if (!preference('tanitim') && innerWidth > 760) introduce(0);
+      if (!preference('introSeen') && innerWidth > 760) introduce(0);
     },
   };
 }

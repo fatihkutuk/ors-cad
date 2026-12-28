@@ -93,7 +93,7 @@ export function setupLive({ S, G, K, T, locked, status, gallery, motion, palette
       palette.open(g);
       const b = [...document.querySelectorAll('#palette [data-t]')].find(q => q.dataset.t === a.type);
       b?.scrollIntoView({ block: 'center' });
-      b?.classList.add('canliV');
+      b?.classList.add('liveView');
     } else {
       const b = [...document.querySelectorAll(`#toolbar [data-helper="${t}"]`)].find(q => q.offsetParent);
       (b || $('#allToolsOpen')).classList.add('liveView');
@@ -461,7 +461,7 @@ export function setupLive({ S, G, K, T, locked, status, gallery, motion, palette
                   : 'Yapay zekâ bekleniyor',
       }),
       ...(n ? [E('small', { textContent: `Adım ${Math.max(1, i + 1)} / ${n}` })] : []),
-      E('span', { className: 'backlash' }),
+      E('span', { className: 'spacer' }),
     );
     if (n && !again && module !== 'takeOver' && ours())
       top.append(

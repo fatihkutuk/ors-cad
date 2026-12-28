@@ -95,6 +95,7 @@ export const KEYS = {
   kayit: 'registeredAt',
   acilma: 'openedCount',
   topluluk: 'community',
+  tanitim: 'introSeen',
   degisti: 'changed',
   devam: 'continue',
   durum: 'status',

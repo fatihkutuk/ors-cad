@@ -241,7 +241,7 @@
   font-weight: 600;
 }
 
-.sketching :is(#handles, #viewControls, #welcome, #suggestion, #tanitim) {
+.sketching :is(#handles, #viewControls, #welcome, #suggestion, #intro) {
   visibility: hidden;
 }
 

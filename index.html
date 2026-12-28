@@ -54,10 +54,9 @@
       </div>
     </header>
     <nav id="toolbar" aria-label="Araçlar">
-      <div id="fixedTools" class="mesh"></div>
-      <div id="contextTools" class="mesh"></div>
-      <span class="backlash"></span
-      ><button id="allToolsOpen" data-s="gridLines" aria-haspopup="true">Tüm araçlar</button>
+      <div id="fixedTools" class="toolGroup"></div>
+      <div id="contextTools" class="toolGroup"></div>
+      <span class="spacer"></span><button id="allToolsOpen" data-s="gridLines" aria-haspopup="true">Tüm araçlar</button>
     </nav>
     <main>
       <section id="scene">
@@ -112,7 +111,7 @@
     </main>
     <footer id="bottom">
       <div id="status" role="status"></div>
-      <span class="backlash"></span
+      <span class="spacer"></span
       ><button id="plateOpen" data-s="printer" aria-haspopup="dialog" title="Yazıcı ve tabla ölçüsü">
         <span></span><small></small></button
       ><label
@@ -138,7 +137,7 @@
           <button data-t="mine" class="isOpen">Tasarımlarım</button><button data-t="ready">Hazır projeler</button
           ><button data-t="community" hidden>Topluluk</button>
         </div>
-        <span class="backlash"></span><button id="newDesign" class="main" data-s="plus">Yeni tasarım</button
+        <span class="spacer"></span><button id="newDesign" class="main" data-s="plus">Yeni tasarım</button
         ><button data-close data-s="close" aria-label="Kapat"></button>
       </div>
       <div id="galleryBody"></div>
@@ -146,14 +145,14 @@
     <dialog id="shareDialog" class="tiny" aria-labelledby="paylasAd">
       <div class="dialogHeader">
         <h1 id="shareName"></h1>
-        <span class="backlash"></span><button data-close data-s="close" aria-label="Kapat"></button>
+        <span class="spacer"></span><button data-close data-s="close" aria-label="Kapat"></button>
       </div>
       <div id="shareBody"></div>
     </dialog>
     <dialog id="accountDialog" class="tiny" aria-labelledby="hesapAd">
       <div class="dialogHeader">
         <h1 id="accountName"></h1>
-        <span class="backlash"></span><button data-close data-s="close" aria-label="Kapat"></button>
+        <span class="spacer"></span><button data-close data-s="close" aria-label="Kapat"></button>
       </div>
       <div id="accountBody"></div>
     </dialog>
@@ -193,7 +192,7 @@
       <div class="dialogHeader">
         <h1>Kullanım kılavuzu</h1>
         <input id="helpSearch" type="search" placeholder="Kılavuzda ara" aria-label="Kılavuzda ara" /><span
-          class="backlash"
+          class="spacer"
         ></span
         ><button id="introOpen">Tanıtımı göster</button><button data-close data-s="close" aria-label="Kapat"></button>
       </div>
@@ -220,7 +219,7 @@
       <ul id="searchList" role="listbox"></ul>
       <p id="searchHint">Ölçüyü de yazabilirsin: 5 mm yuvarla, 40x30x20 kutu, 8 mm yuvarlak delik</p>
     </dialog>
-    <div id="tanitim" role="dialog" aria-label="Kısa tanıtım" hidden></div>
+    <div id="intro" role="dialog" aria-label="Kısa tanıtım" hidden></div>
     <div id="description" role="tooltip" hidden></div>
     <script type="module" src="/src/app/main.js"></script>
   </body>

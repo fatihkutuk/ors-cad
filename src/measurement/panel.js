@@ -187,7 +187,7 @@ export function setupMeasurement({ S, G, T, status, step, finish, shared }) {
     const l = [],
       row = (a, v, k = '') =>
         l.push(E('div', { className: 'measureRow ' + k }, E('span', { textContent: a }), E('b', { textContent: v })));
-    options.forEach((q, i) => row(`${i + 1}.`, itsName(q), 'oyer'));
+    options.forEach((q, i) => row(`${i + 1}.`, itsName(q), 'measurePlace'));
     if (options.length === 1) {
       const q = options[0];
       if (q.r) row('Çap', `${write(q.r * 2)} mm`);
@@ -196,7 +196,7 @@ export function setupMeasurement({ S, G, T, status, step, finish, shared }) {
     }
     if (options.length === 2) {
       const s = relation(...options);
-      row('Uzaklık', `${write(s.far)} mm`, 'oana');
+      row('Uzaklık', `${write(s.far)} mm`, 'measureMain');
       if (s.upright !== undefined && s.upright > 0.005 && Math.abs(s.upright - s.far) > 0.005)
         row('Dik uzaklık', `${write(s.upright)} mm`);
       if (s.centre !== undefined && Math.abs(s.centre - s.far) > 0.005) row('Merkezler arası', `${write(s.centre)} mm`);

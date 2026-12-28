@@ -122,12 +122,12 @@ button.main:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
 }
-:is(.board, .dialogFooter, #suggestion, #tanitim) button.main {
+:is(.board, .dialogFooter, #suggestion, #intro) button.main {
   background: var(--select);
   border-color: var(--select);
   color: var(--on-select);
 }
-:is(.board, .dialogFooter, #suggestion, #tanitim) button.main:hover:not(:disabled) {
+:is(.board, .dialogFooter, #suggestion, #intro) button.main:hover:not(:disabled) {
   background: var(--select-hover);
   border-color: var(--select-hover);
 }
@@ -139,7 +139,7 @@ button.small {
 .icon {
   flex: none;
 }
-.backlash {
+.spacer {
   flex: 1;
 }
 input,
@@ -290,12 +290,12 @@ header {
   scrollbar-width: none;
   min-height: 50px;
 }
-.mesh {
+.toolGroup {
   display: flex;
   align-items: center;
   gap: 1px;
 }
-.mesh hr {
+.toolGroup hr {
   width: 1px;
   height: 24px;
   border: 0;
@@ -1777,7 +1777,7 @@ dialog::backdrop {
 #helpBody dd b {
   color: var(--text);
 }
-#tanitim {
+#intro {
   position: fixed;
   z-index: 45;
   width: 300px;
@@ -1787,24 +1787,24 @@ dialog::backdrop {
   box-shadow: var(--shadow);
   padding: 14px 16px;
 }
-#tanitim b {
+#intro b {
   font-size: 16px;
 }
-#tanitim p {
+#intro p {
   margin: 4px 0 12px;
   color: var(--muted);
 }
-#tanitim div {
+#intro div {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-#tanitim span {
+#intro span {
   flex: 1;
   color: var(--muted);
   font-size: 13px;
 }
-#tanitim [data-t='pass'] {
+#intro [data-t='pass'] {
   border-color: transparent;
   background: none;
 }
@@ -1930,7 +1930,7 @@ button.designCard:hover {
   }
 }
 @media (min-width: 1241px) and (max-width: 1320px) {
-  #toolbar .mesh button {
+  #toolbar .toolGroup button {
     padding-left: 6px;
     padding-right: 6px;
   }
@@ -1940,13 +1940,13 @@ button.designCard:hover {
   #fixedTools button span {
     display: none;
   }
-  #toolbar .mesh button {
+  #toolbar .toolGroup button {
     width: 40px;
     padding: 0;
   }
 }
 @media (min-width: 761px) and (max-width: 860px) {
-  #toolbar .mesh button {
+  #toolbar .toolGroup button {
     width: 33px;
   }
 }
@@ -2034,9 +2034,7 @@ button.designCard:hover {
   #introOpen {
     display: none;
   }
-  #edgeSize {
-    display: none;
-  }
+
   #viewCube {
     width: 64px;
     height: 64px;
@@ -2278,7 +2276,7 @@ button.danger {
   #gallery .dialogHeader h1 {
     display: none;
   }
-  #gallery .dialogHeader .backlash {
+  #gallery .dialogHeader .spacer {
     display: none;
   }
   #gallery .dialogHeader .tab {
@@ -2587,7 +2585,7 @@ dialog.gate[open] {
   gap: 8px;
   font-size: 13px;
 }
-.liveTop .backlash {
+.liveTop .spacer {
   flex: 1;
 }
 .liveTop small {
