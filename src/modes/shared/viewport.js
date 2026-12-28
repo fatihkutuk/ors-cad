@@ -28,12 +28,14 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
   let frame = 0;
   let last = performance.now();
   let reach = 100;
+  let gridStep = 1;
   controls.addEventListener('change', () => {
     dirty = true;
   });
 
   function drawGrid() {
     const step = 10 ** Math.floor(Math.log10(reach / 2));
+    gridStep = step;
     const count = Math.min(200, Math.ceil((reach * 6) / step) * 2);
     const line = getComputedStyle(canvas).getPropertyValue('--border').trim() || '#c9d1d8';
     if (grid) {
@@ -145,6 +147,14 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
     hit,
     paintTheme,
     redraw: () => {
+      dirty = true;
+    },
+    /** Moves the grid under a figure that walks on the spot. way: how far it has come, in millimetres. */
+    slideGrid([x, y]) {
+      const [left, front] = [-(x % gridStep) || 0, -(y % gridStep) || 0];
+      if (Math.abs(grid.position.x - left) + Math.abs(grid.position.y - front) < 1e-6) return;
+      grid.position.x = left;
+      grid.position.y = front;
       dirty = true;
     },
     /** One picture of any size without the grid and handles. The canvas goes back to its size on the next frame. */

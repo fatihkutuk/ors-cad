@@ -111,12 +111,14 @@ export function humanBones(options) {
     // bend: a positive turn lifts the arm forwards, folds the elbow forwards and the knee backwards
     const forward = (head, tail) => unit(cross(subtract(flip(tail), flip(head)), [0, -1, 0]));
     const backward = (head, tail) => unit(cross(subtract(flip(tail), flip(head)), [0, 1, 0]));
+    // Hands close towards the palm, which faces down and inwards
+    const inward = (head, tail) => unit(cross(subtract(flip(tail), flip(head)), [-sign * 0.7, 0, -0.72]));
     const limb = [
       ['Shoulder', 'Chest', frame.collar, frame.shoulder, forward],
       ['UpperArm', 'Shoulder', frame.shoulder, frame.elbow, forward],
       ['LowerArm', 'UpperArm', frame.elbow, frame.wrist, forward],
-      ['Hand', 'LowerArm', frame.wrist, frame.knuckles, forward],
-      ['MiddleProximal', 'Hand', frame.knuckles, frame.fingertips, forward],
+      ['Hand', 'LowerArm', frame.wrist, frame.knuckles, inward],
+      ['MiddleProximal', 'Hand', frame.knuckles, frame.fingertips, inward],
       ['UpperLeg', 'Hips', frame.hip, frame.knee, backward],
       ['LowerLeg', 'UpperLeg', frame.knee, frame.ankle, backward],
       ['Foot', 'LowerLeg', frame.ankle, frame.ball, () => [-1, 0, 0]],

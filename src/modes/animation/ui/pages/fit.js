@@ -3,7 +3,7 @@
 import { button, checkField, element, note, section, selectField } from '../../../shared/dom.js';
 import { FACINGS, FIT_KINDS, fitPoints, fitSkeleton, movePoint, proposeFit } from '../../fit.js';
 import { add, mix } from '../../math.js';
-import { changeWork, createWork } from '../../project.js';
+import { changeFigure, changeWork, createWork } from '../../project.js';
 import { worldPose } from '../../skeleton.js';
 import { boneTree } from '../bone-tree.js';
 import { revisionsOf } from './model.js';
@@ -89,7 +89,7 @@ export function createFitTools(app) {
           showBones(next);
         },
         end() {
-          if (next !== fit) app.store.update(changeWork({ fit: next }));
+          if (next !== fit) app.store.update(changeFigure({ fit: next }));
           studio.selectBone(studio.skeleton.index.has(key) ? key : null);
         },
         cancel: () => showBones(fit),
@@ -107,7 +107,7 @@ export function fitPage(app) {
   const { fit, revisions = {} } = studio.work;
   const { parts, skipped } = studio.context;
   const set = changes => store.update(changeWork(work => ({ fit: { ...work.fit, ...changes } })));
-  const again = (kind, facing) => store.update(changeWork({ fit: proposeFit(parts, kind, facing) }));
+  const again = (kind, facing) => store.update(changeFigure({ fit: proposeFit(parts, kind, facing) }));
   const missing = Object.keys(revisions).filter(id => !parts.some(part => part.id === id)).length;
   const changed = parts.filter(part => revisions[part.id] !== part.revision);
 

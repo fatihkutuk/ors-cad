@@ -1,4 +1,5 @@
 // The state of the animation screen without the screen: which bone, which moment, the pose being changed.
+// way: how far a walking clip has carried the figure, for the floor under it.
 // Changes go to the store as one undo step each; the open pose and the playhead are not part of the undo history.
 
 import { removeKeys, roundTime, samplePose, setKeys, wrap } from './clips.js';
@@ -9,9 +10,14 @@ export const FRAME = 1 / 30;
 
 export function createStudio(store, context = {}) {
   const listeners = new Set();
-  const state = { time: 0, playing: false, bone: null, keys: [], autoKey: true };
+  const state = { time: 0, playing: false, bone: null, keys: [], autoKey: true, lockFeet: true, way: [0, 0, 0] };
   let draft = null; // entries changed but not yet written as keys
   let kept = {}; // skeleton of the last work
+  /** A walking figure covers ground: how far it has come since the screen was opened. */
+  const walk = seconds => {
+    const { travel } = studio.clip;
+    if (travel) state.way = state.way.map((value, axis) => value + travel[axis] * seconds);
+  };
   const changed = what => {
     for (const listener of listeners) listener(what);
   };
@@ -60,7 +66,9 @@ export function createStudio(store, context = {}) {
       const { clip } = studio;
       if (!clip) return;
       const limited = Math.min(clip.duration, Math.max(0, time));
-      state.time = snap ? roundTime(Math.min(clip.duration, Math.round(limited / FRAME) * FRAME)) : limited;
+      const next = snap ? roundTime(Math.min(clip.duration, Math.round(limited / FRAME) * FRAME)) : limited;
+      walk(next - state.time);
+      state.time = next;
       draft = null;
       changed('time');
     },
@@ -69,6 +77,7 @@ export function createStudio(store, context = {}) {
       const { clip } = studio;
       if (!state.playing || !clip) return false;
       const next = state.time + seconds;
+      walk(seconds);
       if (next < clip.duration) state.time = next;
       else if (clip.loop) state.time = wrap(next, clip.duration);
       else {

@@ -206,3 +206,13 @@
   background: var(--surface);
   cursor: pointer;
 }
+
+.animation-motions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-screen .mode-panel button + .mode-section {
+  margin-top: 18px;
+}

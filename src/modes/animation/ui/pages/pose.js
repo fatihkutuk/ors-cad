@@ -1,9 +1,10 @@
 // The pose at the playhead: choose a joint, turn it with the rings or type the angle.
 
-import { button, element, note, numberField, section, sliderField } from '../../../shared/dom.js';
+import { button, checkField, element, note, numberField, section, sliderField } from '../../../shared/dom.js';
 import { fromFrame, toFrame } from '../../ik.js';
 import { fromEuler, toEuler } from '../../math.js';
-import { limitAngle } from '../../skeleton.js';
+import { copySide, holdFeet } from '../../posing.js';
+import { limitAngle, mirrorPose } from '../../skeleton.js';
 import { restValue } from '../../studio.js';
 import { boneTree } from '../bone-tree.js';
 import { degrees } from '../format.js';
@@ -19,7 +20,10 @@ export function posePage(app) {
 
   function boneFields() {
     const entry = pose[bone.id] ?? {};
-    const set = value => studio.commit({ [bone.id]: value });
+    const set = value => {
+      const entries = { [bone.id]: { ...entry, ...value } };
+      studio.commit(state.lockFeet ? holdFeet(skeleton, studio.limbs, pose, entries) : entries);
+    };
     if (bone.hinge) {
       const { min = -180, max = 180 } = bone.hinge;
       const angle = entry.angle ?? 0;
@@ -84,10 +88,19 @@ export function posePage(app) {
       }),
     );
   const moved = Object.keys(pose);
+  const sided = studio.limbs.length > 0;
 
   return [
     element('h2', { textContent: bone ? bone.label : 'Poz' }),
-    ...(bone ? boneFields() : [note('Döndürmek istediğin yere tıkla. Sonra renkli halkayı sürükle ya da açıyı yaz.')]),
+    ...(bone
+      ? boneFields()
+      : [
+          note(
+            studio.limbs.length
+              ? 'Eli, ayağı ya da gövdeyi tutamacından sürükle: diz ve dirsek kendiliğinden bükülür. Tek bir eklemi döndürmek için ona tıkla.'
+              : 'Döndürmek istediğin yere tıkla. Sonra renkli halkayı sürükle ya da açıyı yaz.',
+          ),
+        ]),
     studio.hasDraft() && !state.autoKey
       ? note('Bu poz henüz kaydedilmedi. Saklamak için “Anahtar ekle”ye bas.', 'warning')
       : null,
@@ -102,6 +115,9 @@ export function posePage(app) {
           app.render();
         }),
         button('Yapıştır', () => studio.commit(session.clipboard), { disabled: !session.clipboard }),
+        sided
+          ? button('Aynala', () => studio.commit(mirrorPose(everything())), { title: 'Sağ ile sol yer değiştirir' })
+          : null,
         button(
           'Sıfırla',
           () =>
@@ -116,6 +132,24 @@ export function posePage(app) {
           { disabled: !moved.length },
         ),
       ),
+      sided
+        ? element(
+            'div',
+            { className: 'mode-buttons' },
+            button('Solu sağa kopyala', () => studio.commit(copySide(everything(), 'Left'))),
+            button('Sağı sola kopyala', () => studio.commit(copySide(everything(), 'Right'))),
+          )
+        : null,
+      sided
+        ? checkField({
+            label: 'Ayaklar yerinde kalsın',
+            checked: state.lockFeet,
+            onChange: on => {
+              state.lockFeet = on;
+            },
+            hint: 'Gövdeyi oynatınca bacaklar ona uyar',
+          })
+        : null,
     ),
     section('Eklemler', boneTree(app)),
   ];

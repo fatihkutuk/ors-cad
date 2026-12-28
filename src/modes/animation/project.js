@@ -3,6 +3,7 @@
 // another character never loses anything. A work: { clips, clip: id } and { options } for a ready character, { rig } for
 // the parts of the design, { fit } for a design that bends. weights: the version of the method that made the skin.
 
+import { makeMotion } from './motions/index.js';
 import { WEIGHTS_VERSION } from './body/weights.js';
 import { SUBJECTS } from './subjects.js';
 
@@ -27,8 +28,25 @@ export function freeName(clips, name) {
   return `${name} ${number}`;
 }
 
+/** What a new figure can do from the start. */
+const FIRST = {
+  biped: [
+    ['walk', 'Yürüyüş'],
+    ['idle', 'Bekleme'],
+  ],
+  quadruped: [
+    ['walk', 'Yürüyüş'],
+    ['idle', 'Bekleme'],
+  ],
+  chain: [['sway', 'Dalgalanma']],
+};
+
 export function createWork(subject, extra = {}) {
-  const clips = SUBJECTS[subject].firstClips?.(extra) ?? [createClip('Hareket')];
+  const { kind, skeleton } = SUBJECTS[subject];
+  const clips = (FIRST[kind(extra)] ?? []).map(([motion, name]) =>
+    createClip(name, makeMotion(kind(extra), motion, skeleton(extra))),
+  );
+  if (!clips.length) clips.push(createClip('Hareket'));
   return { ...extra, ...(extra.rig ? {} : { weights: WEIGHTS_VERSION }), clips, clip: clips[0].id };
 }
 
@@ -59,4 +77,20 @@ export const changeWork = changes => project => {
   return { works: { ...project.works, [project.active]: next } };
 };
 export const changeClip = change =>
-  changeWork(work => ({ clips: work.clips.map(clip => (clip.id === work.clip ? change(clip) : clip)) }));
+  changeWork(work => ({ clips: work.clips.map(clip => (clip.id === work.clip ? touched(clip, change(clip)) : clip)) }));
+
+/** A ready movement whose keys were changed by hand is not made anew when the figure changes. */
+const touched = (clip, next) => (clip.made && next.tracks !== clip.tracks ? { ...next, edited: true } : next);
+
+/** Changes the figure itself. Ready movements that nobody touched are fitted to the new legs. */
+export const changeFigure = changes => project => {
+  const work = { ...activeWork(project), ...changes };
+  const { kind, skeleton } = SUBJECTS[project.active];
+  const shape = skeleton(work);
+  const clips = work.clips.map(clip =>
+    clip.made && !clip.edited
+      ? { ...clip, ...makeMotion(kind(work), clip.made.motion, shape, clip.made.settings) }
+      : clip,
+  );
+  return { works: { ...project.works, [project.active]: { ...work, clips } } };
+};

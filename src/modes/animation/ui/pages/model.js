@@ -4,7 +4,7 @@ import { button, element, note, section, selectField, sliderField } from '../../
 import { measureParts, proposeRig } from '../../cad-rig.js';
 import { CHARACTERS, optionsOf } from '../../characters/index.js';
 import { proposeFit } from '../../fit.js';
-import { changeWork, createWork } from '../../project.js';
+import { changeFigure, changeWork, createWork } from '../../project.js';
 import { characterPicture } from '../character-pictures.js';
 
 export const revisionsOf = parts => Object.fromEntries(parts.map(part => [part.id, part.revision]));
@@ -90,7 +90,8 @@ function characterChoices(app, id) {
   const { store, studio } = app;
   const { sliders, choices, colors, defaults } = CHARACTERS[id];
   const options = optionsOf(id, studio.work.options);
-  const set = changes => store.update(changeWork(work => ({ options: { ...work.options, ...changes } })));
+  const set = changes => store.update(changeFigure({ options: { ...studio.work.options, ...changes } }));
+  const paint = changes => store.update(changeWork(work => ({ options: { ...work.options, ...changes } })));
   return element(
     'div',
     {},
@@ -113,12 +114,12 @@ function characterChoices(app, id) {
             type: 'color',
             value: options[key],
             dataset: { color: key },
-            onchange: () => set({ [key]: input.value }),
+            onchange: () => paint({ [key]: input.value }),
           });
           return element('label', {}, input, element('span', { textContent: label }));
         }),
       ),
-      button('Başlangıç görünüşüne dön', () => store.update(changeWork({ options: {} })), {
+      button('Başlangıç görünüşüne dön', () => store.update(changeFigure({ options: {} })), {
         disabled: Object.entries(options).every(([key, value]) => defaults[key] === value),
       }),
     ),

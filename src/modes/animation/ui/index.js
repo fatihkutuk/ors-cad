@@ -7,12 +7,14 @@ import { createShell } from '../../shared/shell.js';
 import { createViewport } from '../../shared/viewport.js';
 import { axisTurn, multiply, normalized, rotate } from '../math.js';
 import { readProject } from '../project.js';
+import { holdFeet } from '../posing.js';
 import { limitAngle, localTurn, worldPose } from '../skeleton.js';
 import { createStudio } from '../studio.js';
 import { createBodies } from './bodies.js';
 import { createBonesView } from './bones-view.js';
 import { createDrags } from './drag.js';
 import { createFigure } from './figure.js';
+import { createLimbTools } from './limbs.js';
 import { createRings } from './rings.js';
 import { createTimeline } from './timeline.js';
 import { createFitTools, fitPage } from './pages/fit.js';
@@ -36,7 +38,7 @@ export function openAnimationMode(host) {
   const { parts, skipped } = host.readParts();
   const studio = createStudio(store, { parts, skipped });
   const tabs = element('nav', { className: 'animation-tabs', attributes: { 'aria-label': 'Animasyon adımları' } });
-  const session = { tab: store.project.active ? 'motion' : 'model', picking: null, clipboard: null, showBones: true };
+  const session = { tab: store.project.active ? 'motion' : 'model', picking: null, clipboard: null };
   let toast = () => {};
   const timeline = createTimeline(studio, { toast: (...message) => toast(...message) });
   const shell = createShell({
@@ -57,7 +59,13 @@ export function openAnimationMode(host) {
   const figure = createFigure(viewport);
   const bonesView = createBonesView(viewport);
   const drags = createDrags(viewport, shell.stage);
-  const rings = createRings(viewport, shell.stage, { onTurn: turnBone, onCancel: () => studio.discard() });
+  const rings = createRings(viewport, shell.stage, {
+    onTurn: turnBone,
+    onCancel: () => {
+      turning = null;
+      studio.discard();
+    },
+  });
   const app = {
     host,
     store,
@@ -88,6 +96,8 @@ export function openAnimationMode(host) {
   app.bodies = bodies;
   const joints = createJointTools(app);
   app.joints = joints;
+  const limbTools = createLimbTools(app);
+  drags.add(limbTools);
   drags.add(rings);
   drags.add(joints);
   const fitTools = createFitTools(app);
@@ -140,10 +150,12 @@ export function openAnimationMode(host) {
       return rings.hide();
     }
     const world = worldPose(skeleton, shownPose());
+    viewport.slideGrid(state.way);
+    limbTools.refresh(world);
     // Joints that are being placed do not pull the skin along
     figure.pose(session.tab === 'skeleton' && studio.work.fit ? worldPose(bound) : world);
     bonesView.pose(world);
-    bonesView.group.visible = session.tab !== 'output' && session.tab !== 'model' && session.showBones;
+    bonesView.group.visible = session.tab !== 'output' && session.tab !== 'model' && !state.playing;
     const index = skeleton.index.get(state.bone);
     if (session.tab === 'pose' && index !== undefined && !state.playing) {
       const bone = skeleton.bones[index];
@@ -160,7 +172,7 @@ export function openAnimationMode(host) {
     const { skeleton, state } = studio;
     const index = skeleton.index.get(state.bone);
     const bone = skeleton.bones[index];
-    turning ??= { ...studio.pose()[bone.id] };
+    turning ??= { ...studio.pose()[bone.id], whole: studio.pose() };
     let entry;
     let shown = degrees;
     if (bone.hinge) {
@@ -170,10 +182,12 @@ export function openAnimationMode(host) {
       const own = rotate(skeleton.frames[index], [0, 1, 2].map(value => (value === axis ? 1 : 0))); // prettier-ignore
       entry = { turn: normalized(multiply(localTurn(bone, turning), axisTurn(own, degrees))) };
     }
+    let entries = { [bone.id]: { ...turning.whole[bone.id], ...entry } };
+    if (state.lockFeet) entries = holdFeet(skeleton, studio.limbs, turning.whole, entries);
     if (done) {
       turning = null;
-      studio.commit({ [bone.id]: entry });
-    } else studio.preview({ [bone.id]: entry });
+      studio.commit(entries);
+    } else studio.preview(entries);
     return shown;
   }
 
@@ -200,6 +214,7 @@ export function openAnimationMode(host) {
     rings.fit();
     bonesView.fit();
     fitTools.fitDots();
+    limbTools.fit();
     if (bodies.isBusy()) return false;
     return studio.advance(elapsed);
   }
@@ -221,7 +236,7 @@ export function openAnimationMode(host) {
     session.tab = tab;
     session.picking = null;
     app.setHint(null);
-    if (tab === 'model' || tab === 'skeleton') studio.state.playing = false;
+    if (tab !== 'motion' && tab !== 'output') studio.play(false);
     refreshBody();
     render();
     refreshPose();
@@ -287,6 +302,7 @@ export function openAnimationMode(host) {
       bodies.dispose();
       drags.dispose();
       fitTools.dispose();
+      limbTools.dispose();
       rings.dispose();
       timeline.dispose();
       figure.dispose();

@@ -1,5 +1,5 @@
 // A skeleton for a drawn figure that bends: a ready skeleton is laid into the body, and every joint can be moved after.
-// Saved: { kind, facing, mirror, points: { [bone id]: head, [bone id + ':end']: tail } }. Only places, no meshes.
+// Saved: { kind, facing, mirror, ground, points: { [bone id]: head, [bone id + ':end']: tail } }. Only places, no meshes.
 
 import { ANIMAL_LIMBS, animalBones } from './characters/quadruped.js';
 import { HUMAN_LIMBS, humanBones } from './characters/human.js';
@@ -100,7 +100,7 @@ export function proposeFit(parts, kind = 'human', facing = 0) {
   const body = measureBody(facingParts(parts, facing));
   const points = { human: fitHuman, quadruped: fitAnimal, chain: fitChain }[kind](body);
   for (const [key, point] of Object.entries(points)) points[key] = point.map(value => Math.round(value * 100) / 100);
-  return { kind, facing, mirror: kind !== 'chain', points };
+  return { kind, facing, mirror: kind !== 'chain', ground: Math.round(body.min[2] * 100) / 100, points };
 }
 
 function fitHuman({ min, max, step, cells }) {
@@ -232,7 +232,7 @@ export function fitBones(fit) {
   });
 }
 
-export const fitSkeleton = fit => createSkeleton(fitBones(fit));
+export const fitSkeleton = fit => ({ ...createSkeleton(fitBones(fit)), ground: fit.ground ?? 0 });
 
 /** Moves one joint, and its twin on the other side when both sides move together. */
 export function movePoint(fit, key, place) {
