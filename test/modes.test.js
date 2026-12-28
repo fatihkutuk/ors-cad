@@ -4,7 +4,9 @@ import { validate } from '../src/core/document.js';
 import { createKernel } from '../src/kernel/manifold.js';
 import { fromStored, toStored } from '../src/core/file-format.js';
 import { solidsToNodes } from '../src/modes/cad-bridge.js';
-import { readModes } from '../src/modes/mode-data.js';
+import { fits, readModes } from '../src/modes/mode-data.js';
+import { readParts } from '../src/modes/cad-reader.js';
+import { createStore as createHistory } from '../src/modes/shared/history.js';
 import { MODES } from '../src/modes/registry.js';
 import { makeGroup, createNode } from '../src/core/document.js';
 import { airframeToSolids, propellerToSolids } from '../src/modes/drone/cad-export.js';
@@ -47,6 +49,58 @@ describe('mod verisi', () => {
         version: expect.any(Number),
         load: expect.any(Function),
       });
+  });
+});
+
+describe('modların ortak parçaları', () => {
+  it('sığmayan veri kaydedilmeden önce anlaşılır', () => {
+    expect(fits({ text: 'a'.repeat(499_000) })).toBe(true);
+    expect(fits({ text: 'a'.repeat(500_000) })).toBe(false);
+  });
+
+  it('geri alma, yineleme; not geri alınmaz', () => {
+    const saved = [];
+    const store = createHistory({ speed: 1, tab: 'a' }, project => saved.push(project));
+    store.update({ speed: 2 });
+    store.note({ tab: 'b' });
+    store.update(project => ({ speed: project.speed + 1 }));
+    store.update({ speed: 3 }); // nothing changed: no step
+    store.undo();
+    expect(store.project).toEqual({ speed: 2, tab: 'b' });
+    store.undo();
+    expect(store.project.speed).toBe(1);
+    expect(store.canUndo()).toBe(false);
+    store.redo();
+    store.redo();
+    expect(store.project.speed).toBe(3);
+    expect(saved.at(-1).speed).toBe(3);
+  });
+
+  it('parçaları dünya ölçüsünde okur, tasarımı değiştirmez', async () => {
+    const wasm = await Module();
+    wasm.setup();
+    const kernel = createKernel(wasm);
+    const nodes = [
+      createNode([], 'box', { id: 'a', name: 'Kutu', p: { x: 'en', y: 20, z: 10, r: 0 }, position: [100, 0, 5] }),
+      createNode([], 'box', { id: 'b', name: 'Bozuk', p: { x: 'yok' } }),
+      createNode([], 'box', { id: 'c', name: 'Gizli', hidden: true }),
+      createNode([], 'box', { id: 'd', name: 'Delik', operation: 'hole' }),
+    ];
+    const document = { nodes, vars: [{ name: 'en', expression: '40' }] };
+    const before = JSON.stringify(document);
+    const { parts, skipped } = readParts(document, kernel);
+    expect(JSON.stringify(document)).toBe(before);
+    expect(parts.map(part => part.id)).toEqual(['a']);
+    expect(skipped).toEqual(['Bozuk']);
+    const [box] = parts;
+    const xs = [...box.positions].filter((_, index) => index % 3 === 0);
+    expect(Math.min(...xs)).toBeCloseTo(80, 3);
+    expect(Math.max(...xs)).toBeCloseTo(120, 3);
+    expect(box.position).toEqual([100, 0, 5]);
+    nodes[0].color = '#123456';
+    expect(readParts(document, kernel).parts[0].revision).toBe(box.revision);
+    nodes[0].position = [0, 0, 0];
+    expect(readParts(document, kernel).parts[0].revision).not.toBe(box.revision);
   });
 });
 

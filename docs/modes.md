@@ -8,6 +8,9 @@ Mod, tek bir işe ayrılmış tam ekrandır (şimdilik: drone). Tasarım ekranı
 | `src/modes/mode-host.js` | Açar, kapatır, verisini saklar. Mod ile tasarım ekranı arasındaki tek bağ |
 | `src/modes/mode-data.js` | Dosyadaki `modes` alanını denetler |
 | `src/modes/cad-bridge.js` | Modun verdiği katıları düzenlenebilir parçalara çevirir |
+| `src/modes/cad-reader.js` | Tasarımdaki parçaların salt okunur kopyasını moda verir |
+| `src/modes/shared/` | Yeni modların ortak çerçevesi: `shell.js` ekran, `viewport.js` 3B görünüm, `history.js` geri alma, `dom.js` alanlar |
+| `src/io/glb.js` | GLB yazar: parça, iskelet, hareket. mm ve z yukarıyı metre ve y yukarıya çevirir |
 
 ## Mod ekleme
 
@@ -33,13 +36,14 @@ export function openPumpMode(host) {
 | Alan | Anlamı |
 |---|---|
 | `data` | Tasarımda kayıtlı veri, yoksa `null` |
-| `save(data)` | Veriyi tasarıma yazar |
+| `save(data)` | Veriyi tasarıma yazar. Sınırı aşarsa yazmaz, kullanıcıya söyler ve `false` döner |
 | `theme()` | `'light'` ya da `'dark'` |
 | `addToCad({ name, solids })` | Katıları tasarım ekranına normal parça olarak ekler |
+| `readParts()` | `{ parts, skipped }`: tasarımdaki parçaların kopyası. Alanları `cad-reader.js` başında yazar |
 | `suggestName(name)` | Adı değiştirilmemiş tasarıma ad önerir |
 | `leave()` | Tasarım ekranına döner |
 
-Mod belgeyi, seçimi ve geri alma geçmişini görmez. Kendi geri alması kendisindedir.
+Mod belgeyi, seçimi ve geri alma geçmişini görmez; `readParts()` yalnız kopya verir. Parçaya ait ayarı `id` ile sakla ve `revision` ile karşılaştır: parça silinmiş ya da değişmiş olabilir. Kendi geri alması kendisindedir.
 
 ## Veri
 

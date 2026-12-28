@@ -4,6 +4,7 @@ import { setupCloud } from '../storage/sync.js';
 import * as storage from '../storage/database.js';
 import { createModeHost } from '../modes/mode-host.js';
 import { solidsToNodes } from '../modes/cad-bridge.js';
+import { readParts } from '../modes/cad-reader.js';
 import { newId, validate } from '../core/document.js';
 import { setupGallery } from '../gallery/gallery.js';
 import { preference } from '../core/preferences.js';
@@ -79,6 +80,7 @@ export function setupServices() {
     changed() {
       $('#welcome').hidden = !!S.doc.nodes.length || app.modes?.isOpen();
     },
+    readParts: () => readParts(S.doc, K),
     addSolids({ name, solids }) {
       const nodes = solidsToNodes(solids, {
         makeNode: createNode,

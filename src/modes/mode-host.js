@@ -2,10 +2,10 @@
 // A mode gets plain functions; it never sees the document, the selection or the undo history.
 
 import { MODES } from './registry.js';
-import { readModes } from './mode-data.js';
+import { fits, readModes } from './mode-data.js';
 
 /**
- * app: { save(), status(text, isError), theme(), beforeOpen(): boolean, addSolids({ name, solids }), suggestName(name), changed() }.
+ * app: { save(), status(text, isError), theme(), beforeOpen(): boolean, addSolids({ name, solids }), readParts(), suggestName(name), changed() }.
  */
 export function createModeHost(app) {
   let stored = {}; // data of every mode of the open design
@@ -33,6 +33,7 @@ export function createModeHost(app) {
       },
       theme: app.theme,
       addToCad: app.addSolids,
+      readParts: app.readParts,
       suggestName: app.suggestName,
       leave: close,
     };
@@ -69,7 +70,7 @@ export function createModeHost(app) {
       stored = readModes(modes);
       picture = null;
     },
-    /** A design that holds only a drone opens in the drone mode. */
+    /** A design without parts opens in the mode that made it. */
     openOnly() {
       const [id] = Object.keys(stored);
       if (id) open(id);

@@ -1,0 +1,286 @@
+/* The frame of a mode covers the CAD screen. Colours come from the theme of the app. */
+.mode-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--text);
+  font-size: 14px;
+}
+.mode-screen button,
+.mode-screen input,
+.mode-screen select {
+  font: inherit;
+  color: inherit;
+}
+.mode-screen button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.mode-screen button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.mode-screen button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mode-screen button.is-primary {
+  background: var(--select);
+  border-color: var(--select);
+  color: var(--on-select);
+  font-weight: 600;
+}
+.mode-screen button.is-primary:hover:not(:disabled) {
+  background: var(--select-hover);
+}
+.mode-screen button[aria-pressed='true'],
+.mode-screen button[aria-selected='true'] {
+  background: var(--select-soft);
+  border-color: var(--select);
+  color: var(--select);
+  font-weight: 600;
+}
+.mode-screen :focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+.mode-screen canvas:focus-visible {
+  outline: none;
+}
+.mode-screen h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.mode-screen h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.mode-screen small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.mode-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.mode-header strong {
+  margin: 0 8px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.mode-tools {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.mode-tools button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.mode-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.mode-panel {
+  width: 340px;
+  flex: none;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.mode-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.mode-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.mode-stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.mode-section {
+  margin-bottom: 20px;
+}
+.mode-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.mode-field > span:first-child {
+  color: var(--muted);
+}
+.mode-field input,
+.mode-field select {
+  min-height: 36px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.mode-number {
+  position: relative;
+  display: block;
+}
+.mode-number:has(i) input {
+  padding-right: 58px;
+}
+.mode-number i {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  line-height: 36px;
+  color: var(--muted);
+  font-style: normal;
+  pointer-events: none;
+}
+.mode-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mode-slider input {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--select);
+}
+.mode-slider output {
+  min-width: 56px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mode-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.mode-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--select);
+}
+.mode-check small {
+  flex-basis: 100%;
+}
+.mode-rows {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+}
+.mode-rows dt {
+  color: var(--muted);
+}
+.mode-rows dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mode-rows dd.is-good {
+  color: var(--good);
+}
+.mode-rows dd.is-warning {
+  color: var(--warn);
+}
+.mode-rows dd.is-error {
+  color: var(--bad);
+}
+.mode-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--hover);
+  line-height: 1.45;
+}
+.mode-note.is-warning {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+.mode-note.is-error {
+  box-shadow: inset 3px 0 0 var(--bad);
+}
+.mode-list {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.mode-screen .mode-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.mode-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.mode-toast {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  z-index: 2;
+  max-width: min(640px, 90vw);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+.mode-toast:empty {
+  display: none;
+}
+.mode-toast.is-error {
+  background: var(--bad);
+}
+
+@media (max-width: 760px) {
+  .mode-body {
+    flex-direction: column-reverse;
+  }
+  .mode-panel {
+    width: auto;
+    max-height: 42%;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+  }
+}

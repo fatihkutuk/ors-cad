@@ -4,6 +4,9 @@
 const MODE_ID = /^[a-z][a-z0-9-]{0,30}$/;
 const SIZE_LIMIT = 500_000; // characters of JSON
 
+/** Checked before saving: a file with more would not open again. */
+export const fits = data => JSON.stringify(data).length <= SIZE_LIMIT;
+
 /** Checks the `modes` field of a file. Throws in the user's language when the data is not usable. */
 export function readModes(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
