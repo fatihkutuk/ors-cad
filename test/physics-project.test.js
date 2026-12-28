@@ -9,8 +9,9 @@ import { movementModel, movementTable, roomPose } from '../src/modes/physics/exp
 import { jointPlace, newJoint, solverJoint } from '../src/modes/physics/joints.js';
 import { partSolid } from '../src/modes/physics/part-solid.js';
 import { pickAxis } from '../src/modes/physics/pick-axis.js';
-import { emptySetup, matchParts, openSetup, readProject, settingsOf, withPart } from '../src/modes/physics/project.js';
+import { emptySetup, matchParts, openSetup, settingsOf, withPart } from '../src/modes/physics/project.js';
 import { createRecording, readings, tableTurn } from '../src/modes/physics/recording.js';
+import { readProject } from '../src/modes/physics/saved.js';
 import { buildScene, floorHeight } from '../src/modes/physics/scene.js';
 import { dropTest, supportOutline } from '../src/modes/physics/trials.js';
 import { rotate, turnAround } from '../src/modes/physics/vector.js';
@@ -128,6 +129,51 @@ describe('kayıtlı ayarlar', () => {
     const loaded = validate(fromStored(JSON.parse(text))).doc.modes.physics.data;
     expect(readProject(loaded)).toEqual(project);
     expect(readProject(null)).toEqual({ source: 'design', setups: {} });
+  });
+
+  it('örneklerin kurulumu okununca aynen kalır', () => {
+    for (const { id, make } of EXAMPLES) {
+      const { setup: made } = make();
+      expect(readProject({ source: id, setups: { [id]: made } })).toEqual({ source: id, setups: { [id]: made } });
+    }
+  });
+
+  it('bozuk kayıtta anlaşılmayan yer atılır, gerisi kalır', () => {
+    const part = partFrom(cube(), 'a');
+    const place = { point: [0, 0, 5], axis: [1, 0, 0] };
+    const good = newJoint({ id: 'good', type: 'hinge', first: part, place });
+    const spring = newJoint({ id: 'spring', type: 'spring', first: part, place, end: [0, 0, 50] });
+    const { setups, source } = readProject({
+      source: 'nowhere',
+      setups: {
+        nowhere: emptySetup(),
+        design: {
+          parts: { a: { role: 'fixed', infill: 'many', speed: [1, 2], material: 'cheese' }, b: 5 },
+          joints: [
+            null,
+            { id: 'empty' },
+            { ...good, id: 'place', at: undefined },
+            { ...good, id: 'axis', at: { point: [0, 0, 0], axis: [0, 0, 0] } },
+            { ...good, id: 'kind', type: 'magic' },
+            { ...good, id: 'self', second: 'a' },
+            { ...spring, id: 'length', length: null },
+            { ...good, limits: [5], motor: { speed: 'fast' } },
+            good,
+            spring,
+          ],
+          ignored: [['a'], ['a', 'b'], 7],
+          world: { slope: 999, friction: null, floor: 'yes', bounce: 0.5 },
+        },
+      },
+    });
+    expect(source).toBe('design');
+    expect(Object.keys(setups)).toEqual(['design']);
+    expect(setups.design).toEqual({
+      parts: { a: { role: 'fixed' }, b: {} },
+      joints: [good, spring],
+      ignored: [['a', 'b']],
+      world: { ...emptySetup().world, bounce: 0.5 },
+    });
   });
 
   it('zemin en alttaki açık parçanın altındadır', () => {

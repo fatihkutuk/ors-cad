@@ -32,6 +32,14 @@
 .mode-screen .physics-parts button[aria-pressed='true'] {
   border-color: var(--select);
 }
+.mode-screen .physics-joints button {
+  justify-content: flex-start;
+  border-color: var(--border);
+  text-align: start;
+}
+.mode-screen .physics-joints button[aria-pressed='true'] {
+  border-color: var(--select);
+}
 .physics-parts span {
   flex: 1;
   min-width: 0;

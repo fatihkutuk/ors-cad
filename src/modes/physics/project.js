@@ -27,21 +27,6 @@ export const WORLD_DEFAULTS = {
 
 export const emptySetup = () => ({ parts: {}, joints: [], ignored: [], world: { ...WORLD_DEFAULTS } });
 
-/** Reads saved data; anything missing gets its usual value. */
-export function readProject(data) {
-  const setups = {};
-  for (const [source, setup] of Object.entries(data?.setups ?? {})) {
-    if (!setup || typeof setup !== 'object') continue;
-    setups[source] = {
-      parts: { ...setup.parts },
-      joints: Array.isArray(setup.joints) ? setup.joints : [],
-      ignored: Array.isArray(setup.ignored) ? setup.ignored : [],
-      world: { ...WORLD_DEFAULTS, ...setup.world },
-    };
-  }
-  return { source: typeof data?.source === 'string' ? data.source : 'design', setups };
-}
-
 export const settingsOf = (setup, id) => ({ ...PART_DEFAULTS, ...setup.parts[id] });
 
 /** The settings of a part with some changed. The revision tells later whether the part is still the same. */

@@ -33,7 +33,7 @@ export function jointsPanel(ctx) {
     setup.joints.length
       ? element(
           'ul',
-          { className: 'mode-list physics-parts' },
+          { className: 'mode-list physics-parts physics-joints' },
           setup.joints.map(joint =>
             element(
               'li',

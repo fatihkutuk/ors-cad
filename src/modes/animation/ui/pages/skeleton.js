@@ -152,7 +152,10 @@ export function skeletonPage(app) {
       ? element(
           'div',
           {},
-          note(`Kemiğe bağlı ${missing.length} parça tasarımda artık yok.`, 'warning'),
+          note(
+            `Kemiğe bağlı ${missing.length} parça tasarımda yok, gizli ya da hatalı. Geri gelince yine çalışır.`,
+            'warning',
+          ),
           button('Listeden çıkar', () =>
             joints.changeRig(old => ({
               ...old,

@@ -104,6 +104,7 @@ Hazır takımlarda pompa ve vanaların sızdırmazlığı denenmedi; paletli pom
 - Parçalar katı sayılır: eğilmez, kırılmaz; çarpma kuvveti ve dayanım verilmez.
 - Sürtünme ve zıplama tipik değerlerdir, bir kısmı tahminidir. Sonuçlar formüllerle karşılaştırıldı, gerçek parçayla denenmedi.
 - Çok karmaşık parçalarda küçük delikler daralmış sayılır ve vida dişleri birbirine geçmez; ekran bunu söyler. Başka bir parçanın üstünde yuvarlanan delikli tekerlek gerçekte olduğundan yavaş gider.
+- Parçalar en çok 40 m/s hızla gider, dakikada en çok 3600 tur döner. Çok hızlı dönen dengesiz parçanın enerjisi saniyede %8'e kadar artabilir.
 - Çok sayıda karmaşık parça bir aradayken hareket yavaş oynar.
 
 ### Animasyon sınırları

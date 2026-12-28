@@ -546,7 +546,8 @@ export const TOPICS = [
         ],
       },
       'Zaman çizgisiyle geri sar, ¼ ve ⅒ hızda izle. Boşluk oynatır, sağ ok bir adım ilerletir, Home başa alır. Hareket GLB, sayılar CSV olarak iner.',
-      'Parçalar katı sayılır: eğilmez, kırılmaz; çarpma kuvveti verilmez. Sürtünme ve zıplama tipik değerlerdir, bir kısmı tahminidir. Çok karmaşık parçada küçük delikler daralmış sayılır, vida dişleri birbirine geçmez.',
+      'Doluluk: duvar, taban ve tavan 1,2 mm dolu sayılır, içi seçtiğin oranda dolar; ağırlık merkezi de buna göre değişir. Gizlediğin, hatalı olan ya da gruba aldığın parçanın fizik ayarı ve eklemi silinmez, parça geri gelince yine çalışır.',
+      'Parçalar katı sayılır: eğilmez, kırılmaz; çarpma kuvveti verilmez. En çok saniyede 40 metre gider, dakikada 3600 tur döner. Sürtünme ve zıplama tipik değerlerdir, bir kısmı tahminidir. Çok karmaşık parçada küçük delikler daralmış sayılır, vida dişleri birbirine geçmez.',
     ],
   },
   {
