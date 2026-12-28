@@ -85,6 +85,7 @@ export function openDroneMode(host) {
 
   let active = null;
   let shownStep = null;
+  let shownPage = null;
   const view = createView(canvas, {
     onPick(part) {
       const slot = SLOT_OF_GROUP[part.group] ?? SLOT_OF_PART[part.id];
@@ -181,7 +182,11 @@ export function openDroneMode(host) {
     overlay.replaceChildren(...(active.stage ? [active.stage] : []));
     overlay.hidden = !active.stage;
     panel.scrollTop = scroll;
-    if (shownStep !== step) overlay.scrollTop = 0;
+    // A new page starts at its top; the same page keeps its place while boxes are ticked
+    const tab = panel.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
+    const page = [step, tab, overlay.querySelector('h2')?.textContent].join('/');
+    if (shownPage !== page) overlay.scrollTop = 0;
+    shownPage = page;
     shownStep = step;
   }
 
