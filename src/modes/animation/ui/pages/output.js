@@ -166,7 +166,7 @@ export function outputPage(app) {
       'Oyun dosyası',
       element('p', {
         textContent:
-          'GLB dosyasını Unity, Godot, Unreal ve Blender açar. Modeli, iskeleti ve bütün hareketleri birlikte taşır.',
+          'GLB dosyasını Blender ve oyun motorları açar. Modeli, iskeleti ve bütün hareketleri birlikte taşır.',
       }),
       element('p', {
         className: 'animation-parts',
