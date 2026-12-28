@@ -115,7 +115,7 @@ function settings(ctx, part) {
           step: 5,
           format: value => `%${value}`,
           onChange: value => change({ infill: value }),
-          hint: 'Dilimleyicideki doluluk. Duvar, taban ve tavan 1,2 mm dolu sayılır. Hesap en çok %1 şaşar.',
+          hint: 'Dilimleyicideki doluluk. Duvar, taban ve tavan 1,2 mm dolu sayılır. Hesap çoğu parçada %1, ince duvarlıda %5 kadar şaşabilir.',
         })
       : null,
     numberField({

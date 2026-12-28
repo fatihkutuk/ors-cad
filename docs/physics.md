@@ -16,7 +16,7 @@ Fizik modu, tasarımdaki parçaları düşürür, devirir, üst üste koyar, men
 | Yokuşta kayma, 20°, sürtünme 0,3, 1 s | 294,85 mm | 294,93 mm | %0,03 | %2 |
 | Yokuşta durma, 16° (sınır 16,7°), 1 s | 0 mm | 0,00 mm | 0,00 mm | 0,2 mm |
 | Yokuşta kayma, 17,2° (sınırın hemen üstü), 1 s | 44,76 mm | 44,77 mm | %0,03 | %5 |
-| Top sıçraması, 500 mm, zıplama 0,8 | 320,00 mm | 317,97 mm | −%0,64 | %2 |
+| Top sıçraması, 500 mm, zıplama 0,8 | 320,00 mm | 319,41 mm | −%0,18 | %2 |
 | Bilyenin yokuşta yuvarlanması, 10°, 1 s | 608,39 mm | 608,48 mm | %0,02 | %2 |
 | Milin yokuşta yuvarlanması, 5°, 1 s | 285,00 mm | 285,03 mm | %0,01 | %5 |
 | Ortası delikli tekerleğin yokuşta yuvarlanması, 5°, 1 s | 279,18 mm | 279,37 mm | %0,07 | %5 |
@@ -47,7 +47,22 @@ Adım 1/480 saniyedir ve ekran hızından bağımsızdır: hareketin yavaş oyna
 
 ## Ağırlık
 
-Hacim, ağırlık merkezi ve eylemsizlik parçanın kapalı ağından tam hesaplanır. Baskı malzemelerinde 1,2 mm duvar dolu, içi seçtiğin doluluk oranında sayılır; doluluk her yöne eşit dağılmış kabul edilir. Ağırlığı elle yazarsan o geçerlidir.
+Hacim, ağırlık merkezi ve eylemsizlik parçanın kapalı ağından tam hesaplanır. Baskı malzemelerinde yüzeyden 1,2 mm içerisi (duvar, taban, tavan) dolu, kalan iç boşluk seçtiğin doluluk oranında sayılır; dolgu her yere eşit dağılmış kabul edilir. Ağırlık merkezi ve eylemsizlik de buna göre değişir. Ağırlığı elle yazarsan o geçerlidir, dağılımı aynı kalır.
+
+İç boşluk şöyle bulunur (`part-solid.js`, `cavity.js`):
+
+- Girintisi olmayan parçada (kutu, levha, silindir, koni) her yüz 1,2 mm içeri kaydırılır. Sonuç tamdır: 10 mm'lik %0 dolu PLA küp 0,696 g.
+- Öteki parçalarda yüzeye uzaklık sık bir nokta ağında ölçülür. Elle hesaplanabilen delikli kutu, boru, L parça ve içi boş kutuda %0 dolulukta ağırlık en çok %0,2, eylemsizlik en çok %0,3 şaştı.
+- Kitaplıktaki 507 parça (takım parçalarıyla) %0 dolulukta daha sık bir ağla karşılaştırıldı: çoğunda ağırlık farkı %1'in altında, en büyüğü %4,2 (rüzgâr türbini kanadı). Büyük farklar çoğunlukla duvarı 2,4 mm'yi az geçen parçalardadır: içlerinde kalan boşluk ağın aralığından incedir. Doluluk arttıkça fark küçülür.
+
+Gerçek baskıda çizgi genişliği, üst katman sayısı ve dolgu deseni de ağırlığı değiştirir; dilimleyicinin verdiği gramı yazmak en doğrusudur.
+
+## Hızlı parçalar
+
+- Program hiçbir parçayı 40 m/s'den hızlı gitmeye, dakikada 3600 turdan hızlı dönmeye bırakmaz (motorun sınırı: adım başına 45 derece).
+- Parça zemine adımın ortasında değecekse adım tam o anda ikiye bölünür. Küp, levha, iğne, mil, bardak, çerçeve, L parça ve tekerlek 2, 10 ve 40 m/s hızla, dönmeden ve hızlı dönerek (her eksende 300 rad/s'ye kadar) zemine atıldı: adım sonunda köşeler zeminin çoğunlukla 1 mm'den az altındaydı, en kötüsü 2,6 mm (dönerek çarpan 80 mm'lik iğne, bir an).
+- Başka parçaya çarpan hızlı parça ona değdiği yerde durdurulur, adımın kalanı beklenir. Aynı anda inen otuz küp 2 mm'lik levhadan geçmedi (3 ile 40 m/s arası).
+- Çok hızlı ve yamuk dönen parça, motorun yuvarlaması yüzünden enerji kazanabilir: 300 rad/s'de bir saniyede en çok %8 ölçüldü. Düşmede ve yavaş dönmede bu görülmedi.
 
 ## Çarpışma şekli
 
@@ -90,4 +105,4 @@ Birbirine değen iki yüzeyin sürtünmesi ortalamadır, zıplamada büyük olan
 
 ## Kayıt
 
-Tasarım dosyasına yalnız seçimler yazılır: parça rolü, malzeme, eklemler, dünya. Hareket kaydı ve ağlar yazılmaz. Parça tasarımda değişmişse mod bunu söyler; silinmişse ayarı ve eklemi kalkar. Hareket GLB (hareketli model) ve CSV (saniyede 120 satıra kadar) olarak indirilir.
+Tasarım dosyasına yalnız seçimler yazılır: parça rolü, malzeme, eklemler, dünya. Hareket kaydı ve ağlar yazılmaz. Parça tasarımda değişmişse mod bunu söyler; silinmişse ayarı ve eklemi kalkar. Gizli, hatalı ya da gruba alınmış parçanın ayarı ve eklemi bekler, parça gelince yine çalışır. Hareket GLB (hareketli model; hızlı dönen parçada yön şaşmasın diye daha sık pozla) ve CSV (parça başına saniyede 60 satır) olarak indirilir.
