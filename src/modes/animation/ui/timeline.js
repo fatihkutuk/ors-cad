@@ -86,8 +86,7 @@ export function createTimeline(studio, { toast, isHidden = () => false }) {
     if (!clipboard) return;
     const pasted = pasteKeys(studio.clip, clipboard, state.time);
     if (!pasted.ids.length) return toast('Yapıştırılacak yer hareketin dışında kalıyor. Önce süreyi uzat.', true);
-    studio.store.update(changeClip(() => pasted.clip));
-    studio.selectKeys(pasted.ids);
+    if (studio.store.update(changeClip(() => pasted.clip))) studio.selectKeys(pasted.ids);
     return undefined;
   }
 
@@ -333,8 +332,7 @@ export function createTimeline(studio, { toast, isHidden = () => false }) {
     drag = null;
     if (by) {
       const moved = moveKeys(studio.clip, state.keys, by);
-      studio.store.update(changeClip(() => moved.clip));
-      studio.selectKeys(moved.ids);
+      if (studio.store.update(changeClip(() => moved.clip))) studio.selectKeys(moved.ids);
     } else if (box && Math.hypot(box.to[0] - box.from[0], box.to[1] - box.from[1]) < 4) {
       state.playing = false;
       studio.selectKeys([]);

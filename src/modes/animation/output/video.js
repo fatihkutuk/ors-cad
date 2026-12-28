@@ -102,6 +102,8 @@ export async function recordVideo({
   if (!problem) await encoder.flush().catch(error => (problem ??= error));
   if (encoder.state !== 'closed') encoder.close();
   if (problem) throw new Error(`Video yazılamadı: ${problem.message}`);
+  // The encoder may have needed a while for its last pictures
+  if (isStopped()) return null;
   chunks.splice(0, RUN_UP);
   for (const chunk of chunks) chunk.time -= (RUN_UP * 1000) / fps;
   if (chunks.length !== count || !chunks[0].key) throw new Error('Video yazılamadı: bazı kareler eksik kaldı');

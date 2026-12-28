@@ -108,6 +108,20 @@ export function wrap(time, duration) {
   return ((time % duration) + duration) % duration;
 }
 
+/** Leaves out the keys that a joint can no longer use: a hinge has an angle, a free joint a turn. Places stay. */
+export function fitTracks(clips, bones) {
+  const useless = new Map(bones.map(bone => [bone.id, bone.hinge ? 'turn' : 'angle']));
+  return clips.map(clip => {
+    if (!Object.entries(clip.tracks).some(([id, channels]) => channels[useless.get(id)])) return clip;
+    const tracks = {};
+    for (const [id, channels] of Object.entries(clip.tracks)) {
+      const { [useless.get(id)]: gone, ...rest } = channels;
+      if (Object.keys(rest).length) tracks[id] = rest;
+    }
+    return { ...clip, tracks };
+  });
+}
+
 const withTracks = (clip, tracks) => ({ ...clip, tracks });
 
 /** entries: { boneId: { turn, angle, move } }, the values to write at this time. An existing key keeps its ease. */

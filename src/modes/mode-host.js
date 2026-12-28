@@ -29,7 +29,7 @@ export function createModeHost(app) {
       data: entry && entry.version <= mode.version ? structuredClone(entry.data) : null,
       save(data) {
         if (!fits(data)) {
-          app.status('Bu ekrandaki çalışma dosyaya sığmayacak kadar büyüdü. Son değişiklik kaydedilmedi', true);
+          app.status('Bu değişiklik yapılmadı: çalışma dosyaya sığmayacak kadar büyüdü. Kullanmadıklarını sil', true);
           return false;
         }
         stored = { ...stored, [mode.id]: { version: mode.version, data: structuredClone(data) } };

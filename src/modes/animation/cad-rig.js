@@ -135,8 +135,38 @@ function connection(parent, child) {
 let counter = 0;
 export const newBoneId = () => `bone${Date.now().toString(36)}${(counter += 1).toString(36)}`;
 
-/** A first guess: the lowest large part is the base and every joint found from there on becomes a bone. */
-export function proposeRig(measured) {
+/** Bones that hold the same parts as before keep their old id, so that the movements made for them stay alive. */
+function keepIds(rig, measured, previous) {
+  const volume = new Map(measured.map(part => [part.id, part.volume]));
+  const shared = new Map(); // new bone + old bone -> volume of the parts both hold
+  for (const [part, { bone }] of Object.entries(rig.parts)) {
+    const old = previous.parts[part]?.bone;
+    if (!previous.bones.some(item => item.id === old)) continue;
+    const key = JSON.stringify([bone, old]);
+    shared.set(key, (shared.get(key) ?? 0) + volume.get(part) + 1e-6);
+  }
+  const names = new Map();
+  const taken = new Set();
+  for (const [key] of [...shared].sort((a, b) => b[1] - a[1])) {
+    const [bone, old] = JSON.parse(key);
+    if (names.has(bone) || taken.has(old)) continue;
+    names.set(bone, old);
+    taken.add(old);
+  }
+  const named = id => names.get(id) ?? id;
+  return {
+    bones: rig.bones.map(bone => ({ ...bone, id: named(bone.id), parent: bone.parent && named(bone.parent) })),
+    parts: Object.fromEntries(
+      Object.entries(rig.parts).map(([part, link]) => [part, { ...link, bone: named(link.bone) }]),
+    ),
+  };
+}
+
+/**
+ * A first guess: the lowest large part is the base and every joint found from there on becomes a bone.
+ * previous: the rig it takes the place of, if there is one.
+ */
+export function proposeRig(measured, previous = null) {
   if (!measured.length) return { bones: [], parts: {} };
   const floor = Math.min(...measured.map(part => part.box.min[2]));
   const onFloor = measured.filter(part => part.box.min[2] < floor + 2);
@@ -180,7 +210,7 @@ export function proposeRig(measured) {
   }
   // Parts that touch nothing stay with the base, so that they do not float when it moves
   for (const part of waiting) parts[part.id] = { bone: bones[0].id, revision: part.revision };
-  return { bones, parts };
+  return previous ? keepIds({ bones, parts }, measured, previous) : { bones, parts };
 }
 
 /** What is different from the design now: { missing: [partId], changed: [part], loose: [part] }. */

@@ -56,10 +56,11 @@ export function createSkeleton(bones) {
 
 export const limitAngle = (bone, angle) => clamp(angle, bone.hinge?.min ?? -Infinity, bone.hinge?.max ?? Infinity);
 
-/** entry: what a pose says about one bone: { turn: [x, y, z, w] } or { angle }, and { move: [x, y, z] }. */
+/** Keys may be older than the limits of their joint, so the limits count here and not only while posing.
+ * entry: what a pose says about one bone: { turn: [x, y, z, w] } or { angle }, and { move: [x, y, z] }. */
 export function localTurn(bone, entry) {
   if (!entry) return IDENTITY;
-  if (bone.hinge) return entry.angle ? axisTurn(bone.hinge.axis, entry.angle) : IDENTITY;
+  if (bone.hinge) return entry.angle ? axisTurn(bone.hinge.axis, limitAngle(bone, entry.angle)) : IDENTITY;
   return entry.turn ?? IDENTITY;
 }
 

@@ -10,7 +10,7 @@ import {
 } from '../src/modes/animation/cad-rig.js';
 import { worldPose } from '../src/modes/animation/skeleton.js';
 import { rigidBody } from '../src/modes/animation/body/rigid.js';
-import { samplePose, setKeys } from '../src/modes/animation/clips.js';
+import { fitTracks, samplePose, setKeys } from '../src/modes/animation/clips.js';
 import { exportGlb } from '../src/modes/animation/output/gltf.js';
 import { createClip } from '../src/modes/animation/project.js';
 import { skinned } from '../src/modes/animation/skin.js';
@@ -35,6 +35,79 @@ describe('tasarımdan iskelet', () => {
     expect(boneOf('upper').hinge.axis.map(Math.abs)).toEqual([1, 0, 0]);
     expect(boneOf('upper').head[2]).toBeCloseTo(30, 1);
     expect(boneOf('fore').head[2]).toBeCloseTo(130, 1);
+  });
+
+  it('yeniden önerince aynı parçaları taşıyan kemik kimliğini korur', () => {
+    const again = proposeRig(measured, rig);
+    expect(again).toEqual(rig);
+    // A user who tied the last part to the bone before it and removed its bone gets a new bone, the others stay
+    const fore = boneOf('fore').id;
+    const changed = {
+      bones: rig.bones.filter(bone => bone.id !== fore),
+      parts: { ...rig.parts, fore: { ...rig.parts.fore, bone: boneOf('upper').id } },
+    };
+    const third = proposeRig(measured, changed);
+    const ids = third.bones.map(bone => bone.id);
+    expect(new Set(ids).size).toBe(4);
+    for (const bone of changed.bones) expect(ids).toContain(bone.id);
+    expect(ids).not.toContain(fore);
+    expect(third.bones.map(bone => bone.label)).toEqual(rig.bones.map(bone => bone.label));
+    third.bones.slice(1).forEach(bone => expect(ids).toContain(bone.parent));
+  });
+
+  it('eklem türü değişince yalnız işe yaramayan anahtarlar gider', () => {
+    const clip = {
+      ...createClip('Hareket'),
+      tracks: {
+        a: { turn: [[0, [0, 0, 0, 1]]], move: [[0, [1, 2, 3]]] },
+        b: { angle: [[0, 5]] },
+        c: { angle: [[0, 9]] },
+      },
+    };
+    const hinge = { axis: [0, 0, 1] };
+    const [fitted] = fitTracks([clip], [{ id: 'a', hinge }, { id: 'b' }, { id: 'c', hinge }]);
+    expect(fitted.tracks).toEqual({ a: { move: [[0, [1, 2, 3]]] }, c: { angle: [[0, 9]] } });
+    expect(fitTracks([fitted], [{ id: 'a', hinge }])[0]).toBe(fitted);
+  });
+
+  it('sonradan konan dönme sınırı eski anahtarlara da uygulanır', async () => {
+    const limited = { ...rig, bones: rig.bones.map(bone => (bone.id === boneOf('upper').id ? { ...bone, hinge: { ...bone.hinge, min: -90, max: 90 } } : bone)) }; // prettier-ignore
+    const skeleton = rigSkeleton(limited, parts);
+    const id = boneOf('upper').id;
+    const at = angle => worldPose(skeleton, { [id]: { angle } });
+    expect(at(150)).toEqual(at(90));
+    expect(at(-150)).toEqual(at(-90));
+    const body = rigidBody(parts, limited, skeleton);
+    const clip = setKeys({ ...createClip('Kol'), loop: false }, 1, { [id]: { angle: 150 } });
+    const opened = await openGlb(exportGlb({ body, skeleton, clips: [clip] }));
+    opened.play('Kol', 1);
+    opened
+      .meshes()
+      .forEach((mesh, index) =>
+        expect(furthest(opened.vertices(mesh), skinned(body.meshes[index], skeleton, at(90)))).toBeLessThan(0.1),
+      );
+  });
+
+  it('GLB çok hızlı tam dönüşü kaybetmez', async () => {
+    const skeleton = rigSkeleton(rig, parts);
+    const body = rigidBody(parts, rig, skeleton);
+    const id = boneOf('fork').id;
+    for (const [turns, seconds] of [
+      [1, 0.033],
+      [-7, 0.2],
+    ]) {
+      let clip = { ...createClip('Dönüş'), loop: false, duration: 1 };
+      clip = setKeys(clip, 0.4, { [id]: { angle: 0 } }, 'linear');
+      clip = setKeys(clip, 0.4 + seconds, { [id]: { angle: 360 * turns } }, 'linear');
+      const opened = await openGlb(exportGlb({ body, skeleton, clips: [clip] }));
+      for (let index = 0; index <= 40; index += 1) {
+        const time = 0.4 + (seconds * index) / 40;
+        opened.play('Dönüş', time);
+        const world = worldPose(skeleton, samplePose(clip, time));
+        const fork = body.meshes.findIndex(mesh => mesh.id === 'fork');
+        expect(furthest(opened.vertices(opened.meshes()[fork]), skinned(body.meshes[fork], skeleton, world))).toBeLessThan(0.5); // prettier-ignore
+      }
+    }
   });
 
   it('vidayla bağlanan iki parça tek kemiktir, tek mil eklemdir', () => {

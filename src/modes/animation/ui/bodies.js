@@ -62,7 +62,13 @@ export function createBodies(app, { onBody, onProgress }) {
   function refresh() {
     const { work, skeleton } = studio;
     const { active } = store.project;
-    if (!work) return;
+    if (!work) {
+      // The first choice was taken back: nothing to wait for and nothing to show
+      stop();
+      onProgress(null);
+      [shown, painted, current] = ['', '', null];
+      return;
+    }
     if (work.rig) {
       const key = `rigid ${JSON.stringify([work.rig, studio.context.parts.map(part => part.revision)])}`;
       if (key === shown && !waiting) return;

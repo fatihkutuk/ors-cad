@@ -94,20 +94,22 @@ export function createStore(data, save) {
     wiring = null;
   }
 
-  function commit(next) {
-    project = next;
-    refresh();
-    save(project);
+  /** Like shared/history.js: what cannot be saved is not accepted, and the screen goes back to the old values. */
+  function commit(next, steps = { past, future }) {
+    const kept = save(next) !== false;
+    if (kept) {
+      project = next;
+      ({ past, future } = steps);
+      refresh();
+    }
     for (const listener of listeners) listener();
+    return kept;
   }
 
   function update(changes) {
     const next = { ...project, ...changes };
-    if (JSON.stringify(next) === JSON.stringify(project)) return;
-    past.push(project);
-    if (past.length > HISTORY_LIMIT) past.shift();
-    future = [];
-    commit(next);
+    if (JSON.stringify(next) === JSON.stringify(project)) return true;
+    return commit(next, { past: [...past, project].slice(-HISTORY_LIMIT), future: [] });
   }
 
   refresh();
@@ -130,25 +132,22 @@ export function createStore(data, save) {
     setWishes: wishes => update({ wishes: { ...project.wishes, ...wishes } }),
     /** Moving between steps is saved, but it is not something to undo. */
     goTo(step) {
-      project = { ...project, step };
-      save(project);
-      for (const listener of listeners) listener();
+      commit({ ...project, step });
     },
     setDone(id, value) {
-      project = { ...project, done: { ...project.done, [id]: value } };
-      save(project);
+      const next = { ...project, done: { ...project.done, [id]: value } };
+      if (save(next) !== false) project = next;
     },
     undo() {
       if (!past.length) return false;
-      future.push(project);
-      commit({ ...past.pop(), step: project.step });
-      return true;
+      return commit({ ...past.at(-1), step: project.step }, { past: past.slice(0, -1), future: [...future, project] });
     },
     redo() {
       if (!future.length) return false;
-      past.push(project);
-      commit({ ...future.pop(), step: project.step });
-      return true;
+      return commit(
+        { ...future.at(-1), step: project.step },
+        { past: [...past, project], future: future.slice(0, -1) },
+      );
     },
     subscribe(listener) {
       listeners.add(listener);

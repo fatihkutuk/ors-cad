@@ -89,6 +89,9 @@ export function outputPage(app) {
         'div',
         { className: 'mode-buttons' },
         button(session.showing ? 'Durdur' : 'Önizle', () => app.toggleShow(), { dataset: { show: 'play' } }),
+        button('Tamamını göster', () => app.fitStage(true), {
+          title: 'Kamerayı bütün hareket sığacak kadar uzağa alır',
+        }),
         element('output', { className: 'animation-clock', textContent: `${seconds(show.duration)} sn` }),
       ),
       sliderField({

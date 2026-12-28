@@ -129,7 +129,7 @@ export function solveHinges(skeleton, pose, bones, tip, target, rounds = 24) {
       if (length(now) < 1e-3 || length(wanted) < 1e-3) continue;
       const turn = Math.atan2(dot(cross(now, wanted), axis), dot(now, wanted)) / DEGREES;
       // Small steps share the movement between the joints instead of folding the last one
-      const angle = limitAngle(bone, (next[id]?.angle ?? 0) + clamp(turn, -12, 12));
+      const angle = limitAngle(bone, limitAngle(bone, next[id]?.angle ?? 0) + clamp(turn, -12, 12));
       next[id] = { ...next[id], angle };
     }
     if (distance(carry(skeleton, worldPose(skeleton, next), last, tip), target) < 0.05) break;

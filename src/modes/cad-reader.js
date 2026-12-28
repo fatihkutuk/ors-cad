@@ -6,10 +6,30 @@
 import { eulerToQuaternion } from '../core/tree.js';
 import { evaluate } from '../core/expressions.js';
 
-function revisionOf(node) {
+const LABELS = new Set(['id', 'name', 'color', 'type']);
+
+/** The variables that the texts of a part mention, with their values. A size may be written as `width / 2`. */
+function valuesUsed(shape, vars) {
+  const used = {};
+  const look = value => {
+    if (typeof value === 'string') {
+      for (const [word] of value.matchAll(/[\p{L}_][\p{L}\p{N}_]*/gu))
+        if (Object.hasOwn(vars, word)) used[word] = vars[word];
+    } else if (value && typeof value === 'object') {
+      const isPart = !Array.isArray(value) && value.type;
+      for (const [key, item] of Object.entries(value)) if (!isPart || !LABELS.has(key)) look(item);
+    }
+  };
+  look(shape);
+  return Object.entries(used).sort(([a], [b]) => (a < b ? -1 : 1));
+}
+
+function revisionOf(node, vars) {
   const { id, name, color, locked, ...shape } = node;
+  const used = valuesUsed(shape, vars);
   let hash = 5381;
-  for (const letter of JSON.stringify(shape)) hash = ((hash * 33) ^ letter.codePointAt(0)) >>> 0;
+  for (const letter of JSON.stringify(shape) + (used.length ? JSON.stringify(used) : ''))
+    hash = ((hash * 33) ^ letter.codePointAt(0)) >>> 0;
   return hash.toString(36);
 }
 
@@ -35,7 +55,7 @@ export function readParts(document, kernel) {
       id: node.id,
       name: node.name,
       color: node.color ?? '#e0834a',
-      revision: revisionOf(node),
+      revision: revisionOf(node, vars),
       positions,
       indices,
       position: read(node.position),

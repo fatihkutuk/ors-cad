@@ -1,10 +1,11 @@
 // Makes the files of the output page. Pictures are drawn one after the other; the user can stop at any time.
 
-import { Zip, ZipPassThrough } from 'fflate';
 import { button, download, element } from '../../shared/dom.js';
+import { zipFrames } from '../output/frames.js';
 import { recordVideo } from '../output/video.js';
 import { megabytes, seconds } from './format.js';
 
+const STOPPED = 'Durduruldu, dosya yazılmadı';
 const png = canvas => new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 
 export function createExporter(app, container) {
@@ -64,27 +65,26 @@ export function createExporter(app, container) {
         app.placeShow();
         // The camera of a single picture is the one on screen
         stage.restoreCamera();
-        download(`${name}.png`, await png(picture.draw()));
-        toast(`PNG indirildi: ${picture.width} × ${picture.height}`);
+        const file = await png(picture.draw());
+        if (stopped) return toast(STOPPED);
+        download(`${name}.png`, file);
+        return toast(`PNG indirildi: ${picture.width} × ${picture.height}`);
       }),
     pictures: (name, show, fps, clear) =>
       run('Kareler hazırlanıyor', async (picture, report) => {
         stage.setClear(clear);
         const count = Math.max(1, Math.round(show.duration * fps));
-        const parts = [];
-        const zip = new Zip((error, data) => {
-          if (error) throw error;
-          parts.push(data);
+        const parts = await zipFrames({
+          name,
+          count,
+          async drawPng(index) {
+            app.placeShow(index / fps);
+            return new Uint8Array(await (await png(picture.draw())).arrayBuffer());
+          },
+          onProgress: report,
+          isStopped: () => stopped,
         });
-        for (let index = 0; index < count; index += 1) {
-          if (stopped) return toast('Durduruldu, dosya yazılmadı');
-          app.placeShow(index / fps);
-          const file = new ZipPassThrough(`${name}-${String(index + 1).padStart(4, '0')}.png`);
-          zip.add(file);
-          file.push(new Uint8Array(await (await png(picture.draw())).arrayBuffer()), true);
-          report((index + 1) / count);
-        }
-        zip.end();
+        if (!parts) return toast(STOPPED);
         const blob = new Blob(parts, { type: 'application/zip' });
         download(`${name}-kareler.zip`, blob);
         return toast(`${count} kare indirildi, ${megabytes(blob.size)}`);
@@ -105,7 +105,7 @@ export function createExporter(app, container) {
           onProgress: report,
           isStopped: () => stopped,
         });
-        if (!made) return toast('Durduruldu, dosya yazılmadı');
+        if (!made) return toast(STOPPED);
         download(`${name}.${kind}`, made.file, `video/${kind}`);
         return toast(`Video indirildi: ${seconds(made.seconds)} sn, ${megabytes(made.file.length)}`);
       }),
