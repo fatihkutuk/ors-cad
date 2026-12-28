@@ -28,8 +28,13 @@ export function createModeHost(app) {
     return {
       data: entry && entry.version <= mode.version ? structuredClone(entry.data) : null,
       save(data) {
+        if (!fits(data)) {
+          app.status('Bu ekrandaki çalışma dosyaya sığmayacak kadar büyüdü. Son değişiklik kaydedilmedi', true);
+          return false;
+        }
         stored = { ...stored, [mode.id]: { version: mode.version, data: structuredClone(data) } };
         app.save();
+        return true;
       },
       theme: app.theme,
       addToCad: app.addSolids,

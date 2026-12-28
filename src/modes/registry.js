@@ -11,4 +11,13 @@ export const MODES = [
     version: 1,
     load: () => import('./drone/ui/index.js').then(module => module.openDroneMode),
   },
+  {
+    id: 'animation',
+    title: 'Animasyon',
+    icon: 'mode-animation',
+    hint: 'Karakter ya da tasarımını hareket ettir, oyuna ve videoya aktar',
+    search: 'animasyon karakter iskelet kemik yürüyüş poz hareket oyun glb video blender rig',
+    version: 1,
+    load: () => import('./animation/ui/index.js').then(module => module.openAnimationMode),
+  },
 ];
