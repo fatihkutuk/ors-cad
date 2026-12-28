@@ -1,0 +1,313 @@
+/* Only what the shared frame of the modes does not have. */
+#physicsMode h2,
+#physicsMode summary {
+  color: var(--text);
+}
+/* Above the clock */
+#physicsMode .mode-toast {
+  bottom: 92px;
+}
+.physics-source {
+  min-height: 36px;
+  margin-left: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.physics-text {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.mode-screen .physics-parts {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.mode-screen .physics-parts button {
+  border-color: transparent;
+}
+.mode-screen .physics-parts button[aria-pressed='true'] {
+  border-color: var(--select);
+}
+.physics-parts span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.physics-parts small {
+  flex: none;
+}
+.physics-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* Buttons that belong together: one of them is on */
+.physics-choice {
+  display: flex;
+  margin-bottom: 14px;
+}
+.mode-screen .physics-choice button {
+  flex: 1;
+  border-radius: 0;
+}
+.mode-screen .physics-choice button + button {
+  margin-left: -1px;
+}
+.mode-screen .physics-choice button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.mode-screen .physics-choice button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.mode-screen .physics-choice button[aria-pressed='true'] {
+  z-index: 1;
+}
+
+.physics-fold {
+  margin: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.physics-fold summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.physics-fold + .mode-section,
+.mode-screen .physics-fold ~ .mode-section {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.physics-two,
+.physics-three {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+  align-items: end;
+}
+.physics-three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.physics-three .mode-number:has(i) input {
+  padding: 0 6px 16px;
+}
+.physics-three .mode-field input {
+  min-height: 48px;
+}
+.physics-three .mode-number i {
+  top: auto;
+  right: auto;
+  bottom: 4px;
+  left: 7px;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+.physics-two small {
+  grid-column: 1 / -1;
+  margin: -4px 0 10px;
+}
+
+.physics-types {
+  display: grid;
+  gap: 6px;
+}
+.mode-screen .physics-types button {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+}
+.physics-card {
+  margin: 0 0 20px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.physics-steps {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.physics-steps .is-now {
+  color: var(--text);
+  font-weight: 600;
+}
+.physics-steps .is-done {
+  text-decoration: line-through;
+}
+.physics-steps li + li {
+  margin-top: 8px;
+}
+.physics-answer {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--select-soft);
+}
+.physics-answer b {
+  font-size: 16px;
+}
+.physics-answer p {
+  margin: 4px 0 10px;
+  line-height: 1.45;
+}
+.physics-answer .mode-rows {
+  margin: 0;
+}
+
+/* On the stage */
+.physics-tools {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 210px;
+  padding: 10px 12px 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.physics-tools[hidden],
+.physics-readout[hidden] {
+  display: none;
+}
+.physics-tools .physics-choice {
+  margin-bottom: 6px;
+}
+.physics-readout {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 278px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.physics-readout > b {
+  display: block;
+  margin-bottom: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.physics-readout .mode-rows {
+  margin-bottom: 10px;
+}
+.physics-readout select {
+  width: 100%;
+  min-height: 32px;
+  margin-bottom: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.physics-graph {
+  display: block;
+  width: 252px;
+  height: 96px;
+}
+.physics-banner,
+.physics-busy {
+  position: absolute;
+  top: 12px;
+  left: calc(50% - 32px); /* between the tools and the readings */
+  width: max-content;
+  max-width: calc(100% - 560px);
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--surface);
+  text-align: center;
+  transform: translateX(-50%);
+}
+.physics-busy {
+  top: 64px;
+}
+.physics-banner:empty,
+.physics-busy:empty {
+  display: none;
+}
+.mode-screen .physics-banner button {
+  min-height: 28px;
+  margin-left: 6px;
+  color: var(--text);
+}
+.physics-limits {
+  position: absolute;
+  bottom: 8px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+
+.physics-timeline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.physics-timeline button {
+  flex: none;
+}
+.physics-timeline .physics-play {
+  min-width: 96px;
+}
+.physics-timeline input[type='range'] {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--select);
+}
+.physics-clock {
+  min-width: 112px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.physics-timeline .physics-choice {
+  margin: 0;
+}
+.physics-save {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+
+@media (max-width: 1000px) {
+  .physics-timeline {
+    flex-wrap: wrap;
+  }
+  .physics-timeline input[type='range'] {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .physics-readout .physics-graph,
+  .physics-readout select {
+    display: none;
+  }
+  .physics-readout {
+    width: 200px;
+  }
+  .physics-banner,
+  .physics-busy {
+    top: auto;
+    bottom: 40px;
+    max-width: 90%;
+  }
+}
