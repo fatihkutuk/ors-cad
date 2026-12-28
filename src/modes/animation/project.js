@@ -23,9 +23,10 @@ export const createClip = (name, extra = {}) => ({
 export function freeName(clips, name) {
   const taken = new Set(clips.map(clip => clip.name));
   if (!taken.has(name)) return name;
+  const stem = name.replace(/ \d+$/, '');
   let number = 2;
-  while (taken.has(`${name} ${number}`)) number += 1;
-  return `${name} ${number}`;
+  while (taken.has(`${stem} ${number}`)) number += 1;
+  return `${stem} ${number}`;
 }
 
 /** What a new figure can do from the start. */
