@@ -61,7 +61,12 @@ export function jointsPanel(ctx) {
   ];
 }
 
-const nameOf = (ctx, id) => (id === null ? 'hava' : ctx.parts.find(part => part.id === id).name);
+const isAway = (ctx, id) => Boolean(id) && !ctx.parts.some(part => part.id === id);
+const nameOf = (ctx, id) => {
+  if (id === null) return 'hava';
+  const part = [...ctx.parts, ...ctx.absent].find(item => item.id === id);
+  return isAway(ctx, id) ? `${part?.name ?? 'parça'} (görünmüyor)` : part.name;
+};
 const ends = (ctx, joint) => `${nameOf(ctx, joint.first)} – ${nameOf(ctx, joint.second)}`;
 
 function placing(ctx) {
@@ -105,6 +110,11 @@ function settings(ctx, joint) {
     'div',
     { className: 'physics-card' },
     element('h3', { textContent: `${jointName(joint.type)} ayarları` }),
+    isAway(ctx, joint.first) || isAway(ctx, joint.second)
+      ? note(
+          'Parçalarından biri tasarımda gizli, hatalı ya da bir grubun içinde. O geri gelene kadar bu eklem çalışmaz.',
+        )
+      : null,
     movable
       ? element(
           'div',

@@ -1,10 +1,13 @@
 // Plays a scene: runs the engine as far as the clock asks, remembers the run and shows any moment of it. No DOM.
 
 import { createRecording } from './recording.js';
+import { angleBetween, inverse, length, multiply, rotate, subtract } from './vector.js';
 import { createSimulation } from './world.js';
 
 const BUDGET = 14; // ms of engine work in one picture
 const QUIET = { speed: 0.004, spin: 0.12, seconds: 0.8 };
+const CREEP = { way: 0.4, turn: 0.02 }; // mm and radians in that time: slow, but on the move
+const MOTOR_SHARE = 0.1; // a motor that makes this share of its speed is running, a slower one is held up
 const FALLEN = 3000; // mm below the start: nothing will stop this fall
 
 /**
@@ -20,6 +23,7 @@ export function createRunner(engine, { onStop, now = () => performance.now() } =
   let speed = 1;
   let slow = 0; // share of the wanted speed that was missed lately
   let quiet = 0;
+  let calm = null; // the state when it became quiet
   let moved = false;
   let state = null;
   let start = null;
@@ -50,6 +54,33 @@ export function createRunner(engine, { onStop, now = () => performance.now() } =
     onStop?.(reason);
   }
 
+  const poseIn = (values, id) => {
+    const at = simulation.ids.indexOf(id) * simulation.values;
+    return { place: [...values.subarray(at, at + 3)], turn: [...values.subarray(at + 3, at + 7)] };
+  };
+
+  /** Did a slow motor or a slow part get anywhere since everything became quiet? */
+  function isCreeping() {
+    const parts = scene.bodies.filter(isMoving).some(({ id }) => {
+      const [then, now] = [calm, state].map(values => poseIn(values, id));
+      return length(subtract(now.place, then.place)) > CREEP.way || angleBetween(now.turn, then.turn) > CREEP.turn;
+    });
+    if (parts) return true;
+    return scene.joints.some(({ first, second, type, motor }) => {
+      if (!motor?.speed) return false;
+      // The first part as the second one sees it
+      const [then, now] = [calm, state].map(values => {
+        const { place, turn } = poseIn(values, first);
+        if (second === null) return { place, turn };
+        const base = poseIn(values, second);
+        const back = inverse(base.turn);
+        return { place: rotate(back, subtract(place, base.place)), turn: multiply(back, turn) };
+      });
+      const way = type === 'slider' ? length(subtract(now.place, then.place)) : angleBetween(now.turn, then.turn);
+      return way > MOTOR_SHARE * Math.abs(motor.speed) * quiet;
+    });
+  }
+
   /** Looks at the last step: reason to stop, or null. */
   function judge() {
     simulation.read(state);
@@ -67,7 +98,12 @@ export function createRunner(engine, { onStop, now = () => performance.now() } =
       away = Math.min(away, start[at + 2] - state[at + 2]);
     });
     if (fast) moved = true;
+    if (!fast && quiet === 0) calm = state.slice();
     quiet = fast ? 0 : quiet + simulation.step;
+    if (quiet > QUIET.seconds && isCreeping()) {
+      quiet = 0;
+      moved = true;
+    }
     if (recording.isFull) return 'full';
     if (!scene.floor && away > FALLEN && away < Infinity) return 'falling';
     return quiet > QUIET.seconds ? (moved ? 'rest' : 'still') : null;
@@ -196,7 +232,9 @@ export function createRunner(engine, { onStop, now = () => performance.now() } =
       const skip = new Set(
         [
           ...scene.ignored,
-          ...scene.joints.filter(joint => !joint.contacts).map(joint => [joint.first, joint.second]),
+          ...scene.joints
+            .filter(joint => !joint.contacts && joint.second !== null)
+            .map(joint => [joint.first, joint.second]),
         ].map(pair => [...pair].sort().join('/')),
       );
       const found = trial.overlaps().filter(({ first, second }) => {

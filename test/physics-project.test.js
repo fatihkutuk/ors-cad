@@ -7,14 +7,15 @@ import { collisionShape } from '../src/modes/physics/collision-shape.js';
 import { EXAMPLES } from '../src/modes/physics/examples.js';
 import { movementModel, movementTable, roomPose } from '../src/modes/physics/export.js';
 import { jointPlace, newJoint, solverJoint } from '../src/modes/physics/joints.js';
-import { solidProperties } from '../src/modes/physics/mass.js';
+import { partSolid } from '../src/modes/physics/part-solid.js';
 import { pickAxis } from '../src/modes/physics/pick-axis.js';
-import { emptySetup, matchParts, readProject, settingsOf, withPart } from '../src/modes/physics/project.js';
+import { emptySetup, matchParts, openSetup, readProject, settingsOf, withPart } from '../src/modes/physics/project.js';
 import { createRecording, readings, tableTurn } from '../src/modes/physics/recording.js';
 import { buildScene, floorHeight } from '../src/modes/physics/scene.js';
 import { dropTest, supportOutline } from '../src/modes/physics/trials.js';
 import { rotate, turnAround } from '../src/modes/physics/vector.js';
 import { createSimulation } from '../src/modes/physics/world.js';
+import { createStore } from '../src/modes/shared/history.js';
 import { bodyOf, FLOOR, meshOf, run, setup } from './physics-helpers.js';
 
 globalThis.self ??= globalThis;
@@ -36,7 +37,7 @@ const partFrom = (solid, id, extra = {}) => ({
 const prepare = parts =>
   new Map(
     parts.map(part => {
-      const solid = solidProperties(part.positions, part.indices);
+      const solid = partSolid(kit.wasm, part.positions, part.indices);
       return [part.id, { solid, shape: collisionShape(kit.wasm, part, solid) }];
     }),
   );
@@ -71,6 +72,42 @@ describe('kayıtlı ayarlar', () => {
     expect([...now.changedJoints]).toEqual(['ab']);
     expect(settingsOf(now.setup, 'b').material).toBe('steel');
     expect(matchParts(now.setup, [a, b]).dropped).toBe(false);
+  });
+
+  it('gizlenen parçanın ayarı, eklemi ve çifti bekler, parça gelince değişikliği yine bildirilir', () => {
+    const [a, b] = ['a', 'b'].map(id => partFrom(cube(), id));
+    let made = emptySetup();
+    for (const part of [a, b]) made = withPart(made, part, { material: 'steel' });
+    made.joints = [
+      newJoint({ id: 'ab', type: 'hinge', first: a, second: b, place: { point: [0, 0, 0], axis: [0, 0, 1] } }),
+    ];
+    made.ignored = [['a', 'b']];
+    const away = matchParts(made, [a], [{ id: 'b', name: 'b' }]);
+    expect(away.setup).toEqual(made);
+    expect(away.dropped).toBe(false);
+    expect(away.changed.size + away.changedJoints.size).toBe(0);
+    // Without the hidden part the joint does nothing
+    const scene = buildScene(away.setup, [a], prepare([a]));
+    expect([scene.bodies.length, scene.joints.length, scene.ignored.length]).toEqual([1, 0, 0]);
+    const back = matchParts(away.setup, [a, { ...b, revision: 'r2' }]);
+    expect([...back.changed, ...back.changedJoints]).toEqual(['b', 'ab']);
+    expect(matchParts(made, [a], []).dropped).toBe(true);
+  });
+
+  it('örnek açıldıktan sonra geri alınınca örnek yine eklemleriyle açılır', () => {
+    const example = EXAMPLES.find(item => item.id === 'swing').make();
+    const store = createStore(readProject(null), () => true);
+    const open = source => {
+      const { setup: made } = openSetup(store.project, source, example);
+      store.note({ source, setups: { ...store.project.setups, [source]: made } });
+      return made;
+    };
+    store.update({ setups: { design: emptySetup() } });
+    expect(open('swing').joints.length).toBeGreaterThan(0);
+    store.undo();
+    expect(store.project.setups.swing).toBeUndefined();
+    expect(open('swing').joints).toEqual(example.setup.joints);
+    expect(openSetup(store.project, 'design', { parts: [] })).toBe(null);
   });
 
   it('taşınan ve dönen parçanın eklemi parçayla gider', () => {
@@ -175,6 +212,39 @@ describe('dışa aktarma', () => {
     }
   });
 
+  it('hızlı dönen parça GLB dosyasında da aynı yöne ve aynı hızda döner', async () => {
+    const part = partFrom(kit.solids.cube([20, 20, 20], true), 'a');
+    for (const turns of [600, 3000, -3500]) {
+      const body = bodyOf(kit, kit.solids.cube([20, 20, 20], true), { id: 'a', spin: [0, 0, (turns * Math.PI) / 30] });
+      const simulation = createSimulation(kit.engine, { gravity: 0, bodies: [body] });
+      const recording = createRecording(simulation);
+      while (simulation.time < 0.2) {
+        simulation.advance();
+        recording.follow();
+      }
+      const file = movementModel({
+        name: 'D',
+        parts: [part],
+        bodies: [body],
+        recording,
+        direction: 0,
+        pivot: [0, 0, 0],
+      });
+      const { scene: model, animations } = await new GLTFLoader().parseAsync(file.buffer, '');
+      const mixer = new THREE.AnimationMixer(model);
+      mixer.clipAction(animations[0]).play();
+      let [angle, last] = [0, null];
+      for (let index = 0; index <= 1000; index += 1) {
+        mixer.setTime((0.199 * index) / 1000);
+        const { y, w } = model.getObjectByName('a').quaternion;
+        const now = 2 * Math.atan2(y, w);
+        if (last !== null) angle += Math.atan2(Math.sin(now - last), Math.cos(now - last));
+        last = now;
+      }
+      expect(Math.abs((angle * 30) / Math.PI / 0.199 / turns - 1), String(turns)).toBeLessThan(0.01);
+    }
+  });
+
   it('tabloda her an ve her parça bir satırdır', () => {
     const { scene, parts } = exampleScene('ramp');
     const simulation = createSimulation(kit.engine, scene);
@@ -257,6 +327,7 @@ describe('denemeler ve örnekler', () => {
     };
     const flat = await dropTest(kit.engine, options, () => Promise.resolve());
     expect(Math.abs(flat.impact / flat.theory - 1)).toBeLessThan(0.02);
+    expect(flat).toMatchObject({ height: 300, way: 'flat' }); // the answer says what was asked
     expect(flat.bounces).toBeGreaterThan(0);
     expect(flat.rebound).toBeGreaterThan(20);
     expect(flat.rebound).toBeLessThan(300 * 0.4 ** 2 * 1.3);

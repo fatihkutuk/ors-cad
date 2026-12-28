@@ -8,7 +8,7 @@ import { subtract, turnBetween } from '../vector.js';
 const CREASE = Math.PI / 6;
 const MOST_EDGES = 200000; // corner numbers: edges of a larger part cost more than they show
 
-/** The part drawn around its centre of mass, so its node can follow the body. */
+/** The part drawn around a point of its own. stage.js shifts the drawing so that its node stands at the centre of mass. */
 export function partMesh(part, centre) {
   const plain = new THREE.BufferGeometry();
   const positions = Float32Array.from(part.positions, (value, index) => value - centre[index % 3]);

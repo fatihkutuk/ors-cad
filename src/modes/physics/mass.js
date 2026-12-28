@@ -3,14 +3,12 @@
 // Lengths in millimetres, mass in kilograms, inertia in kg mm².
 
 const DENSITY_UNIT = 1e-9; // kg/m³ to kg/mm³
-export const WALL = 1.2; // mm of solid wall in a printed part: three lines of a 0.4 mm nozzle
 
-/** { volume, area, centre, inertia }: inertia is a 3x3 matrix about the centre for a density of 1 (mm⁵). */
+/** { volume, centre, inertia }: inertia is a 3x3 matrix about the centre for a density of 1 (mm⁵). */
 export function solidProperties(positions, indices) {
   // Around the first point instead of the origin: a part far away would lose digits
   const origin = [positions[0], positions[1], positions[2]];
   let volume = 0;
-  let area = 0;
   const first = [0, 0, 0];
   const second = [0, 0, 0]; // integrals of x², y², z²
   const mixed = [0, 0, 0]; // integrals of xy, yz, zx
@@ -18,9 +16,6 @@ export function solidProperties(positions, indices) {
     const [a, b, c] = [0, 1, 2].map(corner =>
       [0, 1, 2].map(axis => positions[indices[index + corner] * 3 + axis] - origin[axis]),
     );
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-    area += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
     // Six times the tetrahedron between the triangle and the origin
     const six =
       a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
@@ -39,7 +34,6 @@ export function solidProperties(positions, indices) {
   const product = mixed.map((value, axis) => value - volume * middle[axis] * middle[(axis + 1) % 3]);
   return {
     volume,
-    area,
     centre: middle.map((value, axis) => value + origin[axis]),
     inertia: [
       [square[1] + square[2], -product[0], -product[2]],
@@ -49,25 +43,33 @@ export function solidProperties(positions, indices) {
   };
 }
 
-/** Share of a printed part that is plastic: solid walls, sparse inside. infill: 0 to 100. */
-export function solidShare({ volume, area }, infill) {
-  const wall = Math.min(1, (area * WALL) / volume);
-  return wall + (1 - wall) * (infill / 100);
+/** { volume, centre, inertia } when only a share of the cavity is filled: the whole part less what is missing inside. */
+function withInfill(solid, share) {
+  const { cavity } = solid;
+  if (!cavity || share >= 1) return solid;
+  const missing = cavity.volume * (1 - share);
+  const volume = solid.volume - missing;
+  const centre = solid.centre.map((value, axis) => (value * solid.volume - cavity.centre[axis] * missing) / volume);
+  // Steiner: each about its own middle, moved to the common one
+  const moved = (own, amount, scale) => {
+    const arm = own.centre.map((value, axis) => value - centre[axis]);
+    const square = arm.reduce((sum, value) => sum + value * value, 0);
+    return own.inertia.map((row, r) =>
+      row.map((value, c) => value * scale + amount * ((r === c ? square : 0) - arm[r] * arm[c])),
+    );
+  };
+  const [whole, gone] = [moved(solid, solid.volume, 1), moved(cavity, missing, 1 - share)];
+  return { volume, centre, inertia: whole.map((row, r) => row.map((value, c) => value - gone[r][c])) };
 }
 
 /**
- * { mass, centre, inertia } of a part. material: see materials.js. infill counts only for printed materials.
- * massInGrams, when given, replaces the calculated mass; the inertia follows it.
+ * { mass, centre, inertia } of a part. solid: partSolid() of part-solid.js. material: see materials.js. infill (0 to 100) counts only for printed
+ * materials: the wall is solid, the inside is filled evenly. massInGrams, when given, replaces the calculated mass; the inertia follows it.
  */
 export function massOf(solid, { material, infill = 100, massInGrams = null }) {
-  const share = material.printed ? solidShare(solid, infill) : 1;
-  const calculated = solid.volume * material.density * DENSITY_UNIT * share;
-  const mass = massInGrams ? massInGrams / 1000 : calculated;
-  return {
-    mass,
-    centre: solid.centre,
-    inertia: solid.inertia.map(row => row.map(value => (value * mass) / solid.volume)),
-  };
+  const { volume, centre, inertia } = withInfill(solid, material.printed ? infill / 100 : 1);
+  const mass = massInGrams ? massInGrams / 1000 : volume * material.density * DENSITY_UNIT;
+  return { mass, centre, inertia: inertia.map(row => row.map(value => (value * mass) / volume)) };
 }
 
 /** Turns a symmetric matrix into { moments: [3], frame: [x, y, z, w] } by Jacobi rotations. */

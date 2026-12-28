@@ -118,10 +118,21 @@ describe('modların ortak parçaları', () => {
     ];
     const document = { nodes, vars: [{ name: 'en', expression: '40' }] };
     const before = JSON.stringify(document);
-    const { parts, skipped } = readParts(document, kernel);
+    const { parts, skipped, absent } = readParts(document, kernel);
     expect(JSON.stringify(document)).toBe(before);
     expect(parts.map(part => part.id)).toEqual(['a']);
     expect(skipped).toEqual(['Bozuk']);
+    // Not deleted: a mode must keep what it knows about them
+    expect(absent).toEqual([
+      { id: 'b', name: 'Bozuk' },
+      { id: 'c', name: 'Gizli' },
+      { id: 'd', name: 'Delik' },
+    ]);
+    const group = { ...createNode([], 'box', { id: 'g', name: 'Grup' }), type: 'group', children: [nodes[0]] };
+    expect(readParts({ nodes: [group], vars: document.vars }, kernel).absent).toContainEqual({
+      id: 'a',
+      name: nodes[0].name,
+    });
     const [box] = parts;
     const xs = [...box.positions].filter((_, index) => index % 3 === 0);
     expect(Math.min(...xs)).toBeCloseTo(80, 3);

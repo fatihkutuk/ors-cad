@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createViewport } from '../../shared/viewport.js';
 import { tableTurn } from '../recording.js';
-import { add, rotate } from '../vector.js';
+import { add, rotate, subtract } from '../vector.js';
 import { jointMark, stretchSpring } from './joint-marks.js';
 import { disposeTree, partMesh, shapeMesh } from './part-meshes.js';
 
@@ -53,6 +53,12 @@ export function createStage(canvas, { onFrame, onPick }) {
     content = { prepared, scene: null };
   }
 
+  /** The drawing stands around the middle of the full part; the centre of mass of a sparsely printed one is elsewhere. */
+  const shiftOf = body => subtract(content.prepared.get(body.id).solid.centre, body.centre);
+  function shiftDrawing(node, shift) {
+    for (const child of node.children) child.position.set(...shift);
+  }
+
   function setMarks(joints) {
     for (const child of [...marks.children]) disposeTree(child);
     content.marks = joints.map(joint => {
@@ -76,8 +82,10 @@ export function createStage(canvas, { onFrame, onPick }) {
       if (node.userData.away) {
         node.position.set(...content.prepared.get(id).solid.centre);
         node.quaternion.identity();
+        shiftDrawing(node, [0, 0, 0]);
       }
     }
+    for (const body of physics.bodies) shiftDrawing(nodes.get(body.id), shiftOf(body));
     setMarks(physics.joints);
     paint();
   }
@@ -89,13 +97,14 @@ export function createStage(canvas, { onFrame, onPick }) {
       const { geometry } = nodes.get(body.id).userData.mesh;
       if (!body.turn && !body.place) {
         geometry.computeBoundingBox();
-        box.union(geometry.boundingBox.clone().translate(new THREE.Vector3(...body.centre)));
+        box.union(geometry.boundingBox.clone().translate(new THREE.Vector3(...add(body.centre, shiftOf(body)))));
         continue;
       }
       geometry.computeBoundingSphere();
       const { center, radius } = geometry.boundingSphere;
       const place = body.place ?? body.centre;
-      const middle = body.turn ? add(place, rotate(body.turn, list(center))) : add(place, list(center));
+      const own = add(list(center), shiftOf(body));
+      const middle = add(place, body.turn ? rotate(body.turn, own) : own);
       box.union(
         new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(...middle), new THREE.Vector3().setScalar(radius * 2)),
       );
@@ -174,6 +183,7 @@ export function createStage(canvas, { onFrame, onPick }) {
         const { shape, solid } = content.prepared.get(body.id);
         const node = shapeMesh(shape, solid.centre, index);
         shapes.set(body.id, node);
+        node.position.set(...shiftOf(body));
         nodes.get(body.id).add(node);
       }
     paint();

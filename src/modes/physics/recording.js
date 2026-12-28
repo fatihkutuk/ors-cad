@@ -3,7 +3,8 @@
 import { dot, inverse, length, rotate, scale, subtract, turnBetween } from './vector.js';
 import { gravityOn } from './world.js';
 
-export const FRAMES = 120; // kept for each second
+// Kept for each second. The engine turns nothing by more than 45 degrees in a step, so there is at most half a turn between two
+export const FRAMES = 120;
 const LONGEST = 300; // seconds
 const LARGEST = 20_000_000; // numbers, 80 MB
 

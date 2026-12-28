@@ -36,6 +36,7 @@ function revisionOf(node, vars) {
 /**
  * document: { nodes, vars }. kernel: createKernel().
  * Holes that cut nothing, hidden parts and parts with an error are left out; `skipped` names the last ones.
+ * absent: [{ id, name }] of everything that is in the design but not in `parts`, also what is inside a group: it may come back.
  */
 export function readParts(document, kernel) {
   const parts = [];
@@ -62,5 +63,14 @@ export function readParts(document, kernel) {
       rotation: eulerToQuaternion(read(node.rotation)),
     });
   }
-  return { parts, skipped };
+  const present = new Set(parts.map(part => part.id));
+  const absent = [];
+  const look = nodes => {
+    for (const { id, name, children } of nodes) {
+      if (!present.has(id)) absent.push({ id, name });
+      if (children) look(children);
+    }
+  };
+  look(document.nodes);
+  return { parts, skipped, absent };
 }

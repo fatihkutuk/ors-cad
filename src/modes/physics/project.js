@@ -51,26 +51,39 @@ export function withPart(setup, part, changes) {
 }
 
 /**
- * Compares a setup with the parts of the design now.
- * Settings, joints and pairs of parts that are gone are dropped; `changed` holds the ids of parts that are different.
+ * Compares a setup with the parts of the design now. absent: [{ id }] of parts that are hidden, broken or in a group for now.
+ * Settings, joints and pairs of parts that are gone are dropped, those of absent parts wait for them;
+ * `changed` holds the ids of parts that are different.
  */
-export function matchParts(setup, parts) {
-  const known = new Map(parts.map(part => [part.id, part]));
+export function matchParts(setup, parts, absent = []) {
+  const here = new Map(parts.map(part => [part.id, part]));
+  const known = new Set([...here.keys(), ...absent.map(part => part.id)]);
   const kept = Object.entries(setup.parts).filter(([id]) => known.has(id));
   const joints = setup.joints.filter(joint => known.has(joint.first) && (!joint.second || known.has(joint.second)));
   const ignored = setup.ignored.filter(pair => pair.every(id => known.has(id)));
   const dropped =
     Object.keys(setup.parts).length - kept.length + setup.joints.length - joints.length > 0 ||
     ignored.length < setup.ignored.length;
-  const changed = new Set(kept.filter(([id, item]) => item.revision !== known.get(id).revision).map(([id]) => id));
+  const changed = new Set(
+    kept.filter(([id, item]) => here.has(id) && item.revision !== here.get(id).revision).map(([id]) => id),
+  );
   const moved = joint =>
-    [joint.first, joint.second].some((id, index) => id && joint.revisions[index] !== known.get(id).revision);
+    [joint.first, joint.second].some((id, index) => here.has(id) && joint.revisions[index] !== here.get(id).revision);
   return {
     setup: { ...setup, parts: Object.fromEntries(kept), joints, ignored },
     dropped,
     changed,
     changedJoints: new Set(joints.filter(moved).map(joint => joint.id)),
   };
+}
+
+/**
+ * The setup to show for a source: the saved one, or the one an example brings along.
+ * Undo can take the project back to before the example was opened, so this is asked at every opening.
+ */
+export function openSetup(project, source, { parts, absent, setup }) {
+  const saved = project.setups[source] ?? setup;
+  return saved ? matchParts(saved, parts, absent) : null;
 }
 
 /** A place in the world written in the axes of a part, so a joint goes along when the part is moved in the design. */

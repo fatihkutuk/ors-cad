@@ -39,7 +39,7 @@ export function openPumpMode(host) {
 | `save(data)` | Veriyi tasarıma yazar. Sınırı aşarsa yazmaz, kullanıcıya söyler ve `false` döner. Ortak geri alma (`shared/history.js`) o değişikliği almaz, `update` de `false` döner |
 | `theme()` | `'light'` ya da `'dark'` |
 | `addToCad({ name, solids })` | Katıları tasarım ekranına normal parça olarak ekler |
-| `readParts()` | `{ parts, skipped }`: tasarımdaki parçaların kopyası. Alanları `cad-reader.js` başında yazar |
+| `readParts()` | `{ parts, skipped, absent }`: tasarımdaki parçaların kopyası. Alanları `cad-reader.js` başında yazar. `absent` gizli, hatalı ya da gruba girmiş olduğu için gelmeyenlerdir: silinmiş sayma, ayarını sakla |
 | `suggestName(name)` | Adı değiştirilmemiş tasarıma ad önerir |
 | `leave()` | Tasarım ekranına döner |
 

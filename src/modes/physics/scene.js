@@ -23,7 +23,7 @@ export function floorHeight(setup, parts) {
   return present.length ? Math.min(...present.map(part => lowestOf(part.positions))) : 0;
 }
 
-/** The mass, centre, inertia, friction and bounce of a part with its settings. solid: solidProperties() of its mesh. */
+/** The mass, centre, inertia, friction and bounce of a part with its settings. solid: partSolid() of part-solid.js. */
 export function partBody(settings, solid) {
   const material = materialOf(settings.material);
   return {

@@ -142,7 +142,7 @@ function dropTurn(way, positions, centre) {
 
 /**
  * Drops one body from `height` mm (its lowest point above the floor).
- * Returns { impact, theory (m/s), bounces, rebound (mm), rest (s or null), pose, leaned (degrees), recording, scene }.
+ * Returns { height, way (as asked), impact, theory (m/s), bounces, rebound (mm), rest (s or null), pose, leaned (degrees), recording, scene }.
  * pose: 'same' | 'upside-down' | 'side' | 'moving', or 'round' for a ball, which has no sides.
  */
 export async function dropTest(engine, { body, positions, floor, gravity, height, way = 'flat' }, pause) {
@@ -213,7 +213,7 @@ export async function dropTest(engine, { body, positions, floor, gravity, height
             ? 'upside-down'
             : 'side';
   const theory = Math.sqrt((2 * gravity * height) / 1000);
-  return { impact, theory, bounces, rebound, rest, pose, leaned, recording, scene };
+  return { height, way, impact, theory, bounces, rebound, rest, pose, leaned, recording, scene };
 }
 
 /** Points that can touch the floor first, from the centre of mass. */

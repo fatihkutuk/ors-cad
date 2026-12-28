@@ -9,7 +9,7 @@ import { movementModel, movementTable } from '../export.js';
 import { newJoint } from '../joints.js';
 import { pickAxis } from '../pick-axis.js';
 import { createPreparer } from '../prepare.js';
-import { emptySetup, matchParts, readProject, settingsOf, withPart } from '../project.js';
+import { emptySetup, matchParts, openSetup, readProject, settingsOf, withPart } from '../project.js';
 import { impulseFor } from '../recording.js';
 import { createRunner } from '../runner.js';
 import { buildScene, floorHeight, gravityOf, lowestOf, partBody } from '../scene.js';
@@ -48,7 +48,7 @@ const REFRESH = 90; // ms between two updates of the numbers
 
 export function openPhysicsMode(host) {
   const store = createStore(readProject(host.data), data => host.save(data));
-  const { parts: designParts, skipped } = host.readParts();
+  const { parts: designParts, skipped, absent } = host.readParts();
   const view = {
     tab: 'parts',
     selected: null,
@@ -60,7 +60,7 @@ export function openPhysicsMode(host) {
     open: new Set(),
     trial: { direction: null, height: 750, way: 'flat', result: null, busy: false },
   };
-  const memory = new Map(); // source -> { parts, changed, changedJoints }
+  const memory = new Map(); // source -> { parts, absent, setup: of an example }
   let runner = null;
   let prepare = null;
   let prepared = new Map();
@@ -118,7 +118,10 @@ export function openPhysicsMode(host) {
   // ---- state
   const parts = () => memory.get(source)?.parts ?? [];
   const setup = () => store.project.setups[source] ?? emptySetup();
+  /** Returns false when the design has no room for the change: then nothing happened and nothing may be announced. */
   const change = make => store.update(project => ({ setups: { ...project.setups, [source]: make(setup()) } }));
+  /** What differs from the design now. Asked anew every time, so undo and a refused change bring a warning back. */
+  const differences = () => matchParts(setup(), parts(), memory.get(source)?.absent);
 
   const context = {
     view,
@@ -135,6 +138,9 @@ export function openPhysicsMode(host) {
     get parts() {
       return parts();
     },
+    get absent() {
+      return memory.get(source)?.absent ?? [];
+    },
     get setup() {
       return setup();
     },
@@ -142,40 +148,40 @@ export function openPhysicsMode(host) {
       return prepared;
     },
     get changed() {
-      return memory.get(source)?.changed ?? new Set();
+      return differences().changed;
     },
     get changedJoints() {
-      return memory.get(source)?.changedJoints ?? new Set();
+      return differences().changedJoints;
     },
     acceptChanged() {
-      const { changed } = memory.get(source);
+      const { changed } = differences();
       const list = parts().filter(part => changed.has(part.id));
-      memory.get(source).changed = new Set();
       change(now => list.reduce((all, part) => withPart(all, part, {}), now));
-      render();
     },
     acceptJoints() {
-      const { changedJoints } = memory.get(source);
-      memory.get(source).changedJoints = new Set();
-      const revision = id => parts().find(part => part.id === id)?.revision ?? null;
+      const { changedJoints } = differences();
+      // An absent part keeps the revision the joint was made for
+      const revision = (id, old) => parts().find(part => part.id === id)?.revision ?? old;
       change(now => ({
         ...now,
         joints: now.joints.map(joint =>
           changedJoints.has(joint.id)
-            ? { ...joint, revisions: [revision(joint.first), revision(joint.second)] }
+            ? {
+                ...joint,
+                revisions: [joint.first, joint.second].map((id, index) => revision(id, joint.revisions[index])),
+              }
             : joint,
         ),
       }));
-      render();
     },
     materialForAll({ material, infill }) {
-      change(now => parts().reduce((all, part) => withPart(all, part, { material, infill }), now));
-      shell.toast('Bütün parçaların malzemesi değişti.');
+      if (change(now => parts().reduce((all, part) => withPart(all, part, { material, infill }), now)))
+        shell.toast('Bütün parçaların malzemesi değişti.');
     },
     selectJoint(id) {
       view.joint = view.joint === id ? null : id;
       const joint = setup().joints.find(item => item.id === view.joint);
-      if (joint) select(joint.first);
+      if (joint) select([joint.first, joint.second].find(part => prepared.has(part)) ?? null);
       render();
     },
   };
@@ -187,23 +193,24 @@ export function openPhysicsMode(host) {
     loaded = null;
     const mine = ++ticket;
     const first = !memory.has(next);
-    if (first) {
-      const made = next === 'design' ? { parts: designParts } : EXAMPLES.find(item => item.id === next).make();
-      const saved = store.project.setups[next] ?? made.setup;
-      const matched = saved ? matchParts(saved, made.parts) : null;
-      memory.set(next, {
-        parts: made.parts,
-        changed: matched?.changed ?? new Set(),
-        changedJoints: matched?.changedJoints ?? new Set(),
-      });
-      if (matched) store.note({ source: next, setups: { ...store.project.setups, [next]: matched.setup } });
-      else store.note({ source: next });
+    if (first)
+      memory.set(
+        next,
+        next === 'design' ? { parts: designParts, absent } : EXAMPLES.find(item => item.id === next).make(),
+      );
+    const matched = openSetup(store.project, next, memory.get(next));
+    const kept = store.note(
+      matched ? { source: next, setups: { ...store.project.setups, [next]: matched.setup } } : { source: next },
+    );
+    // No room to remember the choice: the store has already gone back to the scene of before
+    if (!kept && source !== next) return;
+    if (first && kept) {
       const news = [
         matched?.dropped && 'Tasarımdan silinen parçaların ayarları ve eklemleri kaldırıldı.',
         matched?.changedJoints.size && 'Eklemli bir parça tasarımda değişti: "Eklemler" bölümüne bak.',
       ].filter(Boolean);
       if (news.length) shell.toast(news.join(' '));
-    } else store.note({ source: next });
+    }
     Object.assign(view, { joint: null, placing: null });
     view.trial.result = null;
     if (!parts().some(part => part.id === view.selected)) view.selected = null;
@@ -651,13 +658,17 @@ export function openPhysicsMode(host) {
     view.placing = null;
     view.joint = id;
     stage.setPointer(null);
-    change(now => ({ ...now, joints: [...now.joints, joint] }));
+    if (!change(now => ({ ...now, joints: [...now.joints, joint] }))) {
+      view.joint = null;
+      return render();
+    }
     const bothFixed = [first.part, second].every(part => !part || settingsOf(setup(), part.id).role !== 'free');
     shell.toast(
       bothFixed
         ? 'Eklem kondu ama bağladığı parçalar sabit. Dönecek parçayı "Serbest" yap.'
         : 'Eklem kondu. "Oynat" ile dene.',
     );
+    return undefined;
   }
 
   // ---- trials
@@ -672,6 +683,8 @@ export function openPhysicsMode(host) {
     const { solid, shape } = prepared.get(part.id);
     const body = { id: part.id, shape, ...partBody(settings, solid) };
     const { world } = setup();
+    // The fields can be changed while this runs; the answer belongs to what was asked
+    const { direction, height: drop, way } = trial;
     const height = kind === 'drop' ? floorHeight(setup(), parts()) : lowestOf(part.positions);
     const options = {
       body,
@@ -688,8 +701,8 @@ export function openPhysicsMode(host) {
       await breathe();
       result =
         kind === 'tipping'
-          ? await tippingTest(runner.engine, { ...options, direction: trial.direction }, breathe)
-          : await dropTest(runner.engine, { ...options, height: trial.height, way: trial.way }, breathe);
+          ? await tippingTest(runner.engine, { ...options, direction }, breathe)
+          : await dropTest(runner.engine, { ...options, height: drop, way }, breathe);
     } catch (error) {
       if (error.message !== 'stale') {
         console.error(error);
@@ -700,7 +713,7 @@ export function openPhysicsMode(host) {
     if (closed || mine !== ticket) return;
     busy.textContent = '';
     if (!result) return render();
-    trial.result = { kind, id: part.id, height: trial.height, ...result };
+    trial.result = { kind, id: part.id, ...result };
     view.selected = part.id;
     showTrial(result);
   }
@@ -768,7 +781,7 @@ export function openPhysicsMode(host) {
       Object.assign(view.trial, { result: null, busy: false });
       if (!setup().joints.some(joint => joint.id === view.joint)) view.joint = null;
       reload();
-    }
+    } else if (loaded) render(); // refused: the controls go back to what is stored
   });
 
   const wanted = store.project.source;

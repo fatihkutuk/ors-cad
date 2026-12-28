@@ -2,15 +2,31 @@
 
 import { glb } from '../../io/glb.js';
 import { readings, tableTurn } from './recording.js';
-import { add, multiply, rotate, subtract } from './vector.js';
+import { add, length, multiply, rotate, subtract } from './vector.js';
 
 const RATE = 60; // poses for each second of the model
+const LARGEST_TURN = 1.5; // radians between two poses: a player takes the shorter way, so half a turn would go backwards
+const MOST_BETWEEN = 64; // poses added between two others
 const TABLE_RATE = 60;
 
 const samples = (recording, rate) => {
   const count = Math.max(1, Math.round(recording.duration * rate));
   return Array.from({ length: count + 1 }, (_, index) => Math.min(recording.duration, index / rate));
 };
+
+/** The times of the poses of one body: more of them while it spins fast. */
+function poseTimes(recording, id) {
+  const times = samples(recording, RATE);
+  const spinAt = time => length(recording.at(time, id).spin);
+  return times.flatMap((time, index) => {
+    if (!index) return [time];
+    const last = times[index - 1];
+    const gap = time - last;
+    const turned = Math.max(spinAt(last), spinAt(last + gap / 2), spinAt(time)) * gap;
+    const parts = Math.max(1, Math.min(MOST_BETWEEN, Math.ceil(turned / LARGEST_TURN)));
+    return Array.from({ length: parts }, (_, part) => (part === parts - 1 ? time : last + (gap * (part + 1)) / parts));
+  });
+}
 
 /** The place of a body in the room, where down is -z, even when the table leans. pivot: the point the table leans around. */
 export function roomPose({ place, turn }, lean, pivot) {
@@ -23,8 +39,7 @@ export function roomPose({ place, turn }, lean, pivot) {
  * Returns the bytes of a .glb with one node and one movement for each part.
  */
 export function movementModel({ name, parts, bodies, recording, direction, pivot }) {
-  const times = samples(recording, RATE);
-  const poses = body =>
+  const poses = (body, times) =>
     times.map(time => roomPose(recording.at(time, body.id), { tilt: recording.tiltAt(time), direction }, pivot));
   const nodes = [];
   const meshes = [];
@@ -33,7 +48,8 @@ export function movementModel({ name, parts, bodies, recording, direction, pivot
     const part = parts.find(item => item.id === body.id);
     const positions = Float32Array.from(part.positions, (value, place) => value - body.centre[place % 3]);
     meshes.push({ name: part.name, color: part.color, positions, indices: part.indices });
-    const path = poses(body);
+    const times = poseTimes(recording, body.id);
+    const path = poses(body, times);
     nodes.push({ name: part.name, position: path[0].place, rotation: path[0].turn, mesh: index });
     const still = path.every(
       ({ place, turn }) =>
