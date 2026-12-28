@@ -52,3 +52,11 @@ it('açılı araçta birim derecedir', () => {
   });
   expect(l[0]).toMatchObject({ id: 'taper', name: 'Eğim, 10°', value: 10 });
 });
+
+it('tek sayıyla küp aranınca üç kenar da o ölçü olur', () => {
+  const found = lookup('20 küp', { parts: PARTS });
+  expect(found.find(x => x.id === 'box')).toMatchObject({ p: { x: 20, y: 20, z: 20 } });
+});
+it('"çap", "yap", "ekle" gibi dolgu sözcükleri aramayı bozmaz', () => {
+  expect(lookup('20 mm çap silindir ekle', { parts: PARTS })[0]).toMatchObject({ id: 'cylinder', p: { d: 20 } });
+});

@@ -4,21 +4,21 @@
   import Module from 'manifold-3d';
   import wasmUrl from 'manifold-3d/manifold.wasm?url';
   import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-  import { cekirdekKur } from '/src/kernel/manifold.js';
-  import { PARCALAR, HAZIR, coz } from '/src/parts/index.js';
-  import { tipleriYukle } from '/src/io/fonts.js';
+  import { createKernel } from '/src/kernel/manifold.js';
+  import { PARTS, PRESETS, solve } from '/src/parts/index.js';
+  import { loadFonts } from '/src/io/fonts.js';
   import { assembledNodes } from '/src/parts/mechanisms-core.js';
   const w = await Module({ locateFile: () => wasmUrl });
   w.setup();
-  await tipleriYukle(async a => (await fetch(`/yazi/${a}.ttf`)).arrayBuffer());
-  const K = cekirdekKur(w);
+  await loadFonts(async a => (await fetch(`/yazi/${a}.ttf`)).arrayBuffer());
+  const K = createKernel(w);
   const W = 160,
     H = 128,
-    SU = 12,
-    ad = [...Object.keys(PARCALAR), ...Object.keys(HAZIR)],
+    COLUMNS = 12,
+    names = [...Object.keys(PARTS), ...Object.keys(PRESETS)],
     cv = document.getElementById('c');
-  cv.width = W * SU;
-  cv.height = H * Math.ceil(ad.length / SU);
+  cv.width = W * COLUMNS;
+  cv.height = H * Math.ceil(names.length / COLUMNS);
   const x = cv.getContext('2d');
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(W * 2, H * 2);
@@ -35,14 +35,14 @@
       box = new THREE.Box3();
     let n = 0;
     for (const node of assembledNodes(id, () => 'k' + ++n)) {
-      const solid = K.tek(node).m,
-        mesh = K.ag(solid);
+      const solid = K.single(node).m,
+        mesh = K.mesh(solid);
       let g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(mesh.v, 3));
       g.setIndex(new THREE.BufferAttribute(mesh.u, 1));
       const e = new THREE.EdgesGeometry(g, 30);
       g = toCreasedNormals(g, 0.6);
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: node.renk, roughness: 0.7 }));
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: node.color, roughness: 0.7 }));
       if (e.attributes.position.count < 6000)
         m.add(
           new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: '#34424f', transparent: true, opacity: 0.4 })),
@@ -54,36 +54,40 @@
     s.add(group);
     const M = box.getCenter(new THREE.Vector3()),
       size = box.getSize(new THREE.Vector3()).toArray(),
-      yon = new THREE.Vector3(0.62, -1, 0.72).normalize();
-    aim(M, size, yon);
+      direction = new THREE.Vector3(0.62, -1, 0.72).normalize();
+    aim(M, size, direction);
     r.render(s, c);
-    x.drawImage(r.domElement, (i % SU) * W, Math.floor(i / SU) * H, W, H);
+    x.drawImage(r.domElement, (i % COLUMNS) * W, Math.floor(i / COLUMNS) * H, W, H);
     s.remove(group);
   }
-  function aim(M, size, yon) {
+  function aim(M, size, direction) {
     let d = 1;
-    const R = new THREE.Vector3().crossVectors(yon, c.up).normalize(),
-      Uu = new THREE.Vector3().crossVectors(R, yon).normalize(),
+    const R = new THREE.Vector3().crossVectors(direction, c.up).normalize(),
+      Uu = new THREE.Vector3().crossVectors(R, direction).normalize(),
       tg = Math.tan((11 * Math.PI) / 180);
     for (const X of [0, 1])
       for (const Y of [0, 1])
         for (const Z of [0, 1]) {
           const v = new THREE.Vector3((X - 0.5) * size[0], (Y - 0.5) * size[1], (Z - 0.5) * size[2]);
-          d = Math.max(d, Math.abs(v.dot(Uu)) / tg + v.dot(yon), Math.abs(v.dot(R)) / tg / (W / H) + v.dot(yon));
+          d = Math.max(
+            d,
+            Math.abs(v.dot(Uu)) / tg + v.dot(direction),
+            Math.abs(v.dot(R)) / tg / (W / H) + v.dot(direction),
+          );
         }
-    c.position.copy(M).addScaledVector(yon, d * 1.12);
+    c.position.copy(M).addScaledVector(direction, d * 1.12);
     c.lookAt(M);
   }
-  ad.forEach((t, i) => {
-    if (HAZIR[t]?.set) return drawSet(HAZIR[t].set, i);
-    const [tur, ek] = coz(t),
-      q = K.kur([{ id: 'p', tur, p: ek.p || {} }]).sonuc[0];
-    if (q.hata) {
-      console.error(t, q.hata);
+  names.forEach((t, i) => {
+    if (PRESETS[t]?.set) return drawSet(PRESETS[t].set, i);
+    const [type, extra] = solve(t),
+      q = K.build([{ id: 'p', type, p: extra.p || {} }]).result[0];
+    if (q.fail) {
+      console.error(t, q.fail);
       return;
     }
-    const P = PARCALAR[tur],
-      a = K.ag(q.m);
+    const P = PARTS[type],
+      a = K.mesh(q.m);
     let g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(a.v, 3));
     g.setIndex(new THREE.BufferAttribute(a.u, 1));
@@ -91,49 +95,49 @@
     g = toCreasedNormals(g, 0.6);
     const m = new THREE.Mesh(
       g,
-      new THREE.MeshStandardMaterial({ color: P.delik ? '#5f8fc4' : '#9fb0c0', roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ color: P.hole ? '#5f8fc4' : '#9fb0c0', roughness: 0.7 }),
     );
     if (e.attributes.position.count < 6000)
       m.add(
         new THREE.LineSegments(
           e,
-          new THREE.LineBasicMaterial({ color: P.delik ? '#24476e' : '#34424f', transparent: true, opacity: 0.55 }),
+          new THREE.LineBasicMaterial({ color: P.hole ? '#24476e' : '#34424f', transparent: true, opacity: 0.55 }),
         ),
       );
     s.add(m);
-    const o = K.olcu(q.m),
-      M = new THREE.Vector3(...[0, 1, 2].map(j => (o.kutu.min[j] + o.kutu.max[j]) / 2)),
-      yon = new THREE.Vector3(...(P.bak || [0.62, -1, 0.72])).normalize();
-    aim(M, o.boyut, yon);
+    const o = K.size(q.m),
+      M = new THREE.Vector3(...[0, 1, 2].map(j => (o.box.min[j] + o.box.max[j]) / 2)),
+      direction = new THREE.Vector3(...(P.look || [0.62, -1, 0.72])).normalize();
+    aim(M, o.dimension, direction);
     r.render(s, c);
-    x.drawImage(r.domElement, (i % SU) * W, Math.floor(i / SU) * H, W, H);
+    x.drawImage(r.domElement, (i % COLUMNS) * W, Math.floor(i / COLUMNS) * H, W, H);
     s.remove(m);
   });
   window.K = K;
-  window.bitti = ad;
+  window.finished = names;
 </script>
 <script type="module">
   import * as THREE from 'three';
-  import { SABLONLAR } from '/src/gallery/templates.js';
+  import { TEMPLATES } from '/src/gallery/templates.js';
   import { assembledNodes } from '/src/parts/mechanisms-core.js';
   await new Promise(r => {
-    const z = setInterval(() => window.bitti && (clearInterval(z), r()), 100);
+    const z = setInterval(() => window.finished && (clearInterval(z), r()), 100);
   });
-  const { sahneKur } = await import('/src/viewport/scene.js');
-  const kap = document.createElement('div');
-  kap.style.cssText = 'position:relative;width:640px;height:440px';
+  const { setupScene } = await import('/src/viewport/scene.js');
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:relative;width:640px;height:440px';
   const t = document.createElement('canvas');
-  kap.append(t);
-  document.body.append(kap);
-  const G = sahneKur(t);
+  holder.append(t);
+  document.body.append(holder);
+  const G = setupScene(t);
   G.rn.setSize(640, 440, false);
-  G.kam.aspect = 640 / 440;
-  G.kam.updateProjectionMatrix();
-  G.tablaKur(220, 220);
+  G.cam.aspect = 640 / 440;
+  G.cam.updateProjectionMatrix();
+  G.setupPlate(220, 220);
   const c = document.createElement('canvas');
   const COLUMNS = 8;
   c.width = 320 * COLUMNS;
-  c.height = 220 * Math.ceil(SABLONLAR.length / COLUMNS);
+  c.height = 220 * Math.ceil(TEMPLATES.length / COLUMNS);
   /* same grid as src/gallery/gallery.js */ const x = c.getContext('2d'),
     K = window.K;
   let i = 0;
@@ -141,29 +145,29 @@
   function lifted(id) {
     let n = 0;
     const l = assembledNodes(id, () => 'm' + ++n),
-      low = Math.min(...l.map(d => K.tek(d).m.boundingBox().min[2]));
-    return l.map(d => ({ ...d, kon: [d.kon[0], d.kon[1], d.kon[2] - low] }));
+      low = Math.min(...l.map(d => K.single(d).m.boundingBox().min[2]));
+    return l.map(d => ({ ...d, position: [d.position[0], d.position[1], d.position[2] - low] }));
   }
-  for (const s of SABLONLAR) {
-    const l = s.set ? lifted(s.set) : s.kur(),
+  for (const s of TEMPLATES) {
+    const l = s.set ? lifted(s.set) : s.build(),
       b = new THREE.Box3(),
       h = [];
     for (const d of l) {
       try {
-        const r = K.tek(d),
+        const r = K.single(d),
           o = r.m.boundingBox();
         h.push({ d, m: r.m, no: r.no });
         b.union(new THREE.Box3(new THREE.Vector3(...o.min), new THREE.Vector3(...o.max)));
       } catch (e) {
-        console.error(s.ad, d.ad, e.message);
+        console.error(s.name, d.name, e.message);
       }
     }
-    G.parcaCiz(K, h);
-    G.bak('iso', b, 0);
-    G.kam.updateMatrixWorld();
-    G.rn.render(G.sahne, G.kam);
+    G.drawPart(K, h);
+    G.look('iso', b, 0);
+    G.cam.updateMatrixWorld();
+    G.rn.render(G.scene, G.cam);
     x.drawImage(G.rn.domElement, 320 * (i % COLUMNS), 220 * Math.floor(i / COLUMNS), 320, 220);
     i++;
   }
-  window.sablon = c.toDataURL('image/webp', 0.85);
+  window.template = c.toDataURL('image/webp', 0.85);
 </script>

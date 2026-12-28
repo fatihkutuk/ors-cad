@@ -306,7 +306,7 @@ export function setupScrew({ S, G, K, status, step, preference, newId, finished,
       ...question,
       ...(a.warning || []).map(t => E('p', { className: 'motionWarning', textContent: t })),
       E('p', { className: 'screwNote', textContent: 'Vida ve somun satın alınır, STL çıktısına girmez.' }),
-      E('button', { className: 'hkapat', textContent: 'Bitti', onclick: close }),
+      E('button', { className: 'panelDone', textContent: 'Bitti', onclick: close }),
     );
     info(null);
   }

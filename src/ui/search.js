@@ -10,13 +10,13 @@ const EMPTY = new Set([
   'derece',
   've',
   'bir',
-  'diameter',
+  'cap',
   'capinda',
   'yaricap',
   'yaricapli',
   'olarak',
-  'make',
-  'add',
+  'yap',
+  'ekle',
   'icin',
   'nasil',
   'ile',
@@ -79,14 +79,14 @@ const writeSize = (l, b = ' mm') => l.map(v => String(v).replace('.', ',')).join
 // Yazılan ölçüyü parçanın kendi alanlarına çevirir; karşılığı yoksa null
 export function partSize(P, { number, metricSize, word = [] }) {
   const p = {},
-    not = [];
+    words = [];
   if (metricSize != null) {
     const s = P.fields.m?.options?.map(q => String(Array.isArray(q) ? q[0] : q));
     if (!s?.includes(String(metricSize))) return null;
     p.m = typeof P.fields.m.v === 'number' ? metricSize : String(metricSize);
-    not.push('M' + String(metricSize).replace('.', ','));
+    words.push('M' + String(metricSize).replace('.', ','));
   }
-  if (!number.length) return { p, not: not.join(', ') };
+  if (!number.length) return { p, note: words.join(', ') };
   const b = P.len || [],
     write = (i, v) => {
       if (!b[i]) return false;
@@ -95,7 +95,7 @@ export function partSize(P, { number, metricSize, word = [] }) {
     };
   if (number.length === 1) {
     const v = number[0];
-    if (word.some(k => k.startsWith('viewCube')) && b[0] && b[1] && b[2]) [0, 1, 2].forEach(i => write(i, v));
+    if (word.some(k => k.startsWith('kup')) && b[0] && b[1] && b[2]) [0, 1, 2].forEach(i => write(i, v));
     else if (b[0] && b[0] === b[1]) write(0, v);
     else if (metricSize != null && b[2]) write(2, v);
     else return null;
@@ -103,8 +103,8 @@ export function partSize(P, { number, metricSize, word = [] }) {
     if (number.length > 2 || !write(2, number[1])) return null;
     write(0, number[0]);
   } else if (!number.every((v, i) => write(i, v))) return null;
-  not.push(writeSize(number));
-  return { p, not: not.join(', ') };
+  words.push(writeSize(number));
+  return { p, note: words.join(', ') };
 }
 // araclar: [{ id, ad, ara, olcu }], parcalar: { tur: P }, konular: [{ id, ad, ara }]
 export function lookup(caption, { toolList = [], parts = {}, ready = {}, topics = [] }, limit = 9) {
@@ -117,7 +117,7 @@ export function lookup(caption, { toolList = [], parts = {}, ready = {}, topics 
     const par = t => {
       const P = parts[t],
         o = P && partSize(P, q);
-      return o ? [{ kind: 'part', id: t, name: `${P.name}, ${o.not}`, p: o.p }] : [];
+      return o ? [{ kind: 'part', id: t, name: `${P.name}, ${o.note}`, p: o.p }] : [];
     };
     if (q.metricSize != null)
       return Object.keys(parts)
@@ -152,7 +152,7 @@ export function lookup(caption, { toolList = [], parts = {}, ready = {}, topics 
     const s = score(q.word, plain(P.name), plain(`${P.group} ${P.search || ''}`));
     if (!s) continue;
     const o = measured ? partSize(P, q) : null;
-    l.push({ kind: 'part', id: t, name: P.name + (o?.not ? `, ${o.not}` : ''), p: o?.p, s: s + (o ? 2 : 0) });
+    l.push({ kind: 'part', id: t, name: P.name + (o?.note ? `, ${o.note}` : ''), p: o?.p, s: s + (o ? 2 : 0) });
   }
   for (const [t, H] of Object.entries(ready)) {
     const s = score(q.all, plain(H.name), plain(H.search || ''));

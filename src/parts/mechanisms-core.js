@@ -221,7 +221,7 @@ let counter = 0;
 export const setTemplates = () =>
   Object.values(SETS).map(set => ({
     name: set.name,
-    not: set.note,
+    note: set.note,
     set: set.id,
     topic: set.topic,
     search: set.search,

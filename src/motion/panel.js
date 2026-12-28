@@ -446,7 +446,7 @@ export function setupMotion({ S, G, K, T, locked, status }) {
           ]
         : []),
       ...(otherOne.length ? [link] : []),
-      E('button', { className: 'hkapat', textContent: 'Bitti', onclick: close }),
+      E('button', { className: 'panelDone', textContent: 'Bitti', onclick: close }),
     );
   }
   function alignButton() {

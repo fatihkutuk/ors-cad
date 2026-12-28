@@ -228,7 +228,7 @@ export function setupMeasurement({ S, G, T, status, step, finish, shared }) {
             }),
           ]),
       ...(options.length ? [E('button', { textContent: 'Yeniden ölç', onclick: cleanUp })] : []),
-      E('button', { className: 'hkapat', textContent: 'Bitti', onclick: finish }),
+      E('button', { className: 'panelDone', textContent: 'Bitti', onclick: finish }),
     );
   }
   function cleanUp() {

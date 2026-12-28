@@ -190,7 +190,7 @@ export function setupGallery({
       },
       E('i', { className: 'image' }),
       E('b', { textContent: s.name }),
-      E('small', { textContent: s.not }),
+      E('small', { textContent: s.note }),
     );
     const rows = Math.ceil(TEMPLATES.length / TEMPLATE_COLUMNS);
     const x = ((i % TEMPLATE_COLUMNS) / (TEMPLATE_COLUMNS - 1)) * 100;
@@ -221,7 +221,7 @@ export function setupGallery({
       const words = plain(templateSearch).split(/\s+/).filter(Boolean);
       const fits = s =>
         (!templateTopic || (s.topic || 'none') === templateTopic) &&
-        words.every(w => plain(`${s.name} ${s.not} ${s.search || ''}`).includes(w));
+        words.every(w => plain(`${s.name} ${s.note} ${s.search || ''}`).includes(w));
       const cards = TEMPLATES.flatMap((s, i) => (fits(s) ? [templateCard(s, i)] : []));
       list.replaceChildren(
         ...(cards.length ? cards : [E('p', { className: 'clearance', textContent: 'Uyan hazır proje yok.' })]),

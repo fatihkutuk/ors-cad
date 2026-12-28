@@ -353,7 +353,7 @@ export function gearPanel({ S, G, K, T, status, suggest, makeNode, makeGroup, ad
       element('h2', { textContent: 'Dişli' }),
       tabs,
       ...(state.tab === 'train' ? trainView() : mateView()),
-      element('button', { className: 'hkapat', textContent: 'Bitti', onclick: close }),
+      element('button', { className: 'panelDone', textContent: 'Bitti', onclick: close }),
     );
     if (focus) panel.querySelector(`[data-k="${focus}"]`)?.focus();
     if (state.tab === 'train') previewTrain();

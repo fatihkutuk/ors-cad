@@ -12,3 +12,4 @@ src/parts/mechanism-layouts.js
 **/*.md
 **/*.json
 **/*.yml
+test/old-files

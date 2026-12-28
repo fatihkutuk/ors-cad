@@ -21,7 +21,7 @@ const d = (type, position = [0, 0, 0], p = {}, extra = {}) => ({
 export const TEMPLATES = [
   {
     name: 'Anahtar askısı',
-    not: 'Duvara vidalanır, dört askı',
+    note: 'Duvara vidalanır, dört askı',
     build: () => [
       d(
         'group',
@@ -46,7 +46,7 @@ export const TEMPLATES = [
   },
   {
     name: 'İsimli anahtarlık',
-    not: 'Yazıyı değiştir, bas',
+    note: 'Yazıyı değiştir, bas',
     build: () => [
       d('keychain', [0, 18, 0], { caption: 'ELİF' }, { name: 'Anahtarlık 1' }),
       d('keychain', [0, -18, 0], { caption: 'YUSUF', kind: 'anton' }, { name: 'Anahtarlık 2', color: M }),
@@ -54,12 +54,12 @@ export const TEMPLATES = [
   },
   {
     name: 'Arduino kutusu',
-    not: 'Kapaklı, havalandırmalı, kablo açıklıklı',
+    note: 'Kapaklı, havalandırmalı, kablo açıklıklı',
     build: () => [d('boardBox', [0, 0, 0], {}, { name: 'Arduino Uno kutusu', color: M })],
   },
   {
     name: 'Çekmece düzeni',
-    not: 'Gridfinity tabanı ve kutuları',
+    note: 'Gridfinity tabanı ve kutuları',
     build: () => [
       d('gridfinityBase', [-56, 50, 0], { nx: 2, ny: 2 }, { name: 'Taban', color: G }),
       d('gridfinityBin', [44, 70, 0], { nx: 2, ny: 1, b: 2, h: 4 }, { name: 'İkili kutu' }),
@@ -70,7 +70,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Boru bağlantı seti',
-    not: '25 mm boru: dirsek, T, manşon, tapa',
+    note: '25 mm boru: dirsek, T, manşon, tapa',
     build: () => [
       d('elbow', [-55, 20, 0], {}, { name: 'Dirsek', color: M }),
       d('pipeTee', [5, 20, 0], {}, { name: 'T bağlantı', color: M }),
@@ -81,7 +81,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Pompa pano seti',
-    not: '22 mm buton kutusu ve etiketleri',
+    note: '22 mm buton kutusu ve etiketleri',
     build: () => [
       d('buttonBox', [-28, 0, 0], { n: 2 }, { name: 'Buton kutusu', color: S }),
       ...['POMPA 1', 'START', 'STOP'].map((m, i) =>
@@ -91,7 +91,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Dişli düzeneği',
-    not: 'Planet takımı, dişli ve kremayer',
+    note: 'Planet takımı, dişli ve kremayer',
     build: () => [
       d('planetarySet', [-42, 20, 0], {}, { name: 'Planet takımı' }),
       d('gear', [38, 22, 0], { z: 24 }, { name: 'Dişli', color: M }),
@@ -101,7 +101,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Yazıcı ayar seti',
-    not: 'Küp, geçme payı, çıkıntı, köprü',
+    note: 'Küp, geçme payı, çıkıntı, köprü',
     build: () => [
       d('calibrationCube', [-60, 28, 0], {}, { name: 'Küp' }),
       d('toleranceTest', [15, 30, 0], {}, { name: 'Geçme payı', color: M }),
@@ -111,12 +111,12 @@ export const TEMPLATES = [
   },
   {
     name: 'Raspberry Pi 5 kutusu',
-    not: 'Konektör yerleri hazır, kapağı ayrı',
+    note: 'Konektör yerleri hazır, kapağı ayrı',
     build: () => [d('enclosure', [0, 0, 0], { board: 'pi5' }, { name: 'Pi 5 kutusu', color: M })],
   },
   {
     name: 'Peristaltik pompa',
-    not: 'Motor, rulman ve hortumuyla tam set: Montajla, çalıştır',
+    note: 'Motor, rulman ve hortumuyla tam set: Montajla, çalıştır',
     build: () => [
       d('peristalticBody', [-45, 0, 0], {}, { name: 'Pompa gövdesi', color: M }),
       d('peristalticCover', [45, 0, 0], {}, { name: 'Kapak' }),
@@ -130,7 +130,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Santrifüj pompa',
-    not: 'DC motorlu tam set: Montajla, çalıştır',
+    note: 'DC motorlu tam set: Montajla, çalıştır',
     build: () => [
       d('pumpVolute', [-45, -14, 0], { t: 12, gd: 17.5, gh: 5 }, { name: 'Pompa gövdesi', color: M }),
       d('centrifugalCover', [45, -14, 0], {}, { name: 'Kapak' }),
@@ -140,7 +140,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Dişli pompa',
-    not: 'Yağ ve koyu sıvı için, milleriyle tam set',
+    note: 'Yağ ve koyu sıvı için, milleriyle tam set',
     build: () => [
       d('gearPumpBody', [-45, 0, 0], {}, { name: 'Pompa gövdesi', color: M }),
       d('gearPumpCover', [45, 0, 0], {}, { name: 'Kapak' }),
@@ -152,7 +152,7 @@ export const TEMPLATES = [
   },
   {
     name: '5 inç drone gövdesi',
-    not: 'Dört kol, iki plaka',
+    note: 'Dört kol, iki plaka',
     build: () => [
       ...[0, 1, 2, 3].map(i => d('droneArm', [-32, -48 + i * 32, 0], {}, { name: `Kol ${i + 1}`, color: G })),
       d('droneBottomPlate', [68, -49, 0], {}, { name: 'Alt plaka', color: M }),
@@ -161,7 +161,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Robot araba',
-    not: 'TT motor, şasi ve serbest teker',
+    note: 'TT motor, şasi ve serbest teker',
     build: () => [
       d('robotChassis', [0, -28, 0], {}, { name: 'Şasi', color: M }),
       ...[-50, -20].map((x, i) => d('ttMotorMount', [x, 52, 0], {}, { name: `Motor braketi ${i + 1}`, color: S })),
@@ -170,7 +170,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Saksı sulama seti',
-    not: 'Hortum dağıtıcı, halka ve kazıklar',
+    note: 'Hortum dağıtıcı, halka ve kazıklar',
     build: () => [
       d('wateringRing', [-30, 14, 0], {}, { name: 'Sulama halkası', color: Y }),
       d('hoseManifold', [-30, -82, 0], {}, { name: 'Hortum dağıtıcı', color: M }),

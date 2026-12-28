@@ -1,12 +1,15 @@
 // Tasarımlar tarayıcının kendi deposunda (IndexedDB) durur. `bulut` tablosu yalnız giriş yapanlarda dolar:
 // { id, hesap, surum, zaman } → hangi hesaba, hangi sürümle, hangi kaydın gönderildiği. surum 0: henüz gitmedi, -1: başka cihazda silindi.
 import { fromStored, toStored } from '../core/file-format.js';
+// The names of the tables on every user's computer. They never change: renaming one would hide the saved designs.
+const DESIGNS = 'tasarim',
+  LINKS = 'bulut';
 let vt;
 const open = () =>
   (vt ??= new Promise((r, h) => {
     const q = indexedDB.open('ors', 2);
     q.onupgradeneeded = () => {
-      for (const t of ['design', 'cloud'])
+      for (const t of [DESIGNS, LINKS])
         if (!q.result.objectStoreNames.contains(t)) q.result.createObjectStore(t, { keyPath: 'id' });
     };
     q.onsuccess = () => {
@@ -22,7 +25,7 @@ const open = () =>
     };
     q.onblocked = () => dispatchEvent(new Event('depo-bekliyor')); // eski sekme kapanınca kendiliğinden sürer
   }));
-const is = async (mode, f, name = 'design') => {
+const is = async (mode, f, name = DESIGNS) => {
   const d = await open();
   return new Promise((r, h) => {
     const t = d.transaction(name, mode),
@@ -36,9 +39,9 @@ const is = async (mode, f, name = 'design') => {
 const both = async f => {
   const d = await open();
   return new Promise((r, h) => {
-    const t = d.transaction(['design', 'cloud'], 'readwrite');
+    const t = d.transaction([DESIGNS, LINKS], 'readwrite');
     let s;
-    f(t.objectStore('design'), t.objectStore('cloud'), v => {
+    f(t.objectStore(DESIGNS), t.objectStore(LINKS), v => {
       s = v;
     });
     t.oncomplete = () => r(s);
@@ -50,10 +53,10 @@ export const all = () => is('readonly', s => s.getAll()).then(l => l.sort((a, b)
 export const read = id => is('readonly', s => s.get(id));
 export const write = k => is('readwrite', s => s.put(toStored(k)));
 export const erase = id => is('readwrite', s => s.delete(id));
-export const link = id => is('readonly', s => s.get(id), 'cloud');
-export const links = () => is('readonly', s => s.getAll(), 'cloud');
-export const writeLink = k => is('readwrite', s => s.put(toStored(k)), 'cloud');
-export const deleteLink = id => is('readwrite', s => s.delete(id), 'cloud');
+export const link = id => is('readonly', s => s.get(id), LINKS);
+export const links = () => is('readonly', s => s.getAll(), LINKS);
+export const writeLink = k => is('readwrite', s => s.put(toStored(k)), LINKS);
+export const deleteLink = id => is('readwrite', s => s.delete(id), LINKS);
 // Yalnız kayıt bizim bildiğimiz halindeyse yazar (taban: açarken ya da son yazışta görülen zaman). Başka sekme değiştirmişse false.
 export const writeIf = (k, base, account) =>
   both((s, b, finish) => {

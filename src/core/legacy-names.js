@@ -484,7 +484,7 @@ export const VALUES = {
 };
 
 // Keys whose text is one of a fixed set, not something a person typed
-export const VALUE_KEYS = ['type', 'operation', 'status', 'cause', 't', 'role', 'head', 'end', 'len'];
+export const VALUE_KEYS = ['type', 'operation', 'status', 'cause', 't', 'role', 'head', 'end', 'len', 'mode'];
 
 // Part fields with a fixed set of choices
 export const CHOICE_FIELDS = [
@@ -518,8 +518,29 @@ export const CHOICE_FIELDS = [
   'end',
   'r',
   'side',
+  'module',
   'tune',
 ];
 
 // Objects whose own keys are ids
 export const ID_MAPS = ['mesh', 'linked', 'assembly', 'groups'];
+
+// Old names whose English name was already in use elsewhere in the files. They are read, but written in English.
+export const READ_ONLY_KEYS = {
+  taban: 'base',
+  burgu: 'twist',
+  duz: 'flat',
+  bas: 'head',
+  kurs: 'stroke',
+  kay: 'offset',
+  eskiz: 'sketch',
+  cizim: 'drawing',
+  kip: 'mode',
+  incel: 'thinDown',
+  cap: 'diameter',
+  ic: 'inner',
+  yuv: 'round',
+  ort: 'average',
+  yum: 'smooth',
+};
+export const READ_ONLY_VALUES = { sag: 'right', sol: 'left', uzat: 'extend', gecis: 'loft', supur: 'sweep' };

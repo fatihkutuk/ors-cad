@@ -20,7 +20,7 @@ const MODE = {
   record: { name: 'Hesap aç', fields: ['name', 'email', 'fresh'], button: 'Hesap aç', path: '/kayit' },
   forgotten: {
     name: 'Şifremi unuttum',
-    not: 'Hesabının e-posta adresini yaz, şifre yenileme bağlantısı gönderelim.',
+    note: 'Hesabının e-posta adresini yaz, şifre yenileme bağlantısı gönderelim.',
     fields: ['email'],
     button: 'Bağlantı gönder',
     path: '/unuttum',
@@ -28,7 +28,7 @@ const MODE = {
   password: { name: 'Yeni şifre belirle', fields: ['fresh'], button: 'Şifreyi değiştir', path: '/sifre' },
   verify: {
     name: 'E-postanı doğrula',
-    not: 'Hesap açarken belirlediğin şifreyi yaz.',
+    note: 'Hesap açarken belirlediğin şifreyi yaz.',
     fields: ['password'],
     button: 'Doğrula ve gir',
     path: '/dogrula',
@@ -212,7 +212,7 @@ export function setupAccount({ status, changed, beforeExit, erased, entered = ()
       if (auto.client && auto.email) inner.append(E('div', { className: 'orDivider', textContent: 'ya da' }));
     }
     if (auto.email) {
-      if (K.not) inner.append(E('p', { textContent: K.not }));
+      if (K.note) inner.append(E('p', { textContent: K.note }));
       const take = {},
         b = E('button', { className: 'main', textContent: K.button, type: 'submit' });
       const f = E('form', {

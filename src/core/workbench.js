@@ -705,7 +705,7 @@ export function createWorkbench(K) {
           base: name(r.root),
           order,
           warning: r.remaining.map(k => `${name(k.id)}: ${k.cause}`),
-          not: 'Parçalar birleşik duruyor. Baskı dosyası almadan önce lay_out: true ile tablaya diz.',
+          note: 'Parçalar birleşik duruyor. Baskı dosyası almadan önce lay_out: true ile tablaya diz.',
         };
       }),
     motion: g =>

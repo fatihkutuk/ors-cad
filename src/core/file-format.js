@@ -1,11 +1,11 @@
 // The file format keeps its original Turkish names, so old designs, the server and older versions keep working.
 // Inside the program every name is English. This is the only module that knows both.
-import { KEYS, VALUES, VALUE_KEYS, CHOICE_FIELDS, ID_MAPS } from './legacy-names.js';
+import { KEYS, VALUES, VALUE_KEYS, CHOICE_FIELDS, ID_MAPS, READ_ONLY_KEYS, READ_ONLY_VALUES } from './legacy-names.js';
 
 const invert = names => new Map(Object.entries(names).map(([stored, name]) => [name, stored]));
-const toName = new Map(Object.entries(KEYS));
+const toName = new Map(Object.entries({ ...READ_ONLY_KEYS, ...KEYS }));
 const toStoredName = invert(KEYS);
-const toValue = new Map(Object.entries(VALUES));
+const toValue = new Map(Object.entries({ ...READ_ONLY_VALUES, ...VALUES }));
 const toStoredValue = invert(VALUES);
 const valueKeys = new Set(VALUE_KEYS);
 const choiceFields = new Set(CHOICE_FIELDS);

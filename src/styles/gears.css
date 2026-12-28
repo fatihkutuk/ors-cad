@@ -129,6 +129,6 @@
 #gear .choices small:last-child {
   grid-column: 1 / -1;
 }
-#gear .hkapat {
+#gear .panelDone {
   margin-top: 10px;
 }
