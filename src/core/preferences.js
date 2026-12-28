@@ -2,6 +2,8 @@
 import { readWord, storeWord } from './file-format.js';
 
 const PREFIX = 'ors-';
+// Written by the user, so it is kept letter by letter
+const FREE_TEXT = new Set(['nickname']);
 
 const mapText = (text, convert) => {
   if (!/^[[{]/.test(text)) return convert(text);
@@ -21,9 +23,9 @@ export function preference(key, value) {
     const place = PREFIX + storeWord(key);
     if (value === undefined) {
       const text = localStorage.getItem(place);
-      return text === null ? null : mapText(text, readWord);
+      return text === null || FREE_TEXT.has(key) ? text : mapText(text, readWord);
     }
-    localStorage.setItem(place, mapText(String(value), storeWord));
+    localStorage.setItem(place, FREE_TEXT.has(key) ? String(value) : mapText(String(value), storeWord));
   } catch {
     return null;
   }

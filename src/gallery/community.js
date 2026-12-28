@@ -140,7 +140,7 @@ export function setupCommunity({ api, status, open, preference }) {
       { className: 'designCard', onclick: () => detail(t) },
       E('span', { className: 'cardImage' }, E('img', { src: t.image, alt: '', loading: 'lazy' })),
       E('b', { textContent: t.heading }),
-      E('small', { textContent: `${t.mounting} · ${LICENSES[t.license]?.[0] || t.license}` }),
+      E('small', { textContent: `${t.nickname} · ${LICENSES[t.license]?.[0] || t.license}` }),
     );
   function drawMine(box, l, k) {
     if (!l.length) return;
@@ -179,7 +179,8 @@ export function setupCommunity({ api, status, open, preference }) {
           E('span', {
             className: 'shareState ' + t.status,
             textContent:
-              STATUS[t.status] + (t.status === 'published' && t.opening ? `, kopyası ${t.opening} kez alındı` : ''),
+              STATUS[t.status] +
+              (t.status === 'published' && t.openedCount ? `, kopyası ${t.openedCount} kez alındı` : ''),
           }),
           ...(t.reason ? [E('small', { textContent: t.reason })] : []),
           b,
@@ -219,7 +220,7 @@ export function setupCommunity({ api, status, open, preference }) {
       E(
         'p',
         { className: 'accountNote' },
-        `Paylaşan: ${t.mounting}. Lisans: `,
+        `Paylaşan: ${t.nickname}. Lisans: `,
         licenseLink(t.license),
         `. ${LICENSES[t.license]?.[1] || ''}.`,
         ...(t.source ? [E('br'), `Kaynağı: ${t.source}`] : []),
@@ -289,7 +290,7 @@ export function setupCommunity({ api, status, open, preference }) {
       gr = E('select', { required: true }, ...option(v.groups, last.group)),
       li = E('select', {}, ...option(LICENSES, last.license || t.doc.source?.license || 'CC-BY'));
     const tk = E('input', {
-        value: last.mounting || preference('mounting') || '',
+        value: last.nickname || preference('nickname') || '',
         maxLength: 40,
         minLength: 2,
         required: true,
@@ -312,13 +313,13 @@ export function setupCommunity({ api, status, open, preference }) {
               description: openGallery.value.trim(),
               group: gr.value,
               license: li.value,
-              mounting: tk.value.trim(),
+              nickname: tk.value.trim(),
               rights: rights.checked,
               image: t.image,
               ...(source ? { source } : {}),
               content: { doc, mesh: t.mesh || {} },
             });
-            preference('mounting', tk.value.trim());
+            preference('nickname', tk.value.trim());
             inner.replaceChildren(
               E('p', {
                 textContent:

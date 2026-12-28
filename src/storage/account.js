@@ -430,7 +430,7 @@ export function setupAccount({ status, changed, beforeExit, erased, entered = ()
           {},
           E('b', { textContent: v.email }),
           E('small', {
-            textContent: `${new Date(v.record).toLocaleDateString('tr', { day: 'numeric', month: 'long', year: 'numeric' })} tarihinden beri üye`,
+            textContent: `${new Date(v.registeredAt).toLocaleDateString('tr', { day: 'numeric', month: 'long', year: 'numeric' })} tarihinden beri üye`,
           }),
         ),
       ),
@@ -441,7 +441,7 @@ export function setupAccount({ status, changed, beforeExit, erased, entered = ()
       ),
       section(
         'Bulut',
-        rowOf('Tasarım', String(v.count)),
+        rowOf('Tasarım', String(v.designCount)),
         rowOf('Kullanılan alan', `${mb(v.dimension)} / ${mb(v.limit)}`),
         bar,
       ),

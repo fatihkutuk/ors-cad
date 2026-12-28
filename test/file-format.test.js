@@ -57,3 +57,35 @@ describe('tercihler', () => {
     expect(preference('theme')).toBeNull();
   });
 });
+
+// The account page and the community read these names from the server's answers
+it('server answers get the names the program reads', () => {
+  const profile = fromStored({
+    ad: 'A',
+    eposta: 'e',
+    kayit: 5,
+    adet: 2,
+    boyut: 9,
+    sinir: 10,
+    sifre: true,
+    topluluk: true,
+  });
+  expect(profile).toEqual({
+    name: 'A',
+    email: 'e',
+    registeredAt: 5,
+    designCount: 2,
+    dimension: 9,
+    limit: 10,
+    password: true,
+    community: true,
+  });
+  const shared = fromStored({ takma: 'kutu', acilma: 3, durum: 'yayinda', kod: 'x' });
+  expect(shared).toEqual({ nickname: 'kutu', openedCount: 3, status: 'published', code: 'x' });
+  expect(toStored({ identity: 'i', nickname: 'n', rights: true, content: { doc: {}, mesh: {} } })).toEqual({
+    kimlik: 'i',
+    takma: 'n',
+    hak: true,
+    icerik: { belge: {}, ag: {} },
+  });
+});
