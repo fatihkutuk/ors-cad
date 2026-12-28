@@ -525,6 +525,30 @@ export const TOPICS = [
     ],
   },
   {
+    id: 'physics',
+    group: 'Fizik',
+    name: 'Düşür, devir, çarptır',
+    search:
+      'fizik simülasyon benzetim yer çekimi düşme devrilme çarpışma sürtünme menteşe kızak yay motor sarkaç ağırlık denge domino',
+    g: [
+      'Üstteki **Fizik** düğmesi tasarımındaki parçalara ağırlık verir. **Oynat**’a bas ve izle. Tasarımın boşsa hazır bir örnekle başla.',
+      {
+        l: [
+          ['Parçalar', 'Serbest, sabit ya da kapalı. Malzeme, doluluk, başlangıç hızı'],
+          ['Dünya', 'Yer çekimi, zemin, sürtünme, eğim'],
+          [
+            'Eklemler',
+            'Menteşe, kızak, küresel, sabit, yay. Önce hareket edecek parçanın deliğine, miline ya da yüzüne, sonra bağlanacağı parçaya tıkla',
+          ],
+          ['Denemeler', 'Parça kaç derecede devrilir, düşünce ne olur'],
+          ['Çek ve Vur', 'Parçayı fareyle tut ya da it'],
+        ],
+      },
+      'Zaman çizgisiyle geri sar, ¼ ve ⅒ hızda izle. Boşluk oynatır, sağ ok bir adım ilerletir, Home başa alır. Hareket GLB, sayılar CSV olarak iner.',
+      'Parçalar katı sayılır: eğilmez, kırılmaz; çarpma kuvveti verilmez. Sürtünme ve zıplama tipik değerlerdir, bir kısmı tahminidir. Çok karmaşık parçada küçük delikler daralmış sayılır, vida dişleri birbirine geçmez.',
+    ],
+  },
+  {
     id: 'mcp',
     group: 'Yapay zekâ',
     name: 'Yapay zekâya çizdirme',
@@ -615,7 +639,7 @@ export const TOPICS = [
     name: 'Bugünkü sınırlar',
     search: 'yapamıyor eksik montaj',
     g: [
-      'Kalıcı montaj eklemleri (menteşe, kızak gibi) ve işlem geçmişi ağacı henüz yok. **Montajla** yalnız yuvarlak mil, delik ve vida deliklerinden eşler; köşeli geçmeleri bulamaz. Hareket motor, dişli, kasnak, kremayer ve millerde çalışır; dişlinin dayanımı, ısınması ve verimi hesaplanmaz, konik dişliler düz dişlidir (spiral yok); çarpma aralıklı açılarda denetlenir, su akışı ve kuvvet hesaplanmaz. Akıllı vida, parça taşınınca peşinden gitmez. Eğri yüzeylerin birleştiği kenarlarda yuvarlatma ve pah çoğunlukla yapılamaz. Bazı hazır parçalar gerçek yazıcıda denenmedi: hazır takımlar, pompa, drone, robot, yaylı parçalar ve kart kutuları bunların içinde. Drone hesabı gerçek uçuşla denenmedi. Klon kartlarda konektör yeri değişebilir, basmadan önce kendi kartını ölç.',
+      'Kalıcı montaj eklemleri (menteşe, kızak gibi) ve işlem geçmişi ağacı henüz yok. **Montajla** yalnız yuvarlak mil, delik ve vida deliklerinden eşler; köşeli geçmeleri bulamaz. Hareket motor, dişli, kasnak, kremayer ve millerde çalışır; dişlinin dayanımı, ısınması ve verimi hesaplanmaz, konik dişliler düz dişlidir (spiral yok); çarpma aralıklı açılarda denetlenir, su akışı hesaplanmaz; kuvvet ve ağırlık yalnız **Fizik** ekranındadır, orada parçalar eğilmez ve kırılmaz. Akıllı vida, parça taşınınca peşinden gitmez. Eğri yüzeylerin birleştiği kenarlarda yuvarlatma ve pah çoğunlukla yapılamaz. Bazı hazır parçalar gerçek yazıcıda denenmedi: hazır takımlar, pompa, drone, robot, yaylı parçalar ve kart kutuları bunların içinde. Drone hesabı gerçek uçuşla denenmedi. Klon kartlarda konektör yeri değişebilir, basmadan önce kendi kartını ölç.',
       'Örs açık kaynaktır (MIT) ve yapay zekâ yardımıyla geliştirilmektedir.',
     ],
   },
