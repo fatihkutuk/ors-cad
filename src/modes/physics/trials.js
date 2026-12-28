@@ -100,9 +100,11 @@ export async function tippingTest(engine, { body, positions, floor, gravity, dir
         const turned = angleBetween([state[3], state[4], state[5], state[6]], start.turn) / DEGREE;
         const moved = Math.hypot(state[0] - start.place[0], state[1] - start.place[1]);
         if (turned < 0.1) steady = simulation.tilt;
-        if (moved < 0.05) resting = simulation.tilt;
+        // On a slope a held part still creeps about a tenth of a millimetre a second: sliding is much faster
+        const speed = Math.hypot(state[7], state[8], state[9]) * 1000;
+        if (speed < 1) resting = simulation.tilt;
         if (turned > 0.5) outcome = 'tips';
-        else if (moved > 0.2 && turned < 0.1) outcome = 'slides';
+        else if (moved > 0.2 && speed > 5 && turned < 0.1) outcome = 'slides';
         if (outcome !== 'holds') {
           angle = outcome === 'tips' ? steady : resting;
           stop = time + 0.8;

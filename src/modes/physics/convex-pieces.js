@@ -16,6 +16,7 @@ export const LIMITS = {
   milliseconds: 4000,
 };
 
+const OTHER_EDGES = 8; // tried when the nearest one gives no cut
 const SLICES = 6; // cuts through a round face, twice as many slices
 
 function readMesh(solid) {
@@ -113,30 +114,41 @@ function measure(solid) {
   return { solid, hull, mesh, planes, extra, depth, deepest, hollow: depth > 0 ? hollowEdges(mesh) : [] };
 }
 
-/** Planes worth trying: through the hollow edge nearest to the deepest point, halving its angle or going on with a face. */
-function cutsFor(piece) {
-  const edges = piece.hollow;
-  if (!edges.length) return [];
+/**
+ * Planes worth trying, group after group: through the hollow edge nearest to the deepest point, halving its angle or going
+ * on with a face; then the next nearest edges; at last straight through the deepest point.
+ */
+function* cutsFor(piece) {
   const near = edge => {
     const away = point => Math.hypot(...minus(point, piece.deepest));
     const middle = edge.from.map((value, axis) => (value + edge.to[axis]) / 2);
     return Math.min(away(edge.from), away(edge.to), away(middle)) - 0.001 * Math.max(0, depthIn(piece.planes, middle));
   };
-  const edge = edges.reduce((best, item) => (near(item) < near(best) ? item : best));
-  const direction = unit(minus(edge.to, edge.from));
-  const [first, second] = edge.normals;
-  const middle = unit(
-    cross(
-      direction,
-      [0, 1, 2].map(axis => first[axis] + second[axis]),
-    ),
-  );
-  return [middle, first, second].filter(Boolean).map(normal => [normal, dot(normal, edge.from)]);
+  const edges = piece.hollow
+    .map(edge => ({ ...edge, near: near(edge), direction: unit(minus(edge.to, edge.from)) }))
+    .filter(edge => edge.direction)
+    .sort((a, b) => a.near - b.near)
+    .slice(0, OTHER_EDGES);
+  for (const { from, direction, normals } of edges) {
+    const [first, second] = normals;
+    const sum = [0, 1, 2].map(axis => first[axis] + second[axis]);
+    const planes = [unit(cross(direction, sum)), first, second].filter(Boolean);
+    yield planes.map(normal => [normal, dot(normal, from)]);
+  }
+  yield [0, 1, 2].map(axis => [[0, 1, 2].map(other => Number(other === axis)), piece.deepest[axis]]);
 }
 
-function split(piece, tolerance) {
+function split(piece) {
+  for (const cuts of cutsFor(piece)) {
+    const parts = bestCut(piece, cuts);
+    if (parts) return parts;
+  }
+  return null;
+}
+
+function bestCut(piece, cuts) {
   let best = null;
-  for (const [normal, offset] of cutsFor(piece)) {
+  for (const [normal, offset] of cuts) {
     const halves = piece.solid.splitByPlane(normal, offset);
     const parts = halves.flatMap(half => {
       const list = half.isEmpty() ? [] : half.decompose();
@@ -210,7 +222,8 @@ function cutRoundFaces(hull) {
         areaOf([0, 1, 2, 3].map(index => flat[Math.floor(shift + index * quarter) % flat.length])),
       ),
     );
-    if (best < area * 0.85 && area > (round?.area ?? 0)) round = { area, middle, flat, normal: face.normal };
+    if ((best < area * 0.85 || flat.length > 8) && area > (round?.area ?? 0))
+      round = { area, middle, flat, normal: face.normal };
   }
   if (!round) return [cornersOf(hull)];
   const cuts = Math.min(SLICES, Math.ceil(round.flat.length / 2));
@@ -249,7 +262,7 @@ export function convexPieces(solid, limits = {}) {
       continue;
     }
     const spent = open.length + done.length >= pieces || performance.now() - start > milliseconds;
-    const parts = spent ? null : split(piece, tolerance);
+    const parts = spent ? null : split(piece);
     if (!parts) {
       complete = false;
       done.push(piece);

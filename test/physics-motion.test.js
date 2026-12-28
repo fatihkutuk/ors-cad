@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { EXPERIMENTS, block } from './physics-experiments.js';
 import { bodyOf, FLOOR, run, setup } from './physics-helpers.js';
-import { STEP } from '../src/modes/physics/world.js';
+import { createKernel } from '../src/kernel/manifold.js';
+import { collisionShape } from '../src/modes/physics/collision-shape.js';
+import { massOf, solidProperties } from '../src/modes/physics/mass.js';
+import { materialOf } from '../src/modes/physics/materials.js';
+import { lowestOf } from '../src/modes/physics/scene.js';
+import { createSimulation, STEP } from '../src/modes/physics/world.js';
 
 let kit;
 beforeAll(async () => {
@@ -80,6 +85,40 @@ describe('temas', () => {
         });
         expect(Math.abs(top / (300 * bounce ** 2) - 1), `${name} ${bounce}`).toBeLessThan(0.05);
       }
+  });
+
+  it('kitaplıktan gelen karmaşık parçalar zeminde kıpırdamadan durur', () => {
+    const kernel = createKernel(kit.wasm);
+    // Each of these once jumped, crept or could not be built
+    for (const type of [
+      'box',
+      'squareNut',
+      'nutMetal',
+      'parallelGripperCover',
+      'threeWayValveLid',
+      'quickReturnLever',
+    ]) {
+      const node = { id: 'n', type, p: {}, position: [0, 0, 0], rotation: [0, 0, 0], name: type };
+      const { v: positions, u: indices } = kernel.mesh(kernel.build([node], []).result[0].m);
+      const solid = solidProperties(positions, indices);
+      const mass = massOf(solid, { material: materialOf('pla') });
+      const shape = collisionShape(kit.wasm, { positions, indices }, solid);
+      const floor = { ...FLOOR, height: lowestOf(positions) };
+      let far = 0;
+      run(kit.engine, { floor, bodies: [{ id: 'a', friction: 0.3, bounce: 0.4, shape, ...mass }] }, 0.6, state => {
+        far = Math.max(far, Math.hypot(...[0, 1, 2].map(axis => state[axis] - solid.centre[axis])));
+      });
+      expect(far, type).toBeLessThan(0.3);
+    }
+  });
+
+  it('daha ilk adımdan önce vurulan parça kıpırdar', () => {
+    const body = bodyOf(kit, block(kit, 20));
+    const simulation = createSimulation(kit.engine, { gravity: 0, bodies: [body] });
+    simulation.hit('a', body.centre, [body.mass * 0.5, 0, 0]);
+    simulation.advance();
+    expect(simulation.read(new Float64Array(13))[7]).toBeCloseTo(0.5, 4);
+    simulation.free();
   });
 
   it('hız sınırına kadar serbest cisim yavaşlatılmaz', () => {

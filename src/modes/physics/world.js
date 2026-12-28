@@ -23,8 +23,6 @@ export const FASTEST = 40; // m/s
 const SLACK = 0.01; // mm: overlap the engine leaves alone
 const PREDICTION = 0.02; // mm: looking further ahead closes narrow gaps
 const MOVING = 0x0001ffff;
-const FLOOR_SIZE = 20000; // mm
-const FLOOR_THICKNESS = 500;
 const VALUES = 13; // numbers for each body in a frame: place 3, turn 4, speed 3, spin 3
 
 const vector = ([x, y, z], scale = 1) => ({ x: x * scale, y: y * scale, z: z * scale });
@@ -71,11 +69,10 @@ export function createSimulation(engine, scene) {
   const ground = world.createRigidBody(stillBody(engine));
   if (scene.floor) {
     const { height, friction } = scene.floor;
-    const half = (FLOOR_SIZE / 2) * UNIT;
-    const thickness = (FLOOR_THICKNESS / 2) * UNIT;
     world.createCollider(
-      engine.ColliderDesc.cuboid(half, half, thickness)
-        .setTranslation(0, 0, height * UNIT - thickness)
+      // Everything below a plane. A wide block instead gives small pieces wrong directions, and they jump
+      new engine.ColliderDesc(new engine.HalfSpace({ x: 0, y: 0, z: 1 }))
+        .setTranslation(0, 0, height * UNIT)
         .setDensity(0)
         .setCollisionGroups(STILL)
         .setFriction(friction)
@@ -141,8 +138,8 @@ export function createSimulation(engine, scene) {
     const arm = rotate([x, y, z, w], local);
     const point = centre.map((value, axis) => value + arm[axis]);
     const speed = list(rigid.velocityAtPoint(vector(point, UNIT)), 1 / UNIT);
-    // A damped spring that would bring a free part to the pointer in about a quarter of a second
-    const rate = 12;
+    // A damped spring that would bring a free part to the pointer in about a tenth of a second
+    const rate = 30;
     const wanted = point.map((value, axis) => rate * rate * (target[axis] - value) - 2 * rate * speed[axis]);
     const size = Math.hypot(...wanted);
     const limit = 60000; // mm/s²: about six times the weight
@@ -269,9 +266,17 @@ function addBody(engine, world, body) {
         .setRestitution(0), // impacts.js does the bouncing
       rigid,
     );
+  rigid.recomputeMassPropertiesFromColliders(); // or a knock before the first step would find no mass
   // How far the part reaches, near enough: the radius of a ball that is as hard to turn
   const reach = Math.sqrt((2.5 * Math.max(...axes.moments)) / body.mass);
   return { id, fixed: Boolean(fixed), mass: body.mass, bounce: body.bounce, axes, reach, rigid };
+}
+
+/** The engine cannot build a sliver thinner than its rounding, and one of them would stop the whole part. */
+function isSound(piece) {
+  const raw = piece.intoRaw();
+  raw?.free();
+  return Boolean(raw);
 }
 
 /** shape: { kind: 'ball' | 'box' | 'cylinder' | 'convex' | 'pieces', ... } of collision-shape.js, in world millimetres. */
@@ -291,10 +296,11 @@ function describeShape(engine, { shape, centre }) {
         .setTranslation(...place(shape.centre))
         .setRotation(turn(shape.turn)),
     ];
-  const hulls = pieces => {
-    if (pieces.length === 1) return engine.ColliderDesc.convexHull(corners(pieces[0]));
+  const hulls = list => {
+    if (list.length === 1) return engine.ColliderDesc.convexHull(corners(list[0]));
+    const pieces = list.map(piece => new engine.ConvexPolyhedron(corners(piece))).filter(isSound);
     return engine.ColliderDesc.compound(
-      pieces.map(piece => new engine.ConvexPolyhedron(corners(piece))),
+      pieces,
       pieces.map(() => ({ x: 0, y: 0, z: 0 })),
       pieces.map(() => NO_TURN),
       engine.CompoundFlags.FIX_INTERNAL_EDGES,
