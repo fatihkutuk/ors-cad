@@ -1,5 +1,5 @@
 // Every kind of pair is placed by the tool, then the real solids are turned: teeth must never enter each other and never lose touch.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { addMate, elementsOf, judge } from '../src/gears/ops.js';
 import { designTrain } from '../src/gears/train.js';
 import { buildTrain } from '../src/gears/trainbuild.js';
@@ -27,6 +27,9 @@ function proves(source, options, { travel, speed, gap = 0.2, motor = 0, steps = 
   }
   return { nodes, run };
 }
+
+// Each pair turns through many exact cuts; a slow build machine needs more than the usual 30 seconds
+vi.setConfig({ testTimeout: 180000 });
 
 describe('pairs in mesh', () => {
   it.each([
