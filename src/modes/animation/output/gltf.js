@@ -60,6 +60,9 @@ export function exportGlb({ body, skeleton, clips, walking = false }) {
   const meshNames = uniqueNames([...names, ...body.meshes.map(mesh => mesh.name)]).slice(boneCount);
   body.meshes.forEach((mesh, index) => nodes.push({ name: meshNames[index], mesh: index, skin: 0 }));
 
+  // A bone that moves in one movement goes back to its place in the others
+  const moved = new Set(walking || clips.some(clip => clip.show) ? [skeleton.bones[0].id] : []);
+  for (const { tracks } of clips) for (const id of Object.keys(tracks)) if (tracks[id].move) moved.add(id);
   const clipNames = uniqueNames(clips.map(clip => clip.name));
   const animations = clips.map((clip, order) => {
     const times = momentsOf(clip);
@@ -69,16 +72,15 @@ export function exportGlb({ body, skeleton, clips, walking = false }) {
     const tracks = [];
     skeleton.bones.forEach((bone, node) => {
       const entries = poses.map(pose => pose[bone.id]);
-      if (entries.some(entry => entry?.turn || entry?.angle !== undefined)) {
-        const turns = entries.map(entry => localTurn(bone, entry));
-        // Two signs mean the same turn; engines that mix them plainly need neighbours on the same side
-        for (let index = 1; index < turns.length; index += 1)
-          if (turns[index].reduce((sum, value, axis) => sum + value * turns[index - 1][axis], 0) < 0)
-            turns[index] = turns[index].map(value => -value);
-        tracks.push({ node, path: 'rotation', ...thin(times, turns, (a, b) => angleBetween(a, b) < 0.005) });
-      }
+      // Every bone is in every movement, or it would keep what the movement before left it with
+      const turns = entries.map(entry => localTurn(bone, entry));
+      // Two signs mean the same turn; engines that mix them plainly need neighbours on the same side
+      for (let index = 1; index < turns.length; index += 1)
+        if (turns[index].reduce((sum, value, axis) => sum + value * turns[index - 1][axis], 0) < 0)
+          turns[index] = turns[index].map(value => -value);
+      tracks.push({ node, path: 'rotation', ...thin(times, turns, (a, b) => angleBetween(a, b) < 0.005) });
       const travels = walking && node === 0 && (clip.travel || shown);
-      if (travels || entries.some(entry => entry?.move)) {
+      if (travels || moved.has(bone.id)) {
         const places = entries.map((entry, index) => {
           const place = add(skeleton.offsets[node], entry?.move ?? [0, 0, 0]);
           return travels ? add(place, shown ? shown[index].way : scaled(clip.travel, times[index])) : place;

@@ -27,6 +27,9 @@ describe('GLB of a character', () => {
     const clips = names.map(name => motion(id, name, skeleton));
     const opened = await openGlb(exportGlb({ body, skeleton, clips }));
     expect(opened.animations.map(clip => clip.name)).toEqual(names);
+    // Without this, a program that changes movements keeps the turns of the one before
+    for (const { tracks } of opened.animations)
+      expect(tracks.filter(track => track.name.endsWith('.quaternion'))).toHaveLength(skeleton.bones.length);
     const meshes = opened.meshes();
     expect(meshes).toHaveLength(body.meshes.length);
     for (const clip of clips) {

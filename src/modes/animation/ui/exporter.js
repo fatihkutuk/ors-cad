@@ -33,6 +33,7 @@ export function createExporter(app, container) {
     bar.value = 0;
     panel.hidden = false;
     app.stopShow();
+    app.setLocked(true);
     const { canvas } = viewport.renderer.getContext();
     canvas.style.objectFit = 'contain';
     const picture = stage.openPicture();
@@ -50,6 +51,7 @@ export function createExporter(app, container) {
       canvas.style.objectFit = '';
       panel.hidden = true;
       busy = false;
+      app.setLocked(false);
       app.refreshPose();
     }
   }

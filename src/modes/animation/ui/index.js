@@ -96,6 +96,11 @@ export function openAnimationMode(host) {
     placeShow,
     toggleShow,
     stopShow,
+    /** Nothing may change while a file is being drawn. */
+    setLocked: on => {
+      shell.header.inert = on;
+      shell.panel.inert = on;
+    },
     setHint(text) {
       hint.textContent = text ?? '';
       hint.hidden = !text;
@@ -285,6 +290,7 @@ export function openAnimationMode(host) {
       } else studio.selectBone(null);
       return true;
     }
+    if (app.exporter.isBusy()) return true;
     if (session.tab === 'output') {
       if (event.key !== ' ') return false;
       toggleShow();
