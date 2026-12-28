@@ -56,7 +56,7 @@ function assemble(body, goal) {
   for (const [side, sign] of SIDES) {
     const { forward = 0, out = 9, twist = 0, elbow = 12, hand = 6, curl = 18, shrug = 0 } = goal.arms?.[side] ?? {};
     const upper = bone(`${side}UpperArm`);
-    const angle = (out * Math.PI) / 180;
+    const angle = (Math.max(out, skeleton.armsOut ?? 0) * Math.PI) / 180;
     const hanging = [sign * Math.sin(angle), 0, -Math.cos(angle)];
     const down = turnBetween(unit(subtract(upper.tail, upper.head)), hanging);
     const raise = axisTurn(Y, -sign * shrug);

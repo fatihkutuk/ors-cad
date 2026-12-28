@@ -176,6 +176,18 @@ describe('a drawn figure that bends', () => {
     expect(fitPoints(fit).every(point => point.label && point.place)).toBe(true);
   });
 
+  it('holds hanging arms beside a wide body', () => {
+    const fit = proposeFit(FIGURE, 'human');
+    expect(fit.girth).toBeGreaterThan(10);
+    expect(fit.girth).toBeLessThan(15);
+    const slim = fitSkeleton({ ...fit, girth: 3 });
+    const wide = fitSkeleton({ ...fit, girth: 18 });
+    expect(slim.armsOut).toBe(0);
+    expect(wide.armsOut).toBeGreaterThan(10);
+    // Files from before this measure still open
+    expect(fitSkeleton({ ...fit, girth: undefined }).armsOut).toBe(0);
+  });
+
   it('makes a chain along a long body', () => {
     const { points } = proposeFit([box('tail', [0, 0, 0], [200, 10, 10])], 'chain');
     expect(distance(points.Bone1, [0, 5, 5])).toBeLessThan(2);

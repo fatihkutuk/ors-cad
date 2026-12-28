@@ -1,5 +1,5 @@
 // A skeleton for a drawn figure that bends: a ready skeleton is laid into the body, and every joint can be moved after.
-// Saved: { kind, facing, mirror, ground, points: { [bone id]: head, [bone id + ':end']: tail } }. Only places, no meshes.
+// Saved: { kind, facing, mirror, ground, girth, points: { [bone id]: head, [bone id + ':end']: tail } }. Only places, no meshes.
 
 import { ANIMAL_LIMBS, animalBones } from './characters/quadruped.js';
 import { HUMAN_LIMBS, humanBones } from './characters/human.js';
@@ -100,7 +100,33 @@ export function proposeFit(parts, kind = 'human', facing = 0) {
   const body = measureBody(facingParts(parts, facing));
   const points = { human: fitHuman, quadruped: fitAnimal, chain: fitChain }[kind](body);
   for (const [key, point] of Object.entries(points)) points[key] = point.map(value => Math.round(value * 100) / 100);
-  return { kind, facing, mirror: kind !== 'chain', ground: Math.round(body.min[2] * 100) / 100, points };
+  const round = value => Math.round(value * 100) / 100;
+  const base = { kind, facing, mirror: kind !== 'chain', ground: round(body.min[2]), points };
+  return kind === 'human' ? { ...base, girth: round(girthOf(body)) } : base;
+}
+
+/** Half the width of the belly, from the middle outwards until the first gap. */
+function girthOf({ min, max, step, cells }) {
+  const [tall, middle] = [max[2] - min[2], (min[0] + max[0]) / 2];
+  let most = 0;
+  for (let level = 0.46; level < 0.6; level += step / tall) {
+    const slice = cells.filter(([, , z]) => Math.abs(z - min[2] - level * tall) <= step / 2);
+    const xs = new Set(slice.map(([x]) => Math.round((x - middle) / step)));
+    let wide = 0;
+    while (xs.has(wide + 1)) wide += 1;
+    most = Math.max(most, (wide + 0.5) * step);
+  }
+  return most;
+}
+
+/** How far hanging arms must stand out, in degrees, so that they do not sink into a wide body. */
+function armsOut({ points, girth, kind }) {
+  if (kind !== 'human' || !girth) return 0;
+  const [shoulder, elbow, hand] = ['LeftUpperArm', 'LeftLowerArm', 'LeftHand'].map(key => points[key]);
+  const length = distance(shoulder, elbow) + distance(elbow, hand);
+  // The elbow is a good way below the shoulder; from there on the arm has to be free
+  const missing = girth * 1.4 - Math.abs(shoulder[0] - points.Hips[0]);
+  return Math.min(35, (Math.asin(Math.min(1, Math.max(0, missing / (0.5 * length)))) * 180) / Math.PI);
 }
 
 function fitHuman({ min, max, step, cells }) {
@@ -232,7 +258,11 @@ export function fitBones(fit) {
   });
 }
 
-export const fitSkeleton = fit => ({ ...createSkeleton(fitBones(fit)), ground: fit.ground ?? 0 });
+export const fitSkeleton = fit => ({
+  ...createSkeleton(fitBones(fit)),
+  ground: fit.ground ?? 0,
+  armsOut: armsOut(fit),
+});
 
 /** Moves one joint, and its twin on the other side when both sides move together. */
 export function movePoint(fit, key, place) {
