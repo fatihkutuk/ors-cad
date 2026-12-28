@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /** onFrame(seconds): called before every picture; return true when something moved. */
 export function createViewport(canvas, { onFrame, onPick } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
@@ -28,12 +28,14 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
   let frame = 0;
   let last = performance.now();
   let reach = 100;
+  let gridStep = 1;
   controls.addEventListener('change', () => {
     dirty = true;
   });
 
   function drawGrid() {
     const step = 10 ** Math.floor(Math.log10(reach / 2));
+    gridStep = step;
     const count = Math.min(200, Math.ceil((reach * 6) / step) * 2);
     const line = getComputedStyle(canvas).getPropertyValue('--border').trim() || '#c9d1d8';
     if (grid) {
@@ -140,6 +142,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
     renderer,
     helpers,
     floor,
+    sun,
     ray,
     aim,
     hit,
@@ -147,10 +150,19 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
     redraw: () => {
       dirty = true;
     },
+    /** Moves the grid under a figure that walks on the spot. way: how far it has come, in millimetres. */
+    slideGrid([x, y]) {
+      const [left, front] = [-(x % gridStep) || 0, -(y % gridStep) || 0];
+      if (Math.abs(grid.position.x - left) + Math.abs(grid.position.y - front) < 1e-6) return;
+      grid.position.x = left;
+      grid.position.y = front;
+      dirty = true;
+    },
     /** One picture of any size without the grid and handles. The canvas goes back to its size on the next frame. */
     picture(width, height) {
       const target = new THREE.WebGLRenderTarget(width, height, { samples: 4, colorSpace: THREE.SRGBColorSpace });
       const { aspect } = camera;
+      const { visible } = helpers;
       helpers.visible = false;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -160,7 +172,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
       renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
       renderer.setRenderTarget(null);
       target.dispose();
-      helpers.visible = true;
+      helpers.visible = visible;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
       const result = Object.assign(document.createElement('canvas'), { width, height });

@@ -1,0 +1,277 @@
+/* Only what the shared frame of the modes does not have. */
+.animation-tabs {
+  display: flex;
+  gap: 4px;
+}
+.mode-screen .animation-tabs button {
+  border-color: transparent;
+  background: none;
+}
+.mode-screen .animation-tabs button[aria-pressed='true'] {
+  background: var(--select-soft);
+}
+
+.animation-timeline {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 232px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.animation-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+}
+.animation-bar > * {
+  flex: none;
+}
+.mode-screen .animation-bar button {
+  min-height: 32px;
+}
+.mode-screen .animation-bar button:has(svg) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+.animation-bar > b {
+  flex: 1;
+}
+.animation-bar > i {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--border);
+}
+.animation-bar select {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.animation-bar select:disabled {
+  opacity: 0.45;
+}
+.animation-bar .mode-check {
+  min-height: 32px;
+}
+.animation-clock {
+  min-width: 118px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.animation-length .mode-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.animation-length .mode-number {
+  width: 84px;
+}
+.animation-length .mode-number:has(i) input {
+  min-height: 32px;
+  padding-right: 26px;
+}
+.animation-length .mode-number i {
+  line-height: 32px;
+}
+.animation-tracks {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.animation-tracks canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.animation-angle {
+  position: absolute;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--surface);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.animation-hint,
+.animation-progress {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.animation-triple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.animation-triple .mode-number:has(i) input {
+  padding: 0 24px 0 8px;
+}
+.animation-triple .mode-field > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.animation-triple .mode-number i {
+  right: 8px;
+}
+.mode-screen .animation-tree {
+  gap: 1px;
+}
+.mode-screen .animation-tree button {
+  min-height: 30px;
+  border-color: transparent;
+}
+.animation-parts {
+  color: var(--muted);
+}
+.mode-screen .mode-list button small {
+  margin-left: auto;
+}
+.mode-screen .animation-tree button {
+  justify-content: flex-start;
+}
+/* Above the timeline, where the eye is */
+#animationMode .mode-toast {
+  bottom: 248px;
+}
+
+.animation-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mode-screen .animation-card {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 12px 8px 10px;
+}
+.animation-card svg {
+  width: 56px;
+  height: 56px;
+}
+.animation-choices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mode-screen .animation-choice {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  padding: 10px 12px;
+  text-align: left;
+}
+.animation-colors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.animation-colors label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.animation-colors input {
+  flex: none;
+  width: 36px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.animation-motions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-screen .mode-panel button + .mode-section {
+  margin-top: 18px;
+}
+
+.animation-timeline[hidden] {
+  display: none;
+}
+.animation-frame {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  outline: 1px solid var(--border);
+  box-shadow: 0 0 0 4000px color-mix(in srgb, var(--surface) 72%, transparent);
+  pointer-events: none;
+}
+.animation-export {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+.animation-export[hidden] {
+  display: none;
+}
+.animation-export progress {
+  width: 180px;
+  accent-color: var(--select);
+}
+.animation-row {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.animation-row > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px auto;
+  gap: 6px;
+}
+.animation-row select {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.mode-screen .mode-panel .mode-field + .mode-buttons,
+.mode-screen .mode-panel label + .mode-buttons,
+.mode-screen .mode-panel label + button {
+  margin-top: 12px;
+}
+.mode-buttons .animation-clock {
+  align-self: center;
+}
