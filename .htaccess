@@ -20,6 +20,9 @@ RewriteRule ^(robots\.txt|sitemap\.xml)$ tanitim/$1 [L]
 RewriteRule ^robots\.txt$ tanitim/robots-app.txt [L]
 RewriteRule ^tanitim/?$ tanitim/index.html [L]
 RewriteRule ^(api/.*|gizlilik|kvkk|admin(/.*)?)$ index.php [L]
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE application/wasm
+</IfModule>
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
