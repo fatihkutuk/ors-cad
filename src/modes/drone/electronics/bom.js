@@ -7,11 +7,18 @@ export const BOM_CATEGORIES = {
   drone: 'Drone parçaları',
   wiring: 'Kablo ve fiş',
   control: 'Kumanda ve görüntü',
-  printed: 'Basılacak parçalar',
+  made: 'Yapılacak parçalar',
   consumable: 'Sarf malzemesi',
   tool: 'Aletler',
 };
 
+const MADE_HOW = {
+  fdm: '3B yazıcıda basılır.',
+  sls: 'Baskı servisine yaptırılır.',
+  injection: 'Kalıpta basılır.',
+  cnc: 'CNC ile kestirilir.',
+  tube: 'Hazır borudan kesilir.',
+};
 const WIRE_SLACK = 1.3;
 const SHORTEST_PURCHASE_MM = 500;
 const MM_PER_INCH = 25.4;
@@ -27,23 +34,23 @@ function range(min, max) {
 }
 
 /**
- * options: { printedParts: [{ name, count, material, mass }] }
+ * options: { madeParts: [{ name, count, material, process, mass }] }
  * Returns rows: { id, category, name, count, unit, why, spec, search, refs, mass, estimated }.
  * mass is the mass of one piece in grams, or null when it does not fly or is unknown.
  */
-export function buildBom(wiring, { printedParts = [] } = {}) {
+export function buildBom(wiring, { madeParts = [] } = {}) {
   const rows = [];
   const add = row => rows.push({ unit: 'adet', refs: [], mass: null, ...row });
   addDroneParts(wiring, add);
   addWires(wiring, add);
   addControlParts(wiring, add);
-  for (const part of printedParts) {
+  for (const part of madeParts) {
     add({
-      id: `printed-${rows.length}`,
-      category: 'printed',
+      id: `made-${rows.length}`,
+      category: 'made',
       name: part.name,
       count: part.count ?? 1,
-      why: 'Kendi yazıcında basılır.',
+      why: MADE_HOW[part.process ?? 'fdm'],
       spec: part.material ? `Malzeme: ${part.material}` : '',
       search: '',
       mass: part.mass ?? null,

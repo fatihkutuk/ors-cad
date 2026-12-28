@@ -1,3 +1,4 @@
+import { PROCESSES } from '../src/modes/drone/data/materials.js';
 import { describe, expect, it } from 'vitest';
 import {
   BETAFLIGHT_VERSIONS,
@@ -120,7 +121,7 @@ describe('ArduPilot parameters', () => {
 
 describe('parts list', () => {
   const wiring = buildWiring(QUAD);
-  const rows = buildBom(wiring, { printedParts: [{ name: 'Kol', count: 4, material: 'PETG', mass: 12 }] });
+  const rows = buildBom(wiring, { madeParts: [{ name: 'Kol', count: 4, material: 'PETG', mass: 12 }] });
 
   it('holds every component of the drone', () => {
     const refs = rows.flatMap(row => row.refs ?? []);
@@ -130,7 +131,7 @@ describe('parts list', () => {
     expect(new Set(refs).size).toBe(refs.length);
   });
 
-  it('counts motors, propellers and printed parts', () => {
+  it('counts motors, propellers and made parts', () => {
     for (const [type, motors] of [
       ['quad-x', 4],
       ['hex-x', 6],
@@ -230,7 +231,7 @@ describe('build guide', () => {
       { gps: null, video: null },
       { layout: { type: 'x8', wheelbase: 400 }, flightController: H743 },
     ]) {
-      const { steps, config } = guideOf(patch, { printedParts: [{ name: 'Kol', count: 4 }] });
+      const { steps, config } = guideOf(patch, { madeParts: [{ name: 'Kol', count: 4 }] });
       const phases = [...new Set(steps.map(step => step.phase))];
       expect(phases).toEqual(Object.keys(GUIDE_PHASES));
       expect(new Set(steps.map(step => step.id)).size).toBe(steps.length);
@@ -243,6 +244,22 @@ describe('build guide', () => {
       });
       expect(config.text.length).toBeGreaterThan(200);
     }
+  });
+
+  it('tells how to make the frame with the chosen process, not always by printing', () => {
+    const wiring = buildWiring(QUAD);
+    const madeBy = process => {
+      const madeParts = [{ name: 'Kol', count: 4, process }];
+      return {
+        step: buildGuide(wiring, { madeParts }).steps.find(step => step.id === 'print'),
+        row: buildBom(wiring, { madeParts }).find(row => row.category === 'made'),
+      };
+    };
+    for (const { id } of PROCESSES) expect(madeBy(id).step.actions.length, id).toBeGreaterThan(1);
+    const plate = madeBy('cnc');
+    expect(plate.step.title).toBe('Gövde parçalarını kestir');
+    expect(JSON.stringify(plate)).not.toMatch(/PLA kullanma|Katmanlar|yatık bas/);
+    expect(plate.row.why).toBe('CNC ile kestirilir.');
   });
 
   it('describes every wire exactly once', () => {

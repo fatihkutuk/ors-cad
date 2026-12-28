@@ -44,8 +44,57 @@ function decimal(value, digits = 1) {
   return (Math.round(value * 10 ** digits) / 10 ** digits).toFixed(digits).replace('.', ',');
 }
 
+const MOTOR_SCREW_CHECK = 'Motor vidası delikten rahat geçiyor mu?';
+const TIGHT_HOLES = { sign: 'Delikler dar.', fix: 'Deliği matkap ucuyla elde genişlet.' };
+const ORDERED_PARTS = {
+  title: 'Gövde parçalarını yaptır',
+  checks: ['Kolda çatlak, eğrilik ya da eksik köşe var mı?', MOTOR_SCREW_CHECK],
+  troubles: [TIGHT_HOLES],
+};
+
+// How the frame parts are made, by the id of the process in data/materials.js
+const FRAME_STEPS = {
+  fdm: {
+    title: 'Gövde parçalarını bas',
+    actions: [
+      'Kolları yatık bas: katmanlar kol boyunca uzanırsa kol kolay kırılmaz.',
+      'Motorun değdiği yerde PLA kullanma, sıcakta yumuşar. PETG, ASA ya da karbonlu naylon seç.',
+    ],
+    checks: ['Kolu iki elinle hafifçe bük: katman ayrılması ya da çıtırtı olmamalı.', MOTOR_SCREW_CHECK],
+    troubles: [
+      { sign: 'Katmanlar ayrılıyor.', fix: 'Nozul sıcaklığını 5–10 °C artır, fanı azalt, filamenti kurut.' },
+      TIGHT_HOLES,
+    ],
+  },
+  sls: { ...ORDERED_PARTS, actions: ['Gövdeyi STL olarak kaydet, SLS baskı yapan bir yere gönder.'] },
+  injection: { ...ORDERED_PARTS, actions: ['Kalıptan önce bir takımı 3B yazıcıda basıp yerine oturduğunu dene.'] },
+  cnc: {
+    title: 'Gövde parçalarını kestir',
+    actions: [
+      'Karbon plaka 3B yazıcıda basılmaz: CNC ile kesen bir yere yaptır.',
+      'Kenarları suyla ıslatıp zımparala. Maske tak, tozunu soluma.',
+      'Karbon elektrik iletir: kartların ve lehimlerin gövdeye değeceği yeri bantla kapat.',
+    ],
+    checks: ['Kenarda ayrılmış kat ya da kıymık var mı?', MOTOR_SCREW_CHECK],
+    troubles: [
+      { sign: 'Kenarda katlar ayrılmış.', fix: 'O parçayı kullanma, yenisini kestir.' },
+      { sign: 'Delikler dar.', fix: 'Karbüre matkap ucuyla yavaşça genişlet, tozunu soluma.' },
+    ],
+  },
+  tube: {
+    title: 'Gövde parçalarını kes',
+    actions: [
+      'Boruyu ince dişli testereyle kes. Maske tak, tozunu soluma.',
+      'Kelepçe sıkılan uca dolgu koy, yoksa boru ezilir.',
+      'Karbon elektrik iletir: kartların ve lehimlerin gövdeye değeceği yeri bantla kapat.',
+    ],
+    checks: ['Boru ucunda çatlak var mı?', MOTOR_SCREW_CHECK],
+    troubles: [{ sign: 'Boru ucu ezildi.', fix: 'Ezilen kısmı kes, ucuna dolgu koy.' }],
+  },
+};
+
 /**
- * options: { takeoffMass (g), printedParts, betaflightVersion }
+ * options: { takeoffMass (g), madeParts: [{ name, count, material, process }], betaflightVersion }
  * Returns { steps, config, firmware }.
  * A step: { id, phase, title, warning?, actions, checks, troubles: [{ sign, fix }], highlight?, links?, code?, items? }.
  */
@@ -170,24 +219,15 @@ function prepareSteps(context) {
     checks: ['Pilin fişi ile alacağın fiş aynı tür mü?', 'Motor vidalarının boyu kola göre doğru mu?'],
     troubles: [{ sign: 'Bir parça listedekinden farklı.', fix: 'Örs’te o parçayı değiştir, uyarılara yeniden bak.' }],
   });
-  const printed = options.printedParts ?? [];
-  if (printed.length > 0) {
+  const madeParts = options.madeParts ?? [];
+  if (madeParts.length > 0) {
     push(context, {
       id: 'print',
       phase: 'prepare',
-      title: 'Gövde parçalarını bas',
+      ...FRAME_STEPS[madeParts[0].process ?? 'fdm'],
       actions: [
-        ...printed.map(part => `${part.count ?? 1} adet ${part.name}${part.material ? ` – ${part.material}` : ''}.`),
-        'Kolları yatık bas: katmanlar kol boyunca uzanırsa kol kolay kırılmaz.',
-        'Motorun değdiği yerde PLA kullanma, sıcakta yumuşar. PETG, ASA ya da karbonlu naylon seç.',
-      ],
-      checks: [
-        'Kolu iki elinle hafifçe bük: katman ayrılması ya da çıtırtı olmamalı.',
-        'Motor vidası delikten rahat geçiyor mu?',
-      ],
-      troubles: [
-        { sign: 'Katmanlar ayrılıyor.', fix: 'Nozul sıcaklığını 5–10 °C artır, fanı azalt, filamenti kurut.' },
-        { sign: 'Delikler dar.', fix: 'Deliği matkap ucuyla elde genişlet.' },
+        ...madeParts.map(part => `${part.count ?? 1} adet ${part.name}${part.material ? ` – ${part.material}` : ''}.`),
+        ...FRAME_STEPS[madeParts[0].process ?? 'fdm'].actions,
       ],
     });
   }

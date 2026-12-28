@@ -12,7 +12,7 @@ import {
   drawMotorMap,
   drawWiringDiagram,
 } from '../../electronics/index.js';
-import { MATERIALS } from '../../engine/index.js';
+import { resolveMaterial } from '../../engine/index.js';
 import { button, download, element, note } from '../dom.js';
 import { mass } from '../format.js';
 
@@ -24,14 +24,15 @@ const TABS = [
 
 /** The frame pieces that the user makes, counted by name. */
 export function madeParts({ design, results }) {
-  const material = MATERIALS.find(item => item.id === design.frame.material).name;
+  const { name: material, process } = resolveMaterial(design.frame.material, design.frame.process);
+  const made = { material, process: process.id };
   const { frame } = results.resolved;
   const count = name => results.airframe.filter(part => part.make && !part.hole && part.name === name).length;
   const arms = count('Kol');
   return [
-    { name: 'Gövde plakası', count: 3, material, mass: Math.round((frame.plateMass / 3) * 10000) / 10 },
-    { name: 'Kol', count: arms, material, mass: Math.round(frame.armMass * 10000) / 10 },
-    { name: 'Ayak', count: count('Ayak'), material },
+    { name: 'Gövde plakası', count: 3, ...made, mass: Math.round((frame.plateMass / 3) * 10000) / 10 },
+    { name: 'Kol', count: arms, ...made, mass: Math.round(frame.armMass * 10000) / 10 },
+    { name: 'Ayak', count: count('Ayak'), ...made },
   ];
 }
 
@@ -49,7 +50,7 @@ function tick(store, id, label) {
 }
 
 function shoppingTab({ store, wiring }) {
-  const list = buildBom(wiring, { printedParts: madeParts(store) });
+  const list = buildBom(wiring, { madeParts: madeParts(store) });
   const groups = Object.entries(BOM_CATEGORIES).map(([id, title]) => {
     const items = list.filter(row => row.category === id);
     if (!items.length) return null;
@@ -120,7 +121,7 @@ function guideTab(context) {
   const { store, wiring, theme } = context;
   const guide = buildGuide(wiring, {
     takeoffMass: store.results.performance.mass * 1000,
-    printedParts: madeParts(store),
+    madeParts: madeParts(store),
   });
   if (guide.error) return { stage: null, panel: [note(guide.error, 'error')] };
   const firstOpen = guide.steps.findIndex(step => !store.project.done[`step:${step.id}`]);
