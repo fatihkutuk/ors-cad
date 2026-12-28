@@ -500,6 +500,31 @@ export const TOPICS = [
     ],
   },
   {
+    id: 'animation',
+    group: 'Animasyon',
+    name: 'Karakter ve parça hareketi',
+    search:
+      'animasyon karakter insan robot hayvan iskelet kemik rig poz yürüyüş koşu zıplama anahtar kare zaman çizelgesi glb video mp4 blender oyun',
+    g: [
+      'Üstteki **Animasyon** düğmesi ayrı bir ekran açar. İnsan, robot ya da dört ayaklı seç; boyunu ve renklerini ayarla.',
+      {
+        l: [
+          ['Model', 'Hazır karakter ya da kendi tasarımın'],
+          ['İskelet', 'Kendi tasarımında eklemlerin yeri. Hazır karakterde bu adım yoktur'],
+          ['Hareket', 'Yürüyüş, koşu, bekleme, el sallama, zıplama, çömelme, dönüş. Hız ve adım boyu değişir'],
+          [
+            'Poz',
+            'Eli, ayağı ya da kalçayı tutup sürükle: dirsek ve diz kendiliğinden uyar. Halkalar seçili eklemi döndürür',
+          ],
+          ['Çıktı', 'Oyun için GLB; paylaşmak için MP4 ya da WebM, PNG ve kare dizisi'],
+        ],
+      },
+      'Her poz, zaman çizgisinin durduğu ana anahtar olarak yazılır. Anahtarı sürükleyerek zamanını değiştirirsin.',
+      'Kendi tasarımını iki yolla oynatırsın. **Parça parça:** parçalar sert kalır, eklemler deliklerden bulunur; robot kol gibi. **Bükülen:** çizdiğin figürün içine iskelet yerleşir, noktaları sürükleyerek düzeltirsin. Tek parça gövde daha düzgün bükülür.',
+      'Yüz ifadesi, tek tek parmak ve kumaş hareketi yoktur; dışarıdan karakter ya da hareket dosyası alınmaz. Video sessizdir ve Chrome’da denendi. GLB dosyası Blender’da denendi, oyun motorlarında henüz denenmedi.',
+    ],
+  },
+  {
     id: 'mcp',
     group: 'Yapay zekâ',
     name: 'Yapay zekâya çizdirme',
@@ -588,9 +613,9 @@ export const TOPICS = [
     id: 'limits',
     group: 'Yardım',
     name: 'Bugünkü sınırlar',
-    search: 'yapamıyor eksik step montaj',
+    search: 'yapamıyor eksik montaj',
     g: [
-      'Kalıcı montaj eklemleri (menteşe, kızak gibi), STEP, işlem geçmişi ağacı henüz yok. **Montajla** yalnız yuvarlak mil, delik ve vida deliklerinden eşler; köşeli geçmeleri bulamaz. Hareket motor, dişli, kasnak, kremayer ve millerde çalışır; dişlinin dayanımı, ısınması ve verimi hesaplanmaz, konik dişliler düz dişlidir (spiral yok); çarpma aralıklı açılarda denetlenir, su akışı ve kuvvet hesaplanmaz. Akıllı vida, parça taşınınca peşinden gitmez. Eğri yüzeylerin birleştiği kenarlarda yuvarlatma ve pah çoğunlukla yapılamaz. Bazı hazır parçalar gerçek yazıcıda denenmedi: hazır takımlar, pompa, drone, robot, yaylı parçalar ve kart kutuları bunların içinde. Drone hesabı gerçek uçuşla denenmedi. Klon kartlarda konektör yeri değişebilir, basmadan önce kendi kartını ölç.',
+      'Kalıcı montaj eklemleri (menteşe, kızak gibi) ve işlem geçmişi ağacı henüz yok. **Montajla** yalnız yuvarlak mil, delik ve vida deliklerinden eşler; köşeli geçmeleri bulamaz. Hareket motor, dişli, kasnak, kremayer ve millerde çalışır; dişlinin dayanımı, ısınması ve verimi hesaplanmaz, konik dişliler düz dişlidir (spiral yok); çarpma aralıklı açılarda denetlenir, su akışı ve kuvvet hesaplanmaz. Akıllı vida, parça taşınınca peşinden gitmez. Eğri yüzeylerin birleştiği kenarlarda yuvarlatma ve pah çoğunlukla yapılamaz. Bazı hazır parçalar gerçek yazıcıda denenmedi: hazır takımlar, pompa, drone, robot, yaylı parçalar ve kart kutuları bunların içinde. Drone hesabı gerçek uçuşla denenmedi. Klon kartlarda konektör yeri değişebilir, basmadan önce kendi kartını ölç.',
       'Örs açık kaynaktır (MIT) ve yapay zekâ yardımıyla geliştirilmektedir.',
     ],
   },

@@ -12,6 +12,8 @@ Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [app.orscad.com](h
 
 **Drone tasarımcısı:** ayrı bir ekran. Amacını seçersin, uyumlu motor, pil, ESC ve uçuş kartı önerilir; gövdeyi ve pervaneyi çizersin; ağırlık, itki, uçuş süresi ve hız hesaplanır; kablo şeması, uçuş kartı devresi, sipariş listesi ve yapım adımları çıkar. Uçuşu rüzgârda klavyeyle denersin. Hesapların kaynağı ve hatası: [`docs/drone-physics.md`](docs/drone-physics.md). Önce [sınırları](#drone-sınırları) oku.
 
+**Animasyon:** ayrı bir ekran. Hazır insan, robot ve dört ayaklı karakterler ya da kendi tasarımın. Yürüyüş, koşu, zıplama gibi düzenlenebilir hareketler, eli ayağı sürükleyerek poz verme, zaman çizelgesi. Çıktı: iskeletli ve hareketli GLB, MP4, WebM, PNG.
+
 **İşlemler:** kenar yuvarlatma, pah, yüz çekme, yan yüze eğim, içini boşaltma, geçme pimli bölme, birleştirme, delik, kesişim, aynalama, sıra, ızgara, daire ve yol boyunca dizme, hizalama, yüzeye koyma. Kenar ve yüz işlemleri parçada kayıtlı kalır, sonradan ölçüsü değiştirilir ya da kapatılır.
 
 **Akıllı vida:** yüze tıklayınca delik, baş yuvası, somun yuvası, vida ve somun birlikte yerleşir; boyunu parçaların kalınlığından seçer. Birini değiştirince ötekileri de değiştirmeyi sorar.
@@ -94,6 +96,13 @@ Kalıcı montaj bağlantıları yok. İçe alınan STEP üçgen ağına döner, 
 Hazır takımların, pompa, drone, robot, yaylı parçalar ve kart kutularının birbirine uyduğu bilgisayarda sınandı, ama henüz basılıp denenmedi. Klon kartlarda konektör yeri, soket ve rakorlarda delik çapı markaya göre değişebilir: önce kendininkini ölç. Yayın kuvveti hesaplanmaz. Basılan kutular su geçirmez değildir ve şebeke geriliminde (220 V) yalıtım ya da yangın güvencesi vermez.
 
 Hazır takımlarda pompa ve vanaların sızdırmazlığı denenmedi; paletli pompada mil keçesi yoktur. Servo, T8 somun, lineer rulman yuvası ve şırınga ölçüsü markaya göre değişir.
+
+### Animasyon sınırları
+
+- Yüz ifadesi, tek tek parmak ve kumaş hareketi yok. Dışarıdan karakter ya da hareket dosyası alınmaz.
+- Video sessizdir ve WebCodecs destekleyen bir tarayıcı ister; Chrome'da denendi.
+- Hareketler arka arkaya dizilince geçiş anında ayak kayabilir. Ayrı parçalardan çizilen figürün omuz ve kalçasında ek yeri görünür.
+- GLB dosyası Blender 5.2'de denendi, oyun motorlarında henüz denenmedi.
 
 ### Drone sınırları
 

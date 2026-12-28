@@ -26,7 +26,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `src/motion/` | `engine.js`, `couplings.js`, `linkage.js`: birbirine bağlı dönen ve kayan parçalar. Belgeyi değiştirmez |
 | `src/assembly/` | Montajla: ağdan mil ve delik bulup birleştirir; takımlarda yer bellidir. `packing.js`: baskıya diz |
 | `src/fasteners/`, `src/measurement/` | Akıllı vida (metal parça çıktıya girmez), ölçme |
-| `src/modes/` | `cad/` tasarım ekranının panelleri; `drone/` drone tasarımcısı (`engine/` hesap ve benzetim, `electronics/` kablo, kart, sipariş, kurallar; `ui/`). Yeni mod: `docs/modes.md` |
+| `src/modes/` | `cad/` tasarım ekranının panelleri; `drone/` drone tasarımcısı (`engine/` hesap ve benzetim, `electronics/` kablo, kart, sipariş, kurallar; `ui/`); `animation/` karakter ve parça hareketi (iskelet, hazır hareketler, GLB ve video çıktısı). Yeni mod: `docs/modes.md` |
 | `src/viewport/`, `src/ui/`, `src/styles/` | three.js görünümü, tutamaç, yapışma; arama, kılavuz (`help.js`), simge |
 | `src/printing/` | Desteksiz yüzey, baskı yönü, yazıcı listesi |
 | `src/gallery/`, `src/storage/`, `src/io/` | Projeler, Topluluk; hesap, eşitleme (yerel depo asıldır), IndexedDB; içe ve dışa aktarma |
