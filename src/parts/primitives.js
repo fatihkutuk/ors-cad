@@ -72,7 +72,10 @@ export function threadRod(k, diameter, step, len, allowance = 0) {
     pts.push([r * Math.cos(t * TAU), r * Math.sin(t * TAU)]);
   }
   const split = Math.max(2, Math.ceil((len / step) * 14));
-  return k.trash(k.M.extrude([pts], len, split, (360 * len) / step));
+  const rod = k.trash(k.M.extrude([pts], len, split, (360 * len) / step));
+  // The exact kernel can cut a true helix with the same measures
+  if (!k.M.thread) return rod;
+  return k.M.thread(rod.flat, { radius: R, depth, step, length: len, crest: 0.125 * step, root: 0.0625 * step });
 }
 export const hexagon = (k, sw, h) => k.trash(k.M.cylinder(h, sw / Math.sqrt(3), sw / Math.sqrt(3), 6));
 
@@ -821,9 +824,9 @@ export const BASICS = {
         k,
         outer,
         k.trash(
-          bom(k.trash(innerH.trimByPlane([0, 0, 1], p.wall * 1.5))).add(
-            move(k, cylinder(k, R * 0.8, 0.02), 0, 0, h * 0.5),
-          ),
+          k
+            .trash(bom(innerH).trimByPlane([0, 0, 1], p.wall * 1.5))
+            .add(move(k, cylinder(k, R * 0.8, 0.02), 0, 0, h * 0.5)),
         ),
       );
     },

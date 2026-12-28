@@ -10,6 +10,7 @@ import { textPolygons, signedArea } from '../io/fonts.js';
 export function createKernel(wasm) {
   const M = wasm.Manifold,
     C = wasm.CrossSection,
+    applyFeature = wasm.applyOperation ?? applyOperation, // the exact kernel brings its own
     cache = new Map(),
     meshes = new Map(); // aglar: içe aktarılan modeller, belge yalnız numarasını tutar
   let type = 0,
@@ -291,7 +292,7 @@ export function createKernel(wasm) {
       for (const is of d.features || [])
         if (!is.closed) {
           try {
-            s = t.trash(applyOperation(wasm, { trash: t.trash }, s, is, v => evaluate(v, vars)));
+            s = t.trash(applyFeature(wasm, { trash: t.trash }, s, is, v => evaluate(v, vars)));
           } catch (e) {
             if (typeof e === 'number' || !e.message) throw new Error('İşlem bu şekle uygulanamadı');
             throw e;
