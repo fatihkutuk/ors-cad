@@ -1,43 +1,659 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Örs CAD: tarayıcıda 3B parça tasarla</title>
-<meta name="description" content="Türkçe, ücretsiz ve açık kaynak 3B tasarım programı. Dişli, kutu, pompa, dron gövdesi: ölçüyü yaz, parça değişsin.">
-<meta property="og:title" content="Örs CAD"><meta property="og:description" content="Tarayıcıda çalışan, Türkçe, açık kaynak 3B tasarım programı"><meta property="og:image" content="https://orscad.com/tanitim/disli.webp"><meta property="og:type" content="website">
-<link rel="icon" href="/ors.svg"><link rel="apple-touch-icon" href="/ors-180.png"><link rel="preload" href="/yazi/poppins.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/tanitim/sayfa.css"><script src="/tanitim/eski.js" defer></script>
-</head>
-<body>
-<p id="eski" hidden>Bu tarayıcıda eski adreste kayıtlı tasarımların var. <a href="/tanitim/kurtar.html">Tasarımlarımı göster</a></p>
-<header class="ust ic"><a class="marka" href="/"><img src="/ors.svg" alt="" width="36" height="36">Örs CAD</a><nav><a href="#parcalar">Hazır parçalar</a><a href="#acik">Açık kaynak</a><a class="dugme" href="https://app.orscad.com/">Programı aç</a></nav></header>
-<main>
-<section class="kahraman ic">
-<h1>3B parçalar tasarla</h1>
-<p class="giris">Dişli kutusu, kart kutusu, pompa ya da dron gövdesi. Örs tarayıcıda açılır, Türkçedir ve ücretsizdir. Ölçüyü yazarsın, parça değişir.</p>
-<p class="eylem"><a class="dugme buyuk" href="https://app.orscad.com/">Programı aç</a><a class="duz" href="https://github.com/fatihkutuk/ors-cad">GitHub'dan indir, kendi bilgisayarında çalıştır</a></p>
-<figure><video src="/tanitim/disli.mp4" poster="/tanitim/disli.webp" width="1600" height="900" autoplay muted loop playsinline aria-label="Örs'te dönen dişli redüktör: küçük dişli dakikada 20, büyük dişli 5 devir yapıyor"></video><figcaption>Örs'te çizilmiş 4:1 redüktör. Dişliler gerçek diş oranıyla döner.</figcaption></figure>
-</section>
-<section class="ikili ic">
-<img src="/tanitim/vida.webp" width="1200" height="773" loading="lazy" alt="Redüktör kapağına yerleşmiş dört M3 vida ve vida ayarları">
-<div><h2>Vidanın yerini göster, gerisi hazır</h2><p>Yüze tıkla. Örs altındaki parçaları ölçer, deliği ve somun yuvasını açar, uygun boyda vidayı koyar.</p><p>Birini değiştirirsen ötekileri de değiştireyim mi diye sorar. Vida ve somun satın alındığı için baskı dosyasına girmez.</p></div>
-</section>
-<section class="koyu" id="parcalar"><div class="ic">
-<h2>284 hazır parça</h2><p>Hepsi ölçüyle değişir. Dişli, kasnak ve rulman yuvası; M2'den M16'ya vida; Raspberry Pi, Arduino ve ESP32 kutuları, giriş çıkış kutuları; yaylı pim, ayak, amortisör; pompa, dron ve robot parçaları; boru, flanş, kavanoz, kulp.</p></div>
-<div class="duvar" role="img" aria-label="Hazır parçalardan küçük resimler"></div></section>
-<section class="ic"><h2>Hazır projeden başla</h2>
-<ul class="proje">
-<li><img src="/tanitim/pi.webp" width="1200" height="773" loading="lazy" alt=""><b>Raspberry Pi 5 kutusu</b><span>Konektör yerleri açık, kapağı ayrı</span></li>
-<li><img src="/tanitim/pompa.webp" width="1200" height="773" loading="lazy" alt=""><b>Peristaltik pompa</b><span>Motoru ve rulmanıyla tam set, tek düğmeyle birleşir</span></li>
-<li><img src="/tanitim/dron.webp" width="1200" height="773" loading="lazy" alt=""><b>5 inç dron gövdesi</b><span>Dört kol, iki plaka</span></li>
-<li><img src="/tanitim/robot.webp" width="1200" height="773" loading="lazy" alt=""><b>Robot araba</b><span>Şasi, motor braketi, serbest teker</span></li>
-</ul></section>
-<section class="ic sutun">
-<div><h2>Çizimden dosyaya</h2><p>Parça seç ya da eskiz çiz. Birleştir, delik aç, kenarını yuvarlat. İki yer arasını ölç. STL, 3MF ya da OBJ olarak indir. Örs, desteksiz basılmayacak yeri de gösterir.</p></div>
-<div><h2>Tasarımların nerede durur</h2><p>Ücretsiz hesabınla girersen tasarımların hesabında saklanır, başka bilgisayarda açılır. Hesap istemezsen programı indir: her şey kendi bilgisayarında kalır.</p></div>
-<div id="acik"><h2>Açık kaynak</h2><p>Kodun tamamı <a href="https://github.com/fatihkutuk/ors-cad">GitHub'da</a>, MIT lisanslı. Yapay zekâ yardımıyla geliştiriliyor.</p><p>Eskiz kısıtları, kalıcı montaj eklemleri ve STEP desteği henüz yok. Pompa, dron, robot ve kart kutuları bilgisayarda sınandı, henüz basılmadı.</p></div>
-</section>
-<section class="son ic"><h2>İlk parçanı çiz</h2><a class="dugme buyuk" href="https://app.orscad.com/">Programı aç</a></section>
-</main>
-<footer class="ic"><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK</a><a href="https://github.com/fatihkutuk/ors-cad">GitHub</a><a href="mailto:destek@orscad.com">destek@orscad.com</a></footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Örs CAD: tarayıcıda çalışan parametrik CAD</title>
+    <meta
+      name="description"
+      content="Parça ve mekanizma tasarlama programı. Tarayıcıda çalışır, Türkçedir, ücretsizdir, kodu açıktır."
+    />
+    <link rel="canonical" href="https://orscad.com/" />
+    <meta name="theme-color" content="#e6eaee" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="Örs CAD" />
+    <meta property="og:url" content="https://orscad.com/" />
+    <meta property="og:title" content="Örs CAD: tarayıcıda çalışan parametrik CAD" />
+    <meta property="og:description" content="Parça ve mekanizma tasarla. Türkçe, ücretsiz, açık kaynak." />
+    <meta property="og:image" content="https://orscad.com/tanitim/paylasim.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Örs CAD ile tasarlanmış, içi kesilerek gösterilen iki kademeli planet redüktör"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/tanitim/assets/ors-yhi9i6Ui.svg" />
+    <link rel="apple-touch-icon" href="/tanitim/assets/ors-180-CODxuAAb.png" />
+    <link rel="preload" href="/tanitim/assets/heading-DrEpYKVJ.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="/tanitim/eski.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Örs CAD",
+        "url": "https://orscad.com/",
+        "description": "Parça ve mekanizma tasarlama programı. Tarayıcıda çalışır.",
+        "applicationCategory": "DesignApplication",
+        "applicationSubCategory": "CAD",
+        "operatingSystem": "Web",
+        "inLanguage": "tr",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/license/mit",
+        "image": "https://orscad.com/tanitim/paylasim.jpg",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+        "sameAs": "https://github.com/fatihkutuk/ors-cad"
+      }
+    </script>
+    <script type="module" crossorigin src="/tanitim/assets/index-DsvkeOlN.js"></script>
+    <link rel="stylesheet" crossorigin href="/tanitim/assets/site-CktId_W4.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">İçeriğe geç</a>
+    <p id="eski" class="old-designs" hidden>
+      Bu tarayıcıda eski adreste kayıtlı tasarımların var. <a href="/tanitim/kurtar.html">Tasarımlarımı göster</a>
+    </p>
+
+    <header class="topbar">
+      <a class="brand" href="/"><img src="/tanitim/assets/ors-yhi9i6Ui.svg" alt="" width="32" height="32" />Örs CAD</a>
+      <nav aria-label="Sayfa bölümleri">
+        <a href="#steps">Nasıl çalışır</a>
+        <a href="#assembly">Montaj</a>
+        <a href="#screens">Ekranlar</a>
+        <a href="#parts">Parçalar</a>
+        <a href="#features">Özellikler</a>
+        <a href="https://github.com/fatihkutuk/ors-cad">GitHub</a>
+      </nav>
+      <a class="button" href="https://app.orscad.com/">Programı aç</a>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="stage" data-stage="hero">
+          <picture class="poster"
+            ><img
+              src="/tanitim/assets/gearbox-CKEsq6qv.webp"
+              width="1100"
+              height="1100"
+              alt="İki kademeli planet redüktör. Gövdenin dörtte biri kesilmiş, içindeki güneş ve gezegen dişliler görünüyor."
+              fetchpriority="high"
+          /></picture>
+          <canvas
+            tabindex="0"
+            role="img"
+            aria-label="Dönen planet redüktörün 3B modeli. Ok tuşlarıyla çevrilir."
+          ></canvas>
+        </div>
+        <div class="hero-text">
+          <h1 id="hero-title">Tarayıcıda çalışan parametrik CAD</h1>
+          <p>Örs, parça ve mekanizma tasarlama programıdır. Türkçe, ücretsiz ve açık kaynak. Kurulum istemez.</p>
+          <p class="actions">
+            <a class="button large" href="https://app.orscad.com/">Programı aç</a
+            ><a class="text-link" href="#steps">Nasıl çalıştığına bak</a>
+          </p>
+        </div>
+        <div class="hero-data">
+          <dl class="titleblock">
+            <div class="wide">
+              <dt>Tasarım</dt>
+              <dd>Planet redüktör 25:1</dd>
+            </div>
+            <div>
+              <dt>Motor</dt>
+              <dd><span class="number">30</span> d/dk</dd>
+            </div>
+            <div>
+              <dt>1. kademe</dt>
+              <dd><span class="number">6</span> d/dk</dd>
+            </div>
+            <div>
+              <dt>Çıkış</dt>
+              <dd><span class="number">1,2</span> d/dk</dd>
+            </div>
+          </dl>
+          <p class="note">
+            Model Örs'ün kendi motoruyla üretildi, hızlar diş sayılarından çıkıyor: 12, 18, 48.
+            <a href="/tanitim/ornek/planet-reduktor.ors" download>Dosyasını indir</a> ve programda aç.
+          </p>
+          <p class="live-only">
+            <button class="toggle" type="button" data-toggle="hero">Durdur</button>
+            <span class="hint">Çevirmek için sürükle</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="steps" id="steps" aria-labelledby="steps-title">
+        <div class="section-head">
+          <h2 id="steps-title">Eskizden parçaya beş adım</h2>
+          <p>
+            Kesiti çizer, ölçüleri yazar, katıya çevirirsin. Belge şekli değil tarifi saklar: bir ölçüyü sonradan
+            değiştirirsen parça baştan hesaplanır.
+          </p>
+        </div>
+        <div class="player">
+          <div class="stage" data-stage="sequence">
+            <picture class="poster"
+              ><img
+                src="/tanitim/assets/pillow-block-M8wDwqx_.webp"
+                width="1200"
+                height="800"
+                loading="lazy"
+                alt="Bitmiş rulman yatağı: rulmanı takılı, iki M5 vidayla saca bağlı"
+            /></picture>
+            <canvas
+              tabindex="0"
+              role="img"
+              aria-label="Rulman yatağının eskizden montaja çizilişi. Ok tuşlarıyla çevrilir."
+            ></canvas>
+            <button class="toggle live-only" type="button" data-toggle="sequence">Durdur</button>
+          </div>
+          <ol class="timeline" data-timeline>
+            <li>
+              <button type="button"><b>Eskiz</b><span>Kesiti çiz, ölçüleri yaz: 92, 10, Ø22,3.</span></button>
+            </li>
+            <li>
+              <button type="button"><b>Yükselt</b><span>Kesiti 22 mm kalınlığa uzat.</span></button>
+            </li>
+            <li>
+              <button type="button"><b>Yuvarla</b><span>Köşelere 3 mm yarıçap ver.</span></button>
+            </li>
+            <li>
+              <button type="button"><b>Delik</b><span>Vidanın yerini göster, delik açılsın.</span></button>
+            </li>
+            <li>
+              <button type="button"><b>Vida ve rulman</b><span>M5×16 vidayı ve somununu Örs seçer.</span></button>
+            </li>
+          </ol>
+        </div>
+        <p class="note">
+          Her kare programın kendi komutlarıyla üretildi.
+          <a href="/tanitim/ornek/rulman-yatagi.ors" download>Rulman yatağının dosyasını indir</a>.
+        </p>
+      </section>
+
+      <section class="lab" id="parameters" aria-labelledby="lab-title">
+        <div class="lab-text">
+          <h2 id="lab-title">Sayıyı değiştir, parça yeniden hesaplansın</h2>
+          <p>
+            Bu iki dişli hazır resim değil. Örs'ün geometri motoru bu sayfada çalışıyor, dişlileri her değişiklikte
+            senin bilgisayarında yeniden üretiyor.
+          </p>
+          <form class="controls" data-gear-form>
+            <label
+              ><span>Döndüren dişli <output>16 diş</output></span
+              ><input type="range" name="driverTeeth" min="10" max="40" value="16" data-unit="diş"
+            /></label>
+            <label
+              ><span>Döndürülen dişli <output>40 diş</output></span
+              ><input type="range" name="drivenTeeth" min="12" max="80" value="40" data-unit="diş"
+            /></label>
+            <label
+              ><span>Modül <output>1,5 mm</output></span
+              ><input type="range" name="module" min="1" max="3" step="0.25" value="1.5" data-unit="mm"
+            /></label>
+            <label
+              ><span>Kalınlık <output>8 mm</output></span
+              ><input type="range" name="thickness" min="3" max="24" value="8" data-unit="mm"
+            /></label>
+          </form>
+          <p class="note still-note">
+            Canlı hesap için JavaScript ve WebGL gerekir. Bu tarayıcıda açık olmadığı için resmini görüyorsun.
+          </p>
+        </div>
+        <div class="lab-view">
+          <div class="stage" data-stage="gears">
+            <picture class="poster"
+              ><img
+                src="/tanitim/assets/gears-CYZW1UlD.webp"
+                width="1200"
+                height="900"
+                loading="lazy"
+                alt="16 ve 40 dişli iki düz dişli, eksen aralığı 42 mm"
+            /></picture>
+            <canvas tabindex="0" role="img" aria-label="Birbirini döndüren iki dişli. Ok tuşlarıyla çevrilir."></canvas>
+            <button class="toggle live-only" type="button" data-toggle="gears">Durdur</button>
+          </div>
+          <dl class="titleblock" data-gear-facts>
+            <div>
+              <dt>Oran</dt>
+              <dd><span class="number" data-fact="ratio">2,5:1</span></dd>
+            </div>
+            <div>
+              <dt>Eksen aralığı</dt>
+              <dd><span class="number" data-fact="centerDistance">42</span> mm</dd>
+            </div>
+            <div>
+              <dt>Bölüm çapları</dt>
+              <dd><span class="number" data-fact="diameters">24 / 60</span> mm</dd>
+            </div>
+            <div class="live-only">
+              <dt>Hesap süresi</dt>
+              <dd><span class="number" data-fact="milliseconds"></span> ms</dd>
+            </div>
+          </dl>
+          <p class="downloads live-only">
+            Bu dişlileri basabilirsin: <button type="button" data-stl="0">Döndüren (STL)</button>
+            <button type="button" data-stl="1">Döndürülen (STL)</button>
+          </p>
+        </div>
+      </section>
+
+      <section class="assembly" id="assembly" aria-labelledby="assembly-title">
+        <div class="assembly-pin">
+          <div class="assembly-text">
+            <h2 id="assembly-title">Parçalar birbirini bulur</h2>
+            <p>
+              Montajla dediğinde Örs milleri ve delikleri bulur, uyanları eşler, her parçayı yerine oturtur. Bu
+              peristaltik pompanın yerleşimi de öyle hesaplandı.
+            </p>
+          </div>
+          <div class="assembly-track">
+            <div class="stage" data-stage="pump">
+              <picture class="poster">
+                <source media="(max-width: 900px)" srcset="/tanitim/assets/pump-tall-KsDWt7p-.webp" width="780" height="1000" />
+                <img
+                  src="/tanitim/assets/pump-wide-B4Goefv2.webp"
+                  width="1600"
+                  height="700"
+                  loading="lazy"
+                  alt="Peristaltik pompanın dağılmış görünüşü: motor, gövde, hortum, rotor, üç rulman, kapak"
+                />
+              </picture>
+              <canvas
+                tabindex="0"
+                role="img"
+                aria-label="Kaydırdıkça dağılıp toplanan peristaltik pompa. Ok tuşlarıyla çevrilir."
+              ></canvas>
+              <button class="toggle live-only" type="button" data-toggle="pump">Durdur</button>
+            </div>
+          </div>
+          <div class="assembly-foot">
+            <table class="bom">
+              <caption>
+                Parça listesi
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">No</th>
+                  <th scope="col">Parça</th>
+                  <th scope="col">Adet</th>
+                  <th scope="col">Nereden</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>NEMA 17 motor</td>
+                  <td>1</td>
+                  <td>Satın alınır</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>Pompa gövdesi</td>
+                  <td>1</td>
+                  <td>Basılır</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>Hortum</td>
+                  <td>1</td>
+                  <td>Satın alınır</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>Rotor</td>
+                  <td>1</td>
+                  <td>Basılır</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>625 rulman</td>
+                  <td>3</td>
+                  <td>Satın alınır</td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>Kapak</td>
+                  <td>1</td>
+                  <td>Basılır</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="note">
+              Satın alınan parçalar tasarımda yer tutar, baskı dosyasına girmez. Bu set bilgisayarda sınandı, henüz
+              basılıp denenmedi.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screens" id="screens" aria-labelledby="screens-title">
+        <div class="section-head">
+          <h2 id="screens-title">Programdan ekranlar</h2>
+          <p>Çalışan programdan alındı, üstünde oynanmadı.</p>
+        </div>
+        <div class="strip" tabindex="0" role="region" aria-label="Ekran görüntüleri, yana kaydırılır">
+          <figure>
+            <img
+              src="/tanitim/assets/assembly-FGOjZlw9.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Montaj penceresi pompanın parçalarını sırayla yerine oturtuyor"
+            />
+            <figcaption><b>Montajla</b> Parçaların hangi sırayla, hangi boşlukla oturduğunu oynatır.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/sketch-Cd35aVf-.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Rulman yatağının kesiti eskiz ekranında, kenar ölçüleri sağda"
+            />
+            <figcaption><b>Eskiz</b> Kesit karelerinden boyutlanır, her kenarın ölçüsü elle yazılır.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/screw-BD8GDAkZ.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Akıllı vida penceresi ve saca vidalanmış rulman yatağı"
+            />
+            <figcaption>
+              <b>Akıllı vida</b> Çap, baş ve somun yuvası seçilir, boyu parça kalınlığından bulunur.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/motion-CSrNU2OK.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Hareket penceresinde dönen üç dişli ve devirleri"
+            />
+            <figcaption>
+              <b>Hareket</b> Her dişlinin devrini yazar, bir turda çarpan parça var mı diye bakar.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/board-box-Cm7IFaDl.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Raspberry Pi 5 kutusu ve kapağı, ölçüleriyle"
+            />
+            <figcaption><b>Raspberry Pi 5 kutusu</b> Konektör yerleri açık gelir, kapağı ayrı basılır.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/ready-set-D_qRWqd3.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Yerine oturtulmuş vidalı mengene takımı"
+            />
+            <figcaption>
+              <b>Hazır takım</b> Mengenenin bütün parçaları birlikte gelir, Montajla yerine oturtur.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/drone-performance-DC9VwJ77.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Drone tasarımcısının hesap ekranı: hıza göre süre ve tüketim eğrileri"
+            />
+            <figcaption><b>Drone hesabı</b> Süre, itki, akım ve ağırlık parça seçtikçe değişir.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/drone-wiring-DWRdhxoZ.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Drone tasarımcısının kablo şeması: pil, ESC ve motorlar"
+            />
+            <figcaption><b>Kablo şeması</b> Hangi ucun nereye gittiğini, kablo kalınlığını ve boyunu yazar.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/tanitim/assets/drone-flight-DNM_lTep.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Drone benzetimi: drone turuncu halkaya doğru uçuyor"
+            />
+            <figcaption><b>Uçuş benzetimi</b> Tasarladığın drone rüzgârda klavyeyle uçurulur.</figcaption>
+          </figure>
+        </div>
+        <p class="strip-buttons live-only">
+          <button type="button" data-strip="-1">Önceki</button><button type="button" data-strip="1">Sonraki</button>
+        </p>
+      </section>
+
+      <section class="parts" id="parts" aria-labelledby="parts-title">
+        <div class="section-head">
+          <h2 id="parts-title">309 hazır parça, 47 hazır takım</h2>
+          <p>
+            Parçayı seç, ölçüsünü yaz. Vida M3'ten M5'e geçer, dişlinin diş sayısı artar, kutu kartına göre değişir.
+          </p>
+        </div>
+        <ul class="catalogue">
+<li><span><b>Bağlantı</b><small>33 parça: İmbus vida, Cıvata, Somun…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:0"></i><i style="--column:1;--row:0"></i><i style="--column:2;--row:0"></i><i style="--column:3;--row:0"></i><i style="--column:4;--row:0"></i></span></li>
+<li><span><b>Delikler</b><small>18 parça: Cıvata deliği, Yuvarlak delik, Dikdörtgen delik…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:1"></i><i style="--column:1;--row:1"></i><i style="--column:2;--row:1"></i><i style="--column:3;--row:1"></i><i style="--column:4;--row:1"></i></span></li>
+<li><span><b>Mekanik</b><small>52 parça: Düz dişli, Planet dişli takımı, GT2 kasnak…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:2"></i><i style="--column:1;--row:2"></i><i style="--column:2;--row:2"></i><i style="--column:3;--row:2"></i><i style="--column:4;--row:2"></i></span></li>
+<li><span><b>Yaylı parçalar</b><small>16 parça: Basma yayı, Çekme yayı, Burulma yayı…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:3"></i><i style="--column:1;--row:3"></i><i style="--column:2;--row:3"></i><i style="--column:3;--row:3"></i><i style="--column:4;--row:3"></i></span></li>
+<li><span><b>Kutular ve IO</b><small>10 parça: Elektronik kutusu, Konektörlü kutu, Giriş çıkış kutusu…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:4"></i><i style="--column:1;--row:4"></i><i style="--column:2;--row:4"></i><i style="--column:3;--row:4"></i><i style="--column:4;--row:4"></i></span></li>
+<li><span><b>Elektronik</b><small>19 parça: Kart tablası, Sensör braketi, LCD 16×2 çerçevesi…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:5"></i><i style="--column:1;--row:5"></i><i style="--column:2;--row:5"></i><i style="--column:3;--row:5"></i><i style="--column:4;--row:5"></i></span></li>
+<li><span><b>Robot ve RC</b><small>13 parça: Robot şasisi, TT motor braketi, N20 motor kelepçesi…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:6"></i><i style="--column:1;--row:6"></i><i style="--column:2;--row:6"></i><i style="--column:3;--row:6"></i><i style="--column:4;--row:6"></i></span></li>
+<li><span><b>Drone</b><small>12 parça: Drone alt plakası, Drone üst plakası, Drone kolu…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:7"></i><i style="--column:1;--row:7"></i><i style="--column:2;--row:7"></i><i style="--column:3;--row:7"></i><i style="--column:4;--row:7"></i></span></li>
+<li><span><b>Su ve pompa</b><small>15 parça: Dişli pompa mili, Peristaltik pompa hortumu, Peristaltik pompa gövdesi…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:8"></i><i style="--column:1;--row:8"></i><i style="--column:2;--row:8"></i><i style="--column:3;--row:8"></i><i style="--column:4;--row:8"></i></span></li>
+<li><span><b>Su ve boru</b><small>14 parça: Boru kelepçesi, Boru manşonu, Boru dirseği…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:9"></i><i style="--column:1;--row:9"></i><i style="--column:2;--row:9"></i><i style="--column:3;--row:9"></i><i style="--column:4;--row:9"></i></span></li>
+<li><span><b>Bahçe ve sulama</b><small>8 parça: Damla sulama kazığı, Hidroponik sepet, Hidroponik kap kapağı…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:10"></i><i style="--column:1;--row:10"></i><i style="--column:2;--row:10"></i><i style="--column:3;--row:10"></i><i style="--column:4;--row:10"></i></span></li>
+<li><span><b>Temel</b><small>28 parça: Kutu, Silindir, Koni…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:11"></i><i style="--column:1;--row:11"></i><i style="--column:2;--row:11"></i><i style="--column:3;--row:11"></i><i style="--column:4;--row:11"></i></span></li>
+<li><span><b>Ev ve atölye</b><small>44 parça: L braket, Duvar kancası, Telefon standı…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:12"></i><i style="--column:1;--row:12"></i><i style="--column:2;--row:12"></i><i style="--column:3;--row:12"></i><i style="--column:4;--row:12"></i></span></li>
+<li><span><b>Ofis ve masa</b><small>7 parça: Kitap desteği, Kulaklık askısı, Kartvizitlik…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:13"></i><i style="--column:1;--row:13"></i><i style="--column:2;--row:13"></i><i style="--column:3;--row:13"></i><i style="--column:4;--row:13"></i></span></li>
+<li><span><b>Oyun ve model</b><small>15 parça: Satranç taşı, Dama taşı, Domino taşı…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:14"></i><i style="--column:1;--row:14"></i><i style="--column:2;--row:14"></i><i style="--column:3;--row:14"></i><i style="--column:4;--row:14"></i></span></li>
+<li><span><b>Deneme baskıları</b><small>5 parça: Kalibrasyon küpü, Geçme payı testi, Çıkıntı testi…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:15"></i><i style="--column:1;--row:15"></i><i style="--column:2;--row:15"></i><i style="--column:3;--row:15"></i><i style="--column:4;--row:15"></i></span></li>
+<li><span><b>Takım parçaları</b><small>198 parça: Krank biyel kızak: gövde, Krank biyel kızak: motor ara parçası, Krank biyel kızak: krank…</small></span><span class="thumbs" aria-hidden="true"><i style="--column:0;--row:16"></i><i style="--column:1;--row:16"></i><i style="--column:2;--row:16"></i><i style="--column:3;--row:16"></i><i style="--column:4;--row:16"></i></span></li>
+</ul>
+      </section>
+
+      <section class="features" id="features" aria-labelledby="features-title">
+        <div>
+          <h2 id="features-title">Neler yapar</h2>
+          <dl class="spec">
+            <div>
+              <dt>Eskiz</dt>
+              <dd>
+                Çizgi, yay, dikdörtgen, daire, kanal, çokgen. Çizerken sayı yazıp tam ölçü verilir. Yükseltilir,
+                döndürülür, boru yapılır; kesitler arasında geçiş kurulur, yol boyunca süpürülür.
+              </dd>
+            </div>
+            <!-- depends: sketch-constraints -->
+            <div>
+              <dt>Eskiz kısıtları</dt>
+              <dd>
+                Paralel, dik, teğet, eşit, eş merkez ve ölçü kısıtı. Bir ölçü değişince ilişkiler korunur. Kırpma ve
+                öteleme.
+              </dd>
+            </div>
+            <!-- /depends: sketch-constraints -->
+            <div>
+              <dt>Katı işlemler</dt>
+              <dd>
+                Yuvarlatma, pah, yüz çekme, eğim, içini boşaltma, bölme, birleştirme, delik, kesişim, aynalama, dizme.
+                Yuvarlatma ve yüz işlemleri parçada kayıtlı kalır, ölçüsü sonradan değişir.
+              </dd>
+            </div>
+            <!-- depends: gears -->
+            <div>
+              <dt>Dişli tasarımı</dt>
+              <dd>
+                Eş dişliyi ve eksen aralığını hesaplar, istenen orana göre dişli dizisi kurar. Düz, helis, iç, konik
+                dişli, kremayer, sonsuz vida, cırcır ve Cenevre.
+              </dd>
+            </div>
+            <!-- /depends: gears -->
+            <div>
+              <dt>Akıllı vida</dt>
+              <dd>
+                Yüze tıkla: delik, baş yuvası, somun yuvası, vida ve somun birlikte yerleşir. Birini değiştirince
+                ötekileri de değiştirmeyi sorar.
+              </dd>
+            </div>
+            <div>
+              <dt>Hareket</dt>
+              <dd>
+                Motor, dişli, kremayer, planet takımı, kasnak ve miller oranlarına göre döner. Kilitlenen düzeni ve
+                çarpan parçaları gösterir.
+              </dd>
+            </div>
+            <div>
+              <dt>Baskı kontrolü</dt>
+              <dd>
+                Desteksiz yüzeyi, çakışmayı, tablaya sığmayı ve devrilmeyi gösterir. Parçayı en az destek isteyen yöne
+                çevirir.
+              </dd>
+            </div>
+            <div>
+              <dt>Değişken ve formül</dt>
+              <dd>Ölçü yerine ad ya da işlem yazılır. Değişken değişince ona bağlı her parça değişir.</dd>
+            </div>
+            <div>
+              <dt>Dosya</dt>
+              <dd>STL, 3MF ve OBJ alır, verir. SVG alır.</dd>
+            </div>
+            <div>
+              <dt>Hazır takımlar</dt>
+              <dd>
+                Mengene, pistonlu pompa, küresel vana, robot tutucu, iris, konveyör, lineer kızak ve benzerleri. Bir
+                ölçü değişince öteki parçalar ve vida boyları da uyar.
+              </dd>
+            </div>
+            <div>
+              <dt>Drone tasarımcısı</dt>
+              <dd>
+                Amacını seçersin, uyumlu motor, pil ve kart önerilir. Gövde ve pervane çizilir, süre ve itki hesaplanır,
+                kablo şeması ve sipariş listesi çıkar, uçuş benzetimde denenir.
+              </dd>
+            </div>
+            <div>
+              <dt>Yapay zekâ bağlantısı</dt>
+              <dd>
+                Claude Code gibi araçlar MCP ile aynı motoru kullanıp tasarım yapar. Adımları canlı izleyip
+                devralabilirsin. Kendi bilgisayarında çalışan sürümde vardır.
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <aside class="limits" aria-labelledby="limits-title">
+          <h2 id="limits-title">Henüz yapamadıkları</h2>
+          <ul>
+            <li>STEP dosyası açmaz ve kaydetmez.</li>
+            <li>Kalıcı montaj eklemi yok. Birleşen parçalar sonradan birlikte sürüklenmez.</li>
+            <li>
+              Eğri yüzeylerin birleştiği kenarlar çoğunlukla yuvarlatılamaz. Program bozuk parça üretmek yerine hata
+              verir.
+            </li>
+            <li>Hareket yalnız gösterimdir. Kuvvet, sürtünme, dayanım ve su akışı hesaplanmaz.</li>
+            <li>Telefonda açılır ama tasarım için bilgisayar gerekir.</li>
+            <li>Windows kurulum dosyası henüz yok.</li>
+            <li>
+              Hazır takımlar, pompa, drone, robot, yaylı parçalar ve kart kutuları bilgisayarda sınandı, henüz basılıp
+              denenmedi.
+            </li>
+            <li>
+              Drone hesabı gerçek uçuşla denenmedi; ticari drone'larda süre ortalama %20, en çok %40 saptı. Kendi
+              yaptığın drone'u dışarıda uçurmadan önce SHGM'ye sor: uçuş yazılımının sertifikalı olması isteniyor.
+            </li>
+          </ul>
+          <p>
+            Örs yapay zekâ yardımıyla geliştiriliyor. Sınırların tam listesi
+            <a href="https://github.com/fatihkutuk/ors-cad#sınırlar">GitHub'da</a>.
+          </p>
+        </aside>
+      </section>
+
+      <section class="ownership" id="ownership" aria-labelledby="ownership-title">
+        <div class="section-head">
+          <h2 id="ownership-title">Tasarımların nerede durur</h2>
+          <p>İki yolu var, ikisi de ücretsiz. Kod MIT lisanslıdır: kullanabilir, değiştirebilir, dağıtabilirsin.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="compare">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Tarayıcıda, app.orscad.com</th>
+                <th scope="col">Kendi bilgisayarında</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Hesap</th>
+                <td>Ücretsiz hesap gerekir</td>
+                <td>Gerekmez</td>
+              </tr>
+              <tr>
+                <th scope="row">Tasarımlar</th>
+                <td>Tarayıcında ve hesabında saklanır, başka bilgisayarda açılır</td>
+                <td>Yalnız kendi bilgisayarında kalır</td>
+              </tr>
+              <tr>
+                <th scope="row">Kurulum</th>
+                <td>Yok</td>
+                <td>Node.js ve birkaç komut</td>
+              </tr>
+              <tr>
+                <th scope="row">Ücret</th>
+                <td>Yok</td>
+                <td>Yok</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          Paylaşmadığın tasarım yalnız sana görünür. Reklam ve ziyaretçi izleme aracı yok. Bütün verini tek dosyada
+          indirebilir, hesabını silebilirsin. Ayrıntısı <a href="/gizlilik">Gizlilik</a> ve
+          <a href="/kvkk">KVKK</a> sayfalarında.
+        </p>
+      </section>
+
+      <section class="start" id="start" aria-labelledby="start-title">
+        <div>
+          <h2 id="start-title">İlk parçanı çiz</h2>
+          <p>
+            Hesabını aç, hazır projelerden birini seç ya da boş tablada başla. Bitince STL ya da 3MF indir,
+            dilimleyicinde aç.
+          </p>
+          <a class="button large" href="https://app.orscad.com/">Programı aç</a>
+        </div>
+        <div>
+          <h3>Kendi bilgisayarında çalıştır</h3>
+          <pre><code>git clone https://github.com/fatihkutuk/ors-cad
+cd ors-cad
+npm install
+npm run dev</code></pre>
+          <p><a href="https://github.com/fatihkutuk/ors-cad">Kaynak kodu ve belgeler GitHub'da</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a href="/gizlilik">Gizlilik</a>
+      <a href="/kvkk">KVKK</a>
+      <a href="https://github.com/fatihkutuk/ors-cad">GitHub</a>
+      <a href="mailto:destek@orscad.com">destek@orscad.com</a>
+      <span
+        >Geometri <a href="https://github.com/elalish/manifold">Manifold</a>, görüntü
+        <a href="https://threejs.org">three.js</a></span
+      >
+    </footer>
+  </body>
+</html>
