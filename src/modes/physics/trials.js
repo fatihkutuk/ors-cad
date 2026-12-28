@@ -166,15 +166,19 @@ export async function dropTest(engine, { body, positions, floor, gravity, height
   let quietSince = null;
   let rest = null;
   let airborne = true;
+  let gap = height;
   try {
     await inPieces(() => {
-      const before = state[9];
+      const [before, above] = [state[9], gap];
       simulation.advance();
       recording.follow();
       simulation.read(state);
       const { time } = simulation;
-      const gap = lowestAt([state[0], state[1], state[2]], [state[3], state[4], state[5], state[6]]) - floor.height;
-      if (impact === null && gap < 0.5 && state[9] > before + 1e-6) impact = Math.abs(before);
+      gap = lowestAt([state[0], state[1], state[2]], [state[3], state[4], state[5], state[6]]) - floor.height;
+      // Only the floor can push up. It may do so in the middle of the step, after a little more falling
+      const knocked = state[9] > before + 1e-6;
+      if (knocked) airborne = false;
+      if (impact === null && knocked) impact = Math.sqrt(before ** 2 + (2 * gravity * Math.max(0, above)) / 1000);
       if (impact !== null) {
         if (gap > 0.5 && !airborne) bounces += 1;
         // Between two limits, or a trembling part would count as hundreds of jumps

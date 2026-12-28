@@ -6,6 +6,7 @@
 
 import { createImpacts } from './impacts.js';
 import { createEnergyKeeper, jointedGroups } from './joint-energy.js';
+import { feetOf, reachOf, timeToFloor } from './landing.js';
 import { principalAxes } from './mass.js';
 import { dot, inverse, rotate, subtract, turnBetween } from './vector.js';
 
@@ -28,6 +29,8 @@ const SIZE = 10;
 export const FASTEST = 40; // m/s
 const SLACK = 0.01; // mm: overlap the engine leaves alone
 const PREDICTION = 0.02; // mm: looking further ahead closes narrow gaps
+const MOST_LANDINGS = 200; // in one step
+const KNOCK = 1e-5; // seconds
 const VALUES = 13; // numbers for each body in a frame: place 3, turn 4, speed 3, spin 3
 
 const vector = ([x, y, z], scale = 1) => ({ x: x * scale, y: y * scale, z: z * scale });
@@ -65,13 +68,16 @@ export function createSimulation(engine, scene) {
   world.numSolverIterations = scene.iterations ?? ITERATIONS;
   settings.normalizedPredictionDistance = (PREDICTION * UNIT) / SIZE;
   settings.normalizedAllowedLinearError = (SLACK * UNIT) / SIZE;
-  settings.maxCcdSubsteps = 4;
+  // More than one lets parts overshoot by up to a sixth of a millisecond when many land in the same step
+  settings.maxCcdSubsteps = 1;
   settings.contact_natural_frequency = STIFFNESS;
   scene.tune?.(world, settings);
 
   const bodies = scene.bodies.map(body => addBody(engine, world, body));
   const byId = new Map(bodies.map(body => [body.id, body]));
   const ground = world.createRigidBody(stillBody(engine));
+  // Joints to the world hang on a body of their own: a joint turns contact off between its two bodies
+  const anchor = world.createRigidBody(stillBody(engine));
   if (scene.floor) {
     const { height, friction } = scene.floor;
     world.createCollider(
@@ -85,7 +91,7 @@ export function createSimulation(engine, scene) {
       ground,
     );
   }
-  const joints = (scene.joints ?? []).map(joint => addJoint(engine, world, byId, ground, joint)).filter(Boolean);
+  const joints = (scene.joints ?? []).map(joint => addJoint(engine, world, byId, anchor, joint)).filter(Boolean);
   const hooks = ignoringHooks(engine, byId, scene.ignored ?? []);
   const events = hooks && new engine.EventQueue(true); // the engine asks the hooks only when it has a queue
 
@@ -121,7 +127,6 @@ export function createSimulation(engine, scene) {
   });
 
   const impacts = createImpacts(world, bodies, {
-    step,
     perMetre: PER_METRE,
     ground: { rigid: ground, fixed: true, bounce: scene.floor?.bounce ?? 0 },
   });
@@ -153,6 +158,36 @@ export function createSimulation(engine, scene) {
     rigid.setAngvel(vector(list(rigid.angvel(), 1 - 3 * step)), true);
   }
 
+  /** The engine for a part of a step. */
+  function run(time) {
+    world.timestep = time;
+    impacts.before();
+    world.step(events, hooks);
+    if (impacts.after(time)) disturbed = true;
+    keepEnergy(disturbed || Boolean(grip));
+    disturbed = false;
+  }
+
+  /** The earliest moment within `time` when a part reaches the floor, or null. */
+  function nextLanding(time) {
+    if (!scene.floor) return null;
+    let first = null;
+    for (const { rigid, fixed, feet, extent } of bodies) {
+      if (fixed) continue;
+      const { x, y, z, w } = rigid.rotation();
+      const state = {
+        feet,
+        reach: extent,
+        z: rigid.translation().z - scene.floor.height * UNIT,
+        turn: [x, y, z, w],
+        fall: rigid.linvel().z + (world.gravity.z * time) / 2,
+        spin: list(rigid.angvel()),
+      };
+      first = timeToFloor(state, first ?? time) ?? first;
+    }
+    return first;
+  }
+
   return {
     step,
     values: VALUES,
@@ -165,11 +200,18 @@ export function createSimulation(engine, scene) {
     },
     advance() {
       if (grip) pull();
-      impacts.before();
-      world.step(events, hooks);
-      if (impacts.after()) disturbed = true;
-      keepEnergy(disturbed || Boolean(grip));
-      disturbed = false;
+      let left = step;
+      for (let landings = 0; landings < MOST_LANDINGS; landings += 1) {
+        const next = nextLanding(left);
+        if (next === null || next >= left * 0.999) break;
+        run(next);
+        // The knock itself takes a moment of its own: it can turn the part so fast that its next corner lands at once
+        const knock = Math.min(KNOCK, left - next);
+        run(knock);
+        left -= next + knock;
+        if (left < 1e-9) break;
+      }
+      if (left >= 1e-9) run(left);
       count += 1;
     },
     /** Tilts the table while running. */
@@ -274,7 +316,18 @@ function addBody(engine, world, body) {
   rigid.recomputeMassPropertiesFromColliders(); // or a knock before the first step would find no mass
   // How far the part reaches, near enough: the radius of a ball that is as hard to turn
   const reach = Math.sqrt((2.5 * Math.max(...axes.moments)) / body.mass);
-  return { id, fixed: Boolean(fixed), mass: body.mass, bounce: body.bounce, axes, reach, rigid };
+  const feet = fixed ? [] : feetOf(body, UNIT);
+  return {
+    id,
+    fixed: Boolean(fixed),
+    mass: body.mass,
+    bounce: body.bounce,
+    axes,
+    reach,
+    feet,
+    extent: fixed ? 0 : reachOf(feet),
+    rigid,
+  };
 }
 
 /** The engine cannot build a sliver thinner than its rounding, and one of them would stop the whole part. */
@@ -349,9 +402,9 @@ function feet(engine, points) {
   );
 }
 
-function addJoint(engine, world, byId, ground, joint) {
+function addJoint(engine, world, byId, still, joint) {
   const first = byId.get(joint.first)?.rigid;
-  const second = joint.second === null ? ground : byId.get(joint.second)?.rigid;
+  const second = joint.second === null ? still : byId.get(joint.second)?.rigid;
   if (!first || !second) return null;
   const anchor = (rigid, point) => vector(subtract(point, list(rigid.translation(), 1 / UNIT)), UNIT);
   const [here, there] = [anchor(first, joint.point), anchor(second, joint.end ?? joint.point)];

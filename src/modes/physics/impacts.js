@@ -17,9 +17,9 @@ const vector = ([x, y, z]) => ({ x, y, z });
 
 /**
  * bodies: [{ rigid, fixed, mass, bounce, axes: { moments, frame } }] of world.js, in the units of the engine.
- * perMetre: engine units in a metre. Use: before() ahead of a step, after() behind it; after() returns true when something bounced.
+ * perMetre: engine units in a metre. Use: before() ahead of a step, after(its seconds) behind it; after() returns true when something bounced.
  */
-export function createImpacts(world, bodies, { step, perMetre, ground }) {
+export function createImpacts(world, bodies, { perMetre, ground }) {
   const slowest = SLOWEST * perMetre;
   const owner = new Map();
   for (const body of [...bodies, ground])
@@ -35,14 +35,14 @@ export function createImpacts(world, bodies, { step, perMetre, ground }) {
   }
 
   /** Did more than gravity change the speed of the body? */
-  function wasHit({ rigid, speedBefore, spinBefore, reach }) {
+  function wasHit({ rigid, speedBefore, spinBefore, reach }, step) {
     const fall = list(world.gravity).map(value => value * step);
     const change = length(subtract(subtract(list(rigid.linvel()), speedBefore), fall));
     return change + length(subtract(list(rigid.angvel()), spinBefore)) * reach > slowest * 0.5;
   }
 
-  function after() {
-    const hit = moving.filter(wasHit);
+  function after(step) {
+    const hit = moving.filter(body => wasHit(body, step));
     if (!hit.length) return false;
     const numbers = new Map();
     const states = [];
