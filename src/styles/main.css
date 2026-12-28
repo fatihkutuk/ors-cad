@@ -2677,3 +2677,22 @@ dialog.gate[open] {
 #assemblyPanel .assemblyList li.muted {
   opacity: 0.5;
 }
+/* window of the STEP file */
+.stepBody {
+  padding: 14px 16px 6px;
+}
+.stepBody p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.stepBody ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  max-height: 180px;
+  overflow: auto;
+}
+.stepBody progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--select);
+}

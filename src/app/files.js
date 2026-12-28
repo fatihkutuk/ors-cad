@@ -1,8 +1,10 @@
 // Documents and files: open, save, import, export.
-import { validate, newId } from '../core/document.js';
+import { validate, newId, uniqueName } from '../core/document.js';
 import { toStored, fromStored } from '../core/file-format.js';
 import { threeMf, stl, obj } from '../io/export.js';
 import * as importFile from '../io/import.js';
+import { designGlb } from '../io/design-glb.js';
+import { makeStepFile, readStepFile } from './step-files.js';
 import { closeTemporary } from './panels.js';
 import { S, usedMeshes, createNode } from './state.js';
 import { boxOfAll } from './view.js';
@@ -52,6 +54,24 @@ function download(v, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+/** Other CAD programs get every part, bought screws included: this file is for designing on, not for printing. */
+async function saveStep(nodes, openHoles) {
+  const task = { nodes, variables: S.doc.vars, meshes: usedMeshes(nodes) };
+  try {
+    const result = await makeStepFile(JSON.parse(JSON.stringify(task)));
+    if (!result) return status('STEP indirilmedi');
+    download(result.text, `${fileName()}.step`);
+    const written = result.parts.filter(part => part.state !== 'skipped').length;
+    status(
+      `${fileName()}.step indirildi: ${written} parça` +
+        (openHoles ? `. ${openHoles} açılmamış delik dosyaya girmedi` : ''),
+      !!openHoles,
+    );
+  } catch (error) {
+    status(`STEP hazırlanamadı: ${error.message}`, 1);
+  }
+}
+
 export function outward(t, only) {
   if (t === 'ors') {
     download(
@@ -78,6 +98,16 @@ export function outward(t, only) {
   if (broken) return status(`İndirilmedi. Önce düzelt: ${broken.name}, ${S.last.get(broken.id).fail}`, 1);
   const solid = candidate.filter(d => d.operation !== 'hole'),
     output = new Map();
+  if (t === 'step' || t === 'glb') {
+    if (!solid.length) return status('İndirilecek katı parça yok', 1);
+    const openHoles = candidate.length - solid.length;
+    if (t === 'step') return saveStep(solid, openHoles);
+    download(designGlb({ nodes: solid, vars: S.doc.vars }, app.K), `${fileName()}.glb`);
+    return status(
+      `${fileName()}.glb indirildi` + (openHoles ? `. ${openHoles} açılmamış delik dosyaya girmedi` : ''),
+      !!openHoles,
+    );
+  }
   let mt = 0;
   for (const d of solid) {
     const m = S.output(d);
@@ -139,8 +169,11 @@ export async function receiveFile(f) {
           ? [importFile.objOku(await f.text())]
           : u === '3mf'
             ? importFile.readThreeMf(await f.arrayBuffer())
-            : null;
-    if (!l) throw new Error('Bu dosya türü desteklenmiyor. STL, OBJ, 3MF, SVG ya da .ors seç');
+            : u === 'step' || u === 'stp'
+              ? await readStepFile(f)
+              : undefined;
+    if (l === null) return status(`${f.name} açılmadı`);
+    if (!l) throw new Error('Bu dosya türü desteklenmiyor. STEP, STL, OBJ, 3MF, SVG ya da .ors seç');
     const hz = importFile.sitAll(l),
       nodes = [];
     for (const a of hz) {
@@ -152,10 +185,13 @@ export async function receiveFile(f) {
         app.K.meshes.delete(no);
         throw h;
       }
-      nodes.push(createNode('mesh', { mesh: no, name: a.name || name, position: a.position }));
+      const color = a.color ? { color: a.color } : {};
+      const node = createNode('mesh', { mesh: no, name: a.name || name, position: a.position, ...color });
+      node.name = uniqueName([...S.doc.nodes, ...nodes], node.name);
+      nodes.push(node);
     }
     if (hz.length === 1) {
-      add('mesh', { mesh: nodes[0].mesh, name: l[0].name || name });
+      add('mesh', { mesh: nodes[0].mesh, name: l[0].name || name, ...(l[0].color ? { color: l[0].color } : {}) });
     } else {
       S.modify(() => {
         S.doc.nodes.push(...nodes);
@@ -196,7 +232,10 @@ export function setupFiles() {
       ['STL <em>her dilimleyicide açılır</em>', () => outward('stl')],
       ['3MF <em>parçalar ayrı ve renkli</em>', () => outward('3mf')],
       ['OBJ', () => outward('obj')],
+      ['STEP <em>başka CAD programları için, gerçek yüzeylerle</em>', () => outward('step')],
+      ['GLB <em>oyun motoru ve Blender için, renkli</em>', () => outward('glb')],
       ['Yalnız seçiliyi STL olarak', () => outward('stl', true), '', n > 0],
+      ['Yalnız seçiliyi STEP olarak', () => outward('step', true), '', n > 0],
       null,
       ['Örs dosyası <em>sonra düzenlemek için</em>', () => outward('ors')],
       ['Resim (PNG)', () => outward('png')],

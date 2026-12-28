@@ -24,6 +24,7 @@ import { partInput, applyAssembly, explodeAssembly } from '../assembly/input.js'
 import { gearCommands, GEAR_HELP } from '../gears/commands.js';
 import { overhangs } from '../printing/overhangs.js';
 import { stl, obj, threeMf } from '../io/export.js';
+import { designGlb } from '../io/design-glb.js';
 import { plain } from '../ui/search.js';
 import {
   round,
@@ -859,6 +860,7 @@ export function createWorkbench(K) {
     const l = body()
       .map(d => ({ d, m: outputSolid(K, d, doc.vars, last.get(d.id)?.m) }))
       .filter(q => q.m);
+    if (type === 'glb') return designGlb({ nodes: body(), vars: doc.vars }, K);
     if (!l.length) throw new Error('Basılacak katı parça yok');
     if (type === '3mf') return threeMf(l.map(({ d, m }) => ({ name: d.name, color: d.color, ...K.mesh(m) })));
     const { m, erase } = K.union(l.map(q => q.m)),
@@ -866,7 +868,14 @@ export function createWorkbench(K) {
     if (erase) m.delete();
     return v;
   }
+  /** What writeStep needs; the caller brings the exact kernel, because it is large and seldom used. */
+  function stepTask() {
+    const nodes = body();
+    if (!nodes.length) throw new Error('Tasarımda katı parça yok');
+    return { nodes, variables: doc.vars, meshes: usedMeshes(K, nodes) };
+  }
   return {
+    stepTask,
     is: (name, g) => {
       if (!Object.hasOwn(ACTIONS, name)) throw new Error(`Bilinmeyen işlem: ${name}`);
       return ACTIONS[name](g || {});

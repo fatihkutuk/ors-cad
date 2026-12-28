@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
-  optimizeDeps: { exclude: ['manifold-3d'] },
+  optimizeDeps: { exclude: ['manifold-3d', 'occt-wasm'] },
+  worker: { format: 'es' },
   test: { testTimeout: 30000 },
 });

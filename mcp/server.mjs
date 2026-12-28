@@ -26,6 +26,22 @@ await loadFonts(async a => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
 });
 const T = createWorkbench(createKernel(wasm));
+const FORMATS = ['ors', 'stl', '3mf', 'obj', 'step', 'glb'];
+
+let exactKernel;
+/** The exact kernel prints notes of its own; standard output belongs to the protocol, so they go to the error stream. */
+async function stepFile() {
+  const { log } = console;
+  console.log = console.error;
+  try {
+    const { OcctKernel } = await import('occt-wasm');
+    const { writeStep } = await import('../src/io/step.js');
+    exactKernel ??= await OcctKernel.init();
+    return writeStep({ ...T.stepTask(), wasm, occt: exactKernel });
+  } finally {
+    console.log = log;
+  }
+}
 let live = null,
   watching = null,
   client = {};
@@ -394,10 +410,10 @@ const TOOL = [
   [
     'save',
     'Dosyaya kaydet',
-    '.ors programda düzenlenir. .stl, .3mf ve .obj basılır ya da başka programa gider. Yol verilmezse Belgeler/Örs klasörüne yazar.',
+    '.ors programda düzenlenir. .stl, .3mf ve .obj basılır. .step başka CAD programına gerçek yüzeylerle gider (vidalar da girer, hazırlanması biraz sürer). .glb oyun motoru ve Blender içindir. Yol verilmezse Belgeler/Örs klasörüne yazar.',
     schema(
       {
-        format: S('Dosya türü', { enum: ['ors', 'stl', '3mf', 'obj'] }),
+        format: S('Dosya türü', { enum: FORMATS }),
         path: S('Tam dosya yolu'),
         overwrite: B('Aynı adlı dosya varsa üstüne yaz. Yalnız kullanıcı isterse'),
       },
@@ -616,7 +632,7 @@ async function runIt(name, g, ask) {
   if (name === 'save') {
     const not = await takeFromUser(),
       b = g.format;
-    if (!['ors', 'stl', '3mf', 'obj'].includes(b)) throw new Error('format: ors, stl, 3mf, obj');
+    if (!FORMATS.includes(b)) throw new Error(`format: ${FORMATS.join(', ')}`);
     const clean =
       T.doc.name
         .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
@@ -633,7 +649,11 @@ async function runIt(name, g, ask) {
       while (existsSync(`${t} ${n}.${b}`)) n++;
       y = `${t} ${n}.${b}`;
     }
-    const v = T.output(b);
+    const step = b === 'step' ? await stepFile() : null;
+    if (step && !step.text) throw new Error('Parçalar STEP için fazla ayrıntılı. STL kullan');
+    const v = step ? step.text : T.output(b);
+    const flat = step?.parts.filter(part => part.state === 'approximate').map(part => part.name) ?? [];
+    const left = step?.parts.filter(part => part.state === 'skipped').map(part => part.name) ?? [];
     try {
       writeFileSync(y, typeof v === 'string' ? v : Buffer.from(v.buffer ?? v, v.byteOffset ?? 0, v.byteLength), {
         flag: g.overwrite ? 'w' : 'wx',
@@ -645,6 +665,8 @@ async function runIt(name, g, ask) {
       saved: y,
       size_kb: Math.ceil(statSync(y).size / 1024),
       warnings: T.check(),
+      ...(flat.length ? { made_of_flat_faces: flat } : {}),
+      ...(left.length ? { too_detailed_left_out: left } : {}),
       ...(not ? { not } : {}),
     });
   }

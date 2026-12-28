@@ -253,6 +253,14 @@ describe('the file', () => {
     expect(new wasm.Manifold(mesh).volume() / (Math.PI * 25 * 25)).toBeCloseTo(1, 1);
   });
 
+  test('a part with several bodies keeps its colour on each of them', () => {
+    const nodes = [{ id: 1, type: 'ioBox', p: {}, name: 'Kutu', color: '#f59e0b' }];
+    const back = readStep({ occt, text: writeStep({ wasm, occt, nodes }).text });
+    expect(back).toHaveLength(4);
+    expect(new Set(back.map(part => part.color))).toEqual(new Set(['#f59e0b']));
+    expect(new Set(back.map(part => part.name)).size).toBe(4);
+  });
+
   test('an assembly in inches keeps turned parts in place', () => {
     const file = occt.createXCAFDocument();
     const root = file.addShape(occt.makeBox(1, 1, 1), { name: 'gövde', color: [1, 0, 0] });

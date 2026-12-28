@@ -140,6 +140,7 @@ export function sitAll(l) {
     o = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, A[2]];
   return l.map((q, i) => ({
     name: q.name,
+    ...(q.color ? { color: q.color } : {}),
     ...sit(q),
     position: [(s[i].a[0] + s[i].b[0]) / 2 - o[0], (s[i].a[1] + s[i].b[1]) / 2 - o[1], s[i].a[2] - o[2]].map(
       v => Math.round(v * 1e4) / 1e4,

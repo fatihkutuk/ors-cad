@@ -74,12 +74,24 @@ export function readStep({ occt, text, onProgress }) {
     throw new Error('STEP dosyası okunamadı. Dosya yarım ya da bozuk olabilir');
   }
   const found = [];
+  // A part with several bodies, or with painted faces, keeps its colour one level deeper
+  const colorInside = label => {
+    for (const inside of file.getSubShapes(label)) {
+      const { hasColor, color } = file.getLabelInfo(inside);
+      if (hasColor) return color;
+    }
+    return null;
+  };
   const visit = (label, place, from) => {
     const info = file.getLabelInfo(label);
     const referred = info.isComponent ? file.getReferredLabel(label) : null;
     const source = referred === null ? info : file.getLabelInfo(referred);
     const name = [source.name, info.name, from.name].find(text => text && !NO_NAME.test(text)) ?? '';
-    const color = info.hasColor ? info.color : source.hasColor ? source.color : from.color;
+    const color = info.hasColor
+      ? info.color
+      : source.hasColor
+        ? source.color
+        : (colorInside(referred ?? label) ?? from.color);
     if (source.isAssembly) {
       const inside = info.isComponent ? product(place, file.getLocation(label)) : place;
       for (const child of file.getChildren(referred ?? label)) visit(child, inside, { name, color });

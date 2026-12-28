@@ -64,13 +64,15 @@ describe('MCP sunucusu', () => {
     expect(v(await m.askFor('tools/call', { name: 'add_part', arguments: { type: 'box', description: 'x' } })).ok).toBe(
       true,
     );
-    for (const b of ['ors', 'stl', '3mf', 'obj']) {
+    for (const b of ['ors', 'stl', '3mf', 'obj', 'step', 'glb']) {
       const y = path.join(folder, `a.${b}`),
         r = v(await m.askFor('tools/call', { name: 'save', arguments: { format: b, path: y } }));
       expect(r.saved).toBe(y);
       expect(readFileSync(y).length).toBeGreaterThan(100);
     }
     expect(readFileSync(path.join(folder, 'a.3mf')).subarray(0, 2).toString()).toBe('PK');
+    expect(readFileSync(path.join(folder, 'a.step'), 'utf8')).toMatch(/^ISO-10303-21/);
+    expect(readFileSync(path.join(folder, 'a.glb')).subarray(0, 4).toString()).toBe('glTF');
     const e = await m.askFor('tools/call', {
       name: 'save',
       arguments: { format: 'stl', path: path.join(folder, 'a.stl') },
