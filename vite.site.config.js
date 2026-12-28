@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { PARTS } from './src/parts/index.js';
+import { PART_GROUP, SETS } from './src/parts/mechanisms-core.js';
 
 const root = resolve(import.meta.dirname, 'site');
 
@@ -21,7 +22,8 @@ function partCatalogue() {
       order: 'pre',
       handler: html =>
         html
-          .replace('%PART_COUNT%', Object.keys(PARTS).length)
+          .replace('%PART_COUNT%', Object.values(PARTS).filter(part => part.group !== PART_GROUP).length)
+          .replace('%SET_COUNT%', Object.keys(SETS).length)
           .replace(/<!-- part-catalogue:.*?-->/, `<ul class="catalogue">\n${items.join('\n')}\n</ul>`),
     },
   };

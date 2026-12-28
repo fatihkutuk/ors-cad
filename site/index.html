@@ -336,7 +336,7 @@
         <div class="strip" tabindex="0" role="region" aria-label="Ekran görüntüleri, yana kaydırılır">
           <figure>
             <img
-              src="./media/app/montaj.webp"
+              src="./media/app/assembly.webp"
               width="1800"
               height="1125"
               loading="lazy"
@@ -346,7 +346,7 @@
           </figure>
           <figure>
             <img
-              src="./media/app/eskiz.webp"
+              src="./media/app/sketch.webp"
               width="1800"
               height="1125"
               loading="lazy"
@@ -356,7 +356,7 @@
           </figure>
           <figure>
             <img
-              src="./media/app/vida.webp"
+              src="./media/app/screw.webp"
               width="1800"
               height="1125"
               loading="lazy"
@@ -368,7 +368,7 @@
           </figure>
           <figure>
             <img
-              src="./media/app/hareket.webp"
+              src="./media/app/motion.webp"
               width="1800"
               height="1125"
               loading="lazy"
@@ -380,7 +380,7 @@
           </figure>
           <figure>
             <img
-              src="./media/app/kart-kutusu.webp"
+              src="./media/app/board-box.webp"
               width="1800"
               height="1125"
               loading="lazy"
@@ -390,13 +390,45 @@
           </figure>
           <figure>
             <img
-              src="./media/app/dron.webp"
+              src="./media/app/ready-set.webp"
               width="1800"
               height="1125"
               loading="lazy"
-              alt="Tablaya dizilmiş drone kolları ve plakaları"
+              alt="Yerine oturtulmuş vidalı mengene takımı"
             />
-            <figcaption><b>5 inç drone gövdesi</b> Dört kol ve iki plaka, tablaya dizili açılır.</figcaption>
+            <figcaption>
+              <b>Hazır takım</b> Mengenenin bütün parçaları birlikte gelir, Montajla yerine oturtur.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="./media/app/drone-performance.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Drone tasarımcısının hesap ekranı: hıza göre süre ve tüketim eğrileri"
+            />
+            <figcaption><b>Drone hesabı</b> Süre, itki, akım ve ağırlık parça seçtikçe değişir.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="./media/app/drone-wiring.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Drone tasarımcısının kablo şeması: pil, ESC ve motorlar"
+            />
+            <figcaption><b>Kablo şeması</b> Hangi ucun nereye gittiğini, kablo kalınlığını ve boyunu yazar.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="./media/app/drone-flight.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Drone benzetimi: drone turuncu halkaya doğru uçuyor"
+            />
+            <figcaption><b>Uçuş benzetimi</b> Tasarladığın drone rüzgârda klavyeyle uçurulur.</figcaption>
           </figure>
         </div>
         <p class="strip-buttons live-only">
@@ -406,7 +438,7 @@
 
       <section class="parts" id="parts" aria-labelledby="parts-title">
         <div class="section-head">
-          <h2 id="parts-title">%PART_COUNT% hazır parça, hepsi ölçülü</h2>
+          <h2 id="parts-title">%PART_COUNT% hazır parça, %SET_COUNT% hazır takım</h2>
           <p>
             Parçayı seç, ölçüsünü yaz. Vida M3'ten M5'e geçer, dişlinin diş sayısı artar, kutu kartına göre değişir.
           </p>
@@ -445,8 +477,8 @@
             <div>
               <dt>Dişli tasarımı</dt>
               <dd>
-                Eş dişliyi ve eksen aralığını hesaplar, istenen orana göre dişli dizisi kurar. Konik dişli ve sonsuz
-                vida.
+                Eş dişliyi ve eksen aralığını hesaplar, istenen orana göre dişli dizisi kurar. Düz, helis, iç, konik
+                dişli, kremayer, sonsuz vida, cırcır ve Cenevre.
               </dd>
             </div>
             <!-- /depends: gears -->
@@ -480,6 +512,20 @@
               <dd>STL, 3MF ve OBJ alır, verir. SVG alır.</dd>
             </div>
             <div>
+              <dt>Hazır takımlar</dt>
+              <dd>
+                Mengene, pistonlu pompa, küresel vana, robot tutucu, iris, konveyör, lineer kızak ve benzerleri. Bir
+                ölçü değişince öteki parçalar ve vida boyları da uyar.
+              </dd>
+            </div>
+            <div>
+              <dt>Drone tasarımcısı</dt>
+              <dd>
+                Amacını seçersin, uyumlu motor, pil ve kart önerilir. Gövde ve pervane çizilir, süre ve itki hesaplanır,
+                kablo şeması ve sipariş listesi çıkar, uçuş benzetimde denenir.
+              </dd>
+            </div>
+            <div>
               <dt>Yapay zekâ bağlantısı</dt>
               <dd>
                 Claude Code gibi araçlar MCP ile aynı motoru kullanıp tasarım yapar. Adımları canlı izleyip
@@ -491,7 +537,6 @@
         <aside class="limits" aria-labelledby="limits-title">
           <h2 id="limits-title">Henüz yapamadıkları</h2>
           <ul>
-            <!-- If the sketch-constraints block above is cut, add here: <li>Eskizde kısıt yok.</li> -->
             <li>STEP dosyası açmaz ve kaydetmez.</li>
             <li>Kalıcı montaj eklemi yok. Birleşen parçalar sonradan birlikte sürüklenmez.</li>
             <li>
@@ -501,7 +546,14 @@
             <li>Hareket yalnız gösterimdir. Kuvvet, sürtünme, dayanım ve su akışı hesaplanmaz.</li>
             <li>Telefonda açılır ama tasarım için bilgisayar gerekir.</li>
             <li>Windows kurulum dosyası henüz yok.</li>
-            <li>Pompa, drone, robot, yaylı parçalar ve kart kutuları bilgisayarda sınandı, henüz basılıp denenmedi.</li>
+            <li>
+              Hazır takımlar, pompa, drone, robot, yaylı parçalar ve kart kutuları bilgisayarda sınandı, henüz basılıp
+              denenmedi.
+            </li>
+            <li>
+              Drone hesabı gerçek uçuşla denenmedi; ticari drone'larda süre ortalama %20, en çok %40 saptı. Kendi
+              yaptığın drone'u dışarıda uçurmadan önce SHGM'ye sor: uçuş yazılımının sertifikalı olması isteniyor.
+            </li>
           </ul>
           <p>
             Örs yapay zekâ yardımıyla geliştiriliyor. Sınırların tam listesi

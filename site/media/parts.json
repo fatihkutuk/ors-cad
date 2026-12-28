@@ -2,161 +2,171 @@
  {
   "group": "Bağlantı",
   "kinds": [
-   "imbusvida",
-   "civata",
-   "metalsomun",
-   "kelebek",
-   "arapul"
+   "socketScrew",
+   "bolt",
+   "nutMetal",
+   "wingNut",
+   "spacer"
   ]
  },
  {
   "group": "Delikler",
   "kinds": [
-   "civatadelik",
-   "yuvarlakdelik",
-   "karedelik",
-   "kanaldelik",
-   "havsadelik"
+   "boltHole",
+   "roundHole",
+   "rectHole",
+   "slotHole",
+   "countersunkHole"
   ]
  },
  {
   "group": "Mekanik",
   "kinds": [
-   "disli",
-   "planet",
-   "gt2",
-   "kremayer",
-   "yatak"
+   "gear",
+   "planetarySet",
+   "gt2Pulley",
+   "rack",
+   "pillowBlock"
   ]
  },
  {
   "group": "Yaylı parçalar",
   "kinds": [
-   "basmayay",
-   "cekmeyay",
-   "burulmayay",
-   "yayyuva",
-   "yaypim"
+   "compressionSpring",
+   "tensionSpring",
+   "torsionSpring",
+   "springPocket",
+   "springPin"
   ]
  },
  {
   "group": "Kutular ve IO",
   "kinds": [
-   "proje",
-   "kasa",
-   "iokutu",
-   "ioplaka",
-   "deliktapa"
+   "projectBox",
+   "enclosure",
+   "ioBox",
+   "ioPlate",
+   "blindPlug"
   ]
  },
  {
   "group": "Elektronik",
   "kinds": [
-   "kart",
-   "sensor",
-   "lcd",
-   "pil",
-   "kablokanal"
+   "board",
+   "sensorBracket",
+   "lcdBezel",
+   "batteryHolder",
+   "cableDuct"
   ]
  },
  {
   "group": "Robot ve RC",
   "kinds": [
-   "robotsase",
-   "ttmotor",
-   "n20motor",
-   "dgobek",
-   "bilyeteker"
+   "robotChassis",
+   "ttMotorMount",
+   "n20MotorClamp",
+   "dShaftHub",
+   "ballCaster"
   ]
  },
  {
-  "group": "Dron",
+  "group": "Drone",
   "kinds": [
-   "dronalt",
-   "dronust",
-   "dronkol",
-   "ucustab",
-   "motorzirh"
+   "droneBottomPlate",
+   "droneTopPlate",
+   "droneArm",
+   "flightAdapter",
+   "motorGuard"
   ]
  },
  {
   "group": "Su ve pompa",
   "kinds": [
-   "dispmil",
-   "perihortum",
-   "perigovde",
-   "perirotor",
-   "perikapak"
+   "gearPumpShaft",
+   "peristalticHose",
+   "peristalticBody",
+   "peristalticRotor",
+   "peristalticCover"
   ]
  },
  {
   "group": "Su ve boru",
   "kinds": [
-   "kelepce",
-   "manson",
-   "dirsek",
-   "te",
-   "tapa"
+   "pipeClamp",
+   "pipeSleeve",
+   "elbow",
+   "pipeTee",
+   "pipePlug"
   ]
  },
  {
   "group": "Bahçe ve sulama",
   "kinds": [
-   "damlakazik",
-   "hidrosepet",
-   "hidrokapak",
-   "fitilli",
-   "sulamaring"
+   "dripStake",
+   "hydroponicBasket",
+   "hydroponicLid",
+   "selfWateringBase",
+   "wateringRing"
   ]
  },
  {
   "group": "Temel",
   "kinds": [
-   "kutu",
-   "silindir",
-   "koni",
-   "kure",
-   "boru"
+   "box",
+   "cylinder",
+   "cone",
+   "sphere",
+   "pipe"
   ]
  },
  {
   "group": "Ev ve atölye",
   "kinds": [
-   "braket",
-   "kanca",
-   "telefon",
-   "petek",
-   "vazo"
+   "bracket",
+   "hook",
+   "phoneStand",
+   "honeycombGrid",
+   "twistedVase"
   ]
  },
  {
   "group": "Ofis ve masa",
   "kinds": [
-   "kitapdestek",
-   "kulaklik",
-   "kartvizit",
-   "cetvel",
-   "gonye"
+   "bookend",
+   "headphoneHook",
+   "cardHolder",
+   "ruler",
+   "setSquare"
   ]
  },
  {
   "group": "Oyun ve model",
   "kinds": [
-   "satranc",
-   "dama",
+   "chessPiece",
+   "checkerPiece",
    "domino",
-   "strescarki",
-   "figuraltlik"
+   "fidgetWheel",
+   "figureBase"
   ]
  },
  {
   "group": "Deneme baskıları",
   "kinds": [
-   "kalkup",
-   "tolerans",
-   "cikintitest",
-   "koprutest",
-   "katman"
+   "calibrationCube",
+   "toleranceTest",
+   "overhangTest",
+   "bridgeTest",
+   "firstLayerTest"
+  ]
+ },
+ {
+  "group": "Takım parçaları",
+  "kinds": [
+   "crankSliderFrame",
+   "crankSliderSpacer",
+   "crankSliderCrank",
+   "crankSliderRod",
+   "crankSliderSlider"
   ]
  }
 ]

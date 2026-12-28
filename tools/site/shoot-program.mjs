@@ -44,7 +44,7 @@ const look = (direction, scale = 0.8, shift = [0, 0, 0]) =>
       const { S, G, orb, cam } = window.ors;
       S.selected = new Set();
       S.draw();
-      G.look(way, null ?? boundsOf(), 0);
+      G.look(way, boundsOf(), 0);
       cam.position.sub(orb.target).multiplyScalar(share).add(orb.target);
       orb.target.add({ x: move[0], y: move[1], z: move[2] });
       cam.position.add({ x: move[0], y: move[1], z: move[2] });
@@ -165,11 +165,35 @@ await save('motion');
 await open({ project: 'Raspberry Pi 5 kutusu' });
 await look([0.6, -0.8, 0.62], 0.74);
 await click('Pi 5 kutusu', -14);
-await save('kart-kutusu');
+await save('board-box');
 
-await open({ project: '5 inç dron gövdesi' });
+// A ready set, put together and running
+await open({ project: 'Vidalı mengene' });
+await run('assembly');
+await page.waitForFunction(() => window.ors.assembly.status() && !window.ors.assembly.status().lasts, null, {
+  timeout: 60000,
+});
+await page.getByRole('button', { name: 'Birleştir', exact: true }).click();
+await page.waitForTimeout(1200);
 await look(ISO, 0.74);
-await save('drone');
+await save('ready-set');
+
+// The drone designer, as a first visitor walks through it
+await open({ document: { name: 'Drone', nodes: [], vars: [] } });
+await page.locator('#modes button').first().click();
+await page.getByRole('button', { name: 'Bununla başla' }).first().click();
+const step = name => page.locator('.drone-nav button', { hasText: name }).click();
+await step('Hesap');
+await page.waitForTimeout(5500); // the message about the chosen parts goes away
+await save('drone-performance');
+await step('Kablo');
+await page.waitForTimeout(1500);
+await save('drone-wiring');
+await step('Uçur');
+await page.waitForTimeout(1500);
+await page.getByRole('button', { name: 'Kendi uçsun' }).click();
+await page.waitForTimeout(9000);
+await save('drone-flight');
 
 await browser.close();
 await server.close();

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { PARTS } from '../src/parts/index.js';
 import { startEngine } from '../tools/site/engine.mjs';
 import { gearboxBodies } from '../tools/site/gearbox-design.mjs';
 import { gearboxPose, STAGE_RATIO } from '../site/scripts/gearbox-kinematics.js';
@@ -75,5 +76,18 @@ describe('site model files', () => {
     const { meshes } = unpackModel(new Uint8Array(readFileSync(`site/models/${name}.bin`)));
     expect(meshes.length).toBeGreaterThan(5);
     for (const mesh of meshes) expect(Math.max(...mesh.indices)).toBe(mesh.vertexCount - 1);
+  });
+
+  // The front page finds the moving parts by name; a renamed part would leave the scene empty
+  it('gearbox.bin has every part the front page moves', () => {
+    const { meshes } = unpackModel(new Uint8Array(readFileSync('site/models/gearbox.bin')));
+    const count = part => meshes.filter(mesh => mesh.part === part).length;
+    for (const part of ['sun', 'firstCarrier', 'secondCarrier', 'motorShaft']) expect(count(part), part).toBe(1);
+    expect(count('planetarySet')).toBe(1); // one planet, copied by the page
+  });
+
+  it('the part catalogue only names parts of the program', () => {
+    for (const { kinds } of JSON.parse(readFileSync('site/media/parts.json', 'utf8')))
+      for (const kind of kinds) expect(PARTS[kind], kind).toBeDefined();
   });
 });

@@ -37,7 +37,7 @@ export function buildSequence(engine, newBench, meshOf) {
     name: 'Gövde',
     shapes: shapes,
     height: DEPTH,
-    location: [0, DEPTH / 2, 0],
+    position: [0, DEPTH / 2, 0],
     rotation: [90, 0, 0],
   });
   const add = (state, nameOrId, extra = {}) => {
@@ -60,7 +60,7 @@ export function buildSequence(engine, newBench, meshOf) {
     type: 'box',
     name: 'Sac',
     sizes: { x: 120, y: 46, z: 5, r: 4 },
-    location: [0, 0, -5],
+    position: [0, 0, -5],
     color: '#66737f',
   });
   const screws = bench.is('screw', {
@@ -81,7 +81,7 @@ export function buildSequence(engine, newBench, meshOf) {
     type: 'bearing',
     name: 'Rulman',
     sizes: { kind: '608' },
-    location: [0, -4, PROFILE.archCenter],
+    position: [0, -4, PROFILE.archCenter],
     rotation: [90, 0, 0],
   });
   add('bearing', 'Rulman');

@@ -262,7 +262,7 @@ export function metals(screwRef, o, q, identity) {
         identity('nut'),
         'nut',
         h.nut,
-        `${itsName(screwRef.b)} ${h.nut.type === 'heatsetInsert' ? 'pirinç somun' : 'nut'}`,
+        `${itsName(screwRef.b)} ${h.nut.type === 'heatsetInsert' ? 'pirinç somun' : 'somun'}`,
         h.nut.type === 'heatsetInsert' ? BRASS_COLOR : METAL,
         screwRef,
         o,
