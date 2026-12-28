@@ -1,4 +1,4 @@
-// examples klasörünü üretir: npm run ornek
+// examples klasörünü üretir: npm run examples
 import { it } from 'vitest';
 import Module from 'manifold-3d';
 import fs from 'node:fs';

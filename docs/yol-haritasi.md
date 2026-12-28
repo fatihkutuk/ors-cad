@@ -3,10 +3,10 @@
 Hedef: sıfırdan ileri seviyeye, baştan sona iş gören açık kaynak bir tasarım programı. Önce 3B yazıcı için her şeyi kolayca tasarlamak, sonra oyun ve video için model, karakter ve animasyon, sonra simülasyon. Her aşama gerçekten çalışmadan sonrakine geçilmez.
 
 ## Şu an (0.2.0)
-297 hazır parça, 15 proje, akıllı vida, kendiliğinden montaj, motor ve dişli hareketi, çarpma denetimi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
+309 hazır parça, 47 hazır takım, 15 proje, drone tasarımcısı, eskiz ilişkileri, kırpma ve öteleme, akıllı vida, kendiliğinden montaj, motor ve dişli hareketi, çarpma denetimi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
 
 ## Eksikler
-Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, kalıcı montaj eklemleri, sürüm geçmişi, STEP.
+Bağlı çalışma düzlemi, sonradan düzenlenen dizi, kalıcı montaj eklemleri, sürüm geçmişi, STEP.
 
 ## Çekirdek kararı (27 Aralık 2026)
 
@@ -16,7 +16,7 @@ Eskiz kısıtları, bağlı çalışma düzlemi, sonradan düzenlenen dizi, kal�
 - **OCCT:** yuvarlatma, pah, kabuk ve STEP. Worker'da çalışır, ilk gerektiğinde yüklenir.
 - OCCT bir işlemi desteklemiyorsa ağ sonucu kullanılır ve arayüz bunu söyler. Ölçü geometriye sığmıyorsa ağ sonucuna dönülmez, hata verilir.
 
-Paket: `occt-wasm` 5.29.0 (OCCT LGPL-2.1, istisnasıyla). Ölçümler Node 22'de, `arac/cekirdek-deneme` ile tekrarlanabilir:
+Paket: `occt-wasm` 5.29.0 (OCCT LGPL-2.1, istisnasıyla). Ölçümler Node 22'de, `tools/kernel-benchmark` ile tekrarlanabilir:
 
 | | Manifold | OCCT |
 |---|---|---|
@@ -27,7 +27,7 @@ Paket: `occt-wasm` 5.29.0 (OCCT LGPL-2.1, istisnasıyla). Ölçümler Node 22'de
 | Kapalı kabuk (levha + silindir) | 500-650 ms | 21-32 ms |
 | STEP yaz ve geri oku | yok | denenen şekillerde hacim aynı |
 
-`cekirdekKur(wasm)` motoru dışarıdan aldığı için küçük bir uyarlayıcıyla 120 parçanın 104'ü **değiştirilmeden** geçerli OCCT katısı oldu (varsayılan ölçülerle, hacim farkı %2'nin altında). Kalan 16: 8 burgulu yükseltme (vida dişi), 6 üç boyutlu zarf, 1 öteleme, 1 bükme. Dişli yanakları, yazı ve eskiz eğrileri orada da çok kenarlıdır.
+`createKernel(wasm)` motoru dışarıdan aldığı için küçük bir uyarlayıcıyla 120 parçanın 104'ü **değiştirilmeden** geçerli OCCT katısı oldu (varsayılan ölçülerle, hacim farkı %2'nin altında). Kalan 16: 8 burgulu yükseltme (vida dişi), 6 üç boyutlu zarf, 1 öteleme, 1 bükme. Dişli yanakları, yazı ve eskiz eğrileri orada da çok kenarlıdır.
 
 Tamamen OCCT'ye geçilmedi: çok delikli parçada yaklaşık 10 kat yavaş ve üçgen ağı düzenlemeye uygun değil. Karşı gerekçe de geçerli: iki motor iki kat sınama demek. Codex'in uyarısı: *geçerli katı, doğru model demek değildir.* İki motor aynı kenarı farklı bölebilir; hacmin yanında işlemin hedefi de denetlenmeli.
 
@@ -51,7 +51,9 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | ✔ | Belge komutlarını arayüzden ayırma, parçalara kalıcı kimlik | Kaydet, aç, kopyala, geri al kimliği bozmaz |
 | ✔ | MCP: canlı izle ya da doğrudan çiz | Arayüzsüz üretilen `.ors` açılır, düzenlenir |
 | ✔ | Topluluk: kullanıcıların tasarımlarını paylaşması | İncelemeden geçen yayınlanır, lisansı seçilir, kaldırılabilir |
-| 7 | Eskiz kısıtları: paralel, dik, teğet, eşit, eş merkez; kırpma, öteleme | Bir ölçü değişince ilişkiler korunur, çelişki gösterilir |
+| ✔ | Eskiz kısıtları: paralel, dik, teğet, eşit, eş merkez; kırpma, öteleme | Bir ölçü değişince ilişkiler korunur, çelişki gösterilir |
+| ✔ | Drone modu: parça seçimi, gövde, pervane, hesap, kablo, benzetim, yapım rehberi | Hesap yayımlanmış ölçümle karşılaştırılır; gerçek uçuş denemesi hâlâ gerekli |
+| ✔ | Kod adları İngilizce, klasörler göreve göre | Eski `.ors` dosyaları açılır (sunucu kodu henüz Türkçe) |
 | 8 | OCCT ile kesin yuvarlatma, pah, kabuk ve STEP | STEP başka CAD programında açılır |
 | 9 | İşlem geçmişi, bağlı düzlem, montaj eklemleri (sabit, döner, kayar) | Robot kol sürüklenerek çalışır |
 | 10 | Windows kurulumu | Temiz bilgisayarda kurulur, açılır, kaldırılır |

@@ -2,7 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 // Program app.orscad.com'da, tanıtım sayfası orscad.com'da durur; ikisi aynı klasörden sunulur, hesap ve veritabanı ortaktır.
-// TASINDI false iken orscad.com da programı açar, tanıtım sayfasına /tanitim/ ile bakılır. Google istemcisinde https://app.orscad.com
+// SITE_MOVED false iken orscad.com da programı açar, tanıtım sayfasına /tanitim/ ile bakılır. Google istemcisinde https://app.orscad.com
 // "yetkili JavaScript kaynağı" olmadan true yapma: yeni adreste Google ile giriş çalışmaz.
 const SITE_MOVED = true;
 const target = process.argv[2] || 'cikti/yayin',

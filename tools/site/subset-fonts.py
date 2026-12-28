@@ -1,4 +1,4 @@
-"""Makes the small web fonts of the public site from the bundled ones: python arac/site/subset-fonts.py (needs fonttools and brotli)."""
+"""Makes the small web fonts of the public site from the bundled ones: python tools/site/subset-fonts.py (needs fonttools and brotli)."""
 from fontTools import subset
 from fontTools.ttLib import TTFont
 

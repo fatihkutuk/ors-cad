@@ -13,6 +13,6 @@
 - `npm run site:models`: 3B modeller ve örnek dosyalar, programın kendi motorundan (`tools/site/*-design.mjs`)
 - `npm run site:posters`: durağan resimler ve paylaşım görseli (Chrome ister)
 - `npm run site:shots`: programın ekran görüntüleri (Chrome ister)
-- `npm run site:catalogue`: parça listesinin resimleri, `npm run kucuk`tan sonra (Chrome ister)
+- `npm run site:catalogue`: parça listesinin resimleri, `npm run thumbnails`tan sonra (Chrome ister)
 
 Parça sayısı ve grup sayıları derlemede kitaplıktan okunur. `index.html` içindeki `depends:` yorumları, bir özelliğe bağlı olan ve o özellik yoksa silinecek satırları gösterir.

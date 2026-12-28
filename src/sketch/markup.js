@@ -56,7 +56,7 @@ export const DIALOG_HTML = `
   <button data-el="redo" title="Yinele">${icon(GLYPHS.redo)}</button>
   <button data-el="remove">Sil</button>
   <button data-el="onFace" title="Tabla yerine bir parçanın yüzüne çiz" hidden>Yüze çiz</button>
-  <span class="backlash"></span>
+  <span class="spacer"></span>
   <button data-el="cancel">Vazgeç</button>
   <button data-el="done" class="main">Katı yap</button>
 </div>
@@ -74,7 +74,7 @@ export const DIALOG_HTML = `
 </div>
 <div class="sketch-foot">
   <span data-el="hint"></span>
-  <span class="backlash"></span>
+  <span class="spacer"></span>
   <span data-el="freedom" class="sketch-freedom"></span>
   <span data-el="position" class="sketch-position"></span>
   <button data-el="image" class="small">Resim altlığı</button>

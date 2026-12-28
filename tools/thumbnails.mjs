@@ -1,4 +1,4 @@
-// Palet küçük resimlerini üretir: `npm run kucuk` (yerelde Chrome gerekir)
+// Palet küçük resimlerini üretir: `npm run thumbnails` (yerelde Chrome gerekir)
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import fs from 'fs';
@@ -11,7 +11,7 @@ const b = await chromium.launch({
   p = await b.newPage();
 p.on('console', m => m.type() === 'error' && console.log(m.text()));
 p.on('pageerror', e => console.log(e.message));
-await p.goto('http://localhost:5333/arac/kucuk.html');
+await p.goto('http://localhost:5333/tools/thumbnails.html');
 await p.waitForFunction(() => window.template, null, { timeout: 240000 });
 const v = await p.evaluate(() => [document.getElementById('c').toDataURL('image/webp', 0.82), window.finished]);
 fs.writeFileSync('src/assets/thumbnails.webp', Buffer.from(v[0].split(',')[1], 'base64'));

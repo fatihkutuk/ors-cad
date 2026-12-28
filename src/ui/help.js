@@ -180,7 +180,22 @@ export const TOPICS = [
         '**Katı yap** ile bitir.',
       ],
       'Katı yapınca kartta **Yükselt**, **Döndür** ya da **Boru, çubuk** seçilir. **Eskizi düzenle** ile çizime geri dönülür.',
-      'Paralel, teğet, eşit gibi kısıtlar henüz yok.',
+    ],
+  },
+  {
+    id: 'relations',
+    group: 'Çizim',
+    name: 'Eskizde ilişkiler, kırpma, öteleme',
+    search: 'kısıt constraint paralel dik teğet eşit eş merkez yatay dikey sabitle ölçü trim offset kırp ötele',
+    g: [
+      'İlişki verince çizim onu korur: bir ölçüyü değiştirirsin, ötekiler uyar.',
+      [
+        'Eskizin ikinci çubuğundan ilişkiyi seç: **Paralel**, **Dik**, **Eşit**, **Teğet**, **Eş merkez**, **Çakıştır**, **Orta**, **Yatay**, **Dikey**, **Sabitle**.',
+        'Kenara, köşeye ya da daireye tıkla. İki öğe isteyen ilişkide ikincisine de tıkla.',
+        '**Ölçü** (D) ile iki yerin arasına çizimi süren bir ölçü koy.',
+      ],
+      'Verdiğin ilişkiler sağdaki listede durur, oradan silinir. Birbirini tutmayan iki ilişki verirsen çizim bozulmaz, çelişenler gösterilir.',
+      '**Kırp** (T) kesişimler arasında kalan parçayı siler. **Ötele** (O) şeklin eşit uzaklıkta bir kopyasını çizer.',
     ],
   },
   {
@@ -355,7 +370,24 @@ export const TOPICS = [
       ],
       'Program mili deliğe, vida deliklerini birbirinin karşısına getirir. Hazır parçada da, senin çizdiğinde de çalışır. Milin deliğe girmesi için delik çapı 0,1 ile 0,5 mm kadar büyük olmalı; vidalanacak parçalarda deliklerin aralığı aynı olmalı.',
       'Yerinden oynamasını istemediğin parçayı kilitle: ötekiler ona gelir. Vidaları **Akıllı vida** ile sen koyarsın. **Baskıya diz** parçaları montajdan önceki yerlerine döndürür; STL almadan önce bunu yap.',
-      'Tam set örnekleri: **Tasarımlar › Hazır projeler** içinde Peristaltik pompa, Santrifüj pompa ve Dişli pompa.',
+      'Tam set örnekleri: parça listesindeki **Hazır takımlar** ve **Tasarımlar › Hazır projeler** içindeki pompalar.',
+    ],
+  },
+  {
+    id: 'sets',
+    group: 'Katı işlemleri',
+    name: 'Hazır takımlar: çalışan mekanizmalar',
+    search:
+      'mekanizma takım set krank mengene pompa vana tutucu iris kablo zinciri konveyör menteşe döner tabla kamera kaydırağı biyel kam',
+    g: [
+      'Hazır takım, bütün parçaları birlikte gelen çalışan bir düzenektir: mengene, pistonlu pompa, küresel vana, robot tutucu, iris, konveyör gibi. Satın alınacak vida, rulman ve motor da içindedir.',
+      [
+        'Parça listesinde türü **Hazır takımlar** yap, takıma tıkla. Parçalar baskıya hazır biçimde tablaya dizilir.',
+        '**Montajla** de: hepsi yerine oturur.',
+        '**Hareket** ile çalıştır. Bir tam turda çarpan parça varsa gösterilir.',
+        'Bir parçanın ölçüsünü değiştirince **Takımı da uydur** çıkar: öteki parçalar ve vida boyları da değişir.',
+      ],
+      'Takımlar bilgisayarda çarpışma için sınandı, ama basılıp denenmedi. Pompa ve vanaların sızdırmazlığı da denenmedi. Servo, T8 somun ve şırınga ölçüsü markaya göre değişir: basmadan önce kendi parçanı ölç.',
     ],
   },
   {
@@ -444,6 +476,30 @@ export const TOPICS = [
     ],
   },
   {
+    id: 'drone',
+    group: 'Drone',
+    name: 'Drone tasarımcısı',
+    search: 'drone iha multikopter quadcopter fpv motor pervane pil esc uçuş kartı lehim kablo uçur simülasyon rüzgâr',
+    g: [
+      'Üstteki **Drone** düğmesi ayrı bir ekran açar. Hiç drone yapmamış biri adımları sırayla izleyebilir; istediğin adıma sonradan dönebilirsin.',
+      {
+        l: [
+          ['Amaç', 'Ne için uçacağını seç, uygun parça takımı önerilsin'],
+          ['Parçalar', 'Motor, pil, ESC, uçuş kartı, alıcı, kamera. Uymayanın nedeni yazar'],
+          ['Gövde', 'Boy, kol kalınlığı, malzeme. **Tasarım ekranında aç** ile gövde normal parça olur'],
+          ['Pervane', 'Hazır pervane seç ya da kendin çiz'],
+          ['Hesap', 'Ağırlık, itki, havada kalma süresi, hız ve uyarılar'],
+          ['Kablo', 'Hangi uç nereye gider. İstersen uçuş kartının devresi de çizilir'],
+          ['Uçur', 'Benzetim. **Boşluk** motorları açar ve kapatır, rüzgâr verilebilir'],
+          ['Yap', 'Sipariş listesi, yapım adımları ve uçuş kuralları'],
+        ],
+      },
+      'Uçuş süresi hesabı altı ticari drone ile karşılaştırıldı: ortalama %20, en kötüsünde %40 saptı. Hesap ve benzetim, bu programla yapılmış gerçek bir drone ile denenmedi. Ayar dosyaları gerçek karta yüklenmedi, devre çizimi üretilmedi.',
+      'Türkiye’de uçuş yazılımının sertifikalı olması isteniyor (SHT-İHA, Madde 23). Kendi yaptığın drone’u dışarıda uçurmadan önce SHGM’ye sor. **Yap** adımındaki **Uçuş kuralları** bölümünü oku.',
+      'Masadaki bütün denemeleri pervaneleri takmadan yap.',
+    ],
+  },
+  {
     id: 'mcp',
     group: 'Yapay zekâ',
     name: 'Yapay zekâya çizdirme',
@@ -526,9 +582,9 @@ export const TOPICS = [
     id: 'limits',
     group: 'Yardım',
     name: 'Bugünkü sınırlar',
-    search: 'yapamıyor eksik step montaj kısıt',
+    search: 'yapamıyor eksik step montaj',
     g: [
-      'Eskiz kısıtları, kalıcı montaj eklemleri (menteşe, kızak gibi), STEP, işlem geçmişi ağacı henüz yok. **Montajla** yalnız yuvarlak mil, delik ve vida deliklerinden eşler; köşeli geçmeleri bulamaz. Hareket motor, dişli, kasnak, kremayer ve millerde çalışır; dişlinin dayanımı, ısınması ve verimi hesaplanmaz, konik dişliler düz dişlidir (spiral yok); çarpma aralıklı açılarda denetlenir, su akışı ve kuvvet hesaplanmaz. Akıllı vida, parça taşınınca peşinden gitmez. Eğri yüzeylerin birleştiği kenarlarda yuvarlatma ve pah çoğunlukla yapılamaz. Bazı hazır parçalar gerçek yazıcıda denenmedi: pompa, drone, robot, yaylı parçalar ve kart kutuları bunların içinde. Klon kartlarda konektör yeri değişebilir, basmadan önce kendi kartını ölç.',
+      'Kalıcı montaj eklemleri (menteşe, kızak gibi), STEP, işlem geçmişi ağacı henüz yok. **Montajla** yalnız yuvarlak mil, delik ve vida deliklerinden eşler; köşeli geçmeleri bulamaz. Hareket motor, dişli, kasnak, kremayer ve millerde çalışır; dişlinin dayanımı, ısınması ve verimi hesaplanmaz, konik dişliler düz dişlidir (spiral yok); çarpma aralıklı açılarda denetlenir, su akışı ve kuvvet hesaplanmaz. Akıllı vida, parça taşınınca peşinden gitmez. Eğri yüzeylerin birleştiği kenarlarda yuvarlatma ve pah çoğunlukla yapılamaz. Bazı hazır parçalar gerçek yazıcıda denenmedi: hazır takımlar, pompa, drone, robot, yaylı parçalar ve kart kutuları bunların içinde. Drone hesabı gerçek uçuşla denenmedi. Klon kartlarda konektör yeri değişebilir, basmadan önce kendi kartını ölç.',
       'Örs açık kaynaktır (MIT) ve yapay zekâ yardımıyla geliştirilmektedir.',
     ],
   },
