@@ -520,6 +520,7 @@ export const TOPICS = [
         ],
       },
       'Her poz, zaman çizgisinin durduğu ana anahtar olarak yazılır. Anahtarı sürükleyerek zamanını değiştirirsin.',
+      'Çıktı sayfasında kamera bütün hareketi içine alır. Görünümü sen çevirdiysen öyle kalır; **Tamamını göster** yeniden sığdırır.',
       'Kendi tasarımını iki yolla oynatırsın. **Parça parça:** parçalar sert kalır, eklemler deliklerden bulunur; robot kol gibi. **Bükülen:** çizdiğin figürün içine iskelet yerleşir, noktaları sürükleyerek düzeltirsin. Tek parça gövde daha düzgün bükülür.',
       'Yüz ifadesi, tek tek parmak ve kumaş hareketi yoktur; dışarıdan karakter ya da hareket dosyası alınmaz. Video sessizdir ve Chrome’da denendi. GLB dosyası Blender’da denendi, oyun motorlarında henüz denenmedi.',
     ],
