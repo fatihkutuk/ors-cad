@@ -17,6 +17,7 @@ export const LIMITS = {
 };
 
 const OTHER_EDGES = 8; // tried when the nearest one gives no cut
+const MANY = 400; // corners of a hull: with more the engine gets slow and nothing gets better
 const SLICES = 6; // cuts through a round face, twice as many slices
 
 function readMesh(solid) {
@@ -211,9 +212,8 @@ function around({ normal, corners }) {
  * A piece with such a face is cut like a cake: every slice then stands on its own points.
  */
 function cutRoundFaces(hull) {
-  const mesh = readMesh(hull);
   let round = null;
-  for (const face of facesOf(mesh)) {
+  for (const face of facesOf(readMesh(hull))) {
     if (face.corners.length < 5) continue;
     const { middle, flat, area, areaOf } = around(face);
     const quarter = flat.length / 4;
@@ -241,6 +241,37 @@ function cutRoundFaces(hull) {
   const pieces = slices.map(cornersOf);
   slices.forEach(slice => slice !== hull && slice.delete());
   return pieces;
+}
+
+/** What a flat floor feels of a part, whatever pockets it has: the corners of its hull. */
+export function hullCorners(solid) {
+  const full = solid.hull();
+  const { min, max } = full.boundingBox();
+  // Finely rounded corners would only add points
+  const plain = full.simplify(Math.max(0.01, Math.hypot(...minus(max, min)) * 0.0002));
+  const hull = plain.hull();
+  const { points } = readMesh(hull);
+  for (const item of [full, plain, hull]) item.delete();
+  return Float32Array.from((points.length > MANY ? outermost(points, MANY * 4) : points).flat());
+}
+
+/** The points that lie farthest out in some direction: all sharp corners and an even share of the round ones. */
+function outermost(points, directions) {
+  const kept = new Set();
+  for (let index = 0; index < directions; index += 1) {
+    // Spread evenly over a sphere by the golden angle
+    const height = 1 - (2 * index + 1) / directions;
+    const around = index * Math.PI * (3 - Math.sqrt(5));
+    const flat = Math.sqrt(1 - height * height);
+    const direction = [flat * Math.cos(around), flat * Math.sin(around), height];
+    let [best, far] = [0, -Infinity];
+    points.forEach((point, number) => {
+      const reach = dot(direction, point);
+      if (reach > far) [best, far] = [number, reach];
+    });
+    kept.add(points[best]);
+  }
+  return [...kept];
 }
 
 /**

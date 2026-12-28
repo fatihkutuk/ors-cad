@@ -5,10 +5,11 @@ import { readings } from '../recording.js';
 import { energy, mass, number, short } from './format.js';
 
 const VALUES = [
-  { id: 'speed', name: 'Hız', unit: 'm/s', read: value => value.speed },
-  { id: 'height', name: 'Yükseklik', unit: 'mm', read: value => value.height },
-  { id: 'spin', name: 'Dönme', unit: 'tur/dk', read: value => value.spin },
-  { id: 'energy', name: 'Enerji', unit: 'mJ', read: value => value.kinetic + value.potential },
+  // least: the graph never shows less than this, or a tremble nobody can see would look like a mountain
+  { id: 'speed', name: 'Hız', unit: 'm/s', least: 0.02, read: value => value.speed },
+  { id: 'height', name: 'Yükseklik', unit: 'mm', least: 1, read: value => value.height },
+  { id: 'spin', name: 'Dönme', unit: 'tur/dk', least: 5, read: value => value.spin },
+  { id: 'energy', name: 'Enerji', unit: 'mJ', least: 0.1, read: value => value.kinetic + value.potential },
 ];
 const POINTS = 240;
 const SIZE = { width: 252, height: 96 };
@@ -47,7 +48,7 @@ export function createReadout() {
     let low = Math.min(0, ...list);
     let high = Math.max(...list);
     if (shown.id === 'height' || shown.id === 'energy') low = Math.min(...list);
-    if (high - low < 1e-3 * Math.max(1, Math.abs(high))) [low, high] = [low - 0.5, high + 0.5];
+    if (high - low < shown.least) high = low + shown.least;
     const [left, right, top, bottom] = [2, SIZE.width - 2, 14, SIZE.height - 14];
     const x = moment => left + (duration ? moment / duration : 0) * (right - left);
     const y = value => bottom - ((value - low) / (high - low)) * (bottom - top);

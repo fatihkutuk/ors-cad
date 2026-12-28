@@ -2,7 +2,7 @@
 // a part with holes or pockets is cut into convex pieces. Lengths in world millimetres. No DOM.
 
 import { cylinders } from '../../assembly/solver.js';
-import { convexPieces } from './convex-pieces.js';
+import { convexPieces, hullCorners } from './convex-pieces.js';
 import { add, cross, dot, length, subtract, unit } from './vector.js';
 
 const SIMPLIFY = 0.004; // mm: joins triangles that hardly differ, well under any printed gap
@@ -26,7 +26,7 @@ export function collisionShape(wasm, { positions, indices }, properties, limits)
     if (bar) return { kind: 'cylinder', ...bar, error: 0, complete: true };
     const box = convex && pieces.length === 1 && asBox(pieces[0]);
     if (box) return { kind: 'box', ...box, error: 0, complete: true };
-    return { kind: convex ? 'convex' : 'pieces', pieces, error, complete };
+    return { kind: convex ? 'convex' : 'pieces', pieces, corners: hullCorners(solid), error, complete };
   } finally {
     solid.delete();
   }

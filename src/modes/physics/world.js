@@ -15,14 +15,19 @@ const TORQUE = PER_METRE ** 2; // N m to kg unit² / s²
 export const STEP = 1 / 480; // seconds, chosen by measurement: docs/physics.md
 const ITERATIONS = 8;
 const STIFFNESS = 240; // Hz: how hard contacts push back. Softer lets a pile sink, harder shakes it
-const STILL = 0x0002fffd; // still bodies are in group 2 and touch everything but each other
+// Who touches whom: the group of a shape in the upper half, the groups it touches in the lower half.
+// A part cut into many pieces meets other parts with its pieces and the floor with its feet.
+const MOVING = 0x0001ffff;
+const STILL = 0x0002fffd; // everything but each other
+const FLOOR = 0x00040009;
+const FEET = 0x00080004;
+const PIECES = 0x00100013;
 // The engine never lets anything go faster than four of its length units in a hundredth of a second, and pushes parts that start
 // inside each other apart at a speed that grows with it: a unit of 100 mm allows 40 m/s and a gentle push.
 const SIZE = 10;
 export const FASTEST = 40; // m/s
 const SLACK = 0.01; // mm: overlap the engine leaves alone
 const PREDICTION = 0.02; // mm: looking further ahead closes narrow gaps
-const MOVING = 0x0001ffff;
 const VALUES = 13; // numbers for each body in a frame: place 3, turn 4, speed 3, spin 3
 
 const vector = ([x, y, z], scale = 1) => ({ x: x * scale, y: y * scale, z: z * scale });
@@ -74,7 +79,7 @@ export function createSimulation(engine, scene) {
       new engine.ColliderDesc(new engine.HalfSpace({ x: 0, y: 0, z: 1 }))
         .setTranslation(0, 0, height * UNIT)
         .setDensity(0)
-        .setCollisionGroups(STILL)
+        .setCollisionGroups(FLOOR)
         .setFriction(friction)
         .setRestitution(0),
       ground,
@@ -257,10 +262,10 @@ function addBody(engine, world, body) {
       .setAngvel(vector(body.spin ?? [0, 0, 0]));
   }
   const rigid = world.createRigidBody(description);
-  for (const collider of describeShape(engine, body))
+  for (const { collider, groups = MOVING } of describeShape(engine, body))
     world.createCollider(
       collider
-        .setCollisionGroups(fixed ? STILL : MOVING)
+        .setCollisionGroups(fixed ? STILL : groups)
         .setDensity(0) // the mass comes from the solid itself
         .setFriction(body.friction)
         .setRestitution(0), // impacts.js does the bouncing
@@ -280,7 +285,7 @@ function isSound(piece) {
 }
 
 /** shape: { kind: 'ball' | 'box' | 'cylinder' | 'convex' | 'pieces', ... } of collision-shape.js, in world millimetres. */
-function describeShape(engine, { shape, centre }) {
+function describeShape(engine, { shape, centre, fixed }) {
   const place = point => subtract(point, centre).map(value => value * UNIT);
   const corners = points => {
     const moved = new Float32Array(points.length);
@@ -289,12 +294,14 @@ function describeShape(engine, { shape, centre }) {
     return moved;
   };
   if (shape.kind === 'ball')
-    return [engine.ColliderDesc.ball(shape.radius * UNIT).setTranslation(...place(shape.centre))];
+    return [{ collider: engine.ColliderDesc.ball(shape.radius * UNIT).setTranslation(...place(shape.centre)) }];
   if (shape.kind === 'box')
     return [
-      engine.ColliderDesc.cuboid(...shape.half.map(value => value * UNIT))
-        .setTranslation(...place(shape.centre))
-        .setRotation(turn(shape.turn)),
+      {
+        collider: engine.ColliderDesc.cuboid(...shape.half.map(value => value * UNIT))
+          .setTranslation(...place(shape.centre))
+          .setRotation(turn(shape.turn)),
+      },
     ];
   const hulls = list => {
     if (list.length === 1) return engine.ColliderDesc.convexHull(corners(list[0]));
@@ -306,15 +313,42 @@ function describeShape(engine, { shape, centre }) {
       engine.CompoundFlags.FIX_INTERNAL_EDGES,
     );
   };
-  if (shape.kind === 'cylinder')
-    return [
-      // A little shorter than its feet, so the bar stands on them
-      engine.ColliderDesc.cylinder((shape.half - Math.min(0.05, shape.half / 20)) * UNIT, shape.radius * UNIT)
-        .setTranslation(...place(shape.centre))
-        .setRotation(turn(turnBetween([0, 1, 0], shape.axis))), // the engine stands its cylinders along y
-      hulls(shape.feet),
-    ];
-  return [hulls(shape.pieces)];
+  if (shape.kind === 'cylinder') {
+    // A little shorter than its feet, so the bar stands on them
+    const half = shape.half - Math.min(0.05, shape.half / 20);
+    const bar = engine.ColliderDesc.cylinder(half * UNIT, shape.radius * UNIT)
+      .setTranslation(...place(shape.centre))
+      .setRotation(turn(turnBetween([0, 1, 0], shape.axis))); // the engine stands its cylinders along y
+    return [{ collider: bar }, { collider: hulls(shape.feet) }];
+  }
+  const pieces = hulls(shape.pieces);
+  if (!shape.corners || fixed) return [{ collider: pieces }];
+  return [
+    { collider: pieces, groups: PIECES },
+    { collider: feet(engine, corners(shape.corners)), groups: FEET },
+  ];
+}
+
+/**
+ * The corners of a part, three to a triangle. A flat floor touches a convex shape only at its corners, and the engine
+ * looks at every corner of a triangle but at four corners at most of a piece: a round foot then rocks and creeps.
+ */
+function feet(engine, points) {
+  const count = points.length / 3;
+  const third = Math.ceil(count / 3);
+  const at = index => {
+    const start = (index % count) * 3;
+    return { x: points[start], y: points[start + 1], z: points[start + 2] };
+  };
+  const triangles = Array.from(
+    { length: third },
+    (_, index) => new engine.Triangle(at(index), at(index + third), at(index + 2 * third)),
+  );
+  return engine.ColliderDesc.compound(
+    triangles,
+    triangles.map(() => ({ x: 0, y: 0, z: 0 })),
+    triangles.map(() => NO_TURN),
+  );
 }
 
 function addJoint(engine, world, byId, ground, joint) {

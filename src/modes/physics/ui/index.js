@@ -198,7 +198,11 @@ export function openPhysicsMode(host) {
       });
       if (matched) store.note({ source: next, setups: { ...store.project.setups, [next]: matched.setup } });
       else store.note({ source: next });
-      if (matched?.dropped) shell.toast('Tasarımdan silinen parçaların ayarları ve eklemleri kaldırıldı.');
+      const news = [
+        matched?.dropped && 'Tasarımdan silinen parçaların ayarları ve eklemleri kaldırıldı.',
+        matched?.changedJoints.size && 'Eklemli bir parça tasarımda değişti: "Eklemler" bölümüne bak.',
+      ].filter(Boolean);
+      if (news.length) shell.toast(news.join(' '));
     } else store.note({ source: next });
     Object.assign(view, { joint: null, placing: null });
     view.trial.result = null;

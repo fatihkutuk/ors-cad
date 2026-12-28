@@ -8,6 +8,7 @@ import { jointMark, stretchSpring } from './joint-marks.js';
 import { disposeTree, partMesh, shapeMesh } from './part-meshes.js';
 
 const list = ({ x, y, z }) => [x, y, z];
+const READINGS = 300; // pixels the readings take on the right
 
 /** onFrame(seconds) and onPick(event) as in viewport.js. */
 export function createStage(canvas, { onFrame, onPick }) {
@@ -115,7 +116,35 @@ export function createStage(canvas, { onFrame, onPick }) {
     box.expandByVector(size.multiplyScalar(0.14));
     viewport.aim(box);
     viewport.controls.maxPolarAngle = withFloor ? 1.52 : Math.PI; // never from under the floor
+    fitBeside(box);
     if (reach !== before && content.scene) setMarks(content.scene.joints);
+  }
+
+  /** Moves the camera until the box fills the part of the picture that the readings on the right leave free. */
+  function fitBeside(box) {
+    const { controls } = viewport;
+    const right = 1 - (2 * READINGS) / Math.max(canvas.clientWidth, READINGS * 2);
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(
+      index =>
+        new THREE.Vector3(...['x', 'y', 'z'].map((axis, bit) => (index & (1 << bit) ? box.max[axis] : box.min[axis]))),
+    );
+    for (let round = 0; round < 4; round += 1) {
+      camera.updateMatrixWorld();
+      const seen = new THREE.Box3().setFromPoints(corners.map(corner => corner.clone().project(camera)));
+      const wide = (seen.max.x - seen.min.x) / ((right + 1) * 0.94);
+      const high = (seen.max.y - seen.min.y) / 1.7;
+      const away = camera.position.clone().sub(controls.target);
+      const half = Math.tan((camera.fov * Math.PI) / 360) * away.length();
+      const aside = ((seen.max.x + seen.min.x - (right - 1)) / 2) * half * camera.aspect;
+      const up = ((seen.max.y + seen.min.y) / 2) * half;
+      const shift = new THREE.Vector3()
+        .addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), aside)
+        .addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), up);
+      controls.target.add(shift);
+      camera.position.copy(controls.target).addScaledVector(away, Math.max(wide, high));
+      camera.updateProjectionMatrix();
+      controls.update();
+    }
   }
 
   function paint() {

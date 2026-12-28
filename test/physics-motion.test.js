@@ -108,7 +108,7 @@ describe('temas', () => {
       run(kit.engine, { floor, bodies: [{ id: 'a', friction: 0.3, bounce: 0.4, shape, ...mass }] }, 0.6, state => {
         far = Math.max(far, Math.hypot(...[0, 1, 2].map(axis => state[axis] - solid.centre[axis])));
       });
-      expect(far, type).toBeLessThan(0.3);
+      expect(far, type).toBeLessThan(0.05);
     }
   });
 
