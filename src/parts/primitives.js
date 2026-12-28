@@ -133,6 +133,7 @@ export const BASICS = {
   box: {
     name: 'Kutu',
     group: 'Temel',
+    search: 'küp dikdörtgen',
     len: ['x', 'y', 'z'],
     fields: {
       x: f('En', 40),
