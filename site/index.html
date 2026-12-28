@@ -509,7 +509,7 @@
             </div>
             <div>
               <dt>Dosya</dt>
-              <dd>STL, 3MF ve OBJ alır, verir. SVG alır.</dd>
+              <dd>STEP, STL, 3MF ve OBJ alır, verir. SVG alır, GLB verir.</dd>
             </div>
             <div>
               <dt>Hazır takımlar</dt>
@@ -526,6 +526,20 @@
               </dd>
             </div>
             <div>
+              <dt>Animasyon</dt>
+              <dd>
+                Hazır insan, robot ve dört ayaklı karakter ya da kendi tasarımın yürür, koşar, poz verir. Hareketli GLB
+                ve video olarak indirilir.
+              </dd>
+            </div>
+            <div>
+              <dt>Fizik</dt>
+              <dd>
+                Parçalar düşer, devrilir, çarpışır; menteşe, kızak, yay ve motorla bağlanır. Ağırlık ve denge hacimden
+                hesaplanır.
+              </dd>
+            </div>
+            <div>
               <dt>Yapay zekâ bağlantısı</dt>
               <dd>
                 Claude Code gibi araçlar MCP ile aynı motoru kullanıp tasarım yapar. Adımları canlı izleyip
@@ -537,13 +551,13 @@
         <aside class="limits" aria-labelledby="limits-title">
           <h2 id="limits-title">Henüz yapamadıkları</h2>
           <ul>
-            <li>STEP dosyası açmaz ve kaydetmez.</li>
+            <li>İçe alınan STEP dosyası üçgen ağa döner; içindeki ölçüler değiştirilemez.</li>
             <li>Kalıcı montaj eklemi yok. Birleşen parçalar sonradan birlikte sürüklenmez.</li>
             <li>
               Eğri yüzeylerin birleştiği kenarlar çoğunlukla yuvarlatılamaz. Program bozuk parça üretmek yerine hata
               verir.
             </li>
-            <li>Hareket yalnız gösterimdir. Kuvvet, sürtünme, dayanım ve su akışı hesaplanmaz.</li>
+            <li>Fizik ekranında parçalar eğilmez ve kırılmaz. Dayanım ve su akışı hesaplanmaz.</li>
             <li>Telefonda açılır ama tasarım için bilgisayar gerekir.</li>
             <li>Windows kurulum dosyası henüz yok.</li>
             <li>

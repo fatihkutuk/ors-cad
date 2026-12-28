@@ -12,6 +12,10 @@ Tarayıcıda çalışan, açık kaynak 3B tasarım programı: [app.orscad.com](h
 
 **Drone tasarımcısı:** ayrı bir ekran. Amacını seçersin, uyumlu motor, pil, ESC ve uçuş kartı önerilir; gövdeyi ve pervaneyi çizersin; ağırlık, itki, uçuş süresi ve hız hesaplanır; kablo şeması, uçuş kartı devresi, sipariş listesi ve yapım adımları çıkar. Uçuşu rüzgârda klavyeyle denersin. Hesapların kaynağı ve hatası: [`docs/drone-physics.md`](docs/drone-physics.md). Önce [sınırları](#drone-sınırları) oku.
 
+**Animasyon:** ayrı bir ekran. Hazır insan, robot ve dört ayaklı karakterler ya da kendi tasarımın. Yürüyüş, koşu, zıplama gibi düzenlenebilir hareketler, eli ayağı sürükleyerek poz verme, zaman çizelgesi. Çıktı: iskeletli ve hareketli GLB, MP4, WebM, PNG.
+
+**Fizik:** ayrı bir ekran. Parçalarını düşür, devir, üst üste koy; menteşe, kızak, yay ve motorla bağla. Ağırlık ve denge parçanın gerçek hacminden hesaplanır. Düşme, kayma, yuvarlanma ve sarkaç denemelerinde formülden sapma %1'in, devrilme açısında %3'ün altındadır ([ölçümler](docs/physics.md)).
+
 **İşlemler:** kenar yuvarlatma, pah, yüz çekme, yan yüze eğim, içini boşaltma, geçme pimli bölme, birleştirme, delik, kesişim, aynalama, sıra, ızgara, daire ve yol boyunca dizme, hizalama, yüzeye koyma. Kenar ve yüz işlemleri parçada kayıtlı kalır, sonradan ölçüsü değiştirilir ya da kapatılır.
 
 **Akıllı vida:** yüze tıklayınca delik, baş yuvası, somun yuvası, vida ve somun birlikte yerleşir; boyunu parçaların kalınlığından seçer. Birini değiştirince ötekileri de değiştirmeyi sorar.
@@ -85,7 +89,7 @@ Kod İngilizce, arayüz Türkçedir. Katkı vermek için: [CONTRIBUTING.md](CONT
 
 Web sürümü `main` dalından kendiliğinden derlenir (`.github/workflows/publish.yml`) ve `yayin` dalına yazılır. Sunucuyu kendin kurmak için `sunucu/.env.example` dosyasına bak.
 
-Kullanılanlar: [Manifold](https://github.com/elalish/manifold) (geometri, WebAssembly, Apache-2.0), [occt-wasm](https://www.npmjs.com/package/occt-wasm) ile [Open CASCADE](https://dev.opencascade.org) (STEP için katı motoru, LGPL-2.1 ve istisnası; ayrı dosya olarak yüklenir, lisansı `public/licences/occt` içinde), [three.js](https://threejs.org) (3B görünüm, MIT), [opentype.js](https://github.com/opentypejs/opentype.js) (yazı, MIT), [fflate](https://github.com/101arrowz/fflate) (3MF, MIT), [Vite](https://vite.dev) ve [Vitest](https://vitest.dev). Yazı tipleri OFL lisanslı, lisansları `public/yazi` içinde.
+Kullanılanlar: [Manifold](https://github.com/elalish/manifold) (geometri, WebAssembly, Apache-2.0), [Rapier](https://rapier.rs) (fizik, Apache-2.0), [occt-wasm](https://www.npmjs.com/package/occt-wasm) ile [Open CASCADE](https://dev.opencascade.org) (STEP için katı motoru, LGPL-2.1 ve istisnası; ayrı dosya olarak yüklenir, lisansı `public/licences/occt` içinde), [three.js](https://threejs.org) (3B görünüm, MIT), [opentype.js](https://github.com/opentypejs/opentype.js) (yazı, MIT), [fflate](https://github.com/101arrowz/fflate) (3MF, MIT), [Vite](https://vite.dev) ve [Vitest](https://vitest.dev). Yazı tipleri OFL lisanslı, lisansları `public/yazi` içinde.
 
 ## Sınırlar
 
@@ -94,6 +98,20 @@ Kalıcı montaj bağlantıları yok. İçe alınan STEP üçgen ağına döner, 
 Hazır takımların, pompa, drone, robot, yaylı parçalar ve kart kutularının birbirine uyduğu bilgisayarda sınandı, ama henüz basılıp denenmedi. Klon kartlarda konektör yeri, soket ve rakorlarda delik çapı markaya göre değişebilir: önce kendininkini ölç. Yayın kuvveti hesaplanmaz. Basılan kutular su geçirmez değildir ve şebeke geriliminde (220 V) yalıtım ya da yangın güvencesi vermez.
 
 Hazır takımlarda pompa ve vanaların sızdırmazlığı denenmedi; paletli pompada mil keçesi yoktur. Servo, T8 somun, lineer rulman yuvası ve şırınga ölçüsü markaya göre değişir.
+
+### Fizik sınırları
+
+- Parçalar katı sayılır: eğilmez, kırılmaz; çarpma kuvveti ve dayanım verilmez.
+- Sürtünme ve zıplama tipik değerlerdir, bir kısmı tahminidir. Sonuçlar formüllerle karşılaştırıldı, gerçek parçayla denenmedi.
+- Çok karmaşık parçalarda küçük delikler daralmış sayılır ve vida dişleri birbirine geçmez; ekran bunu söyler. Başka bir parçanın üstünde yuvarlanan delikli tekerlek gerçekte olduğundan yavaş gider.
+- Çok sayıda karmaşık parça bir aradayken hareket yavaş oynar.
+
+### Animasyon sınırları
+
+- Yüz ifadesi, tek tek parmak ve kumaş hareketi yok. Dışarıdan karakter ya da hareket dosyası alınmaz.
+- Video sessizdir ve WebCodecs destekleyen bir tarayıcı ister; Chrome'da denendi.
+- Hareketler arka arkaya dizilince geçiş anında ayak kayabilir. Ayrı parçalardan çizilen figürün omuz ve kalçasında ek yeri görünür.
+- GLB dosyası Blender 5.2'de denendi, oyun motorlarında henüz denenmedi.
 
 ### Drone sınırları
 

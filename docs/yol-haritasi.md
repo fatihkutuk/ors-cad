@@ -65,9 +65,10 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | 9 | İşlem geçmişi, bağlı düzlem, montaj eklemleri (sabit, döner, kayar) | Robot kol sürüklenerek çalışır |
 | 10 | Windows kurulumu | Temiz bilgisayarda kurulur, açılır, kaldırılır |
 | 11 | Oyun modeli: malzeme, UV, sadeleştirme, GLB | Oyun motorunda doğru ölçüyle açılır |
-| 12 | Karakter animasyonu: iskelet, ağırlık, poz, zaman çizelgesi | Animasyonlu GLB başka motorda oynar |
+| ✔ | Karakter animasyonu: iskelet, ağırlık, poz, zaman çizelgesi, hazır hareketler, video | Animasyonlu GLB Blender'da oynar; oyun motorunda deneme hâlâ gerekli |
 | 13 | Oyun ve video: sahne, kamera, ışık, kurgu | Etkileşimli sahne, resim dizisi ve video çıkar |
-| 14 | Benzetim: temas, yer çekimi, dayanım tahmini | Bilinen örneklerle hata payı ölçülür |
+| ✔ | Fizik: temas, yer çekimi, sürtünme, eklem, yay, motor | Bilinen sonuçlu deneylerle hata payı ölçüldü ([docs/physics.md](physics.md)); gerçek parçayla deneme hâlâ gerekli |
+| 14 | Dayanım tahmini: parça nerede eğilir ya da kırılır | Bilinen örneklerle hata payı ölçülür |
 
 Codex'ten ayrılan yer: MCP'yi eskiz kısıtları ve OCCT'den sonraya koyuyordu. Öne alındı, çünkü canlı izlenen çizim aynı zamanda programı öğretir; yalnız ön koşulu olan 4. adım yerinde duruyor.
 

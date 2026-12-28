@@ -39,7 +39,7 @@ export const TOOL = {
   ...Object.fromEntries(
     MODES.map(mode => [
       `mode-${mode.id}`,
-      [`${mode.title} tasarla`, '', () => app.modes.open(mode.id), () => true, mode.search],
+      [mode.command ?? `${mode.title} tasarla`, '', () => app.modes.open(mode.id), () => true, mode.search],
     ]),
   ),
   gear: [
