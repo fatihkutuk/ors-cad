@@ -2,6 +2,7 @@
 
 import { findArcs } from './outline.js';
 import { planarFaces } from './facets.js';
+import { bodiesOf } from './bodies.js';
 
 const RADIANS = Math.PI / 180;
 const ORIGIN = { x: 0, y: 0, z: 0 };
@@ -27,24 +28,36 @@ export function createBrep(occt) {
 
   const together = shapes => (shapes.length === 1 ? shapes[0] : occt.makeCompound(shapes));
 
-  /** islands: [[outer polygon, ...holes]] in the xy plane. */
-  function faceOf(islands) {
+  const straight = polygon => polygon.map((from, index) => ({ from, to: polygon[(index + 1) % polygon.length] }));
+
+  /** islands: [[outer polygon, ...holes]] in the xy plane. cornered: short lines are meant to stay lines. */
+  function faceOf(islands, cornered = false) {
+    const edgesOf = cornered ? straight : findArcs;
     return together(
       islands.map(([outer, ...holes]) => {
-        const face = occt.makeFace(wireOf(findArcs(outer)));
+        const face = occt.makeFace(wireOf(edgesOf(outer)));
         if (!holes.length) return face;
         return occt.fixFaceOrientations(
           occt.addHolesInFace(
             face,
-            holes.map(hole => wireOf(findArcs(hole))),
+            holes.map(hole => wireOf(edgesOf(hole))),
           ),
         );
       }),
     );
   }
 
-  /** A solid whose faces are the flat faces of a closed mesh. */
+  /** Solids whose faces are the flat faces of a closed mesh. */
   function solidOf(mesh) {
+    return together(
+      bodiesOf(mesh).map(({ outer, hollows }) => {
+        const solid = skinOf(outer);
+        return hollows.length ? occt.cutAll(solid, hollows.map(skinOf)) : solid;
+      }),
+    );
+  }
+
+  function skinOf(mesh) {
     const faces = planarFaces(mesh).flatMap(({ loops, triangles }) => {
       try {
         return [polygonFace(loops)];

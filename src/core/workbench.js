@@ -860,7 +860,7 @@ export function createWorkbench(K) {
     const l = body()
       .map(d => ({ d, m: outputSolid(K, d, doc.vars, last.get(d.id)?.m) }))
       .filter(q => q.m);
-    if (type === 'glb') return designGlb({ nodes: body(), vars: doc.vars }, K);
+    if (type === 'glb') return designGlb(doc, K);
     if (!l.length) throw new Error('Basılacak katı parça yok');
     if (type === '3mf') return threeMf(l.map(({ d, m }) => ({ name: d.name, color: d.color, ...K.mesh(m) })));
     const { m, erase } = K.union(l.map(q => q.m)),

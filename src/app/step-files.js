@@ -51,7 +51,7 @@ async function run(title, task) {
   }
 }
 
-/** Returns [{ name, color, v, u }] or null. */
+/** Returns { parts: [{ name, color, v, u }], left } or null. left: open surfaces that stayed behind. */
 export const readStepFile = async file =>
   run('STEP dosyası açılıyor', { action: 'read', text: new TextDecoder().decode(await file.arrayBuffer()) });
 
@@ -72,6 +72,7 @@ const list = (title, parts) =>
 function askAbout(parts) {
   const of = state => parts.filter(part => part.state === state);
   const [exact, approximate, skipped] = ['exact', 'approximate', 'skipped'].map(of);
+  const [failed, detailed] = [true, false].map(wanted => skipped.filter(part => (part.reason === 'failed') === wanted));
   return new Promise(resolve => {
     const answer = value => () => {
       dialog.close();
@@ -81,7 +82,8 @@ function askAbout(parts) {
     dialog.body.replaceChildren(
       element('p', { textContent: `${exact.length} parça gerçek yüzeyleriyle yazıldı.` }),
       ...list('Şu parçaların bazı eğri yüzeyleri küçük düz yüzlerden oluşuyor. Ölçüsü ekrandakiyle aynı:', approximate),
-      ...list('Şu parçalar STEP için fazla ayrıntılı, dosyaya girmedi. Bunlar için STL kullan:', skipped),
+      ...list('Şu parçalar STEP için fazla ayrıntılı, dosyaya girmedi. Bunlar için STL kullan:', detailed),
+      ...list('Şu parçalar STEP biçimine çevrilemedi, dosyaya girmedi:', failed),
     );
     const some = exact.length + approximate.length > 0;
     dialog.footer.replaceChildren(

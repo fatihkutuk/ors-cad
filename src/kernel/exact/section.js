@@ -15,6 +15,7 @@ export function createSection({ CrossSection, brep, track }) {
     constructor(content, make = null, circles = null) {
       this.flat = track(content instanceof CrossSection ? content : new CrossSection(content));
       this.make = make;
+      this.cornered = false; // short lines in the outline are meant to stay lines
       this.circles = circles ?? (content instanceof CrossSection ? null : content.flat().map(([x, y]) => [x, y, 0]));
     }
 
@@ -51,6 +52,20 @@ export function createSection({ CrossSection, brep, track }) {
       return new Section(flat, () => brep.circle(0, 0, radius), [[0, 0, radius]]);
     }
 
+    /** The same outline, every corner of it wanted: a polygon with 40 sides is not a circle. */
+    static cornered(section) {
+      const sharp = new Section(
+        section.flat,
+        () => brep.faceOf(section.islands, true),
+        section.flat
+          .toPolygons()
+          .flat()
+          .map(([x, y]) => [x, y, 0]),
+      );
+      sharp.cornered = true;
+      return sharp;
+    }
+
     static square(size, center) {
       const flat = CrossSection.square(size, center);
       return new Section(
@@ -68,7 +83,7 @@ export function createSection({ CrossSection, brep, track }) {
       const flat = CrossSection[name](list.map(section => section.flat));
       if (!list.some(section => section.curved)) return new Section(flat, null);
       const [first, ...others] = list;
-      return new Section(flat, () => {
+      const joined = new Section(flat, () => {
         const filled = others.filter(section => !section.flat.isEmpty());
         if (first.flat.isEmpty() || !filled.length) return first.face;
         if (name === 'union') return occt.unifySameDomain(occt.fuseAll([first.face, ...filled.map(item => item.face)]));
@@ -79,6 +94,8 @@ export function createSection({ CrossSection, brep, track }) {
           );
         return filled.reduce((face, item) => occt.common(face, item.face), first.face);
       });
+      joined.cornered = list.length === 1 && first.cornered;
+      return joined;
     }
 
     static union(first, second) {
@@ -100,11 +117,13 @@ export function createSection({ CrossSection, brep, track }) {
     /** move(x, y) gives the new place of a point. change: the same movement for the exact face. */
     placed(flat, change, move) {
       const { circles } = this;
-      return new Section(
+      const moved = new Section(
         flat,
         this.curved ? () => change(this.face) : null,
         circles ? circles.map(([x, y, radius]) => [...move(x, y), radius]) : null,
       );
+      moved.cornered = this.cornered;
+      return moved;
     }
 
     translate(x, y = 0) {

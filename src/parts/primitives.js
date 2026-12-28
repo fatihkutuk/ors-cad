@@ -1,5 +1,6 @@
 // Parça kütüphanesi. Her parça: ad, grup, alanlar (varsayılanlar) ve yap(k, p) → Manifold.
 // k = { M: Manifold, C: CrossSection, cop: geçici nesneleri toplayan işlev }
+import { cornered } from './cornered.js';
 import { spurFields, spurGear, hasSpurOptions, buildSpur } from '../gears/spur.js';
 export const TAU = Math.PI * 2;
 export const seg = r => Math.max(16, Math.min(128, Math.ceil((TAU * Math.abs(r)) / 0.7 / 4) * 4));
@@ -247,7 +248,7 @@ export const BASICS = {
       const n = Math.round(p.n);
       if (n < 3 || n > 60) throw new Error('Kenar sayısı 3 ile 60 arasında olmalı');
       const r = positive(p.sw, 'Ölçü') / 2 / Math.cos(Math.PI / n);
-      return k.M.cylinder(positive(p.z, 'Yükseklik'), r, r, n);
+      return cornered(k, k.trash(k.M.cylinder(positive(p.z, 'Yükseklik'), r, r, n)));
     },
   },
   wedge: {

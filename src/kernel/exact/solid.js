@@ -76,8 +76,8 @@ export function createSolid({ Manifold, Mesh, Section, brep, track, check = null
         if (islands.length === 1 && sx > 0 && sy > 0) {
           const layers = layersOf(islands[0], height, divisions, twist, [sx, sy], down);
           const straight = () => brep.move(occt.extrude(section.face, 0, 0, height), [0, 0, down]);
-          const bar = new Solid(flat, upright ? straight : smoothBar(brep, islands[0], layers));
-          bar.layers = { polygons: islands[0], layers };
+          const bar = new Solid(flat, upright ? straight : smoothBar(brep, islands[0], layers, section.cornered));
+          bar.layers = { polygons: islands[0], layers, cornered: section.cornered };
           return bar.withSlack(sagOf(layers));
         }
       }
@@ -133,6 +133,11 @@ export function createSolid({ Manifold, Mesh, Section, brep, track, check = null
           down,
         ]),
       );
+    }
+
+    /** The same solid, every flat face of it wanted: a prism with 40 sides is not a cylinder. */
+    static cornered(solid) {
+      return new Solid(solid.flat, () => brep.solidOf(meshOf(solid.flat)));
     }
 
     static sphere(radius, segments = 64) {
@@ -283,7 +288,9 @@ export function createSolid({ Manifold, Mesh, Section, brep, track, check = null
           }),
         ),
       );
-      return new Solid(flat, smoothBar(brep, this.layers.polygons, layers)).withSlack(sagOf(layers));
+      return new Solid(flat, smoothBar(brep, this.layers.polygons, layers, this.layers.cornered)).withSlack(
+        sagOf(layers),
+      );
     }
     minkowskiSum(other) {
       return new Solid(this.flat.minkowskiSum(other.flat));

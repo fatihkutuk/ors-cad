@@ -1,6 +1,7 @@
 // Model ağacını (düğümleri) Manifold katılarına çevirir. Değişmeyen düğümler önbellekten gelir.
 import { evaluate, solveVariables } from '../core/expressions.js';
 import { seg, roundedRect } from '../parts/primitives.js';
+import { cornered } from '../parts/cornered.js';
 import { PARTS } from '../parts/index.js';
 import { pathPoint, regularPoint } from '../sketch/path.js';
 import { applyOperation } from './operations.js';
@@ -80,11 +81,12 @@ export function createKernel(wasm) {
       if (!w || !h) return null;
       c = k.trash(roundedRect(k, w, h, s.yr || 0).translate([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]));
     } else if (s.type === 'slot') c = k.trash(C.hull([ringCircle(s.a, s.r), ringCircle(s.b, s.r)]));
-    else if (s.type === 'regular') c = evenOdd(k, [regularPoint(s)]);
+    else if (s.type === 'regular') c = cornered(k, evenOdd(k, [regularPoint(s)]));
     else {
       const n = pathPoint(s.n);
       if (n.length < 3) return null;
       c = evenOdd(k, [n]);
+      if (s.n.every(point => !point[2])) c = cornered(k, c); // drawn with straight lines only
     }
     return c;
   }

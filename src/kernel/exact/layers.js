@@ -24,8 +24,10 @@ export function layersOf(polygons, height, divisions, twist, [sx, sy], down) {
 const FEW_POINTS = 48; // enough for one smooth closed curve
 
 /** Leaves out points of a finely drawn outline that has no corners. */
-export function thinned(polygons, layers) {
-  const steps = polygons.map(polygon => (runsOf(polygon) ? 1 : Math.max(1, Math.floor(polygon.length / FEW_POINTS))));
+export function thinned(polygons, layers, cornered) {
+  const steps = polygons.map(polygon =>
+    runsOf(polygon, cornered) ? 1 : Math.max(1, Math.floor(polygon.length / FEW_POINTS)),
+  );
   const thin = contours => contours.map((points, contour) => points.filter((_, index) => index % steps[contour] === 0));
   return { polygons: thin(polygons), layers: layers.map(thin) };
 }
@@ -53,7 +55,7 @@ export function sagOf(layers) {
 }
 
 /** Splits a closed outline at its corners: [[first, ..., last]] as point numbers. No corner: one closed run. */
-function runsOf(polygon) {
+function runsOf(polygon, cornered = false) {
   const count = polygon.length;
   const turns = polygon.map((point, index) => {
     const before = polygon[(index + count - 1) % count];
@@ -64,7 +66,7 @@ function runsOf(polygon) {
   });
   const corners = turns.flatMap((turn, index) => {
     const beside = (turns[(index + count - 1) % count] + turns[(index + 1) % count]) / 2;
-    return Math.abs(turn) > CORNER || Math.abs(turn - beside) > SUDDEN ? [index] : [];
+    return cornered || Math.abs(turn) > CORNER || Math.abs(turn - beside) > SUDDEN ? [index] : [];
   });
   if (!corners.length) return null;
   return corners.map((start, place) => {
@@ -97,10 +99,10 @@ function stopsOf(layers) {
 }
 
 /** Returns a function that builds the solid, or nothing when the layers are too many for smooth surfaces. */
-export function smoothBar(brep, outlines, allLayers) {
-  const { polygons, layers } = thinned(outlines, allLayers);
+export function smoothBar(brep, outlines, allLayers, cornered = false) {
+  const { polygons, layers } = thinned(outlines, allLayers, cornered);
   const { occt } = brep;
-  const runs = polygons.map(runsOf);
+  const runs = polygons.map(polygon => runsOf(polygon, cornered));
   const stops = stopsOf(layers);
   const pieces = stops.length - 1;
   if (pieces * runs.reduce((sum, list) => sum + (list?.length ?? 1), 0) > MOST_FACES) return null;

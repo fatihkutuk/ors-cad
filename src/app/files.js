@@ -13,6 +13,8 @@ import { add } from './actions.js';
 import { menu } from './menus.js';
 import { app, $ } from './context.js';
 
+let designNumber = 0; // goes up when another design is opened
+
 export function load(b) {
   const {
     doc: { modes: modeData, ...doc },
@@ -21,6 +23,7 @@ export function load(b) {
   closeTemporary();
   app.modes.load(modeData);
   for (const [k, a] of mesh) app.K.meshes.set(k, a);
+  designNumber += 1;
   S.doc = doc;
   S.selected = new Set();
   S.lastDuplicate = null;
@@ -54,17 +57,27 @@ function download(v, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+/** Numbers of the imported meshes that the parts use, with copies of their points. */
+function meshCopies(nodes, copies = {}) {
+  for (const { type, mesh, children } of nodes) {
+    const found = type === 'mesh' && app.K.meshes.get(mesh);
+    if (found) copies[mesh] = { v: Float32Array.from(found.v), u: Uint32Array.from(found.u) };
+    if (children) meshCopies(children, copies);
+  }
+  return copies;
+}
+
 /** Other CAD programs get every part, bought screws included: this file is for designing on, not for printing. */
 async function saveStep(nodes, openHoles) {
-  const task = { nodes, variables: S.doc.vars, meshes: usedMeshes(nodes) };
+  const name = `${fileName()}.step`;
+  const copy = JSON.parse(JSON.stringify({ nodes, variables: S.doc.vars ?? [] }));
   try {
-    const result = await makeStepFile(JSON.parse(JSON.stringify(task)));
+    const result = await makeStepFile({ ...copy, meshes: meshCopies(nodes) });
     if (!result) return status('STEP indirilmedi');
-    download(result.text, `${fileName()}.step`);
+    download(result.text, name);
     const written = result.parts.filter(part => part.state !== 'skipped').length;
     status(
-      `${fileName()}.step indirildi: ${written} parça` +
-        (openHoles ? `. ${openHoles} açılmamış delik dosyaya girmedi` : ''),
+      `${name} indirildi: ${written} parça` + (openHoles ? `. ${openHoles} açılmamış delik dosyaya girmedi` : ''),
       !!openHoles,
     );
   } catch (error) {
@@ -102,7 +115,11 @@ export function outward(t, only) {
     if (!solid.length) return status('İndirilecek katı parça yok', 1);
     const openHoles = candidate.length - solid.length;
     if (t === 'step') return saveStep(solid, openHoles);
-    download(designGlb({ nodes: solid, vars: S.doc.vars }, app.K), `${fileName()}.glb`);
+    try {
+      download(designGlb(S.doc, app.K, new Set(solid.map(d => d.id))), `${fileName()}.glb`);
+    } catch (error) {
+      return status(`GLB hazırlanamadı: ${error.message}`, 1);
+    }
     return status(
       `${fileName()}.glb indirildi` + (openHoles ? `. ${openHoles} açılmamış delik dosyaya girmedi` : ''),
       !!openHoles,
@@ -151,6 +168,8 @@ export async function receiveFile(f) {
     name = f.name.replace(/\.[^.]+$/, '').slice(0, 40);
   if (f.size > 80e6) return status('Dosya 80 MB sınırını aşıyor', 1);
   status(`${f.name} açılıyor`);
+  const design = designNumber;
+  const added = []; // meshes that no part uses yet
   try {
     if (u === 'ors' || u === 'json') {
       await app.gallery.fresh(fromStored(JSON.parse(await f.text())));
@@ -162,7 +181,8 @@ export async function receiveFile(f) {
       add('drawing', { drawing: c, p: { h: 3 }, name });
       return status(`${f.name} 50 mm genişlikte eklendi`);
     }
-    const l =
+    let left = 0; // surfaces that are no solid
+    let l =
       u === 'stl'
         ? [importFile.stlOku(await f.arrayBuffer())]
         : u === 'obj'
@@ -173,18 +193,19 @@ export async function receiveFile(f) {
               ? await readStepFile(f)
               : undefined;
     if (l === null) return status(`${f.name} açılmadı`);
+    if (l?.parts) ({ parts: l, left } = l);
+    // Reading takes a while; meanwhile another design or tool may have been opened
+    if (design !== designNumber) throw new Error('bu sırada başka bir tasarım açıldı');
+    if (S.previewing) throw new Error('önce açık olan işi bitir, sonra yeniden dene');
+    if (app.tool.active()) app.tool.close(true);
     if (!l) throw new Error('Bu dosya türü desteklenmiyor. STEP, STL, OBJ, 3MF, SVG ya da .ors seç');
     const hz = importFile.sitAll(l),
       nodes = [];
     for (const a of hz) {
       const no = 'mesh' + newId();
       app.K.meshes.set(no, a);
-      try {
-        app.K.single({ type: 'mesh', mesh: no });
-      } catch (h) {
-        app.K.meshes.delete(no);
-        throw h;
-      }
+      added.push(no);
+      app.K.single({ type: 'mesh', mesh: no });
       const color = a.color ? { color: a.color } : {};
       const node = createNode('mesh', { mesh: no, name: a.name || name, position: a.position, ...color });
       node.name = uniqueName([...S.doc.nodes, ...nodes], node.name);
@@ -199,8 +220,10 @@ export async function receiveFile(f) {
       });
       app.G.look(null, boxOfAll());
     }
-    status(`${f.name} eklendi`);
+    status(`${f.name} eklendi` + (left ? `. ${left} açık yüzey alınmadı, yalnız kapalı gövdeler gelir` : ''), !!left);
   } catch (h) {
+    const used = new Set(S.doc.nodes.map(d => d.mesh));
+    for (const no of added) if (!used.has(no)) app.K.meshes.delete(no);
     status(`${f.name} açılamadı: ${h.message}`, 1);
   }
 }

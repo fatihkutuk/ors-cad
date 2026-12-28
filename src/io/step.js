@@ -19,7 +19,7 @@ const toHex = color =>
 
 /**
  * nodes: the parts to write, as in the document. meshes: { number: { v, u } }.
- * Returns { text, parts: [{ name, state }] }; state is 'exact', 'approximate' or 'skipped'.
+ * Returns { text, parts: [{ name, state, reason }] }; state is 'exact', 'approximate' or 'skipped'.
  */
 export function writeStep({ wasm, occt, nodes, variables = [], meshes = {}, exactOnly = false, onProgress }) {
   const kernel = createExactKernel(wasm, occt, new Map(Object.entries(meshes)));
@@ -33,15 +33,17 @@ export function writeStep({ wasm, occt, nodes, variables = [], meshes = {}, exac
       parts.push(part);
       const { shape, approximate, solid } = kernel.solid(node, variables, { mostTriangles: MOST_TRIANGLES });
       if (!shape || (exactOnly && approximate)) {
-        part.reason = shape ? 'approximate' : 'detailed';
         part.triangles = solid.numTri();
+        part.reason = shape ? 'approximate' : part.triangles > MOST_TRIANGLES ? 'detailed' : 'failed';
         return;
       }
       part.state = approximate ? 'approximate' : 'exact';
-      file.addShape(shape, { name: node.name || 'Parça', color: toColor(node.color) });
+      // A copy: two equal parts in one place share a shape, and the file would keep only one of them
+      file.addShape(occt.copy(shape), { name: node.name || 'Parça', color: toColor(node.color) });
     });
     onProgress?.({ done: nodes.length, total: nodes.length });
-    const written = parts.some(part => part.state !== 'skipped');
+    const written = parts.filter(part => part.state !== 'skipped').length;
+    if (file.getRoots().length !== written) throw new Error('Parçaların bir bölümü dosyaya yazılamadı');
     return { text: written ? withProgramName(file.exportSTEP()) : null, parts };
   } finally {
     file.close();
@@ -64,7 +66,10 @@ const product = (first, second) =>
     ),
   );
 
-/** Returns [{ name, color, v, u }]: one closed mesh for every solid in the file, in mm and in its place. */
+/**
+ * Returns { parts: [{ name, color, v, u }], left }: one closed mesh for every solid in the file, in mm and in its place.
+ * left: how many open surfaces the file has besides them.
+ */
 export function readStep({ occt, text, onProgress }) {
   if (!/^\s*ISO-10303-21/.test(text.slice(0, 200))) throw new Error('Bu bir STEP dosyası değil');
   let file;
@@ -99,7 +104,12 @@ export function readStep({ occt, text, onProgress }) {
   };
   try {
     for (const root of file.getRoots()) visit(root, IDENTITY, { name: '', color: null });
-    const solids = found.flatMap(({ shape, ...rest }) => solidsOf(occt, shape).map(solid => ({ solid, ...rest })));
+    let left = 0;
+    const solids = found.flatMap(({ shape, ...rest }) => {
+      const read = solidsOf(occt, shape);
+      left += read.left;
+      return read.solids.map(solid => ({ solid, ...rest }));
+    });
     if (!solids.length) throw new Error('Dosyada kapalı gövde yok, yalnız yüzey ya da çizgi var');
     const { xmin, ymin, zmin, xmax, ymax, zmax } = occt.getBoundingBox(
       occt.makeCompound(solids.map(({ solid }) => solid)),
@@ -107,7 +117,7 @@ export function readStep({ occt, text, onProgress }) {
     const size = Math.hypot(xmax - xmin, ymax - ymin, zmax - zmin);
     const options = { linearDeflection: Math.max(0.02, Math.min(0.1, size * 4e-4)), angularDeflection: 0.2 };
     const names = new Map();
-    return solids.map(({ solid, name, color }, index) => {
+    const parts = solids.map(({ solid, name, color }, index) => {
       onProgress?.({ done: index, total: solids.length, name });
       const count = (names.get(name) ?? 0) + 1;
       names.set(name, count);
@@ -117,6 +127,7 @@ export function readStep({ occt, text, onProgress }) {
         ...welded(occt.tessellate(solid, options)),
       };
     });
+    return { parts, left };
   } finally {
     file.close();
     occt.releaseAll();
@@ -144,16 +155,32 @@ function welded({ positions, indices }) {
   return { v: Float32Array.from(v), u: Uint32Array.from(u) };
 }
 
-/** Some programs write a closed body only as its skin; such a skin is closed into a solid here. */
+/** Some programs write a closed body only as its skin, also next to real solids; such a skin is closed here. */
 function solidsOf(occt, shape) {
   const solids = occt.getSubShapes(shape, 'solid');
-  if (solids.length) return solids;
-  const faces = occt.getSubShapes(shape, 'face');
-  if (faces.length < 2) return [];
-  try {
-    const closed = occt.sewAndSolidify(faces, 1e-3);
-    return occt.isValid(closed) && occt.getVolume(closed) > 1e-6 ? occt.getSubShapes(closed, 'solid') : [];
-  } catch {
-    return [];
+  const used = new Map();
+  for (const face of solids.flatMap(solid => occt.getSubShapes(solid, 'face'))) {
+    const code = occt.hashCode(face, 1e9);
+    used.set(code, [...(used.get(code) ?? []), face]);
   }
+  const loose = occt
+    .getSubShapes(shape, 'face')
+    .filter(face => !used.get(occt.hashCode(face, 1e9))?.some(other => occt.isSame(face, other)));
+  if (loose.length < 2) return { solids, left: loose.length };
+  const sewn = occt.sew(loose, 1e-3);
+  const count = (from, kind) => occt.getSubShapes(from, kind).length;
+  const skins = occt.getSubShapes(sewn, 'shell');
+  const single = count(sewn, 'face') - skins.reduce((sum, skin) => sum + count(skin, 'face'), 0); // joined to nothing
+  const closed = skins.flatMap(skin => {
+    try {
+      const solid = occt.makeSolid(skin);
+      if (!occt.isValid(solid)) return [];
+      const volume = occt.getVolume(solid);
+      if (Math.abs(volume) < 1e-6) return [];
+      return [volume < 0 ? occt.reverseShape(solid) : solid];
+    } catch {
+      return [];
+    }
+  });
+  return { solids: [...solids, ...closed], left: skins.length - closed.length + single };
 }

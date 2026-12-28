@@ -2,6 +2,7 @@
 // only the classes it calls are replaced by pairs of a mesh and an exact solid.
 
 import { createKernel } from '../manifold.js';
+import { bodiesOf } from './bodies.js';
 import { createBrep } from './brep.js';
 import { createFeatures } from './features.js';
 import { createSection } from './section.js';
@@ -22,7 +23,14 @@ export function createExactKernel(wasm, occt, meshes = new Map()) {
     solid(node, variables, { mostTriangles = Infinity } = {}) {
       const first = quick.solid(node, variables);
       if (!first.reason) return first;
-      const flat = () => (first.solid.numTri() > mostTriangles ? null : quick.flat(first.solid));
+      const flat = () => {
+        if (first.solid.numTri() > mostTriangles) return null;
+        try {
+          return quick.flat(first.solid);
+        } catch {
+          return null;
+        }
+      };
       if (first.reason === 'mesh') return { ...first, approximate: first.solid.approximate, shape: flat() };
       // Once more, this time looking at every step to find a way around the one that went wrong
       careful ??= build(wasm, occt, meshes, true);
@@ -65,13 +73,26 @@ function build(wasm, occt, meshes, careful) {
     return 0.05 + 0.002 * Math.max(...[0, 1, 2].map(axis => max[axis] - min[axis]));
   };
 
+  function miscounted(shape, flat) {
+    const solids = occt.getSubShapes(shape, 'solid').length;
+    const bodies = bodiesOf(meshOf(flat)).length;
+    return solids === bodies ? '' : `${solids} solids, ${bodies} on the screen`;
+  }
+
+  /** The mesh as it is, with flat faces. Nothing is written when even that does not give the same volume. */
+  function flatShape({ flat }) {
+    const shape = brep.solidOf(meshOf(flat));
+    const [volume, own] = [flat.volume(), occt.getVolume(shape)];
+    const wrong = miscounted(shape, flat);
+    if (wrong || Math.abs(volume - own) > 1e-3 * volume) throw new Error(wrong || `volume ${volume} and ${own}`);
+    return shape;
+  }
+
   /** Why an exact solid is not the shape on the screen, or an empty text when it is. */
   function difference(shape, flat, slack = 0) {
     if (!occt.isValid(shape)) return 'invalid';
-    const pieces = flat.decompose();
-    pieces.forEach(piece => piece.delete());
-    const solids = occt.getSubShapes(shape, 'solid').length;
-    if (solids !== pieces.length) return `${solids} solids, ${pieces.length} on the screen`;
+    const wrong = miscounted(shape, flat);
+    if (wrong) return wrong;
     const allowed = allowance(flat) + slack;
     const [screen, own] = [meshOf(flat), brep.mesh(shape, Math.min(0.05, allowed / 3))];
     const gap = Math.max(largestGap(own, screen), largestGap(screen, own));
@@ -89,7 +110,7 @@ function build(wasm, occt, meshes, careful) {
   return {
     classes: { M: Solid, C: Section },
     difference,
-    flat: solid => brep.solidOf(meshOf(solid.flat)),
+    flat: flatShape,
     solid(node, variables) {
       const { m: solid } = kernel.single(node, variables);
       if (!solid.make) return { approximate: true, reason: 'mesh', solid };

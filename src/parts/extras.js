@@ -1,5 +1,6 @@
 // Bağlantı plakaları, ek mekanizmalar, elektronik tutucular, ofis ve ev eşyası, oyun ve model parçaları.
 import { f, positive, TAU, METRIC, METRIC_SIZES, BEARINGS, gearProfile } from './primitives.js';
+import { cornered } from './cornered.js';
 import * as A from './helpers.js';
 const {
   block,
@@ -1349,7 +1350,7 @@ export default {
       fail(Math.abs(p.b) > 1080, 'Burgu en çok 1080 derece olabilir');
       return k.trash(
         k.M.extrude(
-          k.trash(k.C.circle(p.d / 2, n)),
+          cornered(k, k.trash(k.C.circle(p.d / 2, n))),
           p.h,
           Math.min(240, Math.max(1, Math.ceil(Math.abs(p.b) / 4))),
           p.b,

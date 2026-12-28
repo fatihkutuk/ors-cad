@@ -242,7 +242,7 @@ describe('the file', () => {
     expect(progress).toEqual([0, 1, 2]);
     expect(text).toContain('CYLINDRICAL_SURFACE');
     expect(text).toMatch(/SI_UNIT\(\.MILLI\.,\.METRE\.\)/);
-    const back = readStep({ occt, text });
+    const back = readStep({ occt, text }).parts;
     expect(back.map(part => part.name)).toEqual(['Kutu ğüşıöç İĞ', "Mil 'a'"]);
     expect(back.map(part => part.color)).toEqual(['#ff3300', '#0080ff']);
     const across = [...back[1].v].filter((_, index) => index % 3 === 0);
@@ -255,7 +255,7 @@ describe('the file', () => {
 
   test('a part with several bodies keeps its colour on each of them', () => {
     const nodes = [{ id: 1, type: 'ioBox', p: {}, name: 'Kutu', color: '#f59e0b' }];
-    const back = readStep({ occt, text: writeStep({ wasm, occt, nodes }).text });
+    const back = readStep({ occt, text: writeStep({ wasm, occt, nodes }).text }).parts;
     expect(back).toHaveLength(4);
     expect(new Set(back.map(part => part.color))).toEqual(new Set(['#f59e0b']));
     expect(new Set(back.map(part => part.name)).size).toBe(4);
@@ -278,7 +278,7 @@ describe('the file', () => {
     inside.close();
     const location = { tx: 10, ty: 0, tz: 5, rx: 0, ry: Math.PI / 2, rz: 0 };
     file.addChild(root, occt.makeCylinder(2, 5), { name: 'mil', location, color: [0, 1, 0] });
-    const back = readStep({ occt, text: file.exportSTEP({ unit: 'inch' }) });
+    const back = readStep({ occt, text: file.exportSTEP({ unit: 'inch' }) }).parts;
     expect(back.map(part => part.name)).toEqual(['gövde', 'mil']);
     const across = [...back[1].v].filter((_, index) => index % 3 === 0);
     expect(Math.min(...across)).toBeCloseTo(10, 2);
@@ -293,7 +293,7 @@ describe('the file', () => {
     expect(parts.map(part => part.state)).toEqual(['exact', 'approximate']);
     const strict = writeStep({ wasm, occt, nodes, meshes, exactOnly: true });
     expect(strict.parts.map(part => part.state)).toEqual(['exact', 'skipped']);
-    expect(readStep({ occt, text: strict.text })).toHaveLength(1);
+    expect(readStep({ occt, text: strict.text }).parts).toHaveLength(1);
   });
 
   test('says plainly when the file is something else, broken or without a body', () => {
@@ -301,5 +301,61 @@ describe('the file', () => {
     expect(() => readStep({ occt, text: 'ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\n#1=' })).toThrow();
     const line = occt.exportStep(occt.makeLineEdge({ x: 0, y: 0, z: 0 }, { x: 5, y: 0, z: 0 }));
     expect(() => readStep({ occt, text: line })).toThrow('kapalı gövde yok');
+  });
+
+  /** Joins solids given as Manifold objects into one mesh, as an imported STL holds them. */
+  const meshOf = (...solids) => {
+    const { vertProperties, triVerts } = wasm.Manifold.union(solids).getMesh();
+    return { v: Float32Array.from(vertProperties), u: Uint32Array.from(triVerts) };
+  };
+  const cube = (size, x = 0) => wasm.Manifold.cube([size, size, size], true).translate([x, 0, 0]);
+  const volumeOf = ({ v, u }) =>
+    new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: v, triVerts: u })).volume();
+
+  test.each([24, 40, 60])('a prism with %i sides keeps its flat sides', n => {
+    const { shape, approximate } = build({ type: 'prism', p: { n, sw: 20, z: 10 } });
+    expect(kinds(shape)).toEqual({ plane: n + 2 });
+    expect(approximate).toBe(false);
+  });
+
+  test('a drawn polygon with many sides stays a polygon, also when twisted', () => {
+    const sketch = { shapes: [{ type: 'regular', m: [0, 0], r: 20, k: 36, angle: 0 }] };
+    expect(kinds(build({ type: 'sketch', sketch, p: { h: 5 } }).shape)).toEqual({ plane: 38 });
+    const tower = build({ type: 'twistedTower', p: { n: 24 } });
+    expect(occt.getSubShapes(tower.shape, 'face').length).toBeGreaterThan(24);
+  });
+
+  test('a mesh with two bodies, and one with a hollow inside, stay solid', () => {
+    const inside = cube(10);
+    const meshes = {
+      two: meshOf(cube(10), cube(6, 30)),
+      hollow: meshOf(cube(20).subtract(inside)),
+      ball: meshOf(cube(20).subtract(inside), cube(4)),
+    };
+    const nodes = Object.keys(meshes).map((mesh, id) => ({ id, type: 'mesh', mesh, name: mesh }));
+    const { text, parts } = writeStep({ wasm, occt, nodes, meshes });
+    expect(parts.map(part => part.state)).toEqual(['exact', 'exact', 'exact']);
+    const back = readStep({ occt, text }).parts;
+    const total = name =>
+      back.filter(part => part.name.startsWith(name)).reduce((sum, part) => sum + volumeOf(part), 0);
+    expect(total('two')).toBeCloseTo(1216, 1);
+    expect(total('hollow')).toBeCloseTo(7000, 1);
+    expect(total('ball')).toBeCloseTo(7064, 1);
+  });
+
+  test('two equal parts in the same place are both written', () => {
+    const nodes = ['Bir', 'İki'].map((name, id) => ({ ...box, id, name }));
+    const back = readStep({ occt, text: writeStep({ wasm, occt, nodes }).text }).parts;
+    expect(back.map(part => part.name).sort()).toEqual(['Bir', 'İki']);
+  });
+
+  test('a closed skin beside a real solid is read too, an open surface is counted', () => {
+    const skin = occt.getSubShapes(occt.translate(occt.makeBox(10, 10, 10), 40, 0, 0), 'shell')[0];
+    const open = occt.getSubShapes(occt.translate(occt.makeBox(10, 10, 10), 80, 0, 0), 'face')[0];
+    const file = occt.createXCAFDocument();
+    file.addShape(occt.makeCompound([occt.makeBox(5, 5, 5), skin, open]), { name: 'Karışık' });
+    const { parts, left } = readStep({ occt, text: file.exportSTEP() });
+    expect(parts.map(volumeOf).map(Math.round).sort()).toEqual([1000, 125]);
+    expect(left).toBe(1);
   });
 });
