@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /** onFrame(seconds): called before every picture; return true when something moved. */
 export function createViewport(canvas, { onFrame, onPick } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
@@ -142,6 +142,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
     renderer,
     helpers,
     floor,
+    sun,
     ray,
     aim,
     hit,
@@ -161,6 +162,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
     picture(width, height) {
       const target = new THREE.WebGLRenderTarget(width, height, { samples: 4, colorSpace: THREE.SRGBColorSpace });
       const { aspect } = camera;
+      const { visible } = helpers;
       helpers.visible = false;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -170,7 +172,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
       renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
       renderer.setRenderTarget(null);
       target.dispose();
-      helpers.visible = true;
+      helpers.visible = visible;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
       const result = Object.assign(document.createElement('canvas'), { width, height });

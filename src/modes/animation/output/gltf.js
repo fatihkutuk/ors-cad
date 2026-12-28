@@ -10,7 +10,7 @@ const RATE = 30; // samples in a second between the keys of a curved movement
 /** Every moment worth writing: the keys, an even grid between them and the moment before a jump. */
 function momentsOf(clip) {
   const times = new Set([0, clip.duration]);
-  let curved = false;
+  let curved = Boolean(clip.show);
   for (const channels of Object.values(clip.tracks))
     for (const [channel, keys] of Object.entries(channels))
       for (const [index, [time, , ease]] of keys.entries()) {
@@ -46,10 +46,10 @@ function uniqueNames(names) {
 }
 
 /**
- * body: see ui/figure.js. poseAt(clip, time): the pose to write, by default the one of the keys.
+ * body: see ui/figure.js. A clip with a `show` (see show.js) is several movements in a row.
  * walking: true writes the way a walking clip covers into its first bone; false leaves it walking on the spot.
  */
-export function exportGlb({ body, skeleton, clips, poseAt = samplePose, walking = false }) {
+export function exportGlb({ body, skeleton, clips, walking = false }) {
   const names = uniqueNames(skeleton.bones.map(bone => bone.nodeName ?? bone.label ?? bone.id));
   const boneCount = skeleton.bones.length;
   const nodes = skeleton.bones.map((bone, index) => ({
@@ -64,7 +64,8 @@ export function exportGlb({ body, skeleton, clips, poseAt = samplePose, walking 
   const animations = clips.map((clip, order) => {
     const times = momentsOf(clip);
     // The last moment of a loop is written as its end, not as its start
-    const poses = times.map(time => poseAt(clip, time));
+    const shown = clip.show && times.map(time => clip.show.at(time));
+    const poses = shown ? shown.map(({ pose }) => pose) : times.map(time => samplePose(clip, time));
     const tracks = [];
     skeleton.bones.forEach((bone, node) => {
       const entries = poses.map(pose => pose[bone.id]);
@@ -76,11 +77,11 @@ export function exportGlb({ body, skeleton, clips, poseAt = samplePose, walking 
             turns[index] = turns[index].map(value => -value);
         tracks.push({ node, path: 'rotation', ...thin(times, turns, (a, b) => angleBetween(a, b) < 0.005) });
       }
-      const travels = walking && node === 0 && clip.travel;
+      const travels = walking && node === 0 && (clip.travel || shown);
       if (travels || entries.some(entry => entry?.move)) {
         const places = entries.map((entry, index) => {
           const place = add(skeleton.offsets[node], entry?.move ?? [0, 0, 0]);
-          return travels ? add(place, scaled(clip.travel, times[index])) : place;
+          return travels ? add(place, shown ? shown[index].way : scaled(clip.travel, times[index])) : place;
         });
         tracks.push({ node, path: 'translation', ...thin(times, places, (a, b) => distance(a, b) < 0.005) });
       }

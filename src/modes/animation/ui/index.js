@@ -13,14 +13,17 @@ import { createStudio } from '../studio.js';
 import { createBodies } from './bodies.js';
 import { createBonesView } from './bones-view.js';
 import { createDrags } from './drag.js';
+import { createExporter } from './exporter.js';
 import { createFigure } from './figure.js';
+import { seconds as asSeconds } from './format.js';
 import { createLimbTools } from './limbs.js';
 import { createRings } from './rings.js';
+import { createStage } from './stage.js';
 import { createTimeline } from './timeline.js';
 import { createFitTools, fitPage } from './pages/fit.js';
 import { modelPage } from './pages/model.js';
 import { motionPage } from './pages/motion.js';
-import { outputPage } from './pages/output.js';
+import { lookOf, outputPage, showOf } from './pages/output.js';
 import { posePage } from './pages/pose.js';
 import { createJointTools, skeletonPage } from './pages/skeleton.js';
 
@@ -38,9 +41,18 @@ export function openAnimationMode(host) {
   const { parts, skipped } = host.readParts();
   const studio = createStudio(store, { parts, skipped });
   const tabs = element('nav', { className: 'animation-tabs', attributes: { 'aria-label': 'Animasyon adımları' } });
-  const session = { tab: store.project.active ? 'motion' : 'model', picking: null, clipboard: null };
+  const session = {
+    tab: store.project.active ? 'motion' : 'model',
+    picking: null,
+    clipboard: null,
+    showing: false,
+    showTime: 0,
+  };
   let toast = () => {};
-  const timeline = createTimeline(studio, { toast: (...message) => toast(...message) });
+  const timeline = createTimeline(studio, {
+    toast: (...message) => toast(...message),
+    isHidden: () => session.tab === 'output',
+  });
   const shell = createShell({
     id: 'animationMode',
     title: 'Animasyon',
@@ -81,6 +93,9 @@ export function openAnimationMode(host) {
     refreshPose,
     frame,
     goTo,
+    placeShow,
+    toggleShow,
+    stopShow,
     setHint(text) {
       hint.textContent = text ?? '';
       hint.hidden = !text;
@@ -94,6 +109,8 @@ export function openAnimationMode(host) {
     },
   });
   app.bodies = bodies;
+  app.stage = createStage(app, shell.stage);
+  app.exporter = createExporter(app, shell.stage);
   const joints = createJointTools(app);
   app.joints = joints;
   const limbTools = createLimbTools(app);
@@ -136,6 +153,39 @@ export function openAnimationMode(host) {
     if (figure.meshes.length) viewport.aim(figure.box());
   }
 
+  let show = null; // what the output page plays
+
+  /** Puts everything where it is at a time of the show; without a time, where the slider stands. */
+  function placeShow(time = session.showTime) {
+    show ??= showOf(studio);
+    app.stage.place(show, studio.skeleton, Math.min(time, show.duration));
+  }
+  function stopShow() {
+    if (!session.showing) return;
+    session.showing = false;
+    app.stage.restoreCamera();
+    render();
+  }
+  function toggleShow() {
+    if (session.showing) return stopShow();
+    session.showing = true;
+    if (show && session.showTime >= show.duration - 0.01) session.showTime = 0;
+    return render();
+  }
+  function advanceShow(seconds) {
+    if (!session.showing || app.exporter.isBusy()) return false;
+    session.showTime += seconds;
+    show ??= showOf(studio);
+    if (session.showTime >= show.duration) session.showTime %= show.duration;
+    placeShow();
+    const slider = shell.panel.querySelector('input[type=range]');
+    if (slider) {
+      slider.value = session.showTime;
+      slider.nextElementSibling.textContent = `${asSeconds(session.showTime)} sn`;
+    }
+    return true;
+  }
+
   const isRest = () => session.tab === 'skeleton' || session.tab === 'model';
   const shownPose = () => (isRest() && !studio.state.playing ? {} : studio.pose());
 
@@ -147,6 +197,12 @@ export function openAnimationMode(host) {
       // The old body stands still until the new one is there
       figure.pose(worldPose(bound));
       bonesView.group.visible = false;
+      return rings.hide();
+    }
+    if (session.tab === 'output') {
+      setStage();
+      placeShow();
+      if (!session.showing && !app.exporter.isBusy()) app.stage.restoreCamera();
       return rings.hide();
     }
     const world = worldPose(skeleton, shownPose());
@@ -192,7 +248,7 @@ export function openAnimationMode(host) {
   }
 
   function onPick(event) {
-    if (!studio.work) return;
+    if (!studio.work || session.tab === 'output') return;
     if (session.tab === 'skeleton' && studio.work.fit) return studio.selectBone(bonesView.at(event));
     if (session.tab === 'skeleton') return joints.pick(event);
     const dot = bonesView.at(event);
@@ -216,6 +272,7 @@ export function openAnimationMode(host) {
     fitTools.fitDots();
     limbTools.fit();
     if (bodies.isBusy()) return false;
+    if (session.tab === 'output') return advanceShow(elapsed);
     return studio.advance(elapsed);
   }
 
@@ -228,15 +285,21 @@ export function openAnimationMode(host) {
       } else studio.selectBone(null);
       return true;
     }
+    if (session.tab === 'output') {
+      if (event.key !== ' ') return false;
+      toggleShow();
+      return true;
+    }
     return studio.clip ? timeline.key(event) : false;
   }
 
   function goTo(tab) {
-    if (session.tab === tab) return;
+    if (session.tab === tab || app.exporter.isBusy()) return;
+    stopShow();
     session.tab = tab;
     session.picking = null;
     app.setHint(null);
-    if (tab !== 'motion' && tab !== 'output') studio.play(false);
+    if (tab !== 'motion') studio.play(false);
     refreshBody();
     render();
     refreshPose();
@@ -260,10 +323,23 @@ export function openAnimationMode(host) {
     const [, , page] = TABS.find(([id]) => id === session.tab);
     shell.showPanel(session.tab, page(app));
     timeline.refresh();
+    setStage();
+  }
+
+  let staged = '';
+  function setStage() {
+    const look = session.tab === 'output' ? lookOf(store.project) : null;
+    const key = JSON.stringify([look, framed]);
+    if (key !== staged) app.stage.set(look);
+    staged = key;
+    if (!look || bodies.isBusy() || !figure.meshes.length) return;
+    show ??= showOf(studio);
+    app.stage.fit(show, studio.skeleton);
   }
 
   studio.subscribe(what => {
     if (what === 'project') {
+      show = null;
       refreshBody();
       render();
       refreshPose();
@@ -294,11 +370,15 @@ export function openAnimationMode(host) {
     snapshot: () => (figure.meshes.length ? viewport.snapshot() : undefined),
     refreshTheme() {
       viewport.paintTheme();
+      staged = '';
+      setStage();
       bonesView.paint();
       highlight();
       timeline.draw();
     },
     close() {
+      app.exporter.dispose();
+      app.stage.dispose();
       bodies.dispose();
       drags.dispose();
       fitTools.dispose();

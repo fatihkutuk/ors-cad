@@ -216,3 +216,62 @@
 .mode-screen .mode-panel button + .mode-section {
   margin-top: 18px;
 }
+
+.animation-timeline[hidden] {
+  display: none;
+}
+.animation-frame {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  outline: 1px solid var(--border);
+  box-shadow: 0 0 0 4000px color-mix(in srgb, var(--surface) 72%, transparent);
+  pointer-events: none;
+}
+.animation-export {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+.animation-export[hidden] {
+  display: none;
+}
+.animation-export progress {
+  width: 180px;
+  accent-color: var(--select);
+}
+.animation-row {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.animation-row > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px auto;
+  gap: 6px;
+}
+.animation-row select {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.mode-screen .mode-panel .mode-field + .mode-buttons,
+.mode-screen .mode-panel label + .mode-buttons,
+.mode-screen .mode-panel label + button {
+  margin-top: 12px;
+}
+.mode-buttons .animation-clock {
+  align-self: center;
+}

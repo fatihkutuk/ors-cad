@@ -13,7 +13,7 @@ const ROW = 24;
 const EDGE = 14; // empty space before the first and after the last moment
 const EASE_NAMES = { smooth: 'Yumuşak', linear: 'Düz', step: 'Sıçramalı' };
 
-export function createTimeline(studio, { toast }) {
+export function createTimeline(studio, { toast, isHidden = () => false }) {
   const { state } = studio;
   const canvas = element('canvas', { attributes: { 'aria-label': 'Zaman çizelgesi' } });
   const area = element('div', { className: 'animation-tracks' }, canvas);
@@ -369,7 +369,7 @@ export function createTimeline(studio, { toast }) {
   /** Everything but the canvas: buttons, choices, length. */
   function refresh() {
     const { clip } = studio;
-    root.hidden = !clip;
+    root.hidden = !clip || isHidden();
     if (!clip) return;
     play.innerHTML = icon(state.playing ? 'halt' : 'play', 18);
     play.title = state.playing ? 'Durdur (Boşluk)' : 'Oynat (Boşluk)';
