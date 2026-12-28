@@ -10,6 +10,7 @@ import {
   proposeRig,
   removeBone,
 } from '../../cad-rig.js';
+import { fitTracks } from '../../clips.js';
 import { add as addVector, distance } from '../../math.js';
 import { changeWork } from '../../project.js';
 import { boneTree } from '../bone-tree.js';
@@ -56,8 +57,8 @@ export function createJointTools(app) {
           const { head, axis, kind } = jointAt(found.part, found.hit.point, found.hit.normal);
           session.picking = null;
           app.setHint(null);
-          changeBone(bone, old => ({ head, ...(old.hinge ? { hinge: { ...old.hinge, axis } } : {}) }));
-          app.toast(KIND[kind]);
+          const made = changeBone(bone, old => ({ head, ...(old.hinge ? { hinge: { ...old.hinge, axis } } : {}) }));
+          if (made) app.toast(KIND[kind]);
         } else {
           const { id, revision } = found.part;
           changeRig(rig => ({ ...rig, parts: { ...rig.parts, [id]: { bone, revision } } }));
@@ -203,7 +204,13 @@ export function skeletonPage(app) {
         { className: 'mode-buttons' },
         button('Kemik ekle', addBone, { dataset: { add: 'bone' } }),
         button('Yeniden öner', () => {
-          store.update(changeWork(() => ({ rig: proposeRig(measureParts(parts)) })));
+          const made = store.update(
+            changeWork(work => {
+              const next = proposeRig(measureParts(parts), work.rig);
+              return { rig: next, clips: fitTracks(work.clips, next.bones) };
+            }),
+          );
+          if (!made) return;
           studio.selectBone(null);
           app.toast('Eklemler parçaların deliklerine bakılarak yeniden önerildi');
         }),
@@ -214,7 +221,7 @@ export function skeletonPage(app) {
 
 function boneEditor(app, bone, start) {
   const { studio, session, joints } = app;
-  const { rig, clips } = studio.work;
+  const { rig } = studio.work;
   const change = changes => joints.changeBone(bone.id, () => changes);
   const setHinge = changes => change({ hinge: { ...bone.hinge, ...changes } });
   const name = element('input', {
@@ -269,24 +276,15 @@ function boneEditor(app, bone, start) {
         ['free', 'Her yöne, bilye gibi'],
       ],
       onChange(value) {
-        // Keys of the other kind of joint would mean nothing here
-        const channel = value === 'hinge' ? 'turn' : 'angle';
         app.store.update(
-          changeWork(work => ({
-            rig: {
-              ...work.rig,
-              bones: work.rig.bones.map(item => {
-                if (item.id !== bone.id) return item;
-                const { hinge, ...rest } = item;
-                return value === 'hinge' ? { ...rest, hinge: { axis: [0, 0, 1] } } : rest;
-              }),
-            },
-            clips: clips.map(clip => {
-              if (!clip.tracks[bone.id]?.[channel]) return clip;
-              const { [bone.id]: gone, ...tracks } = clip.tracks;
-              return { ...clip, tracks };
-            }),
-          })),
+          changeWork(work => {
+            const bones = work.rig.bones.map(item => {
+              if (item.id !== bone.id) return item;
+              const { hinge, ...rest } = item;
+              return value === 'hinge' ? { ...rest, hinge: { axis: [0, 0, 1] } } : rest;
+            });
+            return { rig: { ...work.rig, bones }, clips: fitTracks(work.clips, bones) };
+          }),
         );
       },
     }),

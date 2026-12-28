@@ -34,17 +34,20 @@ export function createShell({ id, title, host, store, tools = [], footer = null,
   );
   document.body.append(root);
 
+  let locked = false;
   function keyDown(event) {
     const typing = event.target.matches?.('input:not([type=range]):not([type=checkbox]), textarea, select');
     if (typing) return;
     const key = event.key.toLowerCase();
     if (store && (event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) {
       event.preventDefault();
+      if (locked) return;
       if (key === 'y' || event.shiftKey) store.redo();
       else store.undo();
       return;
     }
-    if (onKey?.(event)) event.preventDefault();
+    // The buttons that are still open, such as one that stops the work, keep their keys
+    if (!locked && onKey?.(event)) event.preventDefault();
   }
   // On window: a click on the empty stage leaves the focus on the page itself
   addEventListener('keydown', keyDown);
@@ -72,6 +75,12 @@ export function createShell({ id, title, host, store, tools = [], footer = null,
         },
         isError ? 9000 : 4500,
       );
+    },
+    /** Nothing may change while a file is being made: header, panel, undo and keys rest. */
+    setLocked(on) {
+      locked = on;
+      header.inert = on;
+      panel.inert = on;
     },
     /** Replaces the panel and keeps its scroll place while the same page stays open. */
     showPanel(page, ...children) {

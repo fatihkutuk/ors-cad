@@ -76,6 +76,36 @@ describe('modların ortak parçaları', () => {
     expect(saved.at(-1).speed).toBe(3);
   });
 
+  it('kaydedilemeyen değişikliği almaz, ekranı eski hâline çağırır', () => {
+    let limit = 10;
+    let saved = null;
+    let heard = null;
+    const store = createHistory({ text: 'a' }, project => {
+      if (JSON.stringify(project).length > limit + 11) return false;
+      saved = project;
+      return undefined;
+    });
+    store.subscribe(project => {
+      heard = project;
+    });
+    expect(store.update({ text: 'abc' })).toBe(true);
+    heard = null;
+    expect(store.update({ text: 'a'.repeat(50) })).toBe(false);
+    expect(heard).toEqual({ text: 'abc' });
+    expect(store.project).toBe(saved);
+    expect(store.canRedo()).toBe(false);
+    store.undo();
+    expect(store.project.text).toBe('a');
+    expect(store.canUndo()).toBe(false);
+    // A refused change also leaves the steps that can be taken again
+    expect(store.update({ text: 'a'.repeat(50) })).toBe(false);
+    expect(store.canRedo()).toBe(true);
+    limit = -9;
+    store.redo();
+    expect(store.project.text).toBe('a');
+    expect(store.canRedo()).toBe(true);
+  });
+
   it('parçaları dünya ölçüsünde okur, tasarımı değiştirmez', async () => {
     const wasm = await Module();
     wasm.setup();
@@ -100,12 +130,44 @@ describe('modların ortak parçaları', () => {
     nodes[0].color = '#123456';
     expect(readParts(document, kernel).parts[0].revision).toBe(box.revision);
     nodes[0].position = [0, 0, 0];
-    expect(readParts(document, kernel).parts[0].revision).not.toBe(box.revision);
+    const moved = readParts(document, kernel).parts[0].revision;
+    expect(moved).not.toBe(box.revision);
+    // A size that comes from a variable, also through a second one; other variables do not matter
+    document.vars = [
+      { name: 'taban', expression: '35' },
+      { name: 'en', expression: 'taban * 2' },
+    ];
+    const [wide] = readParts(document, kernel).parts;
+    expect(Math.max(...wide.positions)).toBeCloseTo(35, 3);
+    expect(wide.revision).not.toBe(moved);
+    document.vars[0].expression = '45';
+    const wider = readParts(document, kernel).parts[0].revision;
+    expect(wider).not.toBe(wide.revision);
+    document.vars.push({ name: 'x', expression: '7' });
+    expect(readParts(document, kernel).parts[0].revision).toBe(wider);
   });
 });
 
 describe('drone projesi', () => {
   const propose = purpose => completeElectronics(proposeCombinations({ purpose }, 1).proposals[0].design);
+
+  it('kaydedilemeyen değişikliği almaz', () => {
+    let room = true;
+    const store = createStore(null, () => room);
+    const first = propose('learning');
+    store.setDesign(first);
+    store.setDesign({ ...first, name: 'İkinci' });
+    room = false;
+    expect(store.setDesign({ ...first, name: 'Üçüncü' })).toBe(false);
+    store.setDone('step:a', true);
+    expect(store.undo()).toBe(false);
+    expect(store.design.name).toBe('İkinci');
+    expect(store.project.done?.['step:a']).toBeUndefined();
+    room = true;
+    expect(store.undo()).toBe(true);
+    expect(store.redo()).toBe(true);
+    expect(store.design.name).toBe('İkinci');
+  });
 
   it('geri alma ve yineleme tasarımı geri getirir, kaydı bildirir', () => {
     const saved = [];

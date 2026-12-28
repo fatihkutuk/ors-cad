@@ -16,7 +16,7 @@ export function motionPage(app) {
     studio.setTime(0);
   };
   const add = made => {
-    store.update(changeWork(old => ({ clips: [...old.clips, made], clip: made.id })));
+    if (!store.update(changeWork(old => ({ clips: [...old.clips, made], clip: made.id })))) return;
     studio.selectKeys([]);
     studio.setTime(0);
     studio.play(Boolean(made.made));

@@ -2,6 +2,8 @@
 // What is seen on the output page is what the file shows.
 
 import { element } from '../../shared/dom.js';
+import { subtract } from '../math.js';
+import { fitCamera, reachOverTime } from '../output/framing.js';
 import { worldPose } from '../skeleton.js';
 
 export const SIZES = {
@@ -37,7 +39,12 @@ export function createStage(app, container) {
   let clear = false; // a picture without background
   let saved = null;
   let before = null; // the camera of the other pages
-  let fitted = ''; // what the camera was set up for
+  let fitted = null; // { key, position, target }: what the camera was set up for, and where it was put
+  let touched = false; // the user took hold of the camera after that
+  let own = false; // the camera is where the user put it
+  let ownView = null; // that camera, while another page is open
+  let subject = null; // { show, skeleton, meshes } on the stage
+  let drawing = false;
   let shift = new THREE.Vector3(); // how far the sun followed the figure
 
   const box = () => {
@@ -51,7 +58,14 @@ export function createStage(app, container) {
     const { width, height } = box();
     Object.assign(frame.style, { width: `${width}px`, height: `${height}px` });
   }
-  const observer = new ResizeObserver(fitFrame);
+  const observer = new ResizeObserver(() => {
+    fitFrame();
+    if (look && subject) fit(subject);
+  });
+  const touch = () => {
+    touched = true;
+  };
+  controls.addEventListener('start', touch);
   observer.observe(container);
 
   function drawLines() {
@@ -74,11 +88,19 @@ export function createStage(app, container) {
 
   function set(next) {
     if (next && !before) before = { position: camera.position.clone(), target: controls.target.clone() };
+    if (next && !look && ownView) {
+      camera.position.copy(ownView.position);
+      controls.target.copy(ownView.target);
+      own = true;
+    }
     if (!next && before) {
+      own ||= wasMoved();
+      ownView = own ? { position: (saved ?? camera.position).clone(), target: controls.target.clone() } : null;
+      saved = null;
       camera.position.copy(before.position);
       controls.target.copy(before.target);
       before = null;
-      fitted = '';
+      fitted = null;
       followSun([0, 0, 0]);
     }
     look = next;
@@ -106,50 +128,60 @@ export function createStage(app, container) {
   const orbit = share =>
     look.camera === 'around' ? share * 2 * Math.PI : look.camera === 'swing' ? (share - 0.5) * (Math.PI / 3) : 0;
 
-  /** Keeps the direction of the camera and takes the distance at which the whole show fits into the frame. */
-  function fit(show, skeleton) {
-    const { size, what, walking, camera: way } = look;
-    const key = JSON.stringify([size, what, walking, way, walking === 'across' && show.duration]);
-    if (key === fitted) return;
-    fitted = key;
-    const all = new THREE.Box3();
-    for (let index = 0; index <= 8; index += 1) {
-      place(show, skeleton, (show.duration * index) / 8);
-      figure.group.updateMatrixWorld(true);
-      all.union(figure.box().translate(figure.group.position));
-    }
-    restoreCamera();
+  /** True when the user turned or moved the camera since it was set up here. */
+  function wasMoved() {
+    if (!touched || !fitted) return false;
+    const { position, target } = fitted;
+    return (saved ?? camera.position).distanceTo(position) + controls.target.distanceTo(target) > floor.scale.x * 1e-5;
+  }
+
+  /**
+   * Keeps the direction of the camera and takes the distance at which the whole show fits into the frame.
+   * A camera that the user has moved stays, unless `again` is set.
+   */
+  function fit(wanted, again = false) {
+    subject = wanted;
+    if (drawing) return;
+    own = !again && (own || wasMoved());
+    if (own) return;
+    const { show, skeleton, meshes } = wanted;
     const { width, height, share } = box();
+    const key = [look.size, look.walking, look.camera, share, show, skeleton, meshes];
+    if (!again && fitted?.key.every((value, index) => value === key[index])) return;
+    restoreCamera();
+    const away = camera.position.clone().sub(controls.target);
     const upright = Math.tan((camera.fov * Math.PI) / 360) * share;
-    const sideways = (upright * width) / height;
-    const middle = all.getCenter(new THREE.Vector3());
-    const away = camera.position.clone().sub(controls.target).normalize();
-    let distance = 0;
-    for (let index = 0; index <= 12; index += 1) {
-      const back = away.clone().applyAxisAngle(UP, orbit(index / 12));
-      const right = new THREE.Vector3().crossVectors(UP, back).normalize();
-      const over = new THREE.Vector3().crossVectors(back, right);
-      for (let corner = 0; corner < 8; corner += 1) {
-        const point = new THREE.Vector3(
-          corner & 1 ? all.max.x : all.min.x,
-          corner & 2 ? all.max.y : all.min.y,
-          corner & 4 ? all.max.z : all.min.z,
-        ).sub(middle);
-        const reach = Math.max(Math.abs(point.dot(right)) / sideways, Math.abs(point.dot(over)) / upright);
-        distance = Math.max(distance, point.dot(back) + reach * 1.05);
-      }
-    }
-    controls.target.copy(middle);
-    camera.position.copy(middle).addScaledVector(away, distance);
-    controls.update();
+    const { middle, distance } = fitCamera(reachOverTime({ meshes, skeleton, show, offsetAt: offsetIn(show) }), {
+      backAt: at => away.clone().applyAxisAngle(UP, orbit(at)).toArray(),
+      upright,
+      sideways: (upright * width) / height,
+    });
+    controls.target.set(...middle);
+    camera.position.copy(controls.target).addScaledVector(away.normalize(), distance);
+    camera.lookAt(controls.target);
+    touched = false;
+    fitted = { key, position: camera.position.clone(), target: controls.target.clone() };
+    viewport.redraw();
+  }
+  /** A new figure: neither the old distance nor a camera turned by hand means anything for it. */
+  function forget() {
+    [fitted, own, ownView, subject, touched, saved] = [null, false, null, null, false, null];
+    shift = new THREE.Vector3();
+    if (before) before = { position: camera.position.clone(), target: controls.target.clone() };
+  }
+
+  /** How far the figure stands off its place when it walks through the picture. */
+  function offsetIn(show) {
+    if (look.walking === 'place') return () => [0, 0, 0];
+    const middle = show.at(show.duration / 2).way;
+    return way => subtract(way, middle);
   }
 
   /** Puts figure, floor and camera where they are at a time of the show. */
   function place(show, skeleton, time) {
     const { pose, way } = show.at(time);
-    const middle = show.at(show.duration / 2).way;
     const stays = look.walking === 'place';
-    const offset = stays ? [0, 0, 0] : way.map((value, axis) => value - middle[axis]);
+    const offset = offsetIn(show)(way);
     figure.pose(worldPose(skeleton, pose), offset);
     followSun(offset);
     if (lines) {
@@ -173,9 +205,11 @@ export function createStage(app, container) {
   /** Draws in the size of the file and gives a canvas to copy from at once. finish() gives the screen back. */
   function openPicture() {
     const { width, height } = SIZES[look.size];
-    const { aspect, fov } = camera;
+    const { fov } = camera;
     const ratio = renderer.getPixelRatio();
     const { share } = box();
+    drawing = true;
+    viewport.hold(true);
     renderer.setPixelRatio(1);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -195,11 +229,10 @@ export function createStage(app, container) {
       },
       finish() {
         renderer.setPixelRatio(ratio);
-        const { clientWidth, clientHeight } = renderer.domElement.parentElement;
-        renderer.setSize(clientWidth, clientHeight, false);
-        camera.aspect = aspect;
         camera.fov = fov;
-        camera.updateProjectionMatrix();
+        drawing = false;
+        // The window may have another size by now
+        viewport.hold(false);
         if (look) scene.background = new THREE.Color(look.background);
         viewport.redraw();
       },
@@ -209,6 +242,7 @@ export function createStage(app, container) {
   return {
     set,
     fit,
+    forget,
     place,
     restoreCamera,
     openPicture,
@@ -218,6 +252,7 @@ export function createStage(app, container) {
     },
     dispose() {
       observer.disconnect();
+      controls.removeEventListener('start', touch);
       lines?.removeFromParent();
       shade.material.dispose();
     },

@@ -29,6 +29,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
   let last = performance.now();
   let reach = 100;
   let gridStep = 1;
+  let held = false;
   controls.addEventListener('change', () => {
     dirty = true;
   });
@@ -60,6 +61,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
   }
 
   function resize() {
+    if (held) return;
     const { clientWidth: width, clientHeight: height } = canvas.parentElement;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
@@ -121,6 +123,7 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
     frame = requestAnimationFrame(loop);
     const seconds = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
+    if (held) return;
     if (onFrame?.(seconds)) dirty = true;
     controls.update();
     if (!dirty) return;
@@ -149,6 +152,12 @@ export function createViewport(canvas, { onFrame, onPick } = {}) {
     paintTheme,
     redraw: () => {
       dirty = true;
+    },
+    /** While held, someone else draws: no own pictures, no moving camera, and a new window size waits. */
+    hold(on) {
+      held = on;
+      controls.enabled = !on;
+      if (!on) resize();
     },
     /** Moves the grid under a figure that walks on the spot. way: how far it has come, in millimetres. */
     slideGrid([x, y]) {

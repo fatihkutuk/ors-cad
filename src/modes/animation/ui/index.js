@@ -37,6 +37,7 @@ const TABS = [
 
 /** host: see docs/modes.md. */
 export function openAnimationMode(host) {
+  let toast = () => {};
   const store = createStore(readProject(host.data), project => host.save(project));
   const { parts, skipped } = host.readParts();
   const studio = createStudio(store, { parts, skipped });
@@ -48,7 +49,6 @@ export function openAnimationMode(host) {
     showing: false,
     showTime: 0,
   };
-  let toast = () => {};
   const timeline = createTimeline(studio, {
     toast: (...message) => toast(...message),
     isHidden: () => session.tab === 'output',
@@ -96,11 +96,8 @@ export function openAnimationMode(host) {
     placeShow,
     toggleShow,
     stopShow,
-    /** Nothing may change while a file is being drawn. */
-    setLocked: on => {
-      shell.header.inert = on;
-      shell.panel.inert = on;
-    },
+    setLocked: shell.setLocked,
+    fitStage,
     setHint(text) {
       hint.textContent = text ?? '';
       hint.hidden = !text;
@@ -131,7 +128,15 @@ export function openAnimationMode(host) {
   /** Brings the body up to date. While joints are being placed, the slow part waits until the page is left. */
   function refreshBody() {
     const { active } = store.project;
-    if (session.tab === 'skeleton' && studio.work?.fit && framed === active && !bodies.isBusy()) {
+    if (!studio.work) {
+      bodies.refresh();
+      figure.clear();
+      bonesView.group.visible = false;
+      rings.hide();
+      [framed, bound] = [null, null];
+      app.stage.forget();
+      viewport.redraw();
+    } else if (session.tab === 'skeleton' && studio.work.fit && framed === active && !bodies.isBusy()) {
       bonesView.show(studio.skeleton);
       bonesView.select(studio.state.bone);
     } else bodies.refresh();
@@ -150,6 +155,7 @@ export function openAnimationMode(host) {
     if (framed !== store.project.active) {
       framed = store.project.active;
       frame();
+      app.stage.forget();
     }
     refreshPose();
     highlight();
@@ -237,7 +243,7 @@ export function openAnimationMode(host) {
     let entry;
     let shown = degrees;
     if (bone.hinge) {
-      entry = { angle: limitAngle(bone, (turning.angle ?? 0) + degrees) };
+      entry = { angle: limitAngle(bone, limitAngle(bone, turning.angle ?? 0) + degrees) };
       shown = entry.angle;
     } else {
       const own = rotate(skeleton.frames[index], [0, 1, 2].map(value => (value === axis ? 1 : 0))); // prettier-ignore
@@ -290,7 +296,6 @@ export function openAnimationMode(host) {
       } else studio.selectBone(null);
       return true;
     }
-    if (app.exporter.isBusy()) return true;
     if (session.tab === 'output') {
       if (event.key !== ' ') return false;
       toggleShow();
@@ -338,9 +343,13 @@ export function openAnimationMode(host) {
     const key = JSON.stringify([look, framed]);
     if (key !== staged) app.stage.set(look);
     staged = key;
-    if (!look || bodies.isBusy() || !figure.meshes.length) return;
+    if (look) fitStage();
+  }
+  /** Shows the whole movement, unless the user has turned the camera. again: also then. */
+  function fitStage(again = false) {
+    if (bodies.isBusy() || !figure.meshes.length) return;
     show ??= showOf(studio);
-    app.stage.fit(show, studio.skeleton);
+    app.stage.fit({ show, skeleton: studio.skeleton, meshes: bodies.body().meshes }, again);
   }
 
   studio.subscribe(what => {

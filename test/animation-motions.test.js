@@ -5,7 +5,14 @@ import { angleBetween, distance } from '../src/modes/animation/math.js';
 import { makeMotion, motionsOf } from '../src/modes/animation/motions/index.js';
 import { footOf } from '../src/modes/animation/motions/steps.js';
 import { copySide, holdFeet } from '../src/modes/animation/posing.js';
-import { activeWork, changeClip, changeFigure, createWork, readProject } from '../src/modes/animation/project.js';
+import {
+  activeWork,
+  changeClip,
+  changeFigure,
+  createWork,
+  freeName,
+  readProject,
+} from '../src/modes/animation/project.js';
 import { carry, createSkeleton, mirrorPose, worldPose } from '../src/modes/animation/skeleton.js';
 
 const skeletonOf = (id, options) => createSkeleton(CHARACTERS[id].bones(optionsOf(id, options)));
@@ -167,6 +174,12 @@ describe('work on poses', () => {
 });
 
 describe('movements inside a project', () => {
+  it('numbers the copies of a movement', () => {
+    const names = ['Koşu'];
+    for (let copy = 0; copy < 3; copy += 1) names.push(freeName(names.map(name => ({ name })), names.at(-1))); // prettier-ignore
+    expect(names).toEqual(['Koşu', 'Koşu 2', 'Koşu 3', 'Koşu 4']);
+  });
+
   const project = () => {
     const work = createWork('human', { options: {} });
     return { active: 'human', works: { human: work } };

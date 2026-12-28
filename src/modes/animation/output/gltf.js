@@ -3,9 +3,11 @@
 import { glb } from '../../../io/glb.js';
 import { samplePose } from '../clips.js';
 import { add, angleBetween, distance, scaled } from '../math.js';
-import { localTurn } from '../skeleton.js';
+import { limitAngle, localTurn } from '../skeleton.js';
 
 const RATE = 30; // samples in a second between the keys of a curved movement
+const STEP = 60; // degrees a hinge may turn between two samples; from 180 on nobody knows which way it went
+const CLOSEST = 2e-4; // seconds between two samples
 
 /** Every moment worth writing: the keys, an even grid between them and the moment before a jump. */
 function momentsOf(clip) {
@@ -24,6 +26,31 @@ function momentsOf(clip) {
   }
   const sorted = [...times].filter(time => time >= 0 && time <= clip.duration).sort((a, b) => a - b);
   return sorted.filter((time, index) => index === 0 || time - sorted[index - 1] > 1e-4);
+}
+
+/** Adds moments where a hinge turns so fast that its samples would look like another turn, or like none. */
+function denser(times, hinges, poseAt) {
+  if (!hinges.length) return times;
+  const anglesAt = time => {
+    const pose = poseAt(time);
+    return hinges.map(bone => limitAngle(bone, pose[bone.id]?.angle ?? 0));
+  };
+  const result = [times[0]];
+  const fill = (from, start, to, end) => {
+    if (to - from > 2 * CLOSEST && start.some((angle, index) => Math.abs(end[index] - angle) > STEP)) {
+      const time = (from + to) / 2;
+      const middle = anglesAt(time);
+      fill(from, start, time, middle);
+      fill(time, middle, to, end);
+    } else result.push(to);
+  };
+  let before = anglesAt(times[0]);
+  for (let index = 1; index < times.length; index += 1) {
+    const now = anglesAt(times[index]);
+    fill(times[index - 1], before, times[index], now);
+    before = now;
+  }
+  return result;
 }
 
 /** Leaves out samples that lie on the straight line between their neighbours. */
@@ -64,8 +91,10 @@ export function exportGlb({ body, skeleton, clips, walking = false }) {
   const moved = new Set(walking || clips.some(clip => clip.show) ? [skeleton.bones[0].id] : []);
   for (const { tracks } of clips) for (const id of Object.keys(tracks)) if (tracks[id].move) moved.add(id);
   const clipNames = uniqueNames(clips.map(clip => clip.name));
+  const hinges = skeleton.bones.filter(bone => bone.hinge);
   const animations = clips.map((clip, order) => {
-    const times = momentsOf(clip);
+    const poseAt = clip.show ? time => clip.show.at(time).pose : time => samplePose(clip, time);
+    const times = denser(momentsOf(clip), hinges, poseAt);
     // The last moment of a loop is written as its end, not as its start
     const shown = clip.show && times.map(time => clip.show.at(time));
     const poses = shown ? shown.map(({ pose }) => pose) : times.map(time => samplePose(clip, time));

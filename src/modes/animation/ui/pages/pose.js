@@ -26,7 +26,7 @@ export function posePage(app) {
     };
     if (bone.hinge) {
       const { min = -180, max = 180 } = bone.hinge;
-      const angle = entry.angle ?? 0;
+      const angle = limitAngle(bone, entry.angle ?? 0);
       return [
         sliderField({
           label: 'Açı',
