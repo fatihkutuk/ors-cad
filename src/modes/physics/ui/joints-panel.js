@@ -110,7 +110,7 @@ function settings(ctx, joint) {
           'div',
           {},
           checkField({
-            label: turning ? 'Belli bir açıda dursun' : 'Belli bir yolda dursun',
+            label: turning ? 'Açısı sınırlı olsun' : 'Yolu sınırlı olsun',
             checked: Boolean(limits),
             onChange: on => change({ limits: on ? LIMIT_DEFAULTS[joint.type] : null }),
           }),

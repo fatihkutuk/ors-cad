@@ -243,15 +243,14 @@ function cutRoundFaces(hull) {
   return pieces;
 }
 
-/** What a flat floor feels of a part, whatever pockets it has: the corners of its hull. */
-export function hullCorners(solid) {
-  const full = solid.hull();
+/** What a flat floor feels of a part, whatever pockets it has: the corners of its hull. full: the hull, a Manifold. */
+export function hullCorners(full) {
   const { min, max } = full.boundingBox();
   // Finely rounded corners would only add points
   const plain = full.simplify(Math.max(0.01, Math.hypot(...minus(max, min)) * 0.0002));
   const hull = plain.hull();
   const { points } = readMesh(hull);
-  for (const item of [full, plain, hull]) item.delete();
+  for (const item of [plain, hull]) item.delete();
   return Float32Array.from((points.length > MANY ? outermost(points, MANY * 4) : points).flat());
 }
 

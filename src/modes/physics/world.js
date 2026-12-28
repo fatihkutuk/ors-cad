@@ -313,20 +313,18 @@ function describeShape(engine, { shape, centre, fixed }) {
       engine.CompoundFlags.FIX_INTERNAL_EDGES,
     );
   };
-  if (shape.kind === 'cylinder') {
+  const bar = ({ half, radius, centre: middle, axis, feet: slices }) => [
     // A little shorter than its feet, so the bar stands on them
-    const half = shape.half - Math.min(0.05, shape.half / 20);
-    const bar = engine.ColliderDesc.cylinder(half * UNIT, shape.radius * UNIT)
-      .setTranslation(...place(shape.centre))
-      .setRotation(turn(turnBetween([0, 1, 0], shape.axis))); // the engine stands its cylinders along y
-    return [{ collider: bar }, { collider: hulls(shape.feet) }];
-  }
-  const pieces = hulls(shape.pieces);
-  if (!shape.corners || fixed) return [{ collider: pieces }];
-  return [
-    { collider: pieces, groups: PIECES },
-    { collider: feet(engine, corners(shape.corners)), groups: FEET },
+    engine.ColliderDesc.cylinder((half - Math.min(0.05, half / 20)) * UNIT, radius * UNIT)
+      .setTranslation(...place(middle))
+      .setRotation(turn(turnBetween([0, 1, 0], axis))), // the engine stands its cylinders along y
+    hulls(slices),
   ];
+  if (shape.kind === 'cylinder') return bar(shape).map(collider => ({ collider }));
+  const pieces = hulls(shape.pieces);
+  if (fixed) return [{ collider: pieces }];
+  const lower = shape.wheel ? bar(shape.wheel) : [feet(engine, corners(shape.corners))];
+  return [{ collider: pieces, groups: PIECES }, ...lower.map(collider => ({ collider, groups: FEET }))];
 }
 
 /**

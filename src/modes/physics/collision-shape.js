@@ -26,10 +26,20 @@ export function collisionShape(wasm, { positions, indices }, properties, limits)
     if (bar) return { kind: 'cylinder', ...bar, error: 0, complete: true };
     const box = convex && pieces.length === 1 && asBox(pieces[0]);
     if (box) return { kind: 'box', ...box, error: 0, complete: true };
-    return { kind: convex ? 'convex' : 'pieces', pieces, corners: hullCorners(solid), error, complete };
+    return { kind: convex ? 'convex' : 'pieces', pieces, ...onFloor(solid), error, complete };
   } finally {
     solid.delete();
   }
+}
+
+/** How the part meets a flat floor: a wheel or a tube as a true cylinder, so it rolls well, anything else by its corners. */
+function onFloor(solid) {
+  const hull = solid.hull();
+  const { vertProperties, triVerts, numProp } = hull.getMesh();
+  const wheel = numProp === 3 && asCylinder(vertProperties, triVerts, { volume: hull.volume() });
+  const result = wheel ? { wheel } : { corners: hullCorners(hull) };
+  hull.delete();
+  return result;
 }
 
 /** Every corner at the same distance from the middle, and as full as a ball. */

@@ -116,6 +116,7 @@ const POSES = {
   same: 'Bırakıldığı yüzün üstünde durdu.',
   'upside-down': 'Baş aşağı durdu.',
   side: 'Yan yattı.',
+  round: 'Sonra durdu.',
   moving: 'Deneme bittiğinde hâlâ hareket ediyordu.',
 };
 

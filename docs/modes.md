@@ -1,6 +1,6 @@
 # Modlar
 
-Mod, tek bir işe ayrılmış tam ekrandır (şimdilik: drone). Tasarım ekranıyla kodu karışmaz; verisi aynı tasarım dosyasında durur.
+Mod, tek bir işe ayrılmış tam ekrandır (şimdilik: drone ve fizik). Tasarım ekranıyla kodu karışmaz; verisi aynı tasarım dosyasında durur.
 
 | Dosya | Görevi |
 |---|---|

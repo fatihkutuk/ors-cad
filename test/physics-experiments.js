@@ -97,6 +97,19 @@ export const EXPERIMENTS = [
     },
   },
   {
+    name: 'Ortası delikli tekerleğin yokuşta yuvarlanması, 5°, 1 s',
+    unit: 'mm',
+    percent: 5,
+    measure({ kit, step }) {
+      const hole = kit.solids.cylinder(12, 5, 5, 48, true);
+      const wheel = kit.solids.cylinder(10, 20, 20, 96, true).subtract(hole).rotate([90, 0, 0]).translate([0, 0, 20]);
+      const floor = { ...FLOOR, friction: 0.6 };
+      const { state } = run(kit.engine, { step, tilt: 5, floor, bodies: [bodyOf(kit, wheel, { friction: 0.6 })] }, 1);
+      const inertia = (20 ** 2 + 5 ** 2) / (2 * 20 ** 2);
+      return [((G * Math.sin(5 * DEGREE)) / (1 + inertia)) * 500, state[0]];
+    },
+  },
+  {
     name: 'Sarkaç periyodu, 100 mm çubuk, 5°',
     unit: 's',
     percent: 1,
