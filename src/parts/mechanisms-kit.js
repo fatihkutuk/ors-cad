@@ -327,17 +327,28 @@ export const flatHole = (k, m, thickness, top, direction) => {
 };
 export const placed = (k, solid, T) => k.trash(solid.transform(toMatrix(T)));
 
-/** Solid whose radius is given by angle and height; the radius may change by a helix. Used for screws */
-export function helicalSolid(k, radius, height, { steps = 72, layer = 0.8 } = {}) {
-  const rows = Math.max(2, Math.round(height / layer));
-  const rod = k.trash(k.M.extrude(circle(k, 1, 0, 0, steps), height, rows - 1));
-  return k.trash(
-    rod.warp(v => {
-      const r = radius(Math.atan2(v[1], v[0]), v[2]);
-      v[0] *= r;
-      v[1] *= r;
-    }),
-  );
+/**
+ * Screw blade with straight flanks: the radius falls from the crest to the core in half a turn and climbs back.
+ * It is one outline twisted along z, so the edges of the crest and the groove stay clean.
+ * flat: share of the depth where the crest is cut off.
+ */
+export function helicalBlade(k, { core, depth, pitch, flat }, height) {
+  const steps = 48;
+  const crest = (1 - flat) / 2; // half width of the crest, in turns
+  const turns = [crest, 1 - crest];
+  for (let step = 1; step < steps; step += 1) {
+    const turn = step / steps;
+    if (turn > crest + 0.012 && turn < 1 - crest - 0.012) turns.push(turn);
+  }
+  const outline = turns
+    .sort((one, other) => one - other)
+    .map(turn => {
+      const radius = core + depth * Math.min(flat, Math.abs(2 * turn - 1));
+      return [radius * Math.cos(turn * TAU), radius * Math.sin(turn * TAU)];
+    });
+  const twist = (360 * height) / pitch;
+  const profile = k.trash(new k.C([outline], 'Positive'));
+  return k.trash(k.M.extrude(profile, height, Math.ceil(twist / 12), twist));
 }
 
 // --- parts on an 8 mm bar, held by an M3 set screw

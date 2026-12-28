@@ -566,11 +566,7 @@ defineSet({
       name: 'Helis',
       color: COLORS.main,
       build(k, d) {
-        const radius = (a, z) => {
-          const u = z / HELIX.pitch - a / TAU;
-          return HELIX.core + HELIX.depth * Math.min(0.96, Math.abs(2 * (u - Math.floor(u)) - 1));
-        };
-        return K.cut(k, K.helicalSolid(k, radius, d.height), [
+        return K.cut(k, K.helicalBlade(k, { ...HELIX, flat: 0.96 }, d.height), [
           K.barBore(k, 0, 0, -1, 400),
           K.barX(k, 1.3, 20, 0, 0, d.height - 4),
         ]);

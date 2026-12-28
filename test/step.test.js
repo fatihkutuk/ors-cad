@@ -261,6 +261,16 @@ describe('the file', () => {
     expect(new Set(back.map(part => part.name)).size).toBe(4);
   });
 
+  test.each(['ballLiftScrew', 'archimedesPumpScrew', 'windTurbineRotor'])(
+    '%s has smooth blades',
+    type => {
+      const { text, parts } = writeStep({ wasm, occt, nodes: [{ id: 1, type, p: {}, name: type }] });
+      expect(parts[0].state).toBe('exact');
+      expect(text.length).toBeLessThan(3e6);
+    },
+    60000,
+  );
+
   test('an assembly in inches keeps turned parts in place', () => {
     const file = occt.createXCAFDocument();
     const root = file.addShape(occt.makeBox(1, 1, 1), { name: 'gövde', color: [1, 0, 0] });

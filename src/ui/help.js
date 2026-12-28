@@ -523,19 +523,25 @@ export const TOPICS = [
     id: 'file',
     group: 'Dosyalar',
     name: 'Dışa ve içe aktarma',
-    search: 'stl 3mf obj svg ors png indir aç kaydet',
+    search: 'stl 3mf obj step stp glb gltf svg ors png indir aç kaydet solidworks fusion freecad blender',
     g: [
       {
         l: [
           ['STL', 'Her dilimleyicide açılır. Parçalar tek gövde olur'],
           ['3MF', 'Parçalar ayrı ve renkli kalır'],
           ['OBJ', 'Başka 3B programlarda açmak için'],
+          [
+            'STEP',
+            'SolidWorks, Fusion, FreeCAD gibi CAD programları için. Silindir gerçek silindir, delik gerçek delik kalır',
+          ],
+          ['GLB', 'Oyun motoru ve Blender için. Parçalar ayrı, renkli ve yerli yerinde'],
           ['.ors', 'Örs dosyası. Ölçüler ve işlemler düzenlenebilir kalır'],
           ['PNG', 'Ekrandaki görünümün resmi'],
         ],
       },
-      'İçe alınanlar: STL, OBJ, 3MF, SVG ve .ors. Dosyayı pencereye sürükleyip bırakabilirsin. STL, OBJ ve 3MF üçgen ağı olarak gelir; içindeki ölçü alanları geri gelmez.',
-      'STEP henüz yok.',
+      'STEP hazırlanırken program ikinci bir katı motoru yükler; ilk seferde birkaç saniye, dişli ve vida çok olan tasarımda bir dakikaya kadar sürebilir. **Vazgeç** ile durdurulur, tasarımın değişmez. Vida, yatak gibi satın alınan parçalar STEP ve GLB dosyasına girer; parçaya işlenmemiş delikler girmez.',
+      'Birkaç parçanın (sonsuz vida çarkı, taç ve konik dişli, içe alınan ağlar gibi) bazı eğri yüzeyleri STEP içinde küçük düz yüzlerden oluşur. İndirmeden önce adları yazar; istersen yalnız gerçek yüzeylileri indirirsin.',
+      'İçe alınanlar: STEP, STL, OBJ, 3MF, SVG ve .ors. Dosyayı pencereye sürükleyip bırakabilirsin. STEP parçaları adı, rengi ve yeriyle gelir. STEP, STL, OBJ ve 3MF burada üçgen ağına döner; içindeki ölçü alanları geri gelmez.',
     ],
   },
   {

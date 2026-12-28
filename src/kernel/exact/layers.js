@@ -1,6 +1,7 @@
 // Twisted and bent bars. The CAD makes them from layers of one outline; here smooth surfaces run through those layers.
 
 const CORNER = (28 * Math.PI) / 180; // a sharper turn in the outline stays an edge
+const SUDDEN = (20 * Math.PI) / 180; // so does a turn that differs this much from the ones beside it
 const LAYERS_AT_ONCE = 8; // longer pieces take much longer to compute
 const MOST_FACES = 900;
 
@@ -54,12 +55,16 @@ export function sagOf(layers) {
 /** Splits a closed outline at its corners: [[first, ..., last]] as point numbers. No corner: one closed run. */
 function runsOf(polygon) {
   const count = polygon.length;
-  const corners = polygon.flatMap((point, index) => {
+  const turns = polygon.map((point, index) => {
     const before = polygon[(index + count - 1) % count];
     const after = polygon[(index + 1) % count];
     const [ux, uy] = [point[0] - before[0], point[1] - before[1]];
     const [vx, vy] = [after[0] - point[0], after[1] - point[1]];
-    return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) > CORNER ? [index] : [];
+    return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  });
+  const corners = turns.flatMap((turn, index) => {
+    const beside = (turns[(index + count - 1) % count] + turns[(index + 1) % count]) / 2;
+    return Math.abs(turn) > CORNER || Math.abs(turn - beside) > SUDDEN ? [index] : [];
   });
   if (!corners.length) return null;
   return corners.map((start, place) => {

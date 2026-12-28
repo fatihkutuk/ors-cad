@@ -9,8 +9,17 @@ protocol.registerSchemesAsPrivileged([
 const root = path.join(__dirname, '..', 'dist');
 if (!app.requestSingleInstanceLock()) app.quit();
 let dialog;
+const TRY_STEP = `new Promise(resolve => {
+  const real = URL.createObjectURL;
+  URL.createObjectURL = file => {
+    file.text().then(text => resolve([file.size, text.slice(0, 12)].join(' ')));
+    return real.call(URL, file);
+  };
+  ors.outward('step');
+  setTimeout(() => resolve('yok: ' + document.querySelector('#status')?.textContent), 40000);
+})`;
 const pending = [];
-const findFile = l => l.filter(a => /\.(ors|stl|3mf|obj|svg)$/i.test(a) && fs.existsSync(a));
+const findFile = l => l.filter(a => /\.(ors|step|stp|stl|3mf|obj|svg)$/i.test(a) && fs.existsSync(a));
 async function openFile(filePath) {
   const b = fs.readFileSync(filePath).toString('base64');
   await dialog.webContents.executeJavaScript(
@@ -62,6 +71,8 @@ app.whenReady().then(() => {
             `JSON.stringify([!!window.ors, window.ors && (ors.add('text'), ors.last.get(ors.doc.nodes[0].id).size.volume), document.title])`,
           ),
         );
+        // The STEP worker loads its own engine through the same protocol
+        console.log('DENEME STEP', await dialog.webContents.executeJavaScript(TRY_STEP));
         app.quit();
       }, 6000);
     }

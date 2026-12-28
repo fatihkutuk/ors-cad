@@ -962,12 +962,7 @@ defineSet({
       name: 'Helis',
       color: COLORS.main,
       build(k, d) {
-        const radius = (a, z) => {
-          const u = z / LIFT.pitch - a / TAU;
-          const groove = Math.abs(2 * (u - Math.floor(u)) - 1); // 0 in the groove, 1 on the crest
-          return LIFT.core + LIFT.depth * Math.min(groove, 0.97);
-        };
-        return K.cut(k, K.helicalSolid(k, radius, d.height), K.shaftBore(k, 5, 20));
+        return K.cut(k, K.helicalBlade(k, { ...LIFT, flat: 0.97 }, d.height), K.shaftBore(k, 5, 20));
       },
     },
   },

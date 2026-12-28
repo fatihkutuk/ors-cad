@@ -3,10 +3,10 @@
 Hedef: sıfırdan ileri seviyeye, baştan sona iş gören açık kaynak bir tasarım programı. Önce 3B yazıcı için her şeyi kolayca tasarlamak, sonra oyun ve video için model, karakter ve animasyon, sonra simülasyon. Her aşama gerçekten çalışmadan sonrakine geçilmez.
 
 ## Şu an (0.2.0)
-309 hazır parça, 47 hazır takım, 15 proje, drone tasarımcısı, eskiz ilişkileri, kırpma ve öteleme, akıllı vida, kendiliğinden montaj, motor ve dişli hareketi, çarpma denetimi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG. Testler geçiyor.
+309 hazır parça, 47 hazır takım, 15 proje, drone tasarımcısı, eskiz ilişkileri, kırpma ve öteleme, akıllı vida, kendiliğinden montaj, motor ve dişli hareketi, çarpma denetimi, her yerden ölçme, eskiz, geçiş, süpürme, yüz eğimi, yuvarlatma, pah, yüz çekme, içini boşaltma, pimli bölme, dizi, hizalama, ölçme, kesit, çakışma; STL/3MF/OBJ/SVG/STEP/GLB. Testler geçiyor.
 
 ## Eksikler
-Bağlı çalışma düzlemi, sonradan düzenlenen dizi, kalıcı montaj eklemleri, sürüm geçmişi, STEP.
+Bağlı çalışma düzlemi, sonradan düzenlenen dizi, kalıcı montaj eklemleri, sürüm geçmişi.
 
 ## Çekirdek kararı (27 Aralık 2026)
 
@@ -31,7 +31,13 @@ Paket: `occt-wasm` 5.29.0 (OCCT LGPL-2.1, istisnasıyla). Ölçümler Node 22'de
 
 Tamamen OCCT'ye geçilmedi: çok delikli parçada yaklaşık 10 kat yavaş ve üçgen ağı düzenlemeye uygun değil. Karşı gerekçe de geçerli: iki motor iki kat sınama demek. Codex'in uyarısı: *geçerli katı, doğru model demek değildir.* İki motor aynı kenarı farklı bölebilir; hacmin yanında işlemin hedefi de denetlenmeli.
 
-Denenmedi: Firefox ve Safari, uzun kullanımda bellek, STEP'in başka programda açılması, parçaların farklı ölçüleri.
+### Nasıl kuruldu (28 Aralık 2026)
+
+`src/kernel/exact/`: `createKernel` aynen çalışır, yalnız Manifold sınıflarının yerine "ağ ve kesin katı" çiftleri konur. Kısa çizgilerden yaylar geri bulunur, burgulu ve bükülü parçalarda katmanlardan düzgün yüzey geçirilir. Sonuç ekrandaki ağla uzaklık, hacim ve katı sayısı bakımından karşılaştırılır; uymazsa kullanılmaz, düz yüzlü hâli yazılır ve kullanıcıya söylenir.
+
+507 parçanın taraması (`tools/kernel-benchmark/exact-survey.mjs`, varsayılan ölçüler): hata yok, yaklaşık 22 parçada bazı yüzeyler düz yüzlü. En yavaşları taç dişli ve sonsuz vida çarkı (35-50 saniye, 60 MB).
+
+Denenmedi: Firefox ve Safari, uzun kullanımda bellek, STEP'in SolidWorks ve Fusion'da açılması. Kesin motor şimdilik yalnız STEP için kullanılır; ekrandaki yuvarlatma ve pah hâlâ ağ üstünde yapılır.
 
 ## Sıra
 
@@ -54,7 +60,8 @@ Codex'in önerisiyle karşılaştırılıp tek listeye indirildi (27 Aralık 202
 | ✔ | Eskiz kısıtları: paralel, dik, teğet, eşit, eş merkez; kırpma, öteleme | Bir ölçü değişince ilişkiler korunur, çelişki gösterilir |
 | ✔ | Drone modu: parça seçimi, gövde, pervane, hesap, kablo, benzetim, yapım rehberi | Hesap yayımlanmış ölçümle karşılaştırılır; gerçek uçuş denemesi hâlâ gerekli |
 | ✔ | Kod adları İngilizce, klasörler göreve göre | Eski `.ors` dosyaları açılır (sunucu kodu henüz Türkçe) |
-| 8 | OCCT ile kesin yuvarlatma, pah, kabuk ve STEP | STEP başka CAD programında açılır |
+| ✔ | STEP yazma ve okuma, GLB | Geri okununca ölçü ve hacim tutar; başka CAD programında açma denemesi hâlâ gerekli |
+| 8 | Ekranda da OCCT ile kesin yuvarlatma, pah ve kabuk | İki silindirin birleştiği kenar yuvarlanır |
 | 9 | İşlem geçmişi, bağlı düzlem, montaj eklemleri (sabit, döner, kayar) | Robot kol sürüklenerek çalışır |
 | 10 | Windows kurulumu | Temiz bilgisayarda kurulur, açılır, kaldırılır |
 | 11 | Oyun modeli: malzeme, UV, sadeleştirme, GLB | Oyun motorunda doğru ölçüyle açılır |

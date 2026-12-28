@@ -1,12 +1,22 @@
 // Builds every part with true surfaces and compares it with the mesh on the screen.
-// Usage: node exact-survey.mjs [share] [shares] [comma separated part names]   One JSON line per part.
+// Usage: node exact-survey.mjs [share] [shares] [comma separated part names or all] [factor]   One JSON line per part.
+// factor: multiplies every plain measure, to try sizes other than the default ones.
 import { readFileSync } from 'node:fs';
 import { createExactKernel } from '../../src/kernel/exact/index.js';
 import { PARTS } from '../../src/parts/index.js';
 import { FONTS, addFont } from '../../src/io/fonts.js';
 
 const [share = 0, shares = 1] = process.argv.slice(2, 4).map(Number);
-const only = process.argv[4]?.split(',');
+const only = process.argv[4] && process.argv[4] !== 'all' ? process.argv[4].split(',') : null;
+const factor = Number(process.argv[5] ?? 1);
+
+/** Default measures times the factor; choices, counts and switches stay as they are. */
+const measures = fields =>
+  Object.fromEntries(
+    Object.entries(fields)
+      .filter(([, field]) => typeof field.v === 'number' && !field.options && !field.whole && field.v > 2)
+      .map(([name, field]) => [name, Math.max(field.min ?? 0, Math.round(field.v * factor * 100) / 100)]),
+  );
 const wasm = await (await import('manifold-3d')).default();
 wasm.setup();
 const occt = await (await import('occt-wasm')).OcctKernel.init();
@@ -20,7 +30,11 @@ for (const type of names) {
   const started = performance.now();
   const row = { type };
   try {
-    const { shape, approximate, reason, solid } = kernel.solid({ id: 1, type, p: {} });
+    const { shape, approximate, reason, solid } = kernel.solid({
+      id: 1,
+      type,
+      p: factor === 1 ? {} : measures(PARTS[type].fields),
+    });
     Object.assign(row, {
       approximate,
       reason,

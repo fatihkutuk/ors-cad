@@ -19,6 +19,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 | `src/core/` | `workbench.js` arayüzsüz komutlar (hatalı komut belgeyi değiştirmez), `document.js`, `tree.js`, `dimensions.js`, `expressions.js`, `preferences.js` |
 | `src/core/file-format.js`, `legacy-names.js` | Diskteki ve sunucudaki Türkçe adlar ile programdaki İngilizce adların buluştuğu tek yer |
 | `src/kernel/` | `manifold.js` ağacı katıya çevirir ve önbellekler; `topology.js` kenar ve yüz; `operations.js` yuvarla, pah, çek, kabuk, kes; `loft.js` geçiş ve süpürme |
+| `src/kernel/exact/` | STEP için ikinci motor (OCCT, işçide): aynı tarif kodu, sınıfları "ağ + kesin katı" çiftleri. Sonuç ağla karşılaştırılmadan kullanılmaz; `src/io/step*.js` dosya ve işçi |
 | `src/parts/` | 309 hazır parça, 47 hazır takım (`mechanisms-*.js`, tek tanımdan 198 takım parçası). Alanlar ve çizim parçanın kendi tanımında |
 | `src/sketch/` | Eskiz: `model`, `constraints`, `trim`, `offset`, `path` DOM'suz; `editor`, `render`, `panel` ekran |
 | `src/gears/` | Dişliler. `gear(p)` dişi anlatır; `links` çiftleri, `pair` uyumu, `ops` eş ekleme, `train` + `trainbuild` diziyi, `bed` baskı yerini, `commands` MCP komutlarını tutar. DOM yalnız `panel.js`te |
@@ -37,7 +38,7 @@ Açık kaynak (MIT), Türkçe arayüzlü, 3B baskı odaklı parametrik CAD. Tara
 - Manifold v4 `CrossSection` yalnız pozitif dolgu yapar: konturlar saat yönünün tersine olmalı. `signedArea` ve `polygonSection` bunun için var.
 - Belge şekli değil tarifi tutar. İşlemler (`isl`) kenar ve yüzü parçanın kutusuna göre oranla saklar; kaybolan kenar hata verir, başka kenara atlamaz.
 - Kapalı katı doğru sonuç demek değildir. Yuvarlatma ve pah sınanır (`src/kernel/operations.js`); yeni işlem eklerken benzer denetim koy.
-- Çekirdek kararı `docs/yol-haritasi.md` içinde: tarif tek, motor iki (Manifold canlı, OCCT kesin). Belgeye motor adı yazma. Ölçümler: `tools/kernel-benchmark`.
+- Çekirdek kararı `docs/yol-haritasi.md` içinde: tarif tek, motor iki (Manifold canlı, OCCT kesin). Belgeye motor adı yazma. Ölçümler: `tools/kernel-benchmark`. Yeni parça eklenince `node tools/kernel-benchmark/exact-survey.mjs 0 1 <parça>`: `approximate` false olmalı ya da nedeni bilinmeli.
 - Önizleme sürerken (`S.previewing`) ya da alet açıkken (`app.tool`) belge başka yoldan değişmemeli.
 - Canlı izlerken belge kilitlidir, her adım kilidi bir an kaldırıp yazar. Yeni araç `src/core/workbench.js`e eklenince `manual` metni ve `mcp/server.mjs` şeması da eklenir.
 - Yeni dişli türü eklenince `test/gearpairs.test.js` onu eşiyle bir diş adımı döndürür: iç içe geçme sıfır, boşluk küçük kalmalı. Kavradığı kanıtlanmayan tür arayüze girmez.
