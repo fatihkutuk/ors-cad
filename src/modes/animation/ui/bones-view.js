@@ -81,11 +81,15 @@ export function createBonesView(viewport) {
       paint();
     },
     paint,
-    fit() {
-      if (!group.visible) return;
+    /** Radius of a dot that looks equally large everywhere. */
+    dotSize(place) {
       const { camera } = viewport;
       const pixel = (2 * Math.tan((camera.fov * DEGREES) / 2)) / (viewport.renderer.domElement.clientHeight || 1);
-      for (const item of items) item.dot.scale.setScalar(camera.position.distanceTo(item.dot.position) * pixel * DOT);
+      return camera.position.distanceTo(place) * pixel * DOT;
+    },
+    fit() {
+      if (!group.visible) return;
+      for (const item of items) item.dot.scale.setScalar(this.dotSize(item.dot.position));
     },
     /** The bone whose dot is under the pointer, or null. */
     at(event) {

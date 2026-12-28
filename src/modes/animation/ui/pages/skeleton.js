@@ -68,11 +68,16 @@ export function createJointTools(app) {
       studio.selectBone(dot ?? studio.work.rig.parts[found?.hit.id]?.bone ?? null);
     },
     hover(event) {
-      return Boolean(event) && session.tab === 'skeleton' && !session.picking && app.bonesView.hover(event);
+      return (
+        Boolean(event && studio.work?.rig) &&
+        session.tab === 'skeleton' &&
+        !session.picking &&
+        app.bonesView.hover(event)
+      );
     },
     /** Dragging a joint moves it across the screen, at the depth it already has. */
     hit(event) {
-      if (session.tab !== 'skeleton' || session.picking) return null;
+      if (session.tab !== 'skeleton' || session.picking || !studio.work?.rig) return null;
       const id = app.bonesView.at(event);
       if (!id) return null;
       const { viewport } = app;

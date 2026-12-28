@@ -156,3 +156,53 @@
 #animationMode .mode-toast {
   bottom: 248px;
 }
+
+.animation-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mode-screen .animation-card {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 12px 8px 10px;
+}
+.animation-card svg {
+  width: 56px;
+  height: 56px;
+}
+.animation-choices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mode-screen .animation-choice {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  padding: 10px 12px;
+  text-align: left;
+}
+.animation-colors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.animation-colors label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.animation-colors input {
+  flex: none;
+  width: 36px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}

@@ -15,6 +15,7 @@ import { createDrags } from './drag.js';
 import { createFigure } from './figure.js';
 import { createRings } from './rings.js';
 import { createTimeline } from './timeline.js';
+import { createFitTools, fitPage } from './pages/fit.js';
 import { modelPage } from './pages/model.js';
 import { motionPage } from './pages/motion.js';
 import { outputPage } from './pages/output.js';
@@ -23,7 +24,7 @@ import { createJointTools, skeletonPage } from './pages/skeleton.js';
 
 const TABS = [
   ['model', 'Model', modelPage],
-  ['skeleton', 'İskelet', skeletonPage],
+  ['skeleton', 'İskelet', app => (app.studio.work.fit ? fitPage(app) : skeletonPage(app))],
   ['motion', 'Hareket', motionPage],
   ['pose', 'Poz', posePage],
   ['output', 'Çıktı', outputPage],
@@ -89,10 +90,29 @@ export function openAnimationMode(host) {
   app.joints = joints;
   drags.add(rings);
   drags.add(joints);
+  const fitTools = createFitTools(app);
+  drags.add(fitTools);
   let framed = null; // the subject the camera looks at
+  let bound = null; // the skeleton the body on screen hangs on
+
+  const hasJoints = () => Boolean(studio.work?.rig || studio.work?.fit);
+  /** Brings the body up to date. While joints are being placed, the slow part waits until the page is left. */
+  function refreshBody() {
+    const { active } = store.project;
+    if (session.tab === 'skeleton' && studio.work?.fit && framed === active && !bodies.isBusy()) {
+      bonesView.show(studio.skeleton);
+      bonesView.select(studio.state.bone);
+    } else bodies.refresh();
+    if (framed !== active && bodies.isBusy()) {
+      figure.clear();
+      viewport.redraw();
+    }
+    fitTools.refresh();
+  }
 
   function showBody(body) {
-    figure.show(body, studio.skeleton);
+    bound = studio.skeleton;
+    figure.show(body, bound);
     bonesView.show(studio.skeleton);
     bonesView.select(studio.state.bone);
     if (framed !== store.project.active) {
@@ -113,9 +133,15 @@ export function openAnimationMode(host) {
   function refreshPose() {
     const { skeleton, state } = studio;
     if (!skeleton || !figure.meshes.length) return;
-    const pose = shownPose();
-    const world = worldPose(skeleton, pose);
-    figure.pose(world);
+    if (bodies.isBusy()) {
+      // The old body stands still until the new one is there
+      figure.pose(worldPose(bound));
+      bonesView.group.visible = false;
+      return rings.hide();
+    }
+    const world = worldPose(skeleton, shownPose());
+    // Joints that are being placed do not pull the skin along
+    figure.pose(session.tab === 'skeleton' && studio.work.fit ? worldPose(bound) : world);
     bonesView.pose(world);
     bonesView.group.visible = session.tab !== 'output' && session.tab !== 'model' && session.showBones;
     const index = skeleton.index.get(state.bone);
@@ -126,6 +152,7 @@ export function openAnimationMode(host) {
       const turn = bone.hinge && parent >= 0 ? world.turns[parent] : bone.hinge ? [0, 0, 0, 1] : world.turns[index];
       rings.show(world.places[index], multiply(turn, skeleton.frames[index]), Boolean(bone.hinge));
     } else rings.hide();
+    return undefined;
   }
 
   let turning = null; // the entry a ring drag started from
@@ -152,6 +179,7 @@ export function openAnimationMode(host) {
 
   function onPick(event) {
     if (!studio.work) return;
+    if (session.tab === 'skeleton' && studio.work.fit) return studio.selectBone(bonesView.at(event));
     if (session.tab === 'skeleton') return joints.pick(event);
     const dot = bonesView.at(event);
     const hit = dot ? null : figure.hit(event);
@@ -171,6 +199,7 @@ export function openAnimationMode(host) {
   function onFrame(elapsed) {
     rings.fit();
     bonesView.fit();
+    fitTools.fitDots();
     if (bodies.isBusy()) return false;
     return studio.advance(elapsed);
   }
@@ -193,6 +222,7 @@ export function openAnimationMode(host) {
     session.picking = null;
     app.setHint(null);
     if (tab === 'model' || tab === 'skeleton') studio.state.playing = false;
+    refreshBody();
     render();
     refreshPose();
     highlight();
@@ -201,8 +231,8 @@ export function openAnimationMode(host) {
   function render() {
     const { active } = store.project;
     if (!active) session.tab = 'model';
-    if (session.tab === 'skeleton' && !studio.work?.rig) session.tab = 'model';
-    const shown = TABS.filter(([id]) => id !== 'skeleton' || studio.work?.rig);
+    if (session.tab === 'skeleton' && !hasJoints()) session.tab = 'model';
+    const shown = TABS.filter(([id]) => id !== 'skeleton' || hasJoints());
     tabs.replaceChildren(
       ...shown.map(([id, title]) =>
         button(title, () => goTo(id), {
@@ -219,7 +249,7 @@ export function openAnimationMode(host) {
 
   studio.subscribe(what => {
     if (what === 'project') {
-      bodies.refresh();
+      refreshBody();
       render();
       refreshPose();
       highlight();
@@ -239,7 +269,7 @@ export function openAnimationMode(host) {
       if (what === 'play' && !studio.state.playing) timeline.refresh();
     }
   });
-  bodies.refresh();
+  refreshBody();
   render();
 
   return {
@@ -256,6 +286,7 @@ export function openAnimationMode(host) {
     close() {
       bodies.dispose();
       drags.dispose();
+      fitTools.dispose();
       rings.dispose();
       timeline.dispose();
       figure.dispose();

@@ -1,7 +1,9 @@
 // What the animation mode saves: choices, joints and keys. Meshes and weights are always worked out again.
 // { active: subject id | null, works: { [subject id]: work } }. Every subject keeps its own movements, so trying
-// another character never loses anything. A work: { clips, clip: id, options? } and for the design also { rig, binding }.
+// another character never loses anything. A work: { clips, clip: id } and { options } for a ready character, { rig } for
+// the parts of the design, { fit } for a design that bends. weights: the version of the method that made the skin.
 
+import { WEIGHTS_VERSION } from './body/weights.js';
 import { SUBJECTS } from './subjects.js';
 
 let counter = 0;
@@ -27,7 +29,7 @@ export function freeName(clips, name) {
 
 export function createWork(subject, extra = {}) {
   const clips = SUBJECTS[subject].firstClips?.(extra) ?? [createClip('Hareket')];
-  return { ...extra, clips, clip: clips[0].id };
+  return { ...extra, ...(extra.rig ? {} : { weights: WEIGHTS_VERSION }), clips, clip: clips[0].id };
 }
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -38,7 +40,7 @@ export function readProject(data) {
   for (const [id, work] of Object.entries(isObject(data?.works) ? data.works : {})) {
     if (!SUBJECTS[id] || !isObject(work) || !Array.isArray(work.clips)) continue;
     const clips = work.clips.filter(clip => isObject(clip) && clip.id && clip.duration > 0 && isObject(clip.tracks));
-    if (!clips.length) continue;
+    if (!clips.length || (id === 'design' && !work.rig) || (id === 'bending' && !work.fit?.points)) continue;
     works[id] = { ...work, clips, clip: clips.some(clip => clip.id === work.clip) ? work.clip : clips[0].id };
   }
   return { ...(isObject(data) ? data : {}), works, active: works[data?.active] ? data.active : null };

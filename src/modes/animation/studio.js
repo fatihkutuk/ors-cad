@@ -32,7 +32,7 @@ export function createStudio(store, context = {}) {
     get skeleton() {
       const { work, subject } = studio;
       if (!work) return null;
-      const key = work.rig ?? work.options;
+      const key = work.rig ?? work.fit ?? work.options;
       if (kept.key !== key || kept.subject !== subject || kept.parts !== context.parts)
         kept = { key, subject, parts: context.parts, skeleton: subject.skeleton(work, context) };
       return kept.skeleton;
