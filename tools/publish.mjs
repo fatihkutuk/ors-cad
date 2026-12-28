@@ -69,13 +69,13 @@ ${
     ? `RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
 RewriteRule ^admin(/.*)?$ https://app.orscad.com%{REQUEST_URI} [R=302,L]
 RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
-RewriteRule ^(index\\.html)?$ site/index.html [L]
+RewriteRule ^(index\\.html)?$ tanitim/index.html [L]
 RewriteCond %{HTTP_HOST} ^orscad\\.com$ [NC]
 RewriteRule ^(robots\\.txt|sitemap\\.xml)$ tanitim/$1 [L]
 RewriteRule ^robots\\.txt$ tanitim/robots-app.txt [L]
 `
     : ''
-}RewriteRule ^tanitim/?$ site/index.html [L]
+}RewriteRule ^tanitim/?$ tanitim/index.html [L]
 RewriteRule ^(api/.*|gizlilik|kvkk|admin(/.*)?)$ index.php [L]
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
@@ -94,4 +94,10 @@ Header set Cache-Control "public, max-age=31536000, immutable"
 </IfModule>
 `,
 );
+// A rewrite to a file that is not there would take the whole site down, so the build stops here instead
+const rules = readFileSync(`${target}/.htaccess`, 'utf8').matchAll(
+  /^RewriteRule \S+ ([\w./-]+\.(?:html|php|txt)) \[L\]/gm,
+);
+const missing = [...rules].map(rule => rule[1]).filter(file => !existsSync(`${target}/${file}`));
+if (missing.length) throw new Error(`.htaccess olmayan dosyaya yönlendiriyor: ${missing.join(', ')}`);
 console.log(`${target} hazır`);
